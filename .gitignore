@@ -5,7 +5,8 @@ output/*/*.JP2
 output/*/*.jp2
 */*.DS_Store
 *.DS_Store
-*.pdf__pycache__/
+*.pdf
+__pycache__/
 
 # small JPEG 2000 test fixtures
 !web-classifier/src/jp2/fixtures/*.jp2
