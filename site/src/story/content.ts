@@ -150,4 +150,11 @@ export const ROCKS = {
   modelAboveEarly: 0.59,
   ridgesDownslope: "17–24%",
   ridgesDownslopeChance: "33%",
+  // Table 2 of the paper draft, from 10 scenes (8 DTMs): Mars-Rock-Detector PR 2, commit 6e28f16.
+  troughRidgeBySize: "0.57–0.62",
+  flatShare30m: 0.65,
+  flatShare30mOutside: 0.43,
+  flatShare100m: 0.88,
+  flatShare100mOutside: 0.51,
+  ridgeExcessHeight: "0.6–2.3 m",
 };

@@ -356,6 +356,33 @@ export function StoryPage() {
                 </td>
               </tr>
               <tr>
+                <td>Rocks in troughs per rock on ridges, by size (0.75–3 m)</td>
+                <td>{ROCKS.troughRidgeBySize} at every size (about 1 outside)</td>
+                <td>sorting moves the largest first; dust burial hides the smallest first</td>
+                <td>
+                  <Verdict v="differs" /> neither size trend is seen
+                </td>
+              </tr>
+              <tr>
+                <td>Area on slopes of 3° or less, over 30 m and 100 m</td>
+                <td>
+                  {pct(ROCKS.flatShare30m, 0)} and {pct(ROCKS.flatShare100m, 0)} (outside {pct(ROCKS.flatShare30mOutside, 0)}{" "}
+                  and {pct(ROCKS.flatShare100mOutside, 0)})
+                </td>
+                <td>sorted circles form on slopes under about 3°</td>
+                <td>
+                  <Verdict v="agrees" /> at 30 m and longer
+                </td>
+              </tr>
+              <tr>
+                <td>Ridge height above the surroundings' roughness</td>
+                <td>{ROCKS.ridgeExcessHeight} (HiRISE DTMs, 1 m posting)</td>
+                <td>Earth: rings rise up to 0.5 m around 3–4 m circles</td>
+                <td>
+                  <Verdict v="agrees" /> height ÷ cell width about 0.1–0.2 on both
+                </td>
+              </tr>
+              <tr>
                 <td>Surface albedo</td>
                 <td>
                   TES {alb.median_yes.toFixed(3)} at confirmed sites <Cite k="Christensen2004" />
