@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { median, nearest, siteAt, surveySummary, type MarsInputs } from "./mars";
+import { edgeSummary, median, nearest, siteAt, surveySummary, type MarsInputs, type RockEdges } from "./mars";
 
 const inputs = JSON.parse(readFileSync(new URL("../../public/data/heave/mars_inputs.json", import.meta.url), "utf8")) as MarsInputs;
 
@@ -35,5 +35,35 @@ describe("Mars inputs", () => {
     expect(inputs.survey.filter((r) => r.brain_coral_ridge_trough > 1).length).toBe(8);
     expect(s.ridgeTroughBrainCoral).toBeGreaterThan(1.1);
     expect(s.ridgeTroughOutside).toBeLessThan(1.05);
+  });
+
+  it("reads rock counts on each side of an edge", () => {
+    const band = (median: (number | null)[], scenes: number[]) => ({ median, scenes });
+    const made: RockEdges = {
+      edges_m: [-390, -260, -130, 0, 130, 260, 390, 520],
+      summary: {
+        relative_density: band([1.0, 0.9, 0.8, 0.6, 0.5, 0.4, 9], [10, 10, 10, 10, 10, 10, 1]),
+        share_on_highs: band([0.46, 0.46, 0.47, 0.54, 0.58, 0.6, null], [10, 10, 10, 10, 10, 10, 0]),
+      },
+    };
+    const e = edgeSummary(made);
+    // Outside and inside leave out the cell next to the edge and bins that few scenes reach.
+    expect(e.densityOutside).toBeCloseTo(0.95, 6);
+    expect(e.densityFirstCell).toBeCloseTo(0.6, 6);
+    expect(e.densityInside).toBeCloseTo(0.45, 6);
+    expect(e.highsOutside).toBeCloseTo(0.46, 6);
+    expect(e.highsInside).toBeCloseTo(0.59, 6);
+    expect(e.cellM).toBe(130);
+    expect(() => edgeSummary({ ...made, edges_m: [0, 130] })).toThrow(/bins/);
+  });
+
+  it("finds the step in the survey's rocks at the brain coral edge", () => {
+    const real = JSON.parse(readFileSync(new URL("../../public/data/heave/rock_edges.json", import.meta.url), "utf8")) as RockEdges;
+    const e = edgeSummary(real);
+    // The ten-scene survey gives 0.51 for whole areas (Mars-Rock-Detector README).
+    expect(e.densityInside).toBeGreaterThan(0.4);
+    expect(e.densityInside).toBeLessThan(0.6);
+    expect(e.densityOutside).toBeGreaterThan(0.9);
+    expect(e.highsInside - e.highsOutside).toBeGreaterThan(0.08);
   });
 });

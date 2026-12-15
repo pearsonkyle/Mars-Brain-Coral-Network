@@ -83,10 +83,21 @@ const EY = 128;
 const edgeState = createState({ ...NET, nx: EX, ny: EY, seed: 3 });
 edgeState.activity = edgeActivity(EX, EY, EX / 2, 8);
 const edgeRocks = createBoulders(edgeState, { count: 600, ...ROCKS }, makeRng(77));
+const side = (active: boolean) => (c: number) => (active ? c % EX > 16 && c % EX < 112 : c % EX > 144 && c % EX < 240);
+/** Share of the boulders on the higher half of one side's ground, on the sorted relief smoothed over 5 cells. */
+const onHighs = (active: boolean): number => {
+  const z = sortedRelief(edgeState.count, EX, EY, NET.hMax, RELIEF_PER_LAYER * LAYER_M);
+  const smooth = boxMean(z, EX, EY, 2, new Float32Array(EX * EY), new Float32Array(EX * EY));
+  return round(byElevation(edgeRocks, smooth, EX, 2, side(active))[1] / 2, 3);
+};
+const EARLY = 10;
+let early = { active: 0, inactive: 0 };
 for (let i = 0; i < 300; i++) {
   step(edgeState);
   stepBoulders(edgeRocks, edgeState);
+  if (i + 1 === EARLY) early = { active: onHighs(true), inactive: onHighs(false) };
 }
+const late = { active: onHighs(true), inactive: onHighs(false) };
 const BIN = 16;
 const rockCells = new Float32Array(EX * EY);
 for (let k = 0; k < edgeRocks.x.length; k++) rockCells[Math.floor(edgeRocks.y[k]) * EX + Math.floor(edgeRocks.x[k])]++;
@@ -107,7 +118,7 @@ const prof = {
   visible: columnProfile(visible, EX, EY, BIN),
   height: columnProfile(zEdge, EX, EY, BIN),
 };
-const tops = (active: boolean) => byElevation(edgeRocks, zSmooth, EX, 10, (c) => (active ? c % EX > 16 && c % EX < 112 : c % EX > 144 && c % EX < 240));
+const tops = (active: boolean) => byElevation(edgeRocks, zSmooth, EX, 10, side(active));
 const edge = {
   note: `Left half freezes and thaws, right half does not; 8-cell ramp; ${loss} m of ice lost on the left where stones do not cover it; 2 m wind smoothing.`,
   bin_m: round(BIN * CELL_M, 1),
@@ -117,6 +128,7 @@ const edge = {
   height_step_m: round(half(prof.height, true) - half(prof.height, false), 2),
   boulders_top_tenth_active: round(tops(true)[9], 2),
   boulders_top_tenth_inactive: round(tops(false)[9], 2),
+  share_on_highs: { early_iterations: EARLY, early, late_iterations: 300, late },
 };
 console.log("edge", JSON.stringify(edge));
 

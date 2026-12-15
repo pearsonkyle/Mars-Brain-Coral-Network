@@ -54,6 +54,8 @@ by a few percent from the table in that repository's README).
 | Boulders do not overlap | 300 rocks on a periodic field; two rocks pushed apart by area | overlap under 0.05 cell |
 | Terrain model tiles: slope, downhill and ridge direction | planes of 3° to 12° carrying 12 m ridges at known angles, at 1 m and 2 m posts | slope within 0.1°, ridge axis within 3° |
 | Classifier masks are placed correctly on the terrain models | brain coral area per scene against the survey's | ESP_016287: 53 km² here, 54.8 km² in the survey |
+| Rock counts against distance from an edge | synthetic rocks, half as dense inside a straight edge, 70% on highs inside | ratio 0.5 within 5%, density within 5%, share within 0.02 |
+| The edge profile agrees with the survey's whole-area numbers | rocks inside ÷ outside beyond one mask cell | 0.54 here, 0.51 in the survey |
 
 ### Not validated
 
@@ -193,3 +195,42 @@ stays; no stone on inactive ground moves; the crater's gradient points to the ce
 - **Erosion.** Sorting alone leaves 2.0 m of relief with faces of 63° (using 0.3 m of relief per metre of layer,
   from Kessler et al. 2001). Wind smoothing over 2 m gives 1.0 m and 20°; 3 m of ice loss then 2 m of smoothing
   gives 2.6 m and 42°. The page's "Eroded surface" view shows this with two sliders.
+
+### Real rock positions at the brain coral edge
+
+`python site/scripts/rock_edges.py --survey <rock-survey folder>` reads the survey's per-rock tables (ten scenes,
+7.4 million rocks of 0.75 m and more within 1 km of an edge; `python -m rockdetector analyze` in Mars-Rock-Detector)
+and writes `public/data/heave/rock_edges.json`: density, median diameter and the share of rocks above the local
+100 m plane, by distance from the mask's edge. Median of the ten scenes:
+
+| Distance from the edge | Rocks relative to far outside | Share on high ground | Median diameter |
+| --- | --- | --- | --- |
+| 130 to 1,000 m outside | 0.97 | 46% | 1.37 m |
+| 0 to 130 m outside | 0.86 | 47% | 1.40 m |
+| 0 to 130 m inside | 0.65 | 54% | 1.35 m |
+| 130 to 1,000 m inside | 0.53 | 59% | 1.34 m |
+
+- **The change happens at the edge.** Both numbers step within one or two mask cells (129 m, the finest the masks
+  resolve) and are flat beyond. One scene of ten (ESP_033165) has more rocks inside.
+- **Sorting matches where the rocks sit.** The model's edge run after 10 iterations has 59% of its boulders on the
+  higher half of the active side and 48% on the inactive side; the survey has 59% and 46%. Run to a finished net
+  (300 iterations) the model puts 99% on highs, so the rocks again allow only the start of a sorting run.
+- **Sorting does not explain how few there are.** The model keeps every boulder (0.91 active to inactive); the
+  survey has 0.54. Rock sizes do not change across the edge. Something other than sorting removes or hides about
+  half the rocks inside brain coral, such as burial under a younger ice-rich deposit. That is not modelled.
+- Not validated: the share on high ground uses each rock's height above a 100 m plane and assumes half the ground
+  lies above it; the survey's tables do not hold the ground's own height distribution by distance.
+
+### References
+
+- Kessler & Werner 2003, Science 299, 380, doi:10.1126/science.1077309 (sorting rules).
+- Kessler, Murray, Werner & Hallet 2001, J. Geophys. Res. 106, 13287, doi:10.1029/2001JB000279 (relief of sorted ground).
+- Dash, Rempel & Wettlaufer 2006, Rev. Mod. Phys. 78, 695, doi:10.1103/RevModPhys.78.695 (ice lens pressure).
+- Levy, Head & Marchant 2009, Icarus 202, 462, doi:10.1016/j.icarus.2009.02.018 (brain terrain, ice loss).
+- Noe Dobrea et al. 2007, Seventh International Conference on Mars, abstract 3358 (brain coral as sorted ground).
+- Meyer et al. 2022, LPSC 53, abstract 1737 (ridge spacing 12.3 m).
+- arXiv:2601.22606, 2026 (phase-field sorting model of brain terrain).
+- "Mapping 'Brain Terrain' Regions on Mars Using Deep Learning", Planet. Sci. J. 5, 2024, doi:10.3847/PSJ/ad5673 (masks).
+- "Crater Retention Timescales of Brain Coral Terrain Record Past Climatic Change on Mars", Planet. Sci. J., 2025,
+  doi:10.3847/PSJ/adf1aa (surface ages).
+- HiRISE digital terrain models, University of Arizona, www.uahirise.org/dtm.

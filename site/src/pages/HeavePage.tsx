@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { boulderRidgeTrough, createBoulders, stepBoulders, type Boulders } from "../heave/boulders";
-import { siteAt, surveySummary, type MarsInputs } from "../heave/mars";
+import { edgeSummary, type RockEdges, siteAt, surveySummary, type MarsInputs } from "../heave/mars";
 import { measure, ridgeTroughRatio, type PatternMetrics } from "../heave/metrics";
 import { KW2003, boxMean, createState, step, type HeaveParams, type HeaveState } from "../heave/model";
 import { makeRng } from "../heave/rng";
@@ -25,6 +25,27 @@ interface DtmSlopes {
   pooled: { brain_coral: SlopeStats; outside: SlopeStats };
   scenes: { has_mask: boolean }[];
 }
+
+interface SceneRuns {
+  edge: {
+    boulder_density_active_over_inactive: number;
+    share_on_highs: { early_iterations: number; early: { active: number; inactive: number } };
+  };
+}
+
+/** What the model and its inputs rest on, in the order the page uses them. */
+const REFERENCES: { cite: string; use: string; url: string }[] = [
+  { cite: "Kessler & Werner 2003, Science 299, 380", use: "the sorting rules", url: "https://doi.org/10.1126/science.1077309" },
+  { cite: "Kessler, Murray, Werner & Hallet 2001, JGR 106, 13287", use: "relief of sorted ground", url: "https://doi.org/10.1029/2001JB000279" },
+  { cite: "Dash, Rempel & Wettlaufer 2006, Rev. Mod. Phys. 78, 695", use: "ice lens pressure", url: "https://doi.org/10.1103/RevModPhys.78.695" },
+  { cite: "Levy, Head & Marchant 2009, Icarus 202, 462", use: "brain terrain and its ice loss", url: "https://doi.org/10.1016/j.icarus.2009.02.018" },
+  { cite: "Noe Dobrea et al. 2007, 7th Int. Conf. on Mars, 3358", use: "brain coral as sorted ground", url: "https://www.lpi.usra.edu/meetings/7thmars2007/pdf/3358.pdf" },
+  { cite: "Meyer et al. 2022, LPSC 53, 1737", use: "12.3 m ridge spacing", url: "https://www.hou.usra.edu/meetings/lpsc2022/pdf/1737.pdf" },
+  { cite: "arXiv:2601.22606 (2026)", use: "a phase-field sorting model of brain terrain", url: "https://arxiv.org/abs/2601.22606" },
+  { cite: "Mapping “Brain Terrain” Regions on Mars Using Deep Learning, Planet. Sci. J. 5 (2024)", use: "the brain coral masks", url: "https://doi.org/10.3847/PSJ/ad5673" },
+  { cite: "Crater Retention Timescales of Brain Coral Terrain, Planet. Sci. J. (2025)", use: "surface ages", url: "https://doi.org/10.3847/PSJ/adf1aa" },
+  { cite: "HiRISE terrain models, University of Arizona", use: "slopes and ridge directions", url: "https://www.uahirise.org/dtm/" },
+];
 
 /** How many survey-sized boulders fit the view, or 0 when they are too large or too few to show. */
 export function boulderCount(cellM: number, grid: number): number {
@@ -112,6 +133,8 @@ export function HeavePage() {
   const [failed, setFailed] = useState(false);
   const [stats, setStats] = useState<{ m: PatternMetrics; cycle: number; ratio: number; visible0: number; rocks: { ratio: number; n: number } | null } | null>(null);
   const [slopes, setSlopes] = useState<DtmSlopes | null>(null);
+  const [rockEdges, setRockEdges] = useState<RockEdges | null>(null);
+  const [sceneRuns, setSceneRuns] = useState<SceneRuns | null>(null);
   const [showRocks, setShowRocks] = useState(true);
   const [relief, setRelief] = useState<{ range: number; steepest: number } | null>(null);
   const surface = useRef<{ range: number; steepest: number } | null>(null);
@@ -129,7 +152,23 @@ export function HeavePage() {
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((d: DtmSlopes) => setSlopes(d))
       .catch(() => setSlopes(null));
+    fetch(`${import.meta.env.BASE_URL}data/heave/rock_edges.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d: RockEdges) => setRockEdges(d))
+      .catch(() => setRockEdges(null));
+    fetch(`${import.meta.env.BASE_URL}data/heave/scene_runs.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d: SceneRuns) => setSceneRuns(d))
+      .catch(() => setSceneRuns(null));
   }, []);
+
+  const realEdge = useMemo(() => {
+    try {
+      return rockEdges ? edgeSummary(rockEdges) : null;
+    } catch {
+      return null;
+    }
+  }, [rockEdges]);
 
   const survey = useMemo(() => (inputs ? surveySummary(inputs.survey) : null), [inputs]);
   const tail = survey?.tailShare ?? 0.1;
@@ -477,6 +516,60 @@ export function HeavePage() {
             </p>
           </section>
         )}
+        {realEdge && sceneRuns && (
+          <section className="options">
+            <h2>Real edges</h2>
+            <dl className="facts">
+              <div>
+                <dt>Rocks inside ÷ outside, survey</dt>
+                <dd className="num">
+                  {(realEdge.densityInside / realEdge.densityOutside).toFixed(2)} ({(realEdge.densityFirstCell / realEdge.densityOutside).toFixed(2)} in the first {realEdge.cellM} m)
+                </dd>
+              </div>
+              <div>
+                <dt>Rocks inside ÷ outside, model</dt>
+                <dd className="num">{sceneRuns.edge.boulder_density_active_over_inactive.toFixed(2)}</dd>
+              </div>
+              <div>
+                <dt>Rocks on high ground, survey</dt>
+                <dd className="num">
+                  {(realEdge.highsInside * 100).toFixed(0)}% inside, {(realEdge.highsOutside * 100).toFixed(0)}% outside
+                </dd>
+              </div>
+              <div>
+                <dt>Rocks on high ground, model</dt>
+                <dd className="num">
+                  {(sceneRuns.edge.share_on_highs.early.active * 100).toFixed(0)}% inside, {(sceneRuns.edge.share_on_highs.early.inactive * 100).toFixed(0)}% outside
+                </dd>
+              </div>
+            </dl>
+            <p className="muted heave-note">
+              Survey: rocks of 0.75 m and more in ten scenes, by distance from the brain coral edge. The edge is known to{" "}
+              {realEdge.cellM} m. Model: the "Edge" setting after {sceneRuns.edge.share_on_highs.early_iterations} iterations. Sorting
+              reproduces where the rocks sit, not how few there are.
+            </p>
+          </section>
+        )}
+        <section className="options">
+          <h2>References</h2>
+          <ul className="heave-refs">
+            {REFERENCES.map((r) => (
+              <li key={r.url}>
+                <a href={r.url} target="_blank" rel="noreferrer">
+                  {r.cite}
+                </a>
+                : {r.use}
+              </li>
+            ))}
+          </ul>
+          <p className="muted heave-note">
+            Every part of the model has a check against a published value or an exact limit, listed with what is not validated in{" "}
+            <a href="https://github.com/pearsonkyle/Mars-Brain-Coral-Network/blob/main/site/README.md" target="_blank" rel="noreferrer">
+              the site's README
+            </a>
+            .
+          </p>
+        </section>
         <footer>
           Model and checks: <code>site/src/heave/</code>. Thaw depths and cycle counts: Mars-Liquid-Water-Climatology. Rock
           counts: Mars-Rock-Detector.

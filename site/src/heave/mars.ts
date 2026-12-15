@@ -84,3 +84,46 @@ export function surveySummary(survey: SurveyScene[]): SurveySummary {
     tailShare: median(survey.map((s) => s.brain_coral_tail_share)),
   };
 }
+
+/** Rocks binned by distance from the brain coral edge (site/scripts/rock_edges.py); distance is positive inside. */
+export interface RockEdges {
+  edges_m: number[];
+  summary: Record<"relative_density" | "share_on_highs", { median: (number | null)[]; scenes: number[] }>;
+}
+
+export interface EdgeSummary {
+  /** Width of a distance bin: the mask's cell, the finest step the edge is known to. */
+  cellM: number;
+  /** Rock density relative to ground far outside: beyond one cell outside, the first cell inside, beyond one cell inside. */
+  densityOutside: number;
+  densityFirstCell: number;
+  densityInside: number;
+  /** Share of rocks standing above the local 100 m plane. */
+  highsOutside: number;
+  highsInside: number;
+}
+
+/** The survey's rocks on each side of the brain coral edge: the median scene, bins that most scenes reach. */
+export function edgeSummary(edges: RockEdges): EdgeSummary {
+  const n = edges.edges_m.length - 1;
+  if (n < 6) throw new Error(`edge profile needs at least 6 bins, got ${n}`);
+  const cellM = edges.edges_m[1] - edges.edges_m[0];
+  const centre = (k: number) => 0.5 * (edges.edges_m[k] + edges.edges_m[k + 1]);
+  const mean = (key: "relative_density" | "share_on_highs", keep: (c: number) => boolean): number => {
+    const { median: values, scenes } = edges.summary[key];
+    const most = 0.7 * Math.max(...scenes);
+    const got = values.filter((v, k): v is number => v !== null && scenes[k] >= most && keep(centre(k)));
+    if (!got.length) throw new Error(`edge profile has no ${key} bins on one side`);
+    return got.reduce((a, b) => a + b, 0) / got.length;
+  };
+  const outside = (c: number) => c < -cellM;
+  const inside = (c: number) => c > cellM;
+  return {
+    cellM,
+    densityOutside: mean("relative_density", outside),
+    densityFirstCell: mean("relative_density", (c) => c > 0 && c < cellM),
+    densityInside: mean("relative_density", inside),
+    highsOutside: mean("share_on_highs", outside),
+    highsInside: mean("share_on_highs", inside),
+  };
+}
