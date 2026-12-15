@@ -1,13 +1,36 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { boulderRidgeTrough, createBoulders, stepBoulders, type Boulders } from "../heave/boulders";
 import { siteAt, surveySummary, type MarsInputs } from "../heave/mars";
 import { measure, ridgeTroughRatio, type PatternMetrics } from "../heave/metrics";
-import { KW2003, createState, step, type HeaveParams, type HeaveState } from "../heave/model";
+import { KW2003, boxMean, createState, step, type HeaveParams, type HeaveState } from "../heave/model";
+import { makeRng } from "../heave/rng";
 import { paint } from "../heave/render";
-import { BODIES, activeLayerForSpacing, clapeyronSlope, heaveNeeded, scales, skinDepth } from "../heave/scales";
+import { BODIES, DLS_PER_ACTIVE, activeLayerForSpacing, clapeyronSlope, heaveNeeded, scales, skinDepth } from "../heave/scales";
 
 const GRID = 192;
 /** Ridge-to-ridge distance of brain terrain profiles (Meyer et al. 2022, LPSC 1737). */
 const BRAIN_SPACING_M = 12.3;
+/** The survey's rocks: 0.75 m and up, N(>D) falling as exp(-D / 0.32 m), about 13,000 per km². */
+const ROCKS = { dMin: 0.75, d0: 0.32, dMax: 3, perKm2: 13000 };
+
+interface SlopeStats {
+  tiles: number;
+  slope_median_deg?: number;
+  slope_p90_deg?: number;
+  share_above_5deg?: number;
+}
+interface DtmSlopes {
+  pooled: { brain_coral: SlopeStats; outside: SlopeStats };
+  scenes: { has_mask: boolean }[];
+}
+
+/** How many survey-sized boulders fit the view, or 0 when they are too large or too few to show. */
+export function boulderCount(cellM: number, grid: number): number {
+  const sideM = cellM * grid;
+  if (ROCKS.dMin / cellM > grid / 8) return 0;
+  const n = Math.round((ROCKS.perKm2 * sideM * sideM) / 1e6);
+  return n < 5 ? 0 : Math.min(600, n);
+}
 
 interface Controls {
   body: string;
@@ -77,26 +100,38 @@ export function HeavePage() {
   const [running, setRunning] = useState(true);
   const [inputs, setInputs] = useState<MarsInputs | null>(null);
   const [failed, setFailed] = useState(false);
-  const [stats, setStats] = useState<{ m: PatternMetrics; cycle: number; ratio: number; visible0: number } | null>(null);
+  const [stats, setStats] = useState<{ m: PatternMetrics; cycle: number; ratio: number; visible0: number; rocks: { ratio: number; n: number } | null } | null>(null);
+  const [slopes, setSlopes] = useState<DtmSlopes | null>(null);
+  const [showRocks, setShowRocks] = useState(true);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const sim = useRef<{ state: HeaveState; visible0: number; scratch: { z: Float32Array; tmp: Float32Array }; image: ImageData | null } | null>(null);
+  const sim = useRef<{ state: HeaveState; visible0: number; scratch: { z: Float32Array; tmp: Float32Array }; image: ImageData | null; rocks: Boulders | null } | null>(null);
 
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}data/heave/mars_inputs.json`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((d: MarsInputs) => setInputs(d))
       .catch(() => setFailed(true));
+    fetch(`${import.meta.env.BASE_URL}data/heave/dtm_slopes.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d: DtmSlopes) => setSlopes(d))
+      .catch(() => setSlopes(null));
   }, []);
 
   const survey = useMemo(() => (inputs ? surveySummary(inputs.survey) : null), [inputs]);
   const tail = survey?.tailShare ?? 0.1;
 
   // A new run whenever something that shapes the pattern changes.
-  const key = [c.fill, c.csq, c.ksq, c.hMax, c.slopeDeg, c.slopeDir, c.seed].join(",");
+  // Boulders are sized in metres, so the scale of the view starts a new run too.
+  const key = [c.fill, c.csq, c.ksq, c.hMax, c.slopeDeg, c.slopeDir, c.seed, c.activeLayerM.toPrecision(3)].join(",");
   const reset = useCallback(() => {
     const state = createState(paramsOf(c));
     const n = GRID * GRID;
-    sim.current = { state, visible0: measure(state).visible, scratch: { z: new Float32Array(n), tmp: new Float32Array(n) }, image: null };
+    const cellM = scales({ activeLayerM: c.activeLayerM, heaveM: 1 }).cellM;
+    const count = boulderCount(cellM, GRID);
+    const rocks = count
+      ? createBoulders(state, { count, dMin: ROCKS.dMin / cellM, d0: ROCKS.d0 / cellM, dMax: ROCKS.dMax / cellM, layer: KW2003.dls / DLS_PER_ACTIVE }, makeRng(c.seed + 7919))
+      : null;
+    sim.current = { state, visible0: measure(state).visible, scratch: { z: new Float32Array(n), tmp: new Float32Array(n) }, image: null, rocks };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   useEffect(reset, [reset]);
@@ -113,27 +148,45 @@ export function HeavePage() {
       if (!s.image) s.image = ctx.createImageData(GRID, GRID);
       paint(s.state, s.image.data, s.scratch);
       ctx.putImageData(s.image, 0, 0);
+      if (s.rocks && showRocks) {
+        ctx.fillStyle = "#1c1410";
+        ctx.strokeStyle = "rgba(255,255,255,0.55)";
+        ctx.lineWidth = 0.5;
+        for (let k = 0; k < s.rocks.x.length; k++) {
+          ctx.beginPath();
+          ctx.arc(s.rocks.x[k], s.rocks.y[k], Math.max(0.8, s.rocks.d[k] / 2), 0, 2 * Math.PI);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
     };
     const tick = (now: number) => {
       const s = sim.current;
       if (s) {
         if (running) {
           const t0 = performance.now();
-          do step(s.state);
-          while (performance.now() - t0 < 14);
+          do {
+            step(s.state);
+            if (s.rocks) stepBoulders(s.rocks, s.state);
+          } while (performance.now() - t0 < 14);
         }
         draw();
         if (now - last > 400) {
           last = now;
           const { nx, ny } = s.state.params;
-          setStats({ m: measure(s.state), cycle: s.state.cycle, ratio: ridgeTroughRatio(s.state.count, nx, ny, 2, tail), visible0: s.visible0 });
+          let rocks: { ratio: number; n: number } | null = null;
+          if (s.rocks && s.state.cycle > 0) {
+            boxMean(s.state.count, nx, ny, 2, s.scratch.tmp, s.scratch.z);
+            rocks = { ratio: boulderRidgeTrough(s.rocks, s.scratch.z, nx, ny, tail).ratio, n: s.rocks.x.length };
+          }
+          setStats({ m: measure(s.state), cycle: s.state.cycle, ratio: ridgeTroughRatio(s.state.count, nx, ny, 2, tail), visible0: s.visible0, rocks });
         }
       }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [running, tail]);
+  }, [running, tail, showRocks]);
 
   const body = BODIES[c.body];
   const sc = scales({ activeLayerM: c.activeLayerM, heaveM: c.heaveM });
@@ -176,6 +229,9 @@ export function HeavePage() {
           <button className="button secondary" onClick={() => set({ seed: c.seed + 1 })}>
             Start again
           </button>
+          <label className="toggle">
+            <input type="checkbox" checked={showRocks} onChange={(e) => setShowRocks(e.target.checked)} /> Show boulders
+          </label>
         </div>
 
         <dl className="stats">
@@ -296,6 +352,14 @@ export function HeavePage() {
                   {survey.ridgeTroughBrainCoral.toFixed(2)} in brain coral, {survey.ridgeTroughOutside.toFixed(2)} outside
                 </dd>
               </div>
+              <div className="wide">
+                <dt>Boulders ridge ÷ trough, model</dt>
+                <dd className="num">
+                  {stats.rocks === null
+                    ? "boulders of 0.75 m do not fit this view: make the layer 0.4 m or thicker"
+                    : `${Number.isFinite(stats.rocks.ratio) ? stats.rocks.ratio.toFixed(2) : "none left in troughs"} (${stats.rocks.n} boulders of 0.75 to 3 m)`}
+                </dd>
+              </div>
               <div>
                 <dt>Stones in view, model</dt>
                 <dd className="num">{(stats.m.visible / stats.visible0).toFixed(2)} of the unsorted start</dd>
@@ -308,6 +372,29 @@ export function HeavePage() {
             <p className="muted heave-note">
               Survey: median of {survey.scenes} HiRISE scenes, rocks of 0.75 m and more. The model's ridge and trough are the
               highest and lowest {Math.round(tail * 100)}% of the ground, the share the survey's ±0.9 m takes.
+            </p>
+          </section>
+        )}
+        {slopes && slopes.pooled.brain_coral.tiles > 0 && (
+          <section className="options">
+            <h2>Real slopes</h2>
+            <dl className="facts">
+              <div>
+                <dt>Brain coral ground</dt>
+                <dd className="num">
+                  median {slopes.pooled.brain_coral.slope_median_deg}°, {((slopes.pooled.brain_coral.share_above_5deg ?? 0) * 100).toFixed(0)}% steeper than 5°
+                </dd>
+              </div>
+              <div>
+                <dt>Ground outside</dt>
+                <dd className="num">
+                  median {slopes.pooled.outside.slope_median_deg}°, {((slopes.pooled.outside.share_above_5deg ?? 0) * 100).toFixed(0)}% steeper than 5°
+                </dd>
+              </div>
+            </dl>
+            <p className="muted heave-note">
+              From {formatCount(slopes.pooled.brain_coral.tiles + slopes.pooled.outside.tiles)} tiles of 128 m in the HiRISE terrain models of{" "}
+              {slopes.scenes.filter((s) => s.has_mask).length} surveyed scenes. Set the slope slider to these values to see what the model does there.
             </p>
           </section>
         )}

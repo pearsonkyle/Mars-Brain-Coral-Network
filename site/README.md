@@ -29,6 +29,7 @@ stones are points on a plane, and each freeze-thaw cycle moves them (1) towards 
 | `metrics.ts` | pattern class, spacing, direction, ridge ÷ trough stone density |
 | `scales.ts` | bodies (Earth, Mars, a Titan placeholder) and the two numbers that turn cells and iterations into metres and cycles: the thickness of the layer that freezes and thaws, and the heave per cycle |
 | `mars.ts` | look-ups in `public/data/heave/mars_inputs.json` |
+| `boulders.ts` | survey-sized rocks tracked one by one: force averaged over the footprint, mobility min(1, layer ÷ diameter), contacts between rocks; they follow the fines and do not push them |
 
 `python site/scripts/export_heave_inputs.py --climate <Mars-Liquid-Water-Climatology> --rocks <Mars-Rock-Detector>`
 writes that JSON: ice table, depth reached by 250 K, freeze-thaw crossings per year and over the last 5 and 20 Myr
@@ -46,6 +47,11 @@ by a few percent from the table in that repository's README).
 | Confinement makes a net (Fig. 3C, 4) | `csq` 0 and 1 | islands, then a net of narrow stone domains with closed cells |
 | Scales return the paper's constants | 1 m active layer, 1 cm heave | cell 0.1 m, D_ls 0.5 m, K_ls 0.005 m² per cycle, 1 iteration per cycle |
 | Ice lens pressure | water | 1.12 MPa per K (Dash et al. 2006) |
+| A boulder averages the field over its footprint | mean of a wave over a disc against 2 J₁(kR)/(kR) | within 0.03 |
+| A lone boulder moves by mobility × K × gradient | uniform field | exact |
+| Boulders do not overlap | 300 rocks on a periodic field; two rocks pushed apart by area | overlap under 0.05 cell |
+| Terrain model tiles: slope, downhill and ridge direction | planes of 3° to 12° carrying 12 m ridges at known angles, at 1 m and 2 m posts | slope within 0.1°, ridge axis within 3° |
+| Classifier masks are placed correctly on the terrain models | brain coral area per scene against the survey's | ESP_016287: 53 km² here, 54.8 km² in the survey |
 
 ### Not validated
 
@@ -55,7 +61,11 @@ by a few percent from the table in that repository's README).
 - The Titan entry is a placeholder (methane in organic sand): no thaw depth or cycle count exists for it.
 - Stones in the model are the clasts being sorted. The survey's rocks are 0.75 m and larger; whether such
   boulders follow the sorted clasts is not modelled.
-- Real DEMs are not loaded yet. The slope is one regional value; `HeaveState.slopeField` takes a gradient per cell.
+- The terrain models enter as slope statistics; the page does not run on a terrain patch yet
+  (`HeaveState.slopeField` takes a gradient per cell).
+- Boulders follow the fines and do not push them, and a ridge in the model is a stone domain by construction.
+- Ridge directions in the terrain models show no steady pull towards downslope, and stereo artefacts and flow
+  lineations are not separated from brain coral ridges. Three scenes have no classifier mask on the site.
 
 ### First results for Mars (40°N, obliquity 35°)
 
@@ -140,3 +150,20 @@ python export_classifier_onnx.py      # writes public/models/*.onnx and checks i
 python site/scripts/make_test_fixtures.py
 ```
 
+
+### Boulders and real slopes
+
+`npx tsx site/scripts/heave_boulders.mts` carries rocks of the survey's sizes (0.75 to 3 m, numbers falling as
+exp(−D / 0.32 m)) through the polygon-net run and writes `public/data/heave/boulder_runs.json`.
+`python site/scripts/dtm_slopes.py --catalog <Mars-Rock-Detector>/benchmarks/catalog.json --dtm-dir <DTMs> --rdr-labels <labels>`
+cuts the HiRISE terrain models of the ten scenes into 128 m tiles and writes `public/data/heave/dtm_slopes.json`.
+
+- **Boulders sort too well.** For any freezing layer from 1 to 10 m thick the boulders' ridge ÷ trough ratio passes
+  the survey's 1.39 after about 7 iterations, is near 10 by 20 iterations and above 40 by 50, when the net is only
+  just formed. If freeze-thaw sorting had built ridges 12 m apart, rocks of 0.75 to 3 m would sit almost only on
+  ridges. The survey's rocks have moved about as far as the first 2% of a full sorting run (7 of 300 iterations).
+- **Brain coral is on flat ground.** In the seven scenes with a mask (18,782 tiles), brain coral tiles have a
+  median slope of 1.3° and 0.9% are steeper than 5°; outside, the median is 2.3° and 30% are steeper than 5°.
+  The model turns islands into stripes near 10°, so nearly all brain coral lies where it predicts cells, not
+  stripes. Because so little brain coral is on steep ground (40 tiles between 5° and 10°), the terrain models
+  cannot show whether its ridges turn downslope there.
