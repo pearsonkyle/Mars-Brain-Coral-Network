@@ -112,3 +112,23 @@ mechanism alone.
 
 `python scripts/make_paper_figures.py` writes the static figures in `figures/paper/`
 (`freeze_thaw_history`, `freeze_thaw_profiles`, and `globe_panels` from the explorer captures; see `web/README.md`).
+
+## Elevation, ground-ice water and pressure
+
+- `python scripts/fetch_mola.py` writes a 0.5° elevation grid from the USGS HRSC–MOLA blended DEM
+  (`results/mola_elevation_0p5deg.npz`).
+- `python scripts/run_ice_elevation.py --workers 4` gives the ice-table depth by latitude and elevation
+  (`results/ice_table_elevation.npz`). Surface pressure is P0·exp(−h/H) with P0 = 610 Pa and H = 11.1 km;
+  water vapour is taken as well mixed near the ground, so the vapour density scales with pressure. At 0 m the
+  result equals the pole-to-pole grid exactly.
+- `python scripts/export_spots.py` follows each elevation through the 20 Myr history and maps the totals at 1°
+  (`results/spots_1deg.npz`): freeze–thaw cycles at 250 K and 273 K, the share of time cycling, the mean water
+  held as pore ice in the top metre (porosity 0.4), and pressure. `results/spots_detection.csv` gives the
+  detection rate in images at 25–60° latitude against fifths of each map.
+
+What it shows: elevation moves the ice table by tens of centimetres (at 40°N, 35° tilt: 0.45 m at −8 km,
+0.72 m at 0 km, 1.0 m at +6 km), which changes how much water the top metre holds (Hellas and the northern
+lowlands hold the most) but hardly changes where freeze–thaw cycles happen: that stays a matter of latitude.
+At 273 K there are no cycles anywhere for the nominal surface. Within 25–60° latitude, images with brain
+terrain are most common at −3 km (6.6% against 1% above +0.8 km) and where the top metre holds 10–15 cm of
+water; latitude is not separated out of these numbers.

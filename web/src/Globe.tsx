@@ -2,8 +2,8 @@ import { Line, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useLoader } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { COLORS, CYCLE_RAMP_MAX } from "./colors";
-import { cycleColor, cyclesOf, hasIce, latLonToVector, type Band, type DetectionPoint } from "./data";
+import { COLORS, CYCLE_RAMP_MAX, rampAt, type Ramp } from "./colors";
+import { cycleColor, cyclesOf, decodeState, hasIce, latLonToVector, type Band, type DetectionPoint, type MapLayer } from "./data";
 
 const DEG = Math.PI / 180;
 const ROWS = 180;
@@ -27,6 +27,8 @@ interface GlobeProps {
   spinning: boolean;
   /** Even lighting for figures, instead of sunlight from one side. */
   flatLight?: boolean;
+  /** A static latitude–longitude map shown in place of the climate shading. */
+  map?: { layer: MapLayer; ramp: Ramp; cols: number; rows: number } | null;
 }
 
 function Surface() {
@@ -89,6 +91,34 @@ function StateLayer({ codes, lat, layers }: { codes: Uint8Array | null; lat: num
   );
 }
 
+/** Equirectangular map (rows north to south, columns from 180°W) as a texture over the globe. */
+function MapTexture({ layer, ramp, cols, rows }: { layer: MapLayer; ramp: Ramp; cols: number; rows: number }) {
+  const texture = useMemo(() => {
+    const bytes = decodeState(layer.data);
+    const data = new Uint8Array(cols * rows * 4);
+    for (let r = 0; r < rows; r++) {
+      const src = (rows - 1 - r) * cols; // texture row 0 is the south pole
+      for (let c = 0; c < cols; c++) {
+        const b = bytes[src + c];
+        if (b === 0) continue;
+        data.set([...rampAt(ramp, (b - 1) / 254), 215], (r * cols + c) * 4);
+      }
+    }
+    const t = new THREE.DataTexture(data, cols, rows, THREE.RGBAFormat);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.magFilter = THREE.LinearFilter;
+    t.needsUpdate = true;
+    return t;
+  }, [layer, ramp, cols, rows]);
+  useEffect(() => () => texture.dispose(), [texture]);
+  return (
+    <mesh>
+      <sphereGeometry args={[1.004, 128, 64]} />
+      <meshBasicMaterial map={texture} transparent depthWrite={false} />
+    </mesh>
+  );
+}
+
 function LatitudeRing({ lat, opacity }: { lat: number; opacity: number }) {
   const points = useMemo(() => {
     const r = Math.cos(lat * DEG) * 1.012;
@@ -131,7 +161,7 @@ function SpinAxis() {
   );
 }
 
-function Planet({ obliquity, codes, lat, points, bands, layers, spinning }: GlobeProps) {
+function Planet({ obliquity, codes, lat, points, bands, layers, spinning, map }: GlobeProps) {
   const spin = useRef<THREE.Group>(null);
   useFrame((_, dt) => {
     if (spinning && spin.current) spin.current.rotation.y += dt * 0.12;
@@ -144,7 +174,7 @@ function Planet({ obliquity, codes, lat, points, bands, layers, spinning }: Glob
       <SpinAxis />
       <group ref={spin}>
         <Surface />
-        <StateLayer codes={codes} lat={lat} layers={layers} />
+        {map ? <MapTexture {...map} /> : <StateLayer codes={codes} lat={lat} layers={layers} />}
         {layers.candidates && <Points points={candidates} size={0.0055} color={COLORS.candidate} />}
         {layers.confirmed && <Points points={confirmed} size={0.009} color={COLORS.confirmed} />}
       </group>

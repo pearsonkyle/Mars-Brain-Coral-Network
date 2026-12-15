@@ -16,3 +16,18 @@ export const COLORS = {
 
 /** Cycles a year at which the ramp reaches its darkest step. */
 export const CYCLE_RAMP_MAX = 60;
+
+export type Ramp = [number, number, number][];
+export const RAMPS: Record<string, Ramp> = {
+  cycles: [[253, 212, 158], [252, 141, 89], [227, 74, 51], [179, 0, 0]],
+  water: [[222, 235, 247], [158, 202, 225], [66, 146, 198], [8, 69, 148]],
+  pressure: [[239, 237, 245], [188, 189, 220], [128, 125, 186], [84, 39, 143]],
+};
+
+/** Colour at fraction f (0..1) along a ramp. */
+export function rampAt(ramp: Ramp, f: number): [number, number, number] {
+  const x = Math.min(1, Math.max(0, f)) * (ramp.length - 1);
+  const i = Math.min(ramp.length - 2, Math.floor(x));
+  const t = x - i;
+  return ramp[i].map((c, k) => Math.round(c + (ramp[i + 1][k] - c) * t)) as [number, number, number];
+}

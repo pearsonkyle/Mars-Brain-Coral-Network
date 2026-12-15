@@ -87,3 +87,7 @@ code { font-size: 11px; }
 .slider-row output { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 3.5em; text-align: right; }
 .stats .unit { font-size: 11px; font-weight: 400; color: var(--muted); }
 .stats.two { grid-template-columns: repeat(2, 1fr); }
+.segmented.wrap { flex-wrap: wrap; }
+.segmented.wrap button { flex: 1 1 45%; padding: 6px 8px; font-size: 12.5px; }
+.segmented button:disabled { opacity: .4; cursor: default; }
+.legend .hint { margin: 0; }

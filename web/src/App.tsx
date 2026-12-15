@@ -7,14 +7,19 @@ import {
   findCase,
   loadData,
   loadHistory,
+  loadMaps,
   northIceEdge,
+  stateKey,
+  type Maps,
+  type Threshold,
   type Band,
   type Detections,
   type History,
   type IceData,
 } from "./data";
 import { Globe, type Layers } from "./Globe";
-import { Legend } from "./Legend";
+import { RAMPS } from "./colors";
+import { Legend, type Shading } from "./Legend";
 import { Profile, type Cumulative } from "./Profile";
 import { SPEEDS, Timeline } from "./Timeline";
 
@@ -46,6 +51,9 @@ export function App() {
   const [flatLight, setFlatLight] = useState(false);
   const [layers, setLayers] = useState<Layers>({ ice: true, cycles: true, bands: true, confirmed: true, candidates: true });
   const [history, setHistory] = useState<History | null>(null);
+  const [maps, setMaps] = useState<Maps | null>(null);
+  const [threshold, setThreshold] = useState<Threshold>(250);
+  const [shading, setShading] = useState<Shading>("climate");
   const [position, setPosition] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(SPEEDS[1].kyrPerSecond);
@@ -56,6 +64,7 @@ export function App() {
     loadData().then(setData).catch((e: unknown) => setError(String(e)));
     // The globe works without the history, so a failure here only hides the timeline.
     loadHistory().then(setHistory).catch(() => setHistory(null));
+    loadMaps().then(setMaps).catch(() => setMaps(null));
   }, []);
 
   useEffect(() => {
@@ -90,10 +99,19 @@ export function App() {
     };
   }, []);
 
-  const states = useMemo(() => (history ? history.frames.map((f) => decodeState(f.s)) : []), [history]);
+  const states = useMemo(
+    () => (history ? history.frames.map((f) => decodeState(f[stateKey(threshold)])) : []),
+    [history, threshold],
+  );
   const prefix = useMemo(() => (history ? cyclesPrefix(states, history.lat.length) : null), [history, states]);
   const iceCase = useMemo(() => (data ? findCase(data.ice, perihelion, obliquity) : undefined), [data, perihelion, obliquity]);
-  const caseCodes = useMemo(() => (iceCase ? decodeState(iceCase.s) : null), [iceCase]);
+  const caseCodes = useMemo(() => (iceCase ? decodeState(iceCase[stateKey(threshold)]) : null), [iceCase, threshold]);
+  const mapProp = useMemo(() => {
+    if (!maps || shading === "climate") return null;
+    const key = shading === "cycles" ? `cycles_${threshold}` : shading === "water" ? "water_cm" : "pressure";
+    const layer = maps.layers[key];
+    return layer ? { layer, ramp: RAMPS[shading], cols: maps.lon.length, rows: maps.lat.length } : null;
+  }, [maps, shading, threshold]);
 
   if (error) return <main className="message">Could not load data: {error}</main>;
   if (!data) return <main className="message">Loading Mars…</main>;
@@ -146,9 +164,10 @@ export function App() {
     <div className="app">
       <section className="viewer" aria-label="3D globe">
         <Suspense fallback={null}>
-          <Globe obliquity={tilt} codes={codes} lat={lat} points={data.detections.points} bands={bands} layers={layers} spinning={spinning} flatLight={flatLight} />
+          <Globe obliquity={tilt} codes={codes} lat={lat} points={data.detections.points} bands={bands} layers={layers} spinning={spinning} flatLight={flatLight} map={mapProp} />
         </Suspense>
-        <Legend bands={bands} showUnmodelled={Math.max(...lat) < 89} />
+        <Legend bands={bands} showUnmodelled={Math.max(...lat) < 89} shading={mapProp ? shading : "climate"}
+          threshold={threshold} maps={maps} />
         <p className="sun">Sun →</p>
         {history && (
           <Timeline frames={history.frames} states={states} lat={history.lat} bands={bands} position={position}
@@ -187,6 +206,41 @@ export function App() {
               </button>
             ))}
           </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Freeze–thaw threshold</legend>
+          <div className="segmented" role="radiogroup">
+            {([250, 273] as Threshold[]).map((t) => (
+              <button key={t} role="radio" aria-checked={t === threshold} className={t === threshold ? "on" : ""}
+                onClick={() => setThreshold(t)}>
+                {t} K{t === 250 ? " (thin films, brines)" : " (pure ice melts)"}
+              </button>
+            ))}
+          </div>
+          {threshold === 273 && (
+            <p className="hint">With a dusty-average surface, ice in the top metre never reaches 273 K at any tilt, so
+              this setting shows no cycles.</p>
+          )}
+        </fieldset>
+
+        <fieldset>
+          <legend>Globe shading</legend>
+          <div className="segmented wrap" role="radiogroup">
+            {([
+              ["climate", "Climate at this moment"],
+              ["cycles", "Cycles, 20 Myr"],
+              ["water", "Ice water, top 1 m"],
+              ["pressure", "Pressure above 611 Pa"],
+            ] as [Shading, string][]).map(([k, label]) => (
+              <button key={k} role="radio" aria-checked={k === shading} className={k === shading ? "on" : ""}
+                disabled={k !== "climate" && !maps} onClick={() => setShading(k)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <p className="hint">The three maps add elevation: low ground has more pressure and water vapour, so ice sits
+            shallower there. They total the last 20 Myr and do not follow the timeline.</p>
         </fieldset>
 
         <dl className="stats">

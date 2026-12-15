@@ -13,8 +13,9 @@ export interface IceCase {
   z_ice: Nullable[];
   cycles250: Nullable[];
   tmax2cm: Nullable[];
-  /** Per-latitude state codes, base64 (see decodeState). */
+  /** Per-latitude state codes, base64 (see decodeState): 250 K and 273 K thresholds. */
   s: string;
+  s273: string;
 }
 
 export interface IceData {
@@ -106,8 +107,9 @@ export interface HistoryFrame {
   obl: number;
   e: number;
   lsp: number;
-  /** Per-latitude state codes, base64 (see decodeState). */
+  /** Per-latitude state codes, base64 (see decodeState): 250 K and 273 K thresholds. */
   s: string;
+  s273: string;
 }
 
 export interface History {
@@ -191,6 +193,35 @@ export function frameIndexAt(frames: HistoryFrame[], tKyr: number): number {
     if (Math.abs(f.t - tKyr) < Math.abs(frames[best].t - tKyr)) best = i;
   });
   return best;
+}
+
+export type Threshold = 250 | 273;
+export const stateKey = (t: Threshold): "s" | "s273" => (t === 250 ? "s" : "s273");
+
+export interface MapLayer {
+  max: number;
+  log: boolean;
+  unit: string;
+  /** base64 bytes, rows north to south, columns from 180°W; 0 means none, 1..255 scale to max. */
+  data: string;
+}
+
+export interface Maps {
+  lat: number[];
+  lon: number[];
+  triple_point_pa: number;
+  layers: Record<string, MapLayer>;
+}
+
+/** Value a map byte stands for. */
+export function mapValue(layer: MapLayer, byte: number): number {
+  if (byte === 0) return 0;
+  const f = (byte - 1) / 254;
+  return layer.log ? Math.expm1(f * Math.log1p(layer.max)) : f * layer.max;
+}
+
+export async function loadMaps(): Promise<Maps> {
+  return getJson<Maps>("data/maps.json");
 }
 
 export async function loadHistory(): Promise<History> {

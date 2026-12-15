@@ -81,7 +81,9 @@ def main() -> None:
             raise ValueError("grid must hold perihelion cases Ls 251 and Ls 71, in that order")
         z_grid = np.nan_to_num(g["z_ice"], nan=NO_ICE_DEPTH_M)
         cyc_grid = b["cycles"][:, :, list(b["thresholds"]).index(250.0)]
+        cyc273_grid = b["cycles"][:, :, list(b["thresholds"]).index(273.0)]
     z, cyc = follow_history(history, obl, z_grid, cyc_grid)
+    _, cyc273 = follow_history(history, obl, z_grid, cyc273_grid)
     ice = z <= SHALLOW_ICE_M
     warm = cyc >= MIN_CYCLES_PER_YEAR
     step = float(np.median(np.diff(history.time_kyr)))
@@ -94,6 +96,8 @@ def main() -> None:
         rows[f"frac_250k_{myr}myr"] = time_fraction(warm[k])
         rows[f"frac_both_{myr}myr"] = time_fraction(ice[k] & warm[k])
         rows[f"cycles_250k_{myr}myr"] = (cyc[k] * warm[k]).sum(axis=0) * per_step
+        warm273 = cyc273[k] >= MIN_CYCLES_PER_YEAR
+        rows[f"cycles_273k_{myr}myr"] = (cyc273[k] * (warm273 & ice[k])).sum(axis=0) * per_step
     bands = detection_bands()
     active = np.where(ice & warm, cyc, 0.0)
     band_rows = {}
@@ -120,6 +124,7 @@ def main() -> None:
             "t": round(float(history.time_kyr[i])), "obl": round(float(history.obliquity[i]), 2),
             "e": round(float(history.eccentricity[i]), 4), "lsp": round(float(history.ls_perihelion[i]), 1),
             "s": base64.b64encode(encode_state(z[i], cyc[i]).tobytes()).decode("ascii"),
+            "s273": base64.b64encode(encode_state(z[i], cyc273[i]).tobytes()).decode("ascii"),
         }
         for i in idx
     ]

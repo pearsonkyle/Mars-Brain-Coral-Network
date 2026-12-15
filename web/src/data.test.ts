@@ -10,6 +10,7 @@ import {
   frameIndexAt,
   hasIce,
   latLonToVector,
+  mapValue,
   nearestObliquity,
   northIceEdge,
   type HistoryFrame,
@@ -21,8 +22,8 @@ const ice: IceData = {
   obliquities: [25.19, 35],
   perihelia: [251, 71],
   cases: [
-    { perihelion: 251, obliquity: 25.19, ice: [[50, 50]], brine: [], z_ice: [null, null, 0.5], cycles250: [0, 0, 0], tmax2cm: [null, null, 200], s: "AAAB" },
-    { perihelion: 71, obliquity: 35, ice: [[40, 50]], brine: [[45, 50]], z_ice: [null, 0.3, 0.1], cycles250: [0, 0, 3], tmax2cm: [null, 230, 255], s: "AAEF" },
+    { perihelion: 251, obliquity: 25.19, ice: [[50, 50]], brine: [], z_ice: [null, null, 0.5], cycles250: [0, 0, 0], tmax2cm: [null, null, 200], s: "AAAB", s273: "AAAA" },
+    { perihelion: 71, obliquity: 35, ice: [[40, 50]], brine: [[45, 50]], z_ice: [null, 0.3, 0.1], cycles250: [0, 0, 3], tmax2cm: [null, 230, 255], s: "AAEF", s273: "AAEB" },
   ],
 };
 
@@ -102,8 +103,17 @@ describe("cycleColor", () => {
 
 describe("frameIndexAt", () => {
   it("finds the nearest frame", () => {
-    const frames: HistoryFrame[] = [-10, -5, 0].map((t) => ({ t, obl: 25, e: 0.09, lsp: 251, s: "" }));
+    const frames: HistoryFrame[] = [-10, -5, 0].map((t) => ({ t, obl: 25, e: 0.09, lsp: 251, s: "", s273: "" }));
     expect(frameIndexAt(frames, -6)).toBe(1);
     expect(frameIndexAt(frames, 3)).toBe(2);
+  });
+});
+
+describe("mapValue", () => {
+  it("inverts linear and log scaling", () => {
+    expect(mapValue({ max: 100, log: false, unit: "", data: "" }, 0)).toBe(0);
+    expect(mapValue({ max: 100, log: false, unit: "", data: "" }, 255)).toBeCloseTo(100);
+    expect(mapValue({ max: 100, log: true, unit: "", data: "" }, 255)).toBeCloseTo(100);
+    expect(mapValue({ max: 100, log: true, unit: "", data: "" }, 128)).toBeLessThan(50);
   });
 });

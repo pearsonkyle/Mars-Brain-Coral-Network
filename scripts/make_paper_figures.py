@@ -3,6 +3,8 @@
 Figures written to figures/paper/:
   freeze_thaw_history.png  obliquity, a latitude-time map of freeze-thaw cycles and band means, last 20 Myr
   freeze_thaw_profiles.png detection rate and freeze-thaw totals by latitude, both hemispheres
+  spots_maps.png           freeze-thaw cycles, pore-ice water and surface pressure with elevation, and the
+                           detection rate against each (needs scripts/export_spots.py)
   globe_panels.png         explorer globes at four tilts and two perihelion seasons, if
                            figures/paper/globe/ holds the captures (web/scripts/capture.cjs globes)
 
@@ -165,6 +167,64 @@ def globe_panels(src: Path) -> Path | None:
     return path
 
 
+def spots_figure(cat, bands) -> Path | None:
+    path_npz = RES / "spots_1deg.npz"
+    if not path_npz.exists():
+        return None
+    import csv
+
+    from matplotlib.colors import LinearSegmentedColormap
+
+    m = np.load(path_npz)
+    lon, lat = m["lon"], m["lat"]
+    conf = cat.vetted_label == "confirmed"
+    vlon = (cat.vetted_lon[conf] + 180) % 360 - 180
+    panels = [
+        ("cycles_250", "Freeze–thaw cycles, last 20 Myr (millions)", LinearSegmentedColormap.from_list("c", RAMP)),
+        ("water_cm", "Pore-ice water in the top metre, 20 Myr mean (cm)",
+         LinearSegmentedColormap.from_list("w", ["#deebf7", "#9ecae1", "#4292c6", "#08458f"])),
+        ("elevation", "Elevation (km); contour: 611 Pa", plt.get_cmap("gist_earth")),
+    ]
+    fig = plt.figure(figsize=(7.2, 8.4))
+    gs = fig.add_gridspec(4, 2, height_ratios=[1, 1, 1, 0.9], width_ratios=[1, 0.03], hspace=0.32, wspace=0.03)
+    for r, (key, title, cmap) in enumerate(panels):
+        ax = fig.add_subplot(gs[r, 0])
+        data = m[key] / 1000.0 if key == "elevation" else np.where(m[key] > 0, m[key], np.nan)
+        im = ax.imshow(data, extent=(-180, 180, -90, 90), cmap=cmap, aspect="auto", interpolation="nearest")
+        if key == "elevation":
+            ax.contour(lon, lat, m["pressure"], levels=[611.657], colors="white", linewidths=0.6)
+        ax.scatter(vlon, cat.vetted_lat[conf], s=4, c="#111111", edgecolors="white", linewidths=0.3, zorder=3)
+        for lo, hi in bands.values():
+            for v in (lo, hi):
+                ax.axhline(v, color="#111111", lw=0.5, ls=(0, (3, 2)))
+        ax.set_title(title, fontsize=9, loc="left")
+        ax.set_yticks([-60, -30, 0, 30, 60])
+        ax.set_xticks([-180, -90, 0, 90, 180])
+        ax.tick_params(labelsize=8)
+        fig.colorbar(im, cax=fig.add_subplot(gs[r, 1]))
+        ax.text(-0.08, 1.05, "abcd"[r], transform=ax.transAxes, fontweight="bold", fontsize=11)
+    ax = fig.add_subplot(gs[3, :])
+    with open(RES / "spots_detection.csv", newline="") as fh:
+        rows = [r for r in csv.DictReader(fh) if r["map"] in ("elevation", "water_cm")]
+    for name, color, label, scale in (("elevation", "#4d4d4d", "elevation (km)", 1e-3),
+                                      ("water_cm", "#2171b5", "pore-ice water (cm)", 1.0)):
+        sel = [r for r in rows if r["map"] == name]
+        mids = [(float(r["bin_lo"]) + float(r["bin_hi"])) / 2 * scale for r in sel]
+        ax.plot(range(len(sel)), [100 * float(r["detection_rate"]) for r in sel], "o-", color=color,
+                label=f"{label}: " + ", ".join(f"{v:.1f}" for v in mids))
+    ax.set_xticks(range(5), ["lowest fifth", "2nd", "3rd", "4th", "highest fifth"])
+    ax.set_ylabel("Images with brain\nterrain (%)")
+    ax.set_title("Detection rate in images at 25–60° latitude, by fifths of each map (bin centres in legend)",
+                 fontsize=9, loc="left")
+    ax.legend(fontsize=7, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=1)
+    ax.text(-0.08, 1.05, "d", transform=ax.transAxes, fontweight="bold", fontsize=11)
+    path = OUT / "spots_maps.png"
+    fig.savefig(path, bbox_inches="tight")
+    fig.savefig(path.with_suffix(".pdf"), bbox_inches="tight")
+    plt.close(fig)
+    return path
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     cat = load_catalog(Path("output/statevector.json"), Path("Brain Coral Assessment - Revised_Table.csv"))
@@ -174,6 +234,7 @@ def main() -> None:
     print(history_figure(history, lat, ice, active, bands))
     print(profiles_figure(history, lat, ice, active, cat, bands))
     print(globe_panels(OUT / "globe"))
+    print(spots_figure(cat, bands))
     per_kyr = mars_years_per_step(1.0)
     summary = {}
     for name, band in bands.items():

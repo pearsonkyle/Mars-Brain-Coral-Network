@@ -84,6 +84,7 @@ def export_ice(grid: Path, buried: Path, surfaces: Path | None, out: Path) -> No
                     "ice": segments(lat, ice), "brine": segments(lat, warm),
                     "z_ice": clean(z), "cycles250": clean(b["cycles"][p, i, 1]), "tmax2cm": clean(b["tmax_ice"][p, i]),
                     "s": base64.b64encode(encode_state(z, b["cycles"][p, i, 1]).tobytes()).decode("ascii"),
+                    "s273": base64.b64encode(encode_state(z, b["cycles"][p, i, 0]).tobytes()).decode("ascii"),
                 })
         data = {"lat": clean(lat), "obliquities": clean(obl), "perihelia": clean(lp), "cases": cases}
     if surfaces is not None and surfaces.exists():
