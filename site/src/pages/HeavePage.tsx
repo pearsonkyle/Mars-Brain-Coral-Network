@@ -86,7 +86,7 @@ const PRESETS: { name: string; hint: string; set: Partial<Controls> }[] = [
   { name: "Polygon net", hint: "stones held in their domains", set: { fill: 0.2, csq: 1, ksq: 3, hMax: 10, slopeDeg: 0 } },
 ];
 
-const START: Controls = { body: "mars", ...PRESETS[4].set, slopeDir: 0, activeLayerM: 0.05, heaveM: 1e-6, lat: 40, obliquity: 35, seed: 1, scene: "uniform", view: "stones", iceLoss: 0.4, wind: 2 } as Controls;
+const START: Controls = { body: "mars", ...PRESETS[4].set, slopeDir: 0, activeLayerM: 6.6, heaveM: 1e-6, lat: 40, obliquity: 35, seed: 1, scene: "uniform", view: "stones", iceLoss: 0.4, wind: 2 } as Controls;
 
 function paramsOf(c: Controls): HeaveParams {
   const g = Math.tan((c.slopeDeg * Math.PI) / 180);
