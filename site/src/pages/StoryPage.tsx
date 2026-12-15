@@ -469,7 +469,11 @@ export function StoryPage() {
           <li>
             Liquid water: our model's thaw is at 250 K (thin films or brines). Buried ice in the bands never reaches
             273 K in the last 20 Myr, in line with the rarity of a thawing active layer at these obliquities{" "}
-            <Cite k="Kreslavsky2008" />. A wet origin would need slopes, brines or an older, wetter climate.
+            <Cite k="Kreslavsky2008" />. The bare surface at 40°N is another matter: it passes 273 K at a pressure above
+            the triple point on 141 sols a year today and 256 with perihelion in northern summer, the transient-melting
+            criterion of <Cite k="Richardson2005" /> (the climate model's comparison,{" "}
+            <a href={`${CLIMATE_REPO}/pull/7`}>in review</a>). That is warm dry ground: ice 2 cm down peaks at
+            228–258 K. A wet origin would need surface frost or snow to melt, brines, or an older, wetter climate.
           </li>
         </ul>
       </section>
