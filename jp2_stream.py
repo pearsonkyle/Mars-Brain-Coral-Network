@@ -11,7 +11,7 @@ and writes a new, valid codestream in which every other packet is replaced by
 an empty one. Decoding that codestream at the same reduction gives exactly
 the same pixels as decoding the whole file.
 
-The browser app ports this module to TypeScript (``web-classifier/src/jp2``).
+The browser app ports this module to TypeScript (``site/src/jp2``).
 
 Example::
 

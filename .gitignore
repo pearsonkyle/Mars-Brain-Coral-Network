@@ -9,4 +9,4 @@ output/*/*.jp2
 __pycache__/
 
 # small JPEG 2000 test fixtures
-!web-classifier/src/jp2/fixtures/*.jp2
+!site/src/jp2/fixtures/*.jp2

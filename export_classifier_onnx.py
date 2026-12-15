@@ -1,7 +1,7 @@
 """Export a trained tile classifier to ONNX so it can run in a web browser.
 
 The ONNX file runs with ONNX Runtime Web (WASM or WebGPU) in
-``web-classifier/``. It takes raw pixel values, shape (N, size, size) float32,
+``site/``. It takes raw pixel values, shape (N, size, size) float32,
 and returns sigmoid scores, shape (N, 2): column 0 is brain coral, column 1
 background. The model's own LayerNormalization does the scaling, so the
 browser passes HiRISE DN values as they come out of the decoder.
@@ -9,7 +9,7 @@ browser passes HiRISE DN values as they come out of the decoder.
 Example::
 
     python export_classifier_onnx.py -w models/mobilenet_128_spatial_2_1.weights.h5 \
-        -o web-classifier/public/models/mobilenet_128_spatial_2.onnx
+        -o site/public/models/mobilenet_128_spatial_2.onnx
 """
 
 from __future__ import annotations
@@ -107,7 +107,7 @@ def check_parity(model, onnx_path: str | os.PathLike[str], size: int, n: int = 1
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("-w", "--weights", default="models/mobilenet_128_spatial_2_1.weights.h5")
-    parser.add_argument("-o", "--output", default="web-classifier/public/models/mobilenet_128_spatial_2.onnx")
+    parser.add_argument("-o", "--output", default="site/public/models/mobilenet_128_spatial_2.onnx")
     parser.add_argument("--opset", type=int, default=17)
     args = parser.parse_args()
     meta = export(args.weights, args.output, args.opset)
