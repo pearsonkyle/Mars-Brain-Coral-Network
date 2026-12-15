@@ -77,6 +77,11 @@ export interface HeaveState {
   rng: () => number;
   /** Optional gradient per cell (from a DEM); replaces the regional slope. */
   slopeField?: { gx: Float32Array; gy: Float32Array };
+  /**
+   * Optional share of full freeze-thaw activity per cell, 0 to 1: every step a
+   * stone takes is multiplied by the value where it sits (no ground ice, no heave).
+   */
+  activity?: Float32Array;
   kernel: Kernel;
   work: { s: Float32Array; gx: Float32Array; gy: Float32Array; u: Float32Array; ax: Float32Array; ay: Float32Array; tmp: Float32Array; a: Float32Array; b: Float32Array; c: Float32Array };
 }
@@ -272,10 +277,12 @@ export function step(state: HeaveState): number {
   if (squeeze) squeezeFields(state);
   const field = state.slopeField;
   const creep = p.kslope > 0 && (field !== undefined || p.slopeX !== 0 || p.slopeY !== 0);
+  const activity = state.activity;
   const maxStep = 3;
   let moved = 0;
   for (let k = 0; k < x.length; k++) {
     const c0 = cellOf(x[k], y[k], nx, ny);
+    if (activity && activity[c0] === 0) continue;
     let dx = p.kls * gx[c0];
     let dy = p.kls * gy[c0];
     if (squeeze && u[c0] > 0) {
@@ -288,6 +295,10 @@ export function step(state: HeaveState): number {
     if (creep && rng() * count[c0] < 1) {
       dx += p.kslope * (field ? field.gx[c0] : p.slopeX);
       dy += p.kslope * (field ? field.gy[c0] : p.slopeY);
+    }
+    if (activity) {
+      dx *= activity[c0];
+      dy *= activity[c0];
     }
     const d = Math.hypot(dx, dy);
     if (d === 0) continue;

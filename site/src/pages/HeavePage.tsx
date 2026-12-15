@@ -4,7 +4,9 @@ import { siteAt, surveySummary, type MarsInputs } from "../heave/mars";
 import { measure, ridgeTroughRatio, type PatternMetrics } from "../heave/metrics";
 import { KW2003, boxMean, createState, step, type HeaveParams, type HeaveState } from "../heave/model";
 import { makeRng } from "../heave/rng";
+import { RELIEF_PER_LAYER, armour, diffuse, reliefStats, shade, sortedRelief, sublimate } from "../heave/relief";
 import { paint } from "../heave/render";
+import { craterFloor, edgeActivity } from "../heave/scenes";
 import { BODIES, DLS_PER_ACTIVE, activeLayerForSpacing, clapeyronSlope, heaveNeeded, scales, skinDepth } from "../heave/scales";
 
 const GRID = 192;
@@ -45,6 +47,14 @@ interface Controls {
   lat: number;
   obliquity: number;
   seed: number;
+  /** Uniform ground, an edge of the ground that freezes and thaws, or a crater floor. */
+  scene: "uniform" | "edge" | "crater";
+  /** Shown as sorted stones or as the shaded surface. */
+  view: "stones" | "terrain";
+  /** Ice lost to sublimation where stones do not cover the ground, as a share of the freezing layer. */
+  iceLoss: number;
+  /** Wind and creep smoothing length, cells. */
+  wind: number;
 }
 
 const PRESETS: { name: string; hint: string; set: Partial<Controls> }[] = [
@@ -55,7 +65,7 @@ const PRESETS: { name: string; hint: string; set: Partial<Controls> }[] = [
   { name: "Polygon net", hint: "stones held in their domains", set: { fill: 0.2, csq: 1, ksq: 3, hMax: 10, slopeDeg: 0 } },
 ];
 
-const START: Controls = { body: "mars", ...PRESETS[4].set, slopeDir: 0, activeLayerM: 0.05, heaveM: 1e-6, lat: 40, obliquity: 35, seed: 1 } as Controls;
+const START: Controls = { body: "mars", ...PRESETS[4].set, slopeDir: 0, activeLayerM: 0.05, heaveM: 1e-6, lat: 40, obliquity: 35, seed: 1, scene: "uniform", view: "stones", iceLoss: 0.4, wind: 2 } as Controls;
 
 function paramsOf(c: Controls): HeaveParams {
   const g = Math.tan((c.slopeDeg * Math.PI) / 180);
@@ -103,6 +113,10 @@ export function HeavePage() {
   const [stats, setStats] = useState<{ m: PatternMetrics; cycle: number; ratio: number; visible0: number; rocks: { ratio: number; n: number } | null } | null>(null);
   const [slopes, setSlopes] = useState<DtmSlopes | null>(null);
   const [showRocks, setShowRocks] = useState(true);
+  const [relief, setRelief] = useState<{ range: number; steepest: number } | null>(null);
+  const surface = useRef<{ range: number; steepest: number } | null>(null);
+  const live = useRef(c);
+  live.current = c;
   const canvas = useRef<HTMLCanvasElement>(null);
   const sim = useRef<{ state: HeaveState; visible0: number; scratch: { z: Float32Array; tmp: Float32Array }; image: ImageData | null; rocks: Boulders | null } | null>(null);
 
@@ -122,9 +136,15 @@ export function HeavePage() {
 
   // A new run whenever something that shapes the pattern changes.
   // Boulders are sized in metres, so the scale of the view starts a new run too.
-  const key = [c.fill, c.csq, c.ksq, c.hMax, c.slopeDeg, c.slopeDir, c.seed, c.activeLayerM.toPrecision(3)].join(",");
+  const key = [c.fill, c.csq, c.ksq, c.hMax, c.slopeDeg, c.slopeDir, c.seed, c.activeLayerM.toPrecision(3), c.scene].join(",");
   const reset = useCallback(() => {
     const state = createState(paramsOf(c));
+    if (c.scene === "edge") state.activity = edgeActivity(GRID, GRID, GRID / 2, 8);
+    if (c.scene === "crater") {
+      const bowl = craterFloor(GRID, GRID, c.slopeDeg || 5);
+      state.slopeField = bowl.slope;
+      state.activity = bowl.activity;
+    }
     const n = GRID * GRID;
     const cellM = scales({ activeLayerM: c.activeLayerM, heaveM: 1 }).cellM;
     const count = boulderCount(cellM, GRID);
@@ -139,6 +159,7 @@ export function HeavePage() {
   useEffect(() => {
     let frame = 0;
     let last = 0;
+    let lastDraw = 0;
     const draw = () => {
       const s = sim.current;
       const cv = canvas.current;
@@ -146,7 +167,23 @@ export function HeavePage() {
       const ctx = cv.getContext("2d");
       if (!ctx) return;
       if (!s.image) s.image = ctx.createImageData(GRID, GRID);
-      paint(s.state, s.image.data, s.scratch);
+      const now = live.current;
+      if (now.view === "terrain") {
+        // The surface: sorting's own relief, then ice lost where stones do not cover it, then wind.
+        const cellM = scales({ activeLayerM: now.activeLayerM, heaveM: 1 }).cellM;
+        const { hMax } = s.state.params;
+        const cover = armour(s.state.count, GRID, GRID, hMax);
+        const z = sortedRelief(s.state.count, GRID, GRID, hMax, RELIEF_PER_LAYER * now.activeLayerM);
+        if (s.state.activity) for (let k = 0; k < cover.length; k++) cover[k] = 1 - s.state.activity[k] * (1 - cover[k]);
+        sublimate(z, cover, now.iceLoss * now.activeLayerM);
+        diffuse(z, GRID, GRID, now.wind);
+        shade(z, GRID, GRID, cellM, s.image.data, 1.5);
+        const st = reliefStats(z, GRID, GRID, cellM);
+        surface.current = { range: st.range, steepest: st.maxSlopeDeg };
+      } else {
+        paint(s.state, s.image.data, s.scratch);
+        surface.current = null;
+      }
       ctx.putImageData(s.image, 0, 0);
       if (s.rocks && showRocks) {
         ctx.fillStyle = "#1c1410";
@@ -170,9 +207,14 @@ export function HeavePage() {
             if (s.rocks) stepBoulders(s.rocks, s.state);
           } while (performance.now() - t0 < 14);
         }
-        draw();
+        // The shaded surface costs more than the stones: draw it a few times a second.
+        if (live.current.view === "stones" || now - lastDraw > 250) {
+          lastDraw = now;
+          draw();
+        }
         if (now - last > 400) {
           last = now;
+          setRelief(surface.current);
           const { nx, ny } = s.state.params;
           let rocks: { ratio: number; n: number } | null = null;
           if (s.rocks && s.state.cycle > 0) {
@@ -201,7 +243,7 @@ export function HeavePage() {
     <div className="classify-page heave-page">
       <div className="viewer heave-view">
         <div className="heave-frame">
-          <canvas ref={canvas} width={GRID} height={GRID} className="heave-canvas" aria-label="Simulated ground seen from above: stones light, soil dark" />
+          <canvas ref={canvas} width={GRID} height={GRID} className={c.view === "terrain" ? "heave-canvas smooth" : "heave-canvas"} aria-label="Simulated ground seen from above: stones light, soil dark" />
           <div className="heave-scale">
             <span />
             {formatLength(sc.cellM * GRID * 0.25)}
@@ -248,6 +290,43 @@ export function HeavePage() {
             <dd>{formatCount(usedCycles)}</dd>
           </div>
         </dl>
+
+        <section className="options">
+          <h2>Setting and surface</h2>
+          <label className="slider">
+            <span>Setting</span>
+            <select value={c.scene} onChange={(e) => set({ scene: e.target.value as Controls["scene"] })}>
+              <option value="uniform">Uniform ground</option>
+              <option value="edge">Edge: ground ice on the left only</option>
+              <option value="crater">Crater floor (slope grows to the wall)</option>
+            </select>
+          </label>
+          {c.scene === "crater" && <p className="muted heave-note">The Slope slider sets the slope at the wall ({c.slopeDeg || 5}°).</p>}
+          <div className="row">
+            <button className={c.view === "stones" ? "" : "button secondary"} onClick={() => set({ view: "stones" })}>
+              Stones
+            </button>
+            <button className={c.view === "terrain" ? "" : "button secondary"} onClick={() => set({ view: "terrain" })}>
+              Eroded surface
+            </button>
+          </div>
+          {c.view === "terrain" && (
+            <>
+              <Slider label="Ice lost where no stones cover the ground" value={c.iceLoss} min={0} max={1} step={0.05} show={formatLength(c.iceLoss * c.activeLayerM)} onChange={(v) => set({ iceLoss: v })} />
+              <Slider label="Wind and creep smoothing, over" value={c.wind} min={0} max={8} step={0.5} show={formatLength(c.wind * sc.cellM)} onChange={(v) => set({ wind: v })} />
+              <dl className="facts">
+                <div>
+                  <dt>Relief (5% to 95%)</dt>
+                  <dd className="num">{relief ? formatLength(relief.range) : "…"}</dd>
+                </div>
+                <div>
+                  <dt>Steepest face</dt>
+                  <dd className="num">{relief ? `${relief.steepest.toFixed(0)}°` : "…"}</dd>
+                </div>
+              </dl>
+            </>
+          )}
+        </section>
 
         <section className="options">
           <h2>Ground</h2>

@@ -61,6 +61,33 @@ def ridge_trough(rows: list[dict[str, str]], region: str, limit_m: float = RIDGE
     return {"ratio": ratio, "ridge_share": area["ridge"] / area["all"], "trough_share": area["trough"] / area["all"]}
 
 
+def quantile_curve(rows: list[dict[str, str]], region: str, parts: int = 10) -> list[float]:
+    """Rock density in equal shares of the terrain ordered from lowest to highest, relative to the region's mean.
+
+    The survey's bins are in metres; a bin that straddles two shares is split by area.
+    """
+    if parts < 2:
+        raise ValueError(f"parts must be at least 2, got {parts}")
+    bins = sorted((float(r["bin_lo_m"]), float(r["terrain_km2"]), float(r["n_rocks"])) for r in rows if r["region"] == region)
+    area = sum(b[1] for b in bins)
+    rocks = sum(b[2] for b in bins)
+    if area <= 0.0 or rocks <= 0.0:
+        raise ValueError(f"no terrain or rocks for region {region!r}")
+    got = [0.0] * parts
+    start = 0.0
+    for _, km2, n in bins:
+        lo, hi = start / area * parts, (start + km2) / area * parts
+        start += km2
+        if km2 <= 0.0:
+            continue
+        for k in range(int(lo), min(parts, math.ceil(hi))):
+            overlap = min(hi, k + 1) - max(lo, k)
+            if overlap > 0.0:
+                got[k] += n * overlap / (hi - lo)
+    mean = rocks / parts
+    return [g / mean for g in got]
+
+
 def read_csv(path: Path) -> list[dict[str, str]]:
     with path.open(newline="") as handle:
         return list(csv.DictReader(handle))
@@ -110,6 +137,7 @@ def survey_table(rocks: Path) -> list[dict[str, Any]]:
             got = ridge_trough(rows, key)
             scene[f"{key}_ridge_trough"] = round(got["ratio"], 3)
             scene[f"{key}_tail_share"] = round(0.5 * (got["ridge_share"] + got["trough_share"]), 4)
+            scene[f"{key}_by_elevation"] = [round(v, 3) for v in quantile_curve(rows, key)]
         scene["density_ratio"] = round(scene["brain_coral_per_km2"] / scene["outside_per_km2"], 3)
     return sorted(by_scene.values(), key=lambda s: s["scene"])
 

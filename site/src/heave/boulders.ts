@@ -170,10 +170,11 @@ export function stepBoulders(b: Boulders, state: HeaveState): void {
       dx += p.kslope * (field ? discMean(field.gx, nx, ny, b.x[k], b.y[k], r) : p.slopeX);
       dy += p.kslope * (field ? discMean(field.gy, nx, ny, b.x[k], b.y[k], r) : p.slopeY);
     }
-    const step = Math.hypot(dx, dy) * m;
+    const here = state.activity ? state.activity[Math.min(ny - 1, Math.floor(b.y[k])) * nx + Math.min(nx - 1, Math.floor(b.x[k]))] : 1;
+    const step = Math.hypot(dx, dy) * m * here;
     const cap = step > 3 ? 3 / step : 1;
-    b.x[k] = wrap(b.x[k] + dx * m * cap, nx);
-    b.y[k] = wrap(b.y[k] + dy * m * cap, ny);
+    b.x[k] = wrap(b.x[k] + dx * m * here * cap, nx);
+    b.y[k] = wrap(b.y[k] + dy * m * here * cap, ny);
   }
   resolveContacts(b, nx, ny);
 }

@@ -140,6 +140,7 @@ def tile_stats(dem: np.ndarray, scale: float) -> dict[str, float] | None:
     coherence = math.hypot(a - c, 2 * b) / trace if trace > 0 else 0.0
     ridge_axis = (math.degrees(0.5 * math.atan2(2 * b, a - c)) + 90.0) % 180.0
     return {
+        "mean_m": float(z.mean()),
         "slope_deg": slope,
         "downhill_deg": downhill,
         "ridge_axis_deg": ridge_axis,
@@ -178,6 +179,28 @@ def summarise(tiles: list[dict[str, float]], min_coherence: float = 0.2) -> dict
     return out
 
 
+def edge_steps(tiles: list[dict[str, Any]]) -> dict[str, Any]:
+    """Height of brain coral tiles relative to the outside tiles they touch (negative: brain coral is lower)."""
+    by_cell = {(t["row"], t["col"]): t for t in tiles}
+    steps: list[float] = []
+    for (row, col), tile in by_cell.items():
+        if tile["region"] != "brain_coral":
+            continue
+        for other in (by_cell.get((row, col + 1)), by_cell.get((row, col - 1)), by_cell.get((row + 1, col)), by_cell.get((row - 1, col))):
+            if other is not None and other["region"] == "outside":
+                steps.append(tile["mean_m"] - other["mean_m"])
+    if not steps:
+        return {"pairs": 0}
+    a = np.array(steps)
+    return {
+        "pairs": len(steps),
+        "median_m": round(float(np.median(a)), 2),
+        "q25_m": round(float(np.percentile(a, 25)), 2),
+        "q75_m": round(float(np.percentile(a, 75)), 2),
+        "share_lower": round(float((a < 0).mean()), 3),
+    }
+
+
 def scene_tiles(dem: np.ndarray, meta: Meta, rdr: Meta | None, mask: np.ndarray | None) -> list[dict[str, Any]]:
     """Statistics of every complete 128 m tile, each tagged brain coral, outside or unknown."""
     n = round(TILE_M / meta.scale)
@@ -198,6 +221,7 @@ def scene_tiles(dem: np.ndarray, meta: Meta, rdr: Meta | None, mask: np.ndarray 
                 if 0 <= row < mask.shape[0] and 0 <= col < mask.shape[1]:
                     region = "brain_coral" if mask[row, col] else "outside"
             stats["region"] = region
+            stats["row"], stats["col"] = j // n, i // n
             tiles.append(stats)
     return tiles
 
@@ -220,6 +244,7 @@ def main() -> None:
     catalog = json.loads(args.catalog.read_text())
     scenes: list[dict[str, Any]] = []
     pooled: dict[str, list[dict[str, Any]]] = {"brain_coral": [], "outside": []}
+    all_tiles: list[dict[str, Any]] = []
     for scene, files in sorted(catalog.items()):
         dtm_path = args.dtm_dir / f"{scene}_{files['dem'].rsplit('/', 1)[1]}"
         if not dtm_path.exists():
@@ -244,8 +269,10 @@ def main() -> None:
             if region in pooled:
                 pooled[region].extend(chosen)
         row["all"] = summarise(tiles, args.min_coherence)
+        row["edge"] = edge_steps(tiles)
+        all_tiles.extend({**t, "row": t["row"] + 100000 * len(scenes)} for t in tiles)  # keep scenes apart
         scenes.append(row)
-        print(scene, row["post_m"], {k: row[k].get("tiles") for k in ("brain_coral", "outside", "unknown")}, "median slope", row["all"].get("slope_median_deg"))
+        print(scene, row["post_m"], {k: row[k].get("tiles") for k in ("brain_coral", "outside", "unknown")}, "median slope", row["all"].get("slope_median_deg"), "edge", row["edge"])
     data = {
         "source": "HiRISE DTMs (NASA/JPL/University of Arizona/USGS), tiles of 128 m; classifier masks of this site",
         "tile_m": TILE_M,
@@ -253,6 +280,7 @@ def main() -> None:
         "chance_share": round(ALIGNED_DEG / 90.0, 3),
         "min_coherence": args.min_coherence,
         "pooled": {k: summarise(v, args.min_coherence) for k, v in pooled.items()},
+        "edge": edge_steps(all_tiles),
         "scenes": scenes,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)

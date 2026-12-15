@@ -29,6 +29,8 @@ stones are points on a plane, and each freeze-thaw cycle moves them (1) towards 
 | `metrics.ts` | pattern class, spacing, direction, ridge ÷ trough stone density |
 | `scales.ts` | bodies (Earth, Mars, a Titan placeholder) and the two numbers that turn cells and iterations into metres and cycles: the thickness of the layer that freezes and thaws, and the heave per cycle |
 | `mars.ts` | look-ups in `public/data/heave/mars_inputs.json` |
+| `scenes.ts` | an edge between ground that freezes and thaws and ground that does not; a crater floor whose slope grows to the wall |
+| `relief.ts` | the surface over the pattern, ice lost where stones do not cover the ground, wind and creep smoothing |
 | `boulders.ts` | survey-sized rocks tracked one by one: force averaged over the footprint, mobility min(1, layer ÷ diameter), contacts between rocks; they follow the fines and do not push them |
 
 `python site/scripts/export_heave_inputs.py --climate <Mars-Liquid-Water-Climatology> --rocks <Mars-Rock-Detector>`
@@ -167,3 +169,27 @@ cuts the HiRISE terrain models of the ten scenes into 128 m tiles and writes `pu
   The model turns islands into stripes near 10°, so nearly all brain coral lies where it predicts cells, not
   stripes. Because so little brain coral is on steep ground (40 tiles between 5° and 10°), the terrain models
   cannot show whether its ridges turn downslope there.
+
+### Rock distributions, an edge, a crater and erosion
+
+`npx tsx site/scripts/heave_scenes.mts` writes `public/data/heave/scene_runs.json` (6.6 m layer, polygon net).
+Checks: diffusion damps a wave by exp(−k²L²/2) within 0.02; bare ground sinks by the ice lost and covered ground
+stays; no stone on inactive ground moves; the crater's gradient points to the centre and reaches the wall slope.
+
+- **What the rock distributions constrain.** Each scene's rock density by height (ten equal shares of the terrain,
+  lowest to highest) is compared with the boulders' curve at every stage of sorting. Five of ten brain coral areas
+  fit best at 8 to 12 iterations, with half the misfit of an unsorted curve; the other five fit best unsorted (0 or
+  1). Outside brain coral all ten fit at 0 to 3. A finished net takes about 300, so the rocks allow at most the
+  first 4% of a sorting run. Sizes add a second limit: the survey finds nearly the same size mix everywhere, and
+  the model sorts all sizes alike only when the freezing layer is thicker than the largest rock (about 3 m).
+  The curves do not fix the layer's thickness or the heave per cycle.
+- **Edge.** With ground ice on one side only, sorting keeps the number of boulders on both sides (0.91 active to
+  inactive) while the survey has 0.51 inside brain coral: sorting cannot make that deficit. Losing 3 m of ice on
+  the active side drops it 2.2 m below the other; the terrain models show no such step at the mask's edges
+  (median −0.1 m over 5,444 tile pairs, brain coral lower in 53%). The masks are 128 m tiles, not mapped contacts.
+- **Crater.** In a bowl, stone domains turn to run down the wall once it passes about 4° (radial share +0.25 to
+  +0.7) and the boulders are swept to the centre. In the terrain models, ridges on ground steeper than 5° run
+  downslope less often than chance (17 to 24% against 33%), so real ridges there tend to follow contours.
+- **Erosion.** Sorting alone leaves 2.0 m of relief with faces of 63° (using 0.3 m of relief per metre of layer,
+  from Kessler et al. 2001). Wind smoothing over 2 m gives 1.0 m and 20°; 3 m of ice loss then 2 m of smoothing
+  gives 2.6 m and 42°. The page's "Eroded surface" view shows this with two sliders.

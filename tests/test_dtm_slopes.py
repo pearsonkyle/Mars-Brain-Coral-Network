@@ -112,3 +112,22 @@ def test_summary_counts_alignment_by_slope_bin() -> None:
     assert bins[0.0]["tiles"] == 2 and bins[0.0]["aligned_share"] == pytest.approx(0.5)
     assert bins[5.0]["tiles"] == 2 and bins[5.0]["aligned_share"] == pytest.approx(1.0)
     assert bins[10.0]["tiles"] == 0 and bins[10.0]["aligned_share"] is None
+
+
+def test_edge_step_is_brain_coral_minus_the_outside_tiles_it_touches() -> None:
+    def tile(row: int, col: int, region: str, mean: float) -> dict[str, object]:
+        return {"row": row, "col": col, "region": region, "mean_m": mean}
+
+    tiles = [
+        tile(0, 0, "brain_coral", 10.0),
+        tile(0, 1, "outside", 14.0),  # touches (0, 0): step -4
+        tile(1, 0, "outside", 12.0),  # touches (0, 0): step -2
+        tile(5, 5, "brain_coral", 3.0),  # touches nothing
+        tile(5, 7, "outside", 9.0),
+        tile(1, 1, "unknown", 99.0),
+    ]
+    got = ds.edge_steps(tiles)
+    assert got["pairs"] == 2
+    assert got["median_m"] == pytest.approx(-3.0)
+    assert got["share_lower"] == pytest.approx(1.0)
+    assert ds.edge_steps([tile(0, 0, "outside", 1.0)]) == {"pairs": 0}

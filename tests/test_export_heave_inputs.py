@@ -46,3 +46,16 @@ def test_latitude_limit_is_checked() -> None:
     with pytest.raises(ValueError, match="max-lat"):
         ex.check_max_lat(95.0)
     assert ex.check_max_lat(70.0) == 70.0
+
+
+def test_quantile_curve_splits_bins_by_area() -> None:
+    # Two bins of equal area, the higher one holding three times the rocks:
+    # the lower half of the terrain is at 0.5 of the mean density, the upper half at 1.5.
+    rows = [_row("brain_coral", -0.3, 0.0, 4.0, 100), _row("brain_coral", 0.0, 0.3, 4.0, 300)]
+    assert ex.quantile_curve(rows, "brain_coral", parts=2) == pytest.approx([0.5, 1.5])
+    assert ex.quantile_curve(rows, "brain_coral", parts=4) == pytest.approx([0.5, 0.5, 1.5, 1.5])
+    # One bin over all the terrain is flat whatever the number of parts.
+    flat = [_row("outside", -3.0, 3.0, 7.0, 70)]
+    assert ex.quantile_curve(flat, "outside", parts=10) == pytest.approx([1.0] * 10)
+    with pytest.raises(ValueError, match="parts"):
+        ex.quantile_curve(rows, "brain_coral", parts=1)
