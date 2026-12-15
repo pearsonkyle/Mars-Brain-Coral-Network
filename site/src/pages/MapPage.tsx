@@ -1,0 +1,184 @@
+import { useEffect, useMemo, useState } from "react";
+import { pdsPaths } from "../hirise";
+import { findImage, latitudeBins, loadResults, STATUS, STATUS_LABEL, type Results } from "../map/data";
+import { MarsMap, STATUS_STYLE } from "../map/MarsMap";
+import { MaskOverlay } from "../components/MaskOverlay";
+
+const BASE = import.meta.env.BASE_URL;
+
+function LatitudeChart({ results }: { results: Results }) {
+  const bins = useMemo(() => latitudeBins(results, 5), [results]);
+  const max = Math.max(...bins.map((b) => (b.searched ? b.flagged / b.searched : 0)));
+  const w = 300, h = 150, pad = 26;
+  const bw = (w - pad) / bins.length;
+  return (
+    <figure className="chart">
+      <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label="Share of searched images flagged, by latitude">
+        {bins.map((b, i) => {
+          const frac = b.searched ? b.flagged / b.searched : 0;
+          const bh = max ? (frac / max) * (h - 30) : 0;
+          const conf = b.searched ? ((b.confirmed / b.searched) / (max || 1)) * (h - 30) : 0;
+          return (
+            <g key={b.lat0}>
+              <rect x={pad + i * bw + 0.5} y={h - 18 - bh} width={bw - 1} height={bh} fill={STATUS_STYLE[1].color} opacity={0.85}>
+                <title>{`${b.lat0}° to ${b.lat0 + 5}°: ${b.flagged} of ${b.searched} images flagged`}</title>
+              </rect>
+              <rect x={pad + i * bw + 0.5} y={h - 18 - conf} width={bw - 1} height={conf} fill={STATUS_STYLE[4].color} />
+            </g>
+          );
+        })}
+        {[-60, -30, 0, 30, 60].map((lat) => (
+          <text key={lat} x={pad + ((lat + 90) / 5) * bw} y={h - 4} className="tick" textAnchor="middle">{`${lat}°`}</text>
+        ))}
+        <text x={pad - 4} y={14} className="tick" textAnchor="end">{`${Math.round(max * 100)}%`}</text>
+        <text x={pad - 4} y={h - 18} className="tick" textAnchor="end">0</text>
+      </svg>
+      <figcaption>Share of searched images flagged (orange) and confirmed (green), by latitude.</figcaption>
+    </figure>
+  );
+}
+
+function Detail({ results, i, onClose }: { results: Results; i: number; onClose: () => void }) {
+  const id = results.id[i];
+  const p = pdsPaths(id);
+  const [showMask, setShowMask] = useState(true);
+  const [thumbOk, setThumbOk] = useState(true);
+  useEffect(() => setThumbOk(true), [id]);
+  const s = results.status[i];
+  const hasMask = results.mask[i] === 1;
+  return (
+    <aside className="detail" aria-label={`Details for ${id}`}>
+      <button className="close" onClick={onClose} aria-label="Close">×</button>
+      <span className="chip" style={{ background: STATUS_STYLE[s].color }}>{STATUS_LABEL[STATUS[s]]}</span>
+      <h2>{id}</h2>
+      {results.title[i] && <p className="lede">{results.title[i]}</p>}
+      <div className="thumb">
+        {thumbOk ? (
+          <img src={p.thumb} alt={`HiRISE browse image ${id}`} loading="lazy" onError={() => setThumbOk(false)} referrerPolicy="no-referrer" />
+        ) : (
+          <p className="muted">No preview image.</p>
+        )}
+        {hasMask && showMask && thumbOk && (
+          <MaskOverlay src={`${BASE}data/masks/${id}.png`} />
+        )}
+      </div>
+      {hasMask && (
+        <label className="toggle">
+          <input type="checkbox" checked={showMask} onChange={(e) => setShowMask(e.target.checked)} />
+          Classifier mask (each pixel is a 128 m tile)
+        </label>
+      )}
+      <dl className="facts">
+        <div><dt>Latitude</dt><dd>{results.lat[i].toFixed(2)}°</dd></div>
+        <div><dt>Longitude</dt><dd>{results.lon[i].toFixed(2)}°E</dd></div>
+        <div><dt>Acquired</dt><dd>{results.date[i] || "–"}</dd></div>
+        <div><dt>Map scale</dt><dd>{results.scale[i] ? `${results.scale[i]} m/px` : "–"}</dd></div>
+        <div><dt>Flagged tiles</dt><dd>{results.tiles[i].toLocaleString()}</dd></div>
+        <div><dt>Segmented area</dt><dd>{results.coverage[i] ? `${results.coverage[i].toFixed(1)}%` : "–"}</dd></div>
+        {results.comment[i] && <div className="wide"><dt>Reviewer note</dt><dd>{results.comment[i]}</dd></div>}
+      </dl>
+      <div className="actions">
+        <a className="button" href={`#/classify?id=${id}`}>Run the classifier on it</a>
+        <a href={p.page} target="_blank" rel="noreferrer">HiRISE page ↗</a>
+        <a href={p.jp2} rel="noreferrer">RED .JP2</a>
+        <a href={p.lbl} rel="noreferrer">.LBL</a>
+      </div>
+    </aside>
+  );
+}
+
+export function MapPage({ initialId }: { initialId?: string }) {
+  const [results, setResults] = useState<Results | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [visible, setVisible] = useState([true, true, true, true, true]);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [query, setQuery] = useState(initialId ?? "");
+  const [focus, setFocus] = useState<{ lon: number; lat: number; token: number } | null>(null);
+
+  useEffect(() => {
+    loadResults(`${BASE}data/results.json`).then(setResults, (e: Error) => setError(e.message));
+  }, []);
+
+  const counts = useMemo(() => {
+    const c = [0, 0, 0, 0, 0];
+    if (results) for (let i = 0; i < results.count; i++) c[results.status[i]]++;
+    return c;
+  }, [results]);
+
+  const select = (i: number | null, fly = false) => {
+    setSelected(i);
+    if (i !== null && results) {
+      history.replaceState(null, "", `#/map?id=${results.id[i]}`);
+      if (fly) setFocus({ lon: results.lon[i], lat: results.lat[i], token: Date.now() });
+    }
+  };
+
+  useEffect(() => {
+    if (results && initialId) {
+      const i = findImage(results, initialId);
+      if (i >= 0) select(i, true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [results]);
+
+  if (error) return <div className="message">Could not load results: {error}</div>;
+  if (!results) return <div className="message">Loading 58,000 HiRISE images…</div>;
+
+  const flagged = counts[1] + counts[2] + counts[3] + counts[4];
+  return (
+    <div className="map-page">
+      <MarsMap
+        results={results}
+        visible={visible}
+        selected={selected}
+        onSelect={(i) => select(i)}
+        basemap={`${BASE}data/mars_basemap.jpg`}
+        focus={focus}
+      />
+      <section className="panel floating" aria-label="Results">
+        <h1>Brain coral on Mars</h1>
+        <p className="lede">
+          A neural network searched every HiRISE image it could reach for brain coral terrain, a patterned
+          ground linked to ice in the shallow subsurface. Click a dot to see the image.
+        </p>
+        <dl className="stats">
+          <div><dt>Images searched</dt><dd>{results.count.toLocaleString()}</dd></div>
+          <div><dt>Flagged</dt><dd>{flagged.toLocaleString()}</dd></div>
+          <div><dt>Confirmed</dt><dd>{counts[4].toLocaleString()}</dd></div>
+        </dl>
+        <form
+          className="row"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const i = findImage(results, query);
+            if (i >= 0) select(i, true);
+            else setError(null);
+          }}
+        >
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find an image, e.g. ESP_016287_2205" aria-label="Find a HiRISE image" />
+          <button type="submit">Find</button>
+        </form>
+        <fieldset className="legend">
+          <legend>Layers</legend>
+          {[...STATUS].reverse().map((name) => {
+            const s = STATUS.indexOf(name);
+            return (
+              <label key={name}>
+                <input
+                  type="checkbox"
+                  checked={visible[s]}
+                  onChange={(e) => setVisible((v) => v.map((x, k) => (k === s ? e.target.checked : x)))}
+                />
+                <span className="swatch" style={{ background: STATUS_STYLE[s].color }} />
+                <span className="grow">{STATUS_LABEL[name]}</span>
+                <span className="num">{counts[s].toLocaleString()}</span>
+              </label>
+            );
+          })}
+        </fieldset>
+        <LatitudeChart results={results} />
+      </section>
+      {selected !== null && <Detail results={results} i={selected} onClose={() => setSelected(null)} />}
+    </div>
+  );
+}

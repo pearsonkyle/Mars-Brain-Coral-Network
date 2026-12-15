@@ -1,0 +1,61 @@
+name: Site
+
+# Builds site/ (map + in-browser classifier) and, when web/ exists, the
+# ice-stability globe into /globe/. Deploys to GitHub Pages from main.
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "web/**", ".github/workflows/pages.yml"]
+  pull_request:
+    paths: ["site/**", "web/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Test and build the site
+        working-directory: site
+        run: |
+          npm ci
+          npm test
+          npm run build
+      - name: Build the ice-stability globe into /globe/
+        if: hashFiles('web/package.json') != ''
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+          mkdir -p ../site/dist/globe
+          cp -r dist/. ../site/dist/globe/
+      - uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request'
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

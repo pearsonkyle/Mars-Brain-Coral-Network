@@ -6,3 +6,7 @@ output/*/*.jp2
 */*.DS_Store
 *.DS_Store
 *.pdf
+__pycache__/
+
+# small JPEG 2000 test fixtures
+!site/src/jp2/fixtures/*.jp2
