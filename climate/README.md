@@ -65,3 +65,11 @@ insolation); one albedo (0.25) and thermal inertia (250); atmospheric water colu
 assumed table (`ice.py`); the epoch weighting is an approximation until the La2004 series is used. The
 rock detector works from shadows, so ridge-shadow fragments may be counted as rocks on ridges; the 10 images
 are 5–6 sites, with stereo pairs counted twice.
+
+## Packaging, validation and the web explorer
+
+- `pip install -e .[dev]` installs the model as `mars-ground-ice` (version in `pyproject.toml` and `climate/__init__.py`).
+- `python scripts/validate_model.py` compares the model with published ice-table results and writes
+  [`VALIDATION.md`](VALIDATION.md). Four of six benchmarks pass; the two misses (obliquity sensitivity
+  near 25–30° and the shallow ice depth at the Phoenix site) come from using one global humidity value.
+- `python scripts/export_web_data.py` writes the JSON used by the 3D explorer in [`web/`](../web/README.md).

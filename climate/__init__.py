@@ -9,4 +9,4 @@ detections  Latitude statistics of HiRISE detections normalised by image coverag
 rocks       Rock-size / local-relief statistics from Mars-Rock-Detector output.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
