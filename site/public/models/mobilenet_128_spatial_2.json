@@ -1,0 +1,15 @@
+{
+  "model_type": "mobilenet",
+  "size": 128,
+  "domain": "spatial",
+  "rlevel": 2,
+  "classes": [
+    "brain coral",
+    "background"
+  ],
+  "input": "tiles",
+  "output": "scores",
+  "source_weights": "mobilenet_128_spatial_2_1.weights.h5",
+  "opset": 17,
+  "max_abs_diff_vs_keras": 6.191265811139601e-08
+}
