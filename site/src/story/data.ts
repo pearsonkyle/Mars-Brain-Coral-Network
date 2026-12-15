@@ -37,6 +37,8 @@ export interface MorganRow {
   age_ma: number;
   age_err_ma: number;
   n: number;
+  d_min_m: number;
+  d_max_m: number;
 }
 
 export interface Edges {
@@ -72,6 +74,28 @@ export interface Story {
   thermal: { n_sites: number; tes_lambert_albedo: ThermalStat; themis_night_dn_contrast: ThermalStat };
   model_albedo: number;
   model_inertia: number;
+  checks: Checks;
+}
+
+export interface Calibration {
+  n: number;
+  observed: number;
+  expected: number;
+  ratio: number | null;
+}
+
+export interface Setting {
+  n: number;
+  elev_median_m: number;
+  slope_median_deg: number;
+  share_slope_le_max: number;
+}
+
+export interface Checks {
+  calibration: { N: Calibration; S: Calibration };
+  missed_by_segmentation: { yes: number; maybe: number; vetted_yes: number };
+  south_band_rate_calibrated: number | null;
+  setting: { brain_coral: Setting; searched_band: Setting };
 }
 
 export const pct = (x: number, digits = 1): string => `${(x * 100).toFixed(digits)}%`;
@@ -96,3 +120,10 @@ export const scale =
   (d0: number, d1: number, r0: number, r1: number) =>
   (v: number): number =>
     r0 + ((v - d0) / (d1 - d0)) * (r1 - r0);
+
+/** Hover text for one latitude bin of the detection chart. */
+export function latTip(r: LatRow): string {
+  const band = bandLabel([r.lo, r.hi]);
+  const ice = r.ice_table_today_m === null ? "no stable ice in the top metre today" : `ice table at ${r.ice_table_today_m.toFixed(2)} m today`;
+  return `${band}: ${pct(r.rate)} ± ${pct(r.err)} of ${r.n} images; model thaws ${pct(r.thaw_share_20myr)} of the last 20 Myr; ${ice}`;
+}

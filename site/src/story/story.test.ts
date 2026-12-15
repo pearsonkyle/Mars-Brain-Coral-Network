@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { REF_SHORT, REFERENCES, VALIDATION } from "./content";
-import { bandLabel, ma, type Story, scale, youngFreshAges } from "./data";
+import { bandLabel, latTip, ma, type Story, scale, youngFreshAges } from "./data";
 
 const story = JSON.parse(readFileSync(resolve(__dirname, "../../public/data/story.json"), "utf8")) as Story;
 const page = readFileSync(resolve(__dirname, "../pages/StoryPage.tsx"), "utf8");
@@ -18,6 +18,15 @@ describe("story helpers", () => {
   });
   it("maps linearly", () => {
     expect(scale(0, 10, 100, 200)(5)).toBe(150);
+  });
+});
+
+describe("latitude tooltip", () => {
+  it("names the bin, the rate and the model", () => {
+    const row = { lo: 40, hi: 42.5, n: 812, expected: 141.2, rate: 0.1739, err: 0.0101, swim_ci_1_5: 0.4, ice_table_today_m: null, thaw_share_20myr: 0.3156, thaw_share_5myr: 0.01 };
+    expect(latTip(row)).toBe("40.0–42.5°N: 17.4% ± 1.0% of 812 images; model thaws 31.6% of the last 20 Myr; no stable ice in the top metre today");
+    expect(latTip({ ...row, lo: -45, hi: -42.5, ice_table_today_m: 0.5 })).toContain("42.5–45.0°S");
+    expect(latTip({ ...row, ice_table_today_m: 0.5 })).toContain("ice table at 0.50 m today");
   });
 });
 

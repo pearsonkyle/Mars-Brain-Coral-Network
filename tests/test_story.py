@@ -177,3 +177,76 @@ def test_mann_whitney_against_a_hand_computed_case() -> None:
     assert ms.mann_whitney_p(np.array([1, 2, 3]), np.array([1, 2, 3])) == pytest.approx(
         1.0
     )
+
+
+def test_calibration_compares_vetting_with_tier_precision() -> None:
+    df = _images(
+        [
+            (40.0, "vetted_yes", 3.0),  # strong, expected 0.8
+            (40.0, "vetted_no", 3.0),  # strong, expected 0.8
+            (40.0, "vetted_maybe", 0.1),  # weak, expected 0.4
+            (40.0, "vetted_yes", 0.0),  # no tier: not part of the calibration
+            (40.0, "flagged", 3.0),  # unvetted: ignored
+        ]
+    )
+    prec = {
+        "strong": {"n": 2, "precision": 0.8},
+        "moderate": {"n": 0, "precision": 0.0},
+        "weak": {"n": 1, "precision": 0.4},
+    }
+    out = ms.calibration(df, prec)
+    assert out["n"] == 3
+    assert out["observed"] == pytest.approx(1.5)
+    assert out["expected"] == pytest.approx(2.0)
+    assert out["ratio"] == pytest.approx(0.75)
+
+
+def test_calibration_of_nothing_has_no_ratio() -> None:
+    out = ms.calibration(
+        _images([(40.0, "flagged", 3.0)]), {"strong": {"n": 0, "precision": 0.5}}
+    )
+    assert out == {"n": 0, "observed": 0.0, "expected": 0.0, "ratio": None}
+
+
+def test_missed_counts_vetted_brain_coral_the_segmentation_left_empty() -> None:
+    df = _images(
+        [
+            (40.0, "vetted_yes", 0.0),
+            (40.0, "vetted_yes", 3.0),
+            (40.0, "vetted_maybe", 0.01),
+            (40.0, "vetted_no", 0.0),
+            (40.0, "flagged", 0.0),
+        ]
+    )
+    assert ms.missed_by_segmentation(df) == {"yes": 1, "maybe": 1, "vetted_yes": 2}
+
+
+def test_setting_compares_brain_coral_with_the_searched_band() -> None:
+    df = _images(
+        [
+            (40.0, "vetted_yes", 3.0),
+            (41.0, "vetted_yes", 3.0),
+            (40.0, "searched", 0.0),
+            (40.0, "searched", 0.0),
+            (60.0, "searched", 0.0),  # outside the band
+        ]
+    )
+    df["elev_m"] = [-2000.0, -3000.0, -4000.0, -3500.0, 0.0]
+    df["slope_deg_2km"] = [1.0, 4.0, 0.5, 0.7, 9.0]
+    out = ms.setting(df, (35.0, 46.0), max_slope=3.0)
+    assert out["brain_coral"] == {
+        "n": 2,
+        "elev_median_m": -2500.0,
+        "slope_median_deg": 2.5,
+        "share_slope_le_max": 0.5,
+    }
+    assert out["searched_band"]["n"] == 2
+    assert out["searched_band"]["elev_median_m"] == -3750.0
+    assert out["searched_band"]["share_slope_le_max"] == 1.0
+
+
+def test_scale_unvetted_keeps_vetting_and_caps_at_one() -> None:
+    w = np.array([1.0, 0.5, 0.8, 0.0])
+    status = pd.Series(["vetted_yes", "flagged", "searched", "vetted_no"])
+    out = ms.scale_unvetted(w, status, 1.5)
+    assert out.tolist() == [1.0, 0.75, 1.0, 0.0]

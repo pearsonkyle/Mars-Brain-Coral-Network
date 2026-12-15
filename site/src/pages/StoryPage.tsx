@@ -74,6 +74,8 @@ export function StoryPage() {
   const youngAges = young.map((r) => r.age_ma);
   const alb = s.thermal.tes_lambert_albedo;
   const nir = s.thermal.themis_night_dn_contrast;
+  const chk = s.checks;
+  const set = chk.setting;
   const lat40 = s.latitude.rows.find((r) => r.lo === 40);
   const st = s.counts.statuses;
   const prec = s.tier_precision;
@@ -133,14 +135,28 @@ export function StoryPage() {
           <li>
             Half-maximum band: <strong>{bandLabel(obs.N)}</strong> and <strong>{bandLabel(obs.S)}</strong>. At 30–50°
             the rate is {pct(fN.band_rate)} of images in the north and {pct(fS.band_rate)} in the south, so the bands
-            mirror each other but differ by {(fN.band_rate / fS.band_rate).toFixed(0)}×.
+            mirror each other but differ by {(fN.band_rate / fS.band_rate).toFixed(0)}×
+            {chk.south_band_rate_calibrated
+              ? ` (${(fN.band_rate / chk.south_band_rate_calibrated).toFixed(0)}× with the southern check below)`
+              : ""}
+            .
           </li>
           <li>
             Rates count each vetted image as yes 1, maybe ½, no 0, and every unvetted image by the precision of its
             segmented-area tier among the {st.vetted_yes + st.vetted_maybe + st.vetted_no} vetted images: strong{" "}
             {pct(prec.strong.precision, 0)} (n = {prec.strong.n}), moderate {pct(prec.moderate.precision, 0)} (n ={" "}
-            {prec.moderate.n}), weak {pct(prec.weak.precision, 0)} (n = {prec.weak.n}). Few southern images were
-            vetted, so the southern rate is the less certain one.
+            {prec.moderate.n}), weak {pct(prec.weak.precision, 0)} (n = {prec.weak.n}).
+          </li>
+          <li>
+            <strong>Checks on those rates.</strong> In the north the tier precisions predict{" "}
+            {chk.calibration.N.expected.toFixed(0)} brain coral images among {chk.calibration.N.n} vetted ones and people
+            found {chk.calibration.N.observed.toFixed(0)}. In the south they predict{" "}
+            {chk.calibration.S.expected.toFixed(1)} among {chk.calibration.S.n} and people found{" "}
+            {chk.calibration.S.observed.toFixed(1)}; scaled by that, the southern rate is{" "}
+            {chk.south_band_rate_calibrated === null ? "unknown" : pct(chk.south_band_rate_calibrated)} instead of{" "}
+            {pct(fS.band_rate)}. With so few southern images vetted, both are estimates. The segmentation marked
+            nothing in {chk.missed_by_segmentation.yes} of the {chk.missed_by_segmentation.vetted_yes} images people
+            called brain coral (and {chk.missed_by_segmentation.maybe} maybes), so every rate here is a lower bound.
           </li>
           <li>
             HiRISE images 30–50°S as often as 30–50°N, so the asymmetry is not targeting. The south lacks a fretted
@@ -177,6 +193,15 @@ export function StoryPage() {
             ground. In the north the peak is at −3 to −1 km ({pct(elev[2].rate)}), the dichotomy slope; in the south
             the rate rises with height, on crater fills and the Hellas rim. Elevation itself is not the control; the
             glacier-bearing relief is.
+          </li>
+          <li>
+            <strong>Higher than the band around it.</strong> At this 2 km scale the {set.brain_coral.n} vetted brain coral
+            images have a median elevation of {(set.brain_coral.elev_median_m / 1000).toFixed(1)} km and slope of{" "}
+            {set.brain_coral.slope_median_deg.toFixed(1)}°, against {(set.searched_band.elev_median_m / 1000).toFixed(1)} km
+            and {set.searched_band.slope_median_deg.toFixed(1)}° for the {set.searched_band.n} other searched images at
+            35–46°N; {pct(set.brain_coral.share_slope_le_max, 0)} lie on slopes of 3° or less
+            ({pct(set.searched_band.share_slope_le_max, 0)} of the others). Brain coral lies on valley and crater floors
+            inside that relief, which MOLA cannot resolve; decametre slopes need HiRISE terrain models.
           </li>
         </ul>
       </section>
@@ -465,6 +490,10 @@ export function StoryPage() {
             script; SWIM and MOLA sampling in <code>story/sample_env.py</code>).
           </li>
           <li>
+            <a href={`${REPO}/tree/main/story/figures`}>Figures for a paper</a>: the map, latitude, factors and timeline
+            figures as PNG and PDF, each with its numbers as CSV, rebuilt by <code>python story/make_figures.py</code>.
+          </li>
+          <li>
             Code: <a href={REPO}>brain coral</a>, <a href={CLIMATE_REPO}>climate model</a>,{" "}
             <a href={ROCK_PR}>rock detector</a>, <a href={CRATER_REPO}>crater counting</a>. Climate model commit used:{" "}
             <code>{s.climate_commit.slice(0, 7)}</code>.
@@ -503,6 +532,19 @@ export function StoryPage() {
         <p className="muted">
           Independent: compared with something outside this project (a published value, another code, an analytic
           limit). Internal: compared with itself (held-out data, a port, a repeat). None: not checked.
+        </p>
+      </section>
+
+      <section id="how-made">
+        <h2>How this page was made</h2>
+        <p>
+          The brain coral search, its training labels and the vetting of candidate images were done by the project's
+          scientists <Cite k="Pearson2024" />. After the project's funding ended, the later analyses (the climate
+          comparison, the frost heave model, the rock survey statistics and this page) were written with an AI
+          assistant, Claude (Anthropic), directed and reviewed by the project's authors. The assistant wrote the code
+          and the text; every number comes from scripts in the linked repositories, is regenerated by them, and is
+          checked by the tests and comparisons in section 9. The figures are drawn by plotting code from those data,
+          not by an image generator. The authors are responsible for the content; the assistant is not an author.
         </p>
       </section>
 

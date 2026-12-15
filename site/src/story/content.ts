@@ -19,7 +19,7 @@ export interface Reference {
 
 /** Every work the page cites, in the order of the list at the bottom. */
 export const REFERENCES: Reference[] = [
-  { key: "Pearson2024", short: "Pearson et al. 2024", text: "Pearson, K. A., et al. (2024). Mapping “brain terrain” regions on Mars using deep learning. arXiv:2311.12292.", url: "https://arxiv.org/abs/2311.12292" },
+  { key: "Pearson2024", short: "Pearson et al. 2024", text: "Pearson, K. A., Noe, E., Zhao, D., Altinok, A., & Morgan, A. M. (2024). Mapping “brain terrain” regions on Mars using deep learning. Planetary Science Journal, 5, 167.", url: "https://doi.org/10.3847/PSJ/ad5673" },
   { key: "Morgan2025", short: "Morgan et al. 2025", text: "Morgan, A. M., Noe Dobrea, E. Z., Pearson, K. A., & Altinok, A. (2025). Crater retention timescales of brain coral terrain record past climatic change on Mars. Planet. Sci. J. 6, 200.", url: "https://doi.org/10.3847/PSJ/adf1aa" },
   { key: "Levy2009", short: "Levy et al. 2009", text: "Levy, J. S., Head, J. W., & Marchant, D. R. (2009). Concentric crater fill in Utopia Planitia: history and interaction between glacial “brain terrain” and periglacial mantle processes. Icarus 202, 462–476.", url: "https://doi.org/10.1016/j.icarus.2009.02.018" },
   { key: "Levy2010", short: "Levy et al. 2010", text: "Levy, J. S., Head, J. W., & Marchant, D. R. (2010). Concentric crater fill in the northern mid-latitudes of Mars: formation processes and relationships to similar landforms of glacial origin. Icarus 209, 390–404.", url: "https://doi.org/10.1016/j.icarus.2010.03.036" },

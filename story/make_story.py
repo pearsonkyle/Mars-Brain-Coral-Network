@@ -78,6 +78,56 @@ def image_weights(df: pd.DataFrame, prec: dict[str, dict[str, float]]) -> np.nda
     return w
 
 
+def calibration(df: pd.DataFrame, prec: dict[str, dict[str, float]]) -> dict[str, Any]:
+    """Vetted images with a tier: brain coral people found against what tier precision predicts."""
+    vetted = df[df["status"].isin(list(VETTED_WEIGHT))]
+    tiers = vetted["coverage"].map(tier_of)
+    sel = vetted[tiers.isin([t for t in prec if t in TIERS])]
+    observed = float(sel["status"].map(VETTED_WEIGHT).sum())
+    expected = float(sum(prec[tier_of(c)]["precision"] for c in sel["coverage"]))
+    return {
+        "n": len(sel),
+        "observed": observed,
+        "expected": expected,
+        "ratio": observed / expected if expected > 0 else None,
+    }
+
+
+def missed_by_segmentation(df: pd.DataFrame) -> dict[str, int]:
+    """Vetted brain coral (yes or maybe) in images where the segmentation marked under 0.05%."""
+    vetted = df[df["status"].isin(list(VETTED_WEIGHT))]
+    untiered = vetted[vetted["coverage"].map(tier_of) == "none"]
+    return {
+        "yes": int((untiered["status"] == "vetted_yes").sum()),
+        "maybe": int((untiered["status"] == "vetted_maybe").sum()),
+        "vetted_yes": int((vetted["status"] == "vetted_yes").sum()),
+    }
+
+
+def scale_unvetted(w: np.ndarray, status: pd.Series, ratio: float) -> np.ndarray:
+    """Image weights with every unvetted one multiplied by a calibration ratio (at most 1)."""
+    vetted = status.isin(list(VETTED_WEIGHT)).to_numpy()
+    return np.where(vetted, w, np.minimum(w * ratio, 1.0))
+
+
+def setting(
+    joined: pd.DataFrame, band: tuple[float, float], max_slope: float
+) -> dict[str, dict[str, float | int]]:
+    """MOLA elevation and 2 km slope of vetted brain coral against searched images in a band."""
+
+    def summary(d: pd.DataFrame) -> dict[str, float | int]:
+        return {
+            "n": len(d),
+            "elev_median_m": float(d["elev_m"].median()),
+            "slope_median_deg": float(d["slope_deg_2km"].median()),
+            "share_slope_le_max": float((d["slope_deg_2km"] <= max_slope).mean()),
+        }
+
+    yes = joined[joined["status"] == "vetted_yes"]
+    searched = joined[(joined["status"] == "searched") & joined["lat"].between(*band)]
+    return {"brain_coral": summary(yes), "searched_band": summary(searched)}
+
+
 def rate_by(x: np.ndarray, w: np.ndarray, edges: list[float]) -> list[dict[str, float]]:
     """Share of images with brain coral per bin of ``x``, with its counting error."""
     rows = []
@@ -382,6 +432,21 @@ def build(climate: Path) -> dict[str, Any]:
         factors[hemi]["band_rate"] = float(band["w"].mean())
         factors[hemi]["n"] = len(band)
 
+    # The southern rate with tier precision scaled to what southern vetting found.
+    south_cal = calibration(images[images["lat"] < 0], prec)
+    south_band = joined[
+        (-joined["lat"] >= NORTH_BAND[0]) & (-joined["lat"] < NORTH_BAND[1])
+    ]
+    south_rate_calibrated = (
+        float(
+            scale_unvetted(
+                south_band["w"].to_numpy(), south_band["status"], south_cal["ratio"]
+            ).mean()
+        )
+        if south_cal["ratio"] is not None
+        else None
+    )
+
     # History: when did the bands stop thawing, against the crater ages.
     with (climate / "web" / "public" / "data" / "history.json").open() as f:
         hist = json.load(f)
@@ -404,6 +469,15 @@ def build(climate: Path) -> dict[str, Any]:
 
     return {
         "generated_by": "story/make_story.py",
+        "checks": {
+            "calibration": {
+                "N": calibration(images[images["lat"] > 0], prec),
+                "S": calibration(images[images["lat"] < 0], prec),
+            },
+            "missed_by_segmentation": missed_by_segmentation(images),
+            "south_band_rate_calibrated": south_rate_calibrated,
+            "setting": setting(joined, (35.0, 46.0), max_slope=3.0),
+        },
         "climate_commit": git_head(climate),
         "counts": {
             "searched": len(images),

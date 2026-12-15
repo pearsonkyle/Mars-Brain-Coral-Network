@@ -1,6 +1,6 @@
 // Pure SVG charts for the Story page. Each takes story.json's numbers and draws on the page's dark theme.
 
-import { type Story, scale, youngFreshAges } from "./data";
+import { latTip, type Story, scale, youngFreshAges } from "./data";
 
 const C = {
   north: "#2ee6a8",
@@ -56,6 +56,9 @@ export function LatitudeChart({ s }: { s: Story }) {
           <g key={r.lo}>
             <rect x={x} y={sy(r.rate)} width={w} height={sy(0) - sy(r.rate)} fill={col} opacity={0.85} />
             {r.err > 0 && <line x1={x + w / 2} x2={x + w / 2} y1={sy(r.rate - r.err)} y2={sy(r.rate + r.err)} stroke="#eceae6" strokeWidth={1} />}
+            <rect x={x - 1} y={m.t} width={w + 2} height={H - m.t - m.b} fill="transparent">
+              <title>{latTip(r)}</title>
+            </rect>
           </g>
         );
       })}
@@ -96,8 +99,16 @@ export function FactorChart({ s, factor, classes }: { s: Story; factor: "ci_1_5"
         const x = m.l + i * bw;
         return (
           <g key={i}>
-            {rn[i] !== null && <rect x={x + bw * 0.12} y={sy(rn[i]!)} width={bw * 0.36} height={sy(0) - sy(rn[i]!)} fill={C.north} />}
-            {rs[i] !== null && <rect x={x + bw * 0.52} y={sy(rs[i]!)} width={bw * 0.36} height={sy(0) - sy(rs[i]!)} fill={C.south} />}
+            {rn[i] !== null && (
+              <rect x={x + bw * 0.12} y={sy(rn[i]!)} width={bw * 0.36} height={sy(0) - sy(rn[i]!)} fill={C.north}>
+                <title>{`North, ${classes[i]}: ${rn[i]!.toFixed(2)}× the band average (${n[i].n} images)`}</title>
+              </rect>
+            )}
+            {rs[i] !== null && (
+              <rect x={x + bw * 0.52} y={sy(rs[i]!)} width={bw * 0.36} height={sy(0) - sy(rs[i]!)} fill={C.south}>
+                <title>{`South, ${classes[i]}: ${rs[i]!.toFixed(2)}× the band average`}</title>
+              </rect>
+            )}
             <text x={x + bw / 2} y={H - m.b + 13} fontSize={9.5} fill={C.text} textAnchor="middle">{classes[i]}</text>
           </g>
         );
@@ -151,7 +162,10 @@ export function TimelineChart({ s }: { s: Story }) {
         return (
           <g key={`${a.region}${a.landform}`}>
             <line x1={sx(-(a.age_ma + a.age_err_ma) * 1000)} x2={sx(-(a.age_ma - a.age_err_ma) * 1000)} y1={y} y2={y} stroke={C.model} strokeWidth={2} />
-            <circle cx={sx(-a.age_ma * 1000)} cy={y} r={3} fill={C.model} />
+            <circle cx={sx(-a.age_ma * 1000)} cy={y} r={6} fill="transparent">
+              <title>{`${a.landform}, ${a.region}: ${a.age_ma} ± ${a.age_err_ma} Ma (${a.n} fresh craters, ${a.d_min_m}–${a.d_max_m} m)`}</title>
+            </circle>
+            <circle cx={sx(-a.age_ma * 1000)} cy={y} r={3} fill={C.model} pointerEvents="none" />
             <text x={sx(-(a.age_ma + a.age_err_ma) * 1000) - 4} y={y + 3} fontSize={9} fill={C.model} textAnchor="end">{`${a.landform}, ${a.region.split(" ")[0]}`}</text>
           </g>
         );
