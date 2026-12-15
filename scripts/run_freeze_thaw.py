@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import sys
 import time
+from concurrent.futures import Future, ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -30,6 +31,12 @@ from climate.orbit import Orbit  # noqa: E402
 from climate.thermal import Column, run_model  # noqa: E402
 
 THRESHOLDS = (273.0, 250.0)
+# name -> (thermal inertia [J m-2 K-1 s-1/2], albedo)
+SURFACES: dict[str, tuple[float, float]] = {
+    "nominal": (250.0, 0.25),
+    "dusty": (100.0, 0.28),
+    "rocky": (400.0, 0.18),
+}
 
 
 def deepest_above(depth: np.ndarray, t_max: np.ndarray, threshold: float) -> np.ndarray:
@@ -40,7 +47,8 @@ def deepest_above(depth: np.ndarray, t_max: np.ndarray, threshold: float) -> np.
 
 
 def run_case(lat: np.ndarray, obliquity: float, ls_peri: float, eccentricity: float,
-             albedo: float, inertia: float, years: int, steps: int) -> dict[str, np.ndarray]:
+             albedo: float | np.ndarray, inertia: float | np.ndarray, years: int,
+             steps: int) -> dict[str, np.ndarray]:
     orbit = Orbit(obliquity=obliquity, eccentricity=eccentricity, ls_perihelion=ls_peri)
     dry = run_model(orbit, Column(latitude_deg=lat, albedo=albedo, thermal_inertia=inertia),
                     years=years, steps_per_sol=steps)
@@ -67,8 +75,9 @@ def run_case(lat: np.ndarray, obliquity: float, ls_peri: float, eccentricity: fl
     }
 
 
-def run_buried(lat: np.ndarray, obliquity: float, ls_peri: float, eccentricity: float, albedo: float,
-               inertia: float, years: int, steps: int, depth: float) -> dict[str, np.ndarray]:
+def run_buried(lat: np.ndarray, obliquity: float, ls_peri: float, eccentricity: float,
+               albedo: float | np.ndarray, inertia: float | np.ndarray, years: int, steps: int,
+               depth: float) -> dict[str, np.ndarray]:
     """Ice deliberately placed at ``depth`` (out of equilibrium, e.g. buried snow/ice-sheet remnant)."""
     orbit = Orbit(obliquity=obliquity, eccentricity=eccentricity, ls_perihelion=ls_peri)
     ice = np.full(lat.shape, depth)
@@ -90,10 +99,13 @@ def main() -> None:
     ap.add_argument("--obliquities", type=float, nargs="+", default=[15, 20, 25.19, 30, 35, 40, 45])
     ap.add_argument("--perihelia", type=float, nargs="+", default=[251.0, 71.0])
     ap.add_argument("--eccentricity", type=float, default=0.0934)
-    ap.add_argument("--albedo", type=float, default=0.25)
-    ap.add_argument("--inertia", type=float, default=250.0)
+    ap.add_argument("--surfaces", nargs="+", default=["nominal"], choices=sorted(SURFACES),
+                    help="surface types to run side by side (thermal inertia, albedo)")
+    ap.add_argument("--lat-min", type=float, default=-70.0)
+    ap.add_argument("--lat-max", type=float, default=70.0)
     ap.add_argument("--years", type=int, default=4)
     ap.add_argument("--steps", type=int, default=48)
+    ap.add_argument("--workers", type=int, default=1, help="parallel processes, one orbital case each")
     ap.add_argument("--buried-depth", type=float, default=None,
                     help="instead of the equilibrium ice table, put ice at this fixed depth [m]")
     args = ap.parse_args()
@@ -102,31 +114,52 @@ def main() -> None:
     if args.buried_depth is not None and not 0 < args.buried_depth < 5:
         raise SystemExit("--buried-depth must be between 0 and 5 m")
 
-    lat = np.arange(-70.0, 70.0 + 1e-9, args.lat_step)
+    if not -90 <= args.lat_min < args.lat_max <= 90:
+        raise SystemExit("need -90 <= --lat-min < --lat-max <= 90")
+    lat1 = np.arange(args.lat_min, args.lat_max + 1e-9, args.lat_step)
+    nsurf = len(args.surfaces)
+    lat = np.tile(lat1, nsurf)
+    inertia = np.repeat([SURFACES[n][0] for n in args.surfaces], lat1.size)
+    albedo = np.repeat([SURFACES[n][1] for n in args.surfaces], lat1.size)
+    cases = [(lp, obl) for lp in args.perihelia for obl in args.obliquities]
+    common = (args.eccentricity, albedo, inertia, args.years, args.steps)
+
+    def submit(pool: ProcessPoolExecutor, lp: float, obl: float) -> Future:
+        if args.buried_depth is None:
+            return pool.submit(run_case, lat, obl, lp, *common)
+        return pool.submit(run_buried, lat, obl, lp, *common, args.buried_depth)
+
+    t0 = time.time()
+    with ProcessPoolExecutor(max_workers=max(1, args.workers)) as pool:
+        futures = [submit(pool, lp, obl) for lp, obl in cases]
+        results = []
+        for (lp, obl), fut in zip(cases, futures, strict=True):
+            results.append(fut.result())
+            print(f"Lp={lp:5.1f} obliquity={obl:5.2f}  done at {time.time() - t0:6.1f}s", flush=True)
     out: dict[str, list[np.ndarray]] = {}
-    for lp in args.perihelia:
-        for obl in args.obliquities:
-            t0 = time.time()
-            if args.buried_depth is None:
-                res = run_case(lat, obl, lp, args.eccentricity, args.albedo, args.inertia, args.years, args.steps)
-            else:
-                res = run_buried(lat, obl, lp, args.eccentricity, args.albedo, args.inertia, args.years,
-                                 args.steps, args.buried_depth)
-            for key, val in res.items():
-                out.setdefault(key, []).append(val)
-            print(f"Lp={lp:5.1f} obliquity={obl:5.2f}  {time.time() - t0:5.1f}s", flush=True)
+    for res in results:
+        for key, val in res.items():
+            out.setdefault(key, []).append(val)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     shape = (len(args.perihelia), len(args.obliquities))
+
+    def unflatten(v: np.ndarray) -> np.ndarray:
+        """(..., nsurf*nlat) -> (..., nsurf, nlat); a single surface keeps the old layout."""
+        if nsurf == 1:
+            return v
+        return v.reshape(v.shape[:-1] + (nsurf, lat1.size))
+
     np.savez_compressed(
         args.out,
-        lat=lat,
+        lat=lat1,
+        surfaces=np.array(args.surfaces),
+        surface_inertia=np.array([SURFACES[n][0] for n in args.surfaces]),
+        surface_albedo=np.array([SURFACES[n][1] for n in args.surfaces]),
         obliquity=np.array(args.obliquities),
         ls_perihelion=np.array(args.perihelia),
         thresholds=np.array(THRESHOLDS),
-        albedo=args.albedo,
-        inertia=args.inertia,
         eccentricity=args.eccentricity,
-        **{k: np.stack(v).reshape(shape + v[0].shape) for k, v in out.items()},
+        **{k: unflatten(np.stack(v).reshape(shape + v[0].shape)) for k, v in out.items()},
     )
     print("saved", args.out)
 

@@ -41,6 +41,23 @@ Outputs land in `climate/results/` (npz grids, CSV summaries) and `figures/clima
   brain terrain sit above the local plane, vs 45–51% outside. For ~6 m rocks it reaches 72–83% in 4 images.
   One stereo pair (ESP_035862/ESP_035928) shows the opposite (46%).
 
+## Next-steps round (steps 1 and 2)
+
+* **1° bins.** The flagged, not-rejected detection rate peaks at 18–22% per 1° bin at 38–42°N
+  (`climate/results/detection_rate_1deg.csv`).
+* **Host terrain does not explain the northern edge.** Among the 1,519 images whose HiRISE target title names
+  LVF, CCF, LDA or similar (`detections.is_glacial_host`, a proxy for a mapped landform layer), the rate peaks
+  at 47% at 41°N and falls to 13% at 46°N and ~0% by 51°N. Other images show the same shape at a lower level.
+* **Surface type matters more than latitude for warmth.** Dusty ground (TI 100, albedo 0.28) holds ice within
+  a few cm at 40°N once obliquity is ≥35°, but ice under it never passes 220 K. Rocky ground (TI 400, albedo
+  0.18) keeps equilibrium ice ≥1 m deep at 40°N, but ice placed 2 cm under it passes 250 K on 87–190 sols a
+  year at every obliquity, and 273 K only poleward of 47°N at obliquity ≥40°.
+* **Equilibrium ice never gets warm.** On either surface the peak temperature at the equilibrium ice table
+  stays below ~227 K. Warm ice requires ice out of equilibrium (freshly deposited or exhumed), as in Vos et al. (2026).
+
+The runner now takes `--surfaces nominal dusty rocky`, `--lat-min/--lat-max` and `--workers`; grids are in
+`climate/results/step2_*.npz` with the surface axis before latitude.
+
 ## Assumptions and limits
 
 Flat surfaces only (no pole-facing slopes); no atmospheric attenuation (down-welling IR = 4% of noon

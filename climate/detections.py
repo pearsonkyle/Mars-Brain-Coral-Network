@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -13,6 +14,23 @@ from numpy.typing import NDArray
 # terrain is treated as a strong candidate (same split as plot_map.py).
 STRONG_SEGMENTATION_PERCENT = 0.5
 WEAK_SEGMENTATION_PERCENT = 0.05
+
+
+# HiRISE target titles that name a glacial host landform (LVF, CCF, LDA and related viscous-flow
+# features).  A proxy until a mapped landform layer is available; titles that name brain terrain
+# itself are excluded so the mask is not defined by the detections.
+_GLACIAL_HOST = re.compile(
+    r"lineated|valley fill|valley floor material|debris apron|\bapron|crater fill|concentric|glacier|"
+    r"viscous flow|tongue-shaped|flow-like|fretted|deuteronilus|protonilus|nilosyrtis|mamers|"
+    r"\blda\b|\blvf\b|\bccf\b",
+    re.IGNORECASE,
+)
+_EXCLUDE_HOST = re.compile(r"brain|aeolis", re.IGNORECASE)
+
+
+def is_glacial_host(title: str) -> bool:
+    """True when a HiRISE image title names an LVF / CCF / LDA-type glacial host landform."""
+    return bool(_GLACIAL_HOST.search(title)) and not _EXCLUDE_HOST.search(title)
 
 
 def classify_detection(comment: str) -> str:
@@ -58,10 +76,12 @@ class DetectionCatalog:
 
     searched_lat: NDArray[np.float64]
     searched_lon: NDArray[np.float64]
+    searched_glacial: NDArray[np.bool_]  # title names a glacial host landform
     flagged_lat: NDArray[np.float64]
     flagged_lon: NDArray[np.float64]
     flagged_percent: NDArray[np.float64]
     flagged_name: list[str]
+    flagged_glacial: NDArray[np.bool_]
     vetted: dict[str, str]  # image id -> label from the assessment table
     vetted_lat: NDArray[np.float64]  # coordinates straight from the assessment table
     vetted_lon: NDArray[np.float64]
@@ -90,6 +110,9 @@ def load_catalog(statevector: Path, assessment_csv: Path) -> DetectionCatalog:
     s_lat = np.array([v["lat"] for v in list(flagged.values()) + list(empty.values())], dtype=float)
     s_lon = np.array([v["lon"] for v in list(flagged.values()) + list(empty.values())], dtype=float)
     names = [_image_id(v.get("url", k)) for k, v in flagged.items()]
+    everything = list(flagged.values()) + list(empty.values())
+    s_glacial = np.array([is_glacial_host(v.get("title", "")) for v in everything], dtype=bool)
+    f_glacial = np.array([is_glacial_host(v.get("title", "")) for v in flagged.values()], dtype=bool)
     vetted: dict[str, str] = {}
     v_lat: list[float] = []
     v_lon: list[float] = []
@@ -108,10 +131,12 @@ def load_catalog(statevector: Path, assessment_csv: Path) -> DetectionCatalog:
     return DetectionCatalog(
         searched_lat=s_lat,
         searched_lon=s_lon,
+        searched_glacial=s_glacial,
         flagged_lat=np.array([v["lat"] for v in flagged.values()], dtype=float),
         flagged_lon=np.array([v["lon"] for v in flagged.values()], dtype=float),
         flagged_percent=np.array([v.get("segmentation_percent", 0.0) for v in flagged.values()], dtype=float),
         flagged_name=names,
+        flagged_glacial=f_glacial,
         vetted=vetted,
         vetted_lat=np.array(v_lat),
         vetted_lon=np.array(v_lon),

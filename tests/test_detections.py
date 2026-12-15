@@ -34,3 +34,16 @@ def test_wilson_interval_bounds() -> None:
 )
 def test_classify_detection(comment: str, expected: str) -> None:
     assert classify_detection(comment) == expected
+
+
+@pytest.mark.parametrize(
+    "title, expected",
+    [("Lobate debris apron in Deuteronilus Mensae", True), ("Lineated valley floor material in terrain north", True),
+     ("Concentric crater fill in Utopia", True), ("Crevassed glacier-like forms", True),
+     ("Viscous flow feature", True), ("Periglacial survey", False), ("Layers in Aeolis Mensae", False),
+     ("Brain terrain in crater fill", False), ("Candidate new impact site", False)],
+)
+def test_is_glacial_host(title: str, expected: bool) -> None:
+    from climate.detections import is_glacial_host
+
+    assert is_glacial_host(title) is expected

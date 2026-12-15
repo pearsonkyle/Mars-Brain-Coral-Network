@@ -62,8 +62,8 @@ class Column:
     """Surface and subsurface properties for a set of columns (one per latitude)."""
 
     latitude_deg: NDArray[np.float64]
-    albedo: float = 0.25
-    thermal_inertia: float = 250.0
+    albedo: float | NDArray[np.float64] = 0.25  # scalar or one value per column
+    thermal_inertia: float | NDArray[np.float64] = 250.0  # scalar or one value per column
     ice_depth: NDArray[np.float64] | None = None  # m; NaN or None = no ice in column
     ice_thermal_inertia: float = 2000.0
     emissivity: float = 0.95
@@ -74,8 +74,16 @@ class Column:
         self.latitude_deg = np.atleast_1d(np.asarray(self.latitude_deg, dtype=float))
         if np.any(np.abs(self.latitude_deg) > 90):
             raise ValueError("latitude must be within [-90, 90]")
-        if self.thermal_inertia <= 0 or self.ice_thermal_inertia <= 0:
+        shape = self.latitude_deg.shape
+        try:
+            self.albedo = np.broadcast_to(np.asarray(self.albedo, dtype=float), shape).copy()
+            self.thermal_inertia = np.broadcast_to(np.asarray(self.thermal_inertia, dtype=float), shape).copy()
+        except ValueError as err:
+            raise ValueError("albedo and thermal_inertia must be scalars or match latitude_deg") from err
+        if np.any(self.thermal_inertia <= 0) or self.ice_thermal_inertia <= 0:
             raise ValueError("thermal inertia must be positive")
+        if np.any((self.albedo < 0) | (self.albedo > 1)):
+            raise ValueError("albedo must be within [0, 1]")
         if self.ice_depth is not None:
             self.ice_depth = np.broadcast_to(np.asarray(self.ice_depth, dtype=float), self.latitude_deg.shape).copy()
 
@@ -99,7 +107,7 @@ def _properties(col: Column, z: NDArray[np.float64]) -> tuple[NDArray[np.float64
     m = col.latitude_deg.size
     k_dry = col.thermal_inertia**2 / RHOC_DRY
     k_ice = col.ice_thermal_inertia**2 / RHOC_ICE
-    k = np.full((z.size, m), k_dry)
+    k = np.repeat(k_dry[None, :], z.size, axis=0)
     rhoc = np.full((z.size, m), RHOC_DRY)
     if col.ice_depth is not None:
         icy = z[:, None] >= np.where(np.isnan(col.ice_depth), np.inf, col.ice_depth)[None, :]

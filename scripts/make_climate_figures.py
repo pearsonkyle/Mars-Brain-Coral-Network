@@ -98,6 +98,86 @@ def fig_heatmaps(g: dict, bur: dict, out: Path) -> None:
     plt.close(fig)
 
 
+def fig_rate_fine_and_host(cat, out: Path, csv_out: Path) -> None:
+    """Step 1: 1-degree detection rate, and the rate inside vs outside glacial-host images."""
+    real = cat.select({"unvetted", "confirmed", "maybe"}, STRONG_SEGMENTATION_PERCENT)
+    e1 = np.arange(-70.0, 71.0, 1.0)
+    fine = latitude_rate(cat.searched_lat, cat.flagged_lat[real], e1)
+    e2 = np.arange(20.0, 62.5, 2.5)
+    host = latitude_rate(cat.searched_lat[cat.searched_glacial], cat.flagged_lat[real & cat.flagged_glacial], e2)
+    other = latitude_rate(cat.searched_lat[~cat.searched_glacial], cat.flagged_lat[real & ~cat.flagged_glacial], e2)
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(12, 4.2), gridspec_kw={"width_ratios": [1.5, 1]})
+    shade_band(a1, label=True)
+    a1.fill_between(fine["lat"], 100 * fine["lo"], 100 * fine["hi"], color=BLUE, alpha=0.18, lw=0, step="mid")
+    a1.step(fine["lat"], 100 * fine["rate"], where="mid", color=BLUE, lw=1.6, label="Flagged images, not rejected")
+    a1.set_xlim(-70, 70)
+    a1.set_xlabel("Latitude (°), 1° bins")
+    a1.set_ylabel("Images with brain terrain (%)")
+    a1.set_title("Detection rate in 1° bins (band: 68% Wilson interval)", loc="left", fontsize=10, color=TEXT)
+    a1.legend(frameon=False, fontsize=8, loc="upper left")
+    shade_band(a2)
+    for res, col, lab in ((host, ORANGE, "Images targeting LVF / CCF / LDA"), (other, GREY, "All other images")):
+        ok = res["n_searched"] >= 10
+        a2.errorbar(res["lat"][ok], 100 * res["rate"][ok],
+                    yerr=100 * np.abs(np.vstack([res["rate"] - res["lo"], res["hi"] - res["rate"]]))[:, ok],
+                    color=col, lw=2, marker="o", ms=4, capsize=0, label=lab)
+    a2.set_xlabel("Latitude (°N), 2.5° bins, ≥10 images")
+    a2.set_title("Inside vs outside glacial host terrain", loc="left", fontsize=10, color=TEXT)
+    a2.legend(frameon=False, fontsize=8, loc="upper right")
+    fig.tight_layout()
+    fig.savefig(out)
+    plt.close(fig)
+    with open(csv_out, "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["lat_centre", "n_searched", "n_detected", "rate", "rate_lo68", "rate_hi68"])
+        for i in range(fine["lat"].size):
+            w.writerow([fine["lat"][i], fine["n_searched"][i], fine["n_detected"][i],
+                        *(round(float(fine[k][i]), 5) for k in ("rate", "lo", "hi"))])
+    with open(csv_out.with_name("detection_rate_glacial_host.csv"), "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["lat_centre", "host_searched", "host_detected", "host_rate", "other_searched",
+                    "other_detected", "other_rate"])
+        for i in range(host["lat"].size):
+            w.writerow([host["lat"][i], host["n_searched"][i], host["n_detected"][i], round(float(host["rate"][i]), 5),
+                        other["n_searched"][i], other["n_detected"][i], round(float(other["rate"][i]), 5)])
+
+
+def fig_surfaces(eq: dict, bur: dict, out: Path) -> None:
+    """Step 2: ice depth, peak T at that depth, and 2 cm brine-range cycles, for dusty vs rocky ground."""
+    lat, obl, names = eq["lat"], eq["obliquity"], [str(n) for n in eq["surfaces"]]
+    z = 100 * np.nanmin(eq["z_ice"], axis=0)  # (obl, surf, lat), shallowest over perihelia
+    tmax = np.nanmax(eq["tmax_ice"], axis=0)
+    cyc = np.nanmax(bur["cycles"][:, :, 1], axis=0)  # threshold 250 K -> (obl, surf, lat)
+    rows = [
+        (z, "Equilibrium ice-table depth (cm)", SEQ.reversed(), (0, 250)),
+        (tmax, "Peak temperature at the ice table (K)", SEQ, (180, 250)),
+        (cyc, "Ice at 2 cm: cycles per year past 250 K", SEQ, (0, max(1.0, float(np.nanmax(cyc))))),
+    ]
+    fig, axes = plt.subplots(3, len(names), figsize=(5.5 * len(names), 10), sharex=True, sharey=True, squeeze=False)
+    for r, (data, title, cmap, (vmin, vmax)) in enumerate(rows):
+        cmap = cmap.copy()
+        cmap.set_bad("#e4e4e4")
+        for c, name in enumerate(names):
+            ax = axes[r, c]
+            mesh = ax.pcolormesh(lat, obl, np.ma.masked_invalid(data[:, c, :]), cmap=cmap, vmin=vmin, vmax=vmax,
+                                 shading="nearest")
+            for b in BAND:
+                ax.axvline(b, color=ORANGE, lw=1.5, ls="--")
+            ti, al = float(eq["surface_inertia"][c]), float(eq["surface_albedo"][c])
+            ax.set_title(f"{title}\n{name}: thermal inertia {ti:.0f}, albedo {al:.2f}", loc="left", fontsize=9,
+                         color=TEXT)
+            ax.grid(False)
+            fig.colorbar(mesh, ax=ax, pad=0.01)
+        axes[r, 0].set_ylabel("Obliquity (°)")
+    for ax in axes[-1]:
+        ax.set_xlabel("Latitude (°N)")
+    fig.suptitle("Dusty vs rocky ground, 25–60°N (grey: no stable ice; dashed: brain terrain band)",
+                 x=0.01, ha="left", fontsize=11, color=TEXT)
+    fig.tight_layout()
+    fig.savefig(out)
+    plt.close(fig)
+
+
 def epoch_profiles(g: dict, bur: dict) -> dict[str, dict[str, np.ndarray]]:
     obl = g["obliquity"]
     shallow = (~np.isnan(g["z_ice"])) & (g["z_ice"] <= 1.0)  # (Lp, obl, lat)
@@ -288,6 +368,13 @@ def main() -> None:
             w.writerow([la] + [round(float(prof[n][k][j]), 4) for n in names for k in prof[n]])
     fig_seasonal(bur, args.outdir / "shallow_ice_seasonal_40N.png", label="ice buried at 2 cm")
     fig_map(cat, g, Path("figures/Mars_HRSC_MOLA_BlendDEM_Global_200mp_1024.jpeg"), args.outdir / "detections_map.png")
+    fig_rate_fine_and_host(cat, args.outdir / "detection_rate_1deg_and_host.png", res_dir / "detection_rate_1deg.csv")
+    step2_eq = res_dir / "step2_surfaces_eq.npz"
+    step2_bur = res_dir / "step2_surfaces_buried_0p02m.npz"
+    if step2_eq.exists() and step2_bur.exists():
+        with np.load(step2_eq) as d1, np.load(step2_bur) as d2:
+            fig_surfaces({k: d1[k] for k in d1.files}, {k: d2[k] for k in d2.files},
+                         args.outdir / "dusty_vs_rocky_ice.png")
     if args.rocks is not None:
         fig_rocks(args.rocks, args.outdir / "rock_sorting.png", res_dir / "rock_sorting.csv")
     print("figures written to", args.outdir)

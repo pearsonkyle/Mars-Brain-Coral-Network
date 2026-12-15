@@ -41,3 +41,19 @@ def test_polar_night_holds_co2_frost_temperature() -> None:
     col = Column(latitude_deg=np.array([80.0]), albedo=0.25, thermal_inertia=250.0)
     res = run_model(orb, col, years=2, steps_per_sol=24)
     assert res.surface_min[0] == pytest.approx(col.t_co2, abs=1.0)
+
+
+def test_per_column_surface_properties() -> None:
+    orb = Orbit(obliquity=25.19, eccentricity=0.0934, ls_perihelion=251.0)
+    col = Column(latitude_deg=np.array([0.0, 0.0]), albedo=np.array([0.28, 0.18]),
+                 thermal_inertia=np.array([100.0, 400.0]))
+    res = run_model(orb, col, years=1, steps_per_sol=24)
+    # dusty, low-inertia ground swings more over a sol than rocky ground
+    assert res.surface_max[0] - res.surface_min[0] > res.surface_max[1] - res.surface_min[1]
+
+
+def test_column_rejects_bad_inertia() -> None:
+    with pytest.raises(ValueError):
+        Column(latitude_deg=np.array([0.0, 10.0]), thermal_inertia=np.array([100.0, -1.0]))
+    with pytest.raises(ValueError):
+        Column(latitude_deg=np.array([0.0, 10.0]), thermal_inertia=np.array([100.0, 200.0, 300.0]))
