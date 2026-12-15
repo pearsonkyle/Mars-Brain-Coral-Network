@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mars-ground-ice"
+version = "0.2.0"
+description = "1D Mars ground-ice and freeze-thaw model over past orbits, with tools to compare it to brain terrain detections"
+readme = "climate/README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+plots = ["matplotlib>=3.7"]
+rocks = ["xarray>=2023.1", "netCDF4>=1.6"]
+dev = ["pytest>=8", "ruff>=0.5", "matplotlib>=3.7", "xarray>=2023.1", "netCDF4>=1.6"]
+
+[project.urls]
+Source = "https://github.com/pearsonkyle/Mars-Brain-Coral-Network"
+
+[tool.setuptools]
+packages = ["climate"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
