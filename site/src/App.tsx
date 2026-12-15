@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Guide } from "./components/Guide";
 import { AboutPage } from "./pages/AboutPage";
 import { ClassifyPage } from "./pages/ClassifyPage";
 import { MapPage } from "./pages/MapPage";
@@ -21,6 +22,7 @@ function useGlobeAvailable(): boolean {
 export function App() {
   const route = useRoute();
   const globe = useGlobeAvailable();
+  const [help, setHelp] = useState(0);
   const id = route.params.get("id") ?? undefined;
   const tab = (page: string, label: string) => (
     <a href={`#/${page}`} className={route.page === page ? "on" : ""} aria-current={route.page === page ? "page" : undefined}>
@@ -40,12 +42,16 @@ export function App() {
           {globe && <a href={GLOBE}>Ice globe</a>}
           {tab("about", "About")}
         </div>
+        {route.page !== "about" && (
+          <button className="help" onClick={() => setHelp((n) => n + 1)} aria-label="Show the guide" title="Show the guide">?</button>
+        )}
         <a className="gh" href={REPO} target="_blank" rel="noreferrer">GitHub ↗</a>
       </nav>
       <div className="content">
         {route.page === "map" && <MapPage key={id ?? "map"} initialId={id} />}
         {route.page === "classify" && <ClassifyPage key={id ?? "classify"} initialId={id} />}
         {route.page === "about" && <AboutPage />}
+        {route.page !== "about" && <Guide key={route.page} page={route.page} reopen={help} />}
       </div>
     </div>
   );

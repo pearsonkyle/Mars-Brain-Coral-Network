@@ -104,9 +104,24 @@ We recommend using one of the spatial MobileNET models for the classifier and th
 
 ## Website: results map and in-browser classifier
 
-`site/` is the project's GitHub Pages site (deployed by `.github/workflows/pages.yml`). It has a map of all 58,209 searched HiRISE images, with classifier masks and reviewer notes, and a page that runs the MobileNet-128-spatial classifier on a full HiRISE image entirely in the browser (ONNX Runtime Web + OpenJPEG compiled to WASM). It fetches only the JPEG 2000 packets needed for 1 m/px, about 85 MB of a 1 GB RED image, and its mask matches the Keras model tile for tile. See [site/README.md](site/README.md).
+**[pearsonkyle.github.io/Mars-Brain-Coral-Network](https://pearsonkyle.github.io/Mars-Brain-Coral-Network/)** shows every HiRISE image the pipeline searched on a map of Mars, and lets you run the classifier on your own images in the browser. No install is needed, and your images stay on your computer.
 
-The same trick works from Python: `python jp2_stream.py <url to *_RED.JP2> out.j2k --reduce 2` writes a small codestream that decodes (glymur `[::4, ::4]`, OpenJPEG `-r 2`) to exactly the pixels of the full file, in about a quarter of the download time. `python export_classifier_onnx.py` re-exports the classifier to ONNX.
+![The results map: 58,209 searched HiRISE images, with the classifier mask over ESP_016287_2205](figures/site_map.jpg)
+
+**Browse the results.** Each dot is a searched image. Green dots were confirmed as brain coral by a reviewer, orange dots were flagged by the classifier, and grey dots had nothing found. Click a dot, or type an id such as `ESP_016287_2205` in *Find*, to see the HiRISE thumbnail with the classifier mask on top (one square per 128 m tile) and the reviewer's note.
+
+**Classify an image yourself.**
+
+1. Open *Classify an image* (or press *Run the classifier on it* on an image card) and type a HiRISE id.
+2. Download its `RED .JP2` and `.LBL` with the links shown. HiRISE doesn't let other websites fetch the file for you.
+3. Drop both files on the page. It reads only the 1 m/px part of the JPEG 2000 file (about 85 MB of a 1 GB image), decodes it with OpenJPEG compiled to WebAssembly, and runs the MobileNet classifier with ONNX Runtime Web. A 1 GB image takes about half a minute.
+4. Scroll to zoom. The scale bar shows 100 m, using the map scale from the `.LBL` (or the JP2's GeoJP2 header). Press *Download mask PNG* to save the result in the same format as `eval_classifier.py`.
+
+A short guide pops up the first time you open each page, and the **?** button in the top bar brings it back.
+
+The site's source is in [`site/`](site/README.md) (Vite + React). `.github/workflows/pages.yml` builds and deploys it from `main`.
+
+The streaming trick also works from Python: `python jp2_stream.py <url to *_RED.JP2> out.j2k --reduce 2` writes a small codestream that decodes (glymur `[::4, ::4]`, OpenJPEG `-r 2`) to exactly the pixels of the full file, in about a quarter of the download time. `python export_classifier_onnx.py` re-exports the classifier to ONNX.
 
 ## How to create new training data
 

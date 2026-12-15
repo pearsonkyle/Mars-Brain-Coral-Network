@@ -185,6 +185,32 @@ footer { margin-top: auto; color: var(--muted); font-size: 12px; border-top: 1px
 .slider { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
 .slider input { padding: 0; accent-color: var(--accent); }
 
+/* first-visit guide */
+.help {
+  width: 30px; height: 30px; padding: 0; border-radius: 50%; background: rgba(255,255,255,0.06);
+  color: var(--text); border: 1px solid var(--line); font-weight: 700;
+}
+.guide {
+  position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 20; width: min(420px, calc(100% - 32px));
+  background: rgba(17, 21, 29, 0.96); border: 1px solid rgba(46, 230, 168, 0.35); border-radius: var(--radius);
+  padding: 16px 18px 14px; box-shadow: 0 24px 70px rgba(0,0,0,0.55); backdrop-filter: blur(14px);
+  animation: guide-in .35s ease-out;
+}
+@keyframes guide-in { from { opacity: 0; transform: translate(-50%, 12px); } }
+@media (prefers-reduced-motion: reduce) { .guide { animation: none; } }
+.guide-head { display: flex; justify-content: space-between; align-items: center; }
+.guide-count { font-size: 11px; color: var(--accent); font-weight: 700; letter-spacing: .06em; }
+.guide-x { background: transparent; color: var(--muted); font-size: 20px; padding: 0 4px; }
+.guide h3 { margin: 4px 0 4px; font-size: 16px; }
+.guide p { margin: 0; color: #cfd3d8; font-size: 13.5px; }
+.guide-dots { display: flex; gap: 5px; margin: 12px 0 10px; }
+.guide-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+.guide-dots span.on { background: var(--accent); width: 16px; border-radius: 3px; }
+.guide-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.guide-actions button { padding: 6px 14px; }
+.guide-actions .ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); margin-right: auto; }
+.guide-actions .ghost + .ghost { margin-right: 0; }
+
 /* about */
 .about { max-width: 760px; margin: 0 auto; padding: 40px 24px 80px; overflow-y: auto; height: 100%; }
 .about section { margin-top: 28px; }
