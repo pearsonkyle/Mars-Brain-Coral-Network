@@ -3,10 +3,16 @@ import {
   bandSummary,
   extendToPoles,
   findCase,
+  frameIndexAt,
+  freezeThawPrefix,
+  inSegments,
+  intersectSegments,
+  subtractSegments,
   latLonToVector,
   nearestObliquity,
   segmentToTheta,
   type IceData,
+  type Segment,
 } from "./data";
 
 const ice: IceData = {
@@ -74,5 +80,41 @@ describe("bandSummary", () => {
 describe("extendToPoles", () => {
   it("carries bands that touch the grid edge to the pole and leaves the rest", () => {
     expect(extendToPoles([[-70, -50], [40, 70], [10, 20]])).toEqual([[-90, -50], [40, 90], [10, 20]]);
+  });
+});
+
+describe("history helpers", () => {
+  const frames = [
+    { t: -10, obl: 35, e: 0.1, lsp: 71, ice: [[30, 60]] as Segment[], brine: [[40, 70]] as Segment[] },
+    { t: -5, obl: 30, e: 0.1, lsp: 71, ice: [[50, 60]] as Segment[], brine: [] as Segment[] },
+    { t: 0, obl: 25, e: 0.1, lsp: 251, ice: [[40, 60]] as Segment[], brine: [[40, 45]] as Segment[] },
+  ];
+  const lat = [35, 40, 45, 55, 65];
+
+  it("counts frames with both shallow ice and 250 K crossings", () => {
+    const prefix = freezeThawPrefix({ lat, frames });
+    expect(prefix).toHaveLength(4);
+    expect(Array.from(prefix[3])).toEqual([0, 2, 2, 1, 0]);
+    expect(Array.from(prefix[1])).toEqual([0, 1, 1, 1, 0]);
+  });
+
+  it("finds the nearest frame and tests segment membership", () => {
+    expect(frameIndexAt(frames, -6)).toBe(1);
+    expect(frameIndexAt(frames, 3)).toBe(2);
+    expect(inSegments(45, [[40, 45]])).toBe(true);
+    expect(inSegments(46, [[40, 45]])).toBe(false);
+  });
+});
+
+describe("segment set operations", () => {
+  it("intersects bands", () => {
+    expect(intersectSegments([[-70, -40], [7, 70]], [[39, 70]])).toEqual([[39, 70]]);
+    expect(intersectSegments([[50, 70]], [[10, 20]])).toEqual([]);
+  });
+
+  it("subtracts bands on a 1 degree grid", () => {
+    expect(subtractSegments([[7, 70]], [[39, 70]])).toEqual([[7, 38]]);
+    expect(subtractSegments([[-70, 70]], [[0, 10]])).toEqual([[-70, -1], [11, 70]]);
+    expect(subtractSegments([[40, 50]], [])).toEqual([[40, 50]]);
   });
 });

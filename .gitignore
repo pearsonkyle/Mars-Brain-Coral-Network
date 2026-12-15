@@ -8,3 +8,4 @@ output/*/*.jp2
 *.pdf
 __pycache__/
 .pytest_cache/
+climate/data/

@@ -73,3 +73,16 @@ are 5–6 sites, with stereo pairs counted twice.
   [`VALIDATION.md`](VALIDATION.md). Four of six benchmarks pass; the two misses (obliquity sensitivity
   near 25–30° and the shallow ice depth at the Phoenix site) come from using one global humidity value.
 - `python scripts/export_web_data.py` writes the JSON used by the 3D explorer in [`web/`](../web/README.md).
+
+## Obliquity history (last 20 Myr)
+
+`python scripts/export_history.py` downloads the Laskar et al. (2004) Mars solution from IMCCE into
+`climate/data/` (not committed) and follows the model through it at 1 kyr steps. Each step interpolates
+the model grid in obliquity and blends the two perihelion cases (Ls 251 and Ls 71) by where perihelion
+falls, scaled by eccentricity; the model is not re-run at each step. Results:
+[`results/freeze_thaw_history.csv`](results/freeze_thaw_history.csv) (share of time with ice within 1 m,
+with 250 K crossings at 2 cm, and with both, over the last 5 and 20 Myr) and the explorer's timeline.
+
+Over 20 Myr, shallow ice that passes 250 K appears from about 36–39°N poleward: under 1% of the time
+south of 36°N, about 19% at 36–38°N and 42–44% at 39–55°N. Over the last 5 Myr it drops to about 8%
+at 39–55°N. With only seven obliquities in the grid, these edges move in steps; a denser grid is the fix.

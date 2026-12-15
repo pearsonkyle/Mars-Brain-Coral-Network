@@ -108,3 +108,83 @@ export async function loadData(): Promise<{ ice: IceData; detections: Detections
   ]);
   return { ice, detections };
 }
+
+export interface HistoryFrame {
+  /** kyr from J2000; negative is the past. */
+  t: number;
+  obl: number;
+  e: number;
+  lsp: number;
+  ice: Segment[];
+  brine: Segment[];
+}
+
+export interface History {
+  source: string;
+  frame_kyr: number;
+  mars_years_per_frame: number;
+  lat: number[];
+  frames: HistoryFrame[];
+  summary: Record<string, number[]>;
+}
+
+export function inSegments(lat: number, segs: Segment[]): boolean {
+  return segs.some(([a, b]) => lat >= a && lat <= b);
+}
+
+/**
+ * Running count, per latitude, of frames where both ice is within 1 m and ice at 2 cm passes 250 K.
+ * Row k holds the counts over frames 0..k-1, so row k minus row j covers frames j..k-1.
+ */
+export function freezeThawPrefix(history: Pick<History, "lat" | "frames">): Uint16Array[] {
+  const rows: Uint16Array[] = [new Uint16Array(history.lat.length)];
+  history.frames.forEach((f, k) => {
+    const next = Uint16Array.from(rows[k]);
+    history.lat.forEach((lat, i) => {
+      if (inSegments(lat, f.ice) && inSegments(lat, f.brine)) next[i] += 1;
+    });
+    rows.push(next);
+  });
+  return rows;
+}
+
+/** Index of the frame nearest a time in kyr. Frames are in time order. */
+export function frameIndexAt(frames: HistoryFrame[], tKyr: number): number {
+  let best = 0;
+  frames.forEach((f, i) => {
+    if (Math.abs(f.t - tKyr) < Math.abs(frames[best].t - tKyr)) best = i;
+  });
+  return best;
+}
+
+export async function loadHistory(): Promise<History> {
+  return getJson<History>("data/history.json");
+}
+
+/** Overlap of two sets of inclusive latitude bands. */
+export function intersectSegments(a: Segment[], b: Segment[]): Segment[] {
+  const out: Segment[] = [];
+  for (const [a0, a1] of a) {
+    for (const [b0, b1] of b) {
+      const lo = Math.max(a0, b0);
+      const hi = Math.min(a1, b1);
+      if (lo <= hi) out.push([lo, hi]);
+    }
+  }
+  return out.sort((p, q) => p[0] - q[0]);
+}
+
+/** Bands of `a` outside every band of `b`, on a latitude grid with spacing `step`. */
+export function subtractSegments(a: Segment[], b: Segment[], step = 1): Segment[] {
+  let pieces: Segment[] = a.map(([lo, hi]) => [lo, hi]);
+  for (const [b0, b1] of b) {
+    pieces = pieces.flatMap(([lo, hi]): Segment[] => {
+      if (b1 < lo || b0 > hi) return [[lo, hi]];
+      const keep: Segment[] = [];
+      if (b0 - step >= lo) keep.push([lo, b0 - step]);
+      if (b1 + step <= hi) keep.push([b1 + step, hi]);
+      return keep;
+    });
+  }
+  return pieces;
+}

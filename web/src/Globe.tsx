@@ -3,7 +3,7 @@ import { Canvas, useFrame, useLoader } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { COLORS } from "./colors";
-import { extendToPoles, latLonToVector, segmentToTheta, type DetectionPoint, type IceCase, type Segment } from "./data";
+import { latLonToVector, segmentToTheta, type DetectionPoint, type Segment } from "./data";
 
 const DEG = Math.PI / 180;
 
@@ -17,7 +17,8 @@ export interface Layers {
 
 interface GlobeProps {
   obliquity: number;
-  iceCase: IceCase | undefined;
+  ice: Segment[];
+  brine: Segment[];
   points: DetectionPoint[];
   band: Segment;
   layers: Layers;
@@ -40,7 +41,8 @@ function Shells({ segments, radius, color, opacity }: { segments: Segment[]; rad
   return (
     <>
       {segments.map((seg) => {
-        const { start, length } = segmentToTheta(seg);
+        // Each latitude sample stands for a 1° cell, so draw half a degree past each end.
+        const { start, length } = segmentToTheta([Math.max(-90, seg[0] - 0.5), Math.min(90, seg[1] + 0.5)]);
         return (
           <mesh key={`${seg[0]}-${seg[1]}`}>
             <sphereGeometry args={[radius, 128, 24, 0, Math.PI * 2, start, length]} />
@@ -92,7 +94,7 @@ function SpinAxis() {
   );
 }
 
-function Planet({ obliquity, iceCase, points, band, layers, spinning }: GlobeProps) {
+function Planet({ obliquity, ice, brine, points, band, layers, spinning }: GlobeProps) {
   const spin = useRef<THREE.Group>(null);
   useFrame((_, dt) => {
     if (spinning && spin.current) spin.current.rotation.y += dt * 0.12;
@@ -105,8 +107,8 @@ function Planet({ obliquity, iceCase, points, band, layers, spinning }: GlobePro
       <SpinAxis />
       <group ref={spin}>
         <Surface />
-        {layers.ice && iceCase && <Shells segments={extendToPoles(iceCase.ice)} radius={1.004} color={COLORS.ice} opacity={0.38} />}
-        {layers.brine && iceCase && <Shells segments={iceCase.brine} radius={1.006} color={COLORS.brine} opacity={0.5} />}
+        {layers.ice && <Shells segments={ice} radius={1.004} color={COLORS.ice} opacity={0.38} />}
+        {layers.brine && <Shells segments={brine} radius={1.005} color={COLORS.brine} opacity={0.62} />}
         {layers.candidates && <Points points={candidates} size={0.0055} color={COLORS.candidate} />}
         {layers.confirmed && <Points points={confirmed} size={0.009} color={COLORS.confirmed} />}
       </group>
