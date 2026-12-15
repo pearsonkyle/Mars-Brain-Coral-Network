@@ -8,6 +8,10 @@ For more information:
 
 ![](figures/ESP_016287_ZOOM.png)
 
+## Cell size
+
+The brain coral wavelength (ridge to ridge) in 119 confirmed images is 20 m (16–25 m, 10th–90th percentile). It does not change with latitude across the band, and is finer at low elevation, where SWIM finds shallow ice, and in Arcadia. Method, checks and limits: [docs/CELLSIZE.md](docs/CELLSIZE.md).
+
 ## Mid Latitude Patterned Ground
 
 ![](figures/mdap_example.png)
