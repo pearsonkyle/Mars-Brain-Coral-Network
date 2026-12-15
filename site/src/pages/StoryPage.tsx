@@ -505,7 +505,7 @@ export function StoryPage() {
             <Cite k="Kreslavsky2008" />. The bare surface at 40°N is another matter: it passes 273 K at a pressure above
             the triple point on 141 sols a year today and 256 with perihelion in northern summer, the transient-melting
             criterion of <Cite k="Richardson2005" /> (the climate model's comparison,{" "}
-            <a href={`${CLIMATE_REPO}/pull/7`}>in review</a>). That is warm dry ground: ice 2 cm down peaks at
+            <a href={`${CLIMATE_REPO}/blob/main/docs/VALIDATION.md`}>validation</a>). That is warm dry ground: ice 2 cm down peaks at
             228–258 K. A wet origin would need surface frost or snow to melt, brines, or an older, wetter climate.
           </li>
         </ul>
