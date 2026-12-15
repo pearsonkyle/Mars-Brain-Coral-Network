@@ -230,6 +230,12 @@ export function StoryPage() {
             fits (22–33 Ma) mark when deflation of about 10 m began <Cite k="Morgan2025" />.
           </li>
           <li>
+            The open-cell Arcadia apron (4.6 Ma) cannot be told apart from the closed-cell Ismenius surfaces (2.6–3.3 Ma)
+            with six fresh craters: at the Ismenius LDA age, six or more would appear on its 794 km² by chance a
+            quarter of the time (<a href={CRATER_REPO}>crater counting</a>; its ages reproduce all 22 of Morgan's
+            within 4%).
+          </li>
+          <li>
             Before that, brain coral surfaces are 50–250 Myr old (all craters), the age of the glaciers themselves.
           </li>
         </ul>
