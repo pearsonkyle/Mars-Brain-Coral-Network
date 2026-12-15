@@ -6,3 +6,5 @@ output/*/*.jp2
 */*.DS_Store
 *.DS_Store
 *.pdf
+__pycache__/
+.pytest_cache/

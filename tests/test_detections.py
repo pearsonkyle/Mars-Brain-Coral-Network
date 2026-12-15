@@ -1,0 +1,36 @@
+"""Tests for climate.detections."""
+import numpy as np
+import pytest
+
+from climate.detections import classify_detection, latitude_rate, wilson_interval
+
+
+def test_latitude_rate_counts_and_fraction() -> None:
+    searched = np.array([1.0, 1.5, 2.0, 2.2, 10.0])
+    detected = np.array([1.5, 2.2])
+    edges = np.array([0.0, 2.0, 4.0])
+    res = latitude_rate(searched, detected, edges)
+    np.testing.assert_array_equal(res["n_searched"], [2, 2])
+    np.testing.assert_array_equal(res["n_detected"], [1, 1])
+    np.testing.assert_allclose(res["rate"], [0.5, 0.5])
+
+
+def test_latitude_rate_empty_bin_is_nan() -> None:
+    res = latitude_rate(np.array([0.5]), np.array([]), np.array([0.0, 1.0, 2.0]))
+    assert np.isnan(res["rate"][1])
+
+
+def test_wilson_interval_bounds() -> None:
+    lo, hi = wilson_interval(np.array([5]), np.array([10]))
+    assert 0 < lo[0] < 0.5 < hi[0] < 1
+    lo, hi = wilson_interval(np.array([0]), np.array([0]))
+    assert np.isnan(lo[0]) and np.isnan(hi[0])
+
+
+@pytest.mark.parametrize(
+    "comment, expected",
+    [("yes", "confirmed"), ("Yes and pretty fine", "confirmed"), ("partially", "confirmed"),
+     ("maybe", "maybe"), ("no - image artifact", "rejected"), ("Mostly no", "rejected"), ("", "unvetted")],
+)
+def test_classify_detection(comment: str, expected: str) -> None:
+    assert classify_detection(comment) == expected
