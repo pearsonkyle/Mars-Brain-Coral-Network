@@ -195,7 +195,9 @@ export function StoryPage() {
         <ul>
           <li>
             The model's ice at 40°N and −3 km is stable only above {s.ice_40N_min_obliquity}° obliquity. Thaw in both
-            bands ends at {ma(endN)}, when the mean tilt falls from about 35° to 25°.
+            bands ends at {ma(endN)}, when the mean tilt falls from about 35° to 25°. That is the end of the last
+            250 kyr step in which over 5% of the band thaws, averaged over 1 Myr; stricter or looser rules give 4.0–4.5 Ma
+            (any latitude, or half the band, at 1 kyr steps). Every rule falls inside the crater ages.
           </li>
           <li>
             Fresh craters on brain coral record the end of resurfacing at{" "}
