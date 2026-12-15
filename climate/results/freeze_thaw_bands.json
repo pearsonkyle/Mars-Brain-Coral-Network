@@ -1,0 +1,34 @@
+{
+ "north_5myr": {
+  "band": [
+   34.7,
+   44.4
+  ],
+  "cycles_total": 469410.53584232996,
+  "frac_time_active": 0.029994001199760048
+ },
+ "north_20myr": {
+  "band": [
+   34.7,
+   44.4
+  ],
+  "cycles_total": 45694994.44630893,
+  "frac_time_active": 0.31798410079496026
+ },
+ "south_5myr": {
+  "band": [
+   -42.4,
+   -35.7
+  ],
+  "cycles_total": 105788.23260889066,
+  "frac_time_active": 0.02659468106378724
+ },
+ "south_20myr": {
+  "band": [
+   -42.4,
+   -35.7
+  ],
+  "cycles_total": 33735197.86171774,
+  "frac_time_active": 0.3129843507824609
+ }
+}

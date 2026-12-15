@@ -50,19 +50,40 @@ code { font-size: 11px; }
 .timeline { position: absolute; left: 16px; right: 16px; bottom: 12px; background: rgba(14, 17, 23, 0.86); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px 8px; backdrop-filter: blur(4px); }
 .timeline-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 6px; }
 .play { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--text); color: var(--bg); font-size: 14px; cursor: pointer; }
-.play:focus-visible, .plot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.play:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .readouts { display: flex; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
 .readouts b { color: var(--text); font-size: 15px; font-variant-numeric: tabular-nums; margin-right: 4px; }
 .speeds { margin-left: auto; display: flex; gap: 2px; background: var(--line); border-radius: 8px; padding: 2px; }
 .speeds button { border: 0; background: transparent; color: var(--text); padding: 4px 10px; border-radius: 6px; font: inherit; font-size: 12px; cursor: pointer; }
 .speeds button.on { background: var(--text); color: var(--bg); }
-.track { position: relative; height: 82px; cursor: ew-resize; touch-action: none; padding-left: 28px; }
-.plot { height: 100%; }
-.plot svg { width: 100%; height: 100%; display: block; }
-.axis-label { position: absolute; left: 0; font-size: 10px; color: var(--muted); transform: translateY(-50%); }
-.axis-label:first-of-type { transform: none; }
-.ticks { position: relative; height: 14px; margin-left: 28px; font-size: 10px; color: var(--muted); }
+.track { display: grid; grid-template-columns: 52px 1fr; }
+.gutter { display: grid; gap: 2px; align-content: start; font-size: 10px; color: var(--muted); }
+.gcurve { position: relative; height: 62px; }
+.gcurve span { position: absolute; right: 8px; transform: translateY(-50%); white-space: nowrap; }
+.gstrip { height: 10px; line-height: 10px; text-align: right; padding-right: 8px; white-space: nowrap; }
+.plot { position: relative; cursor: ew-resize; touch-action: none; display: grid; gap: 2px; }
+.plot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.curve { width: 100%; height: 62px; display: block; }
+.strip { width: 100%; height: 10px; display: block; border-radius: 2px; }
+.playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.6); transform: translateX(-1px); pointer-events: none; }
+.ticks { position: relative; height: 14px; margin: 3px 0 0 52px; font-size: 10px; color: var(--muted); }
 .ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .ticks span:first-child { transform: none; }
 .ticks span:last-child { transform: translateX(-100%); }
 .timeline-note { margin: 4px 0 0; font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.legend { position: absolute; left: 16px; top: 14px; max-width: 330px; background: rgba(14, 17, 23, 0.82); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; display: grid; gap: 7px; backdrop-filter: blur(4px); }
+.legend-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ramp-row { display: grid; gap: 4px; }
+.ramp { display: block; height: 10px; border-radius: 3px; width: 100%; }
+.ramp-ticks { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
+.chip { width: 14px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.dot.small { width: 7px; height: 7px; }
+.dash { width: 16px; border-top: 2px dashed var(--text); display: inline-block; }
+.band-strip-label { position: absolute; left: 0; font-size: 10px; color: var(--muted); }
+.stats dd small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
+.slider-row { display: flex; align-items: center; gap: 12px; }
+.slider-row input { flex: 1; accent-color: var(--text); height: 28px; }
+.slider-row output { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 3.5em; text-align: right; }
+.stats .unit { font-size: 11px; font-weight: 400; color: var(--muted); }
+.stats.two { grid-template-columns: repeat(2, 1fr); }

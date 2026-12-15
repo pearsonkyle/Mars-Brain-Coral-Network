@@ -13,6 +13,8 @@ export interface IceCase {
   z_ice: Nullable[];
   cycles250: Nullable[];
   tmax2cm: Nullable[];
+  /** Per-latitude state codes, base64 (see decodeState). */
+  s: string;
 }
 
 export interface IceData {
@@ -35,16 +37,20 @@ export interface Rate {
   n: number[];
 }
 
+export interface Band {
+  name: "north" | "south";
+  range: Segment;
+  confirmed: number;
+}
+
 export interface Detections {
   points: DetectionPoint[];
   rate: Rate;
-  band: Segment;
+  bands: Band[];
   n_searched: number;
 }
 
 const DEG = Math.PI / 180;
-/** The narrowest band drawn, so a band from a single latitude sample is still visible. */
-const MIN_BAND_DEG = 1;
 
 /**
  * Convert planetocentric latitude and east longitude to a point on a three.js sphere.
@@ -57,21 +63,6 @@ export function latLonToVector(lat: number, lon: number, radius: number): [numbe
   const phi = u * 2 * Math.PI;
   const c = Math.cos(lat * DEG);
   return [-Math.cos(phi) * c * radius, Math.sin(lat * DEG) * radius, Math.sin(phi) * c * radius];
-}
-
-/** Polar angle (from the north pole) and length, in radians, for a latitude band. */
-export function segmentToTheta([a, b]: Segment): { start: number; length: number } {
-  const lo = Math.min(a, b);
-  const hi = Math.max(Math.max(a, b), lo + MIN_BAND_DEG);
-  return { start: (90 - hi) * DEG, length: (hi - lo) * DEG };
-}
-
-/** Edge of the model grid (the thermal runs cover 70°S to 70°N). */
-export const MODEL_LAT_LIMIT = 70;
-
-/** Ice that is stable at the grid edge stays stable to the pole, so carry those bands to ±90°. */
-export function extendToPoles(segments: Segment[]): Segment[] {
-  return segments.map(([a, b]) => [a <= -MODEL_LAT_LIMIT ? -90 : a, b >= MODEL_LAT_LIMIT ? 90 : b]);
 }
 
 export function findCase(data: IceData, perihelion: number, obliquity: number): IceCase | undefined {
@@ -115,8 +106,8 @@ export interface HistoryFrame {
   obl: number;
   e: number;
   lsp: number;
-  ice: Segment[];
-  brine: Segment[];
+  /** Per-latitude state codes, base64 (see decodeState). */
+  s: string;
 }
 
 export interface History {
@@ -128,25 +119,70 @@ export interface History {
   summary: Record<string, number[]>;
 }
 
-export function inSegments(lat: number, segs: Segment[]): boolean {
-  return segs.some(([a, b]) => lat >= a && lat <= b);
+/**
+ * State codes, one byte per latitude: 0 no ice within 1 m; 1 shallow ice that stays below 250 K;
+ * 2 + n shallow ice whose top passes 250 K n times a Mars year.
+ */
+export function decodeState(b64: string): Uint8Array {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
 }
 
-/**
- * Running count, per latitude, of frames where both ice is within 1 m and ice at 2 cm passes 250 K.
- * Row k holds the counts over frames 0..k-1, so row k minus row j covers frames j..k-1.
- */
-export function freezeThawPrefix(history: Pick<History, "lat" | "frames">): Uint16Array[] {
-  const rows: Uint16Array[] = [new Uint16Array(history.lat.length)];
-  history.frames.forEach((f, k) => {
-    const next = Uint16Array.from(rows[k]);
-    history.lat.forEach((lat, i) => {
-      if (inSegments(lat, f.ice) && inSegments(lat, f.brine)) next[i] += 1;
-    });
+export const hasIce = (code: number): boolean => code > 0;
+export const cyclesOf = (code: number): number => (code >= 2 ? code - 2 : 0);
+
+/** Mean freeze–thaw cycles a year over the latitudes inside a band. */
+export function bandCycles(codes: Uint8Array, lat: number[], [lo, hi]: Segment): number {
+  let sum = 0;
+  let n = 0;
+  lat.forEach((l, i) => {
+    if (l >= lo && l <= hi) {
+      sum += cyclesOf(codes[i]);
+      n += 1;
+    }
+  });
+  return n ? sum / n : 0;
+}
+
+/** Northern edge of shallow ice in the northern hemisphere, or undefined if there is none. */
+export function northIceEdge(codes: Uint8Array, lat: number[]): number | undefined {
+  let edge: number | undefined;
+  for (let i = lat.length - 1; i >= 0 && lat[i] >= 0; i--) {
+    if (!hasIce(codes[i])) break;
+    edge = lat[i];
+  }
+  return edge;
+}
+
+/** Running totals of cycles a year per latitude: row k sums frames 0..k-1. */
+export function cyclesPrefix(states: Uint8Array[], nLat: number): Float32Array[] {
+  const rows: Float32Array[] = [new Float32Array(nLat)];
+  states.forEach((codes, k) => {
+    const next = Float32Array.from(rows[k]);
+    for (let i = 0; i < nLat; i++) next[i] += cyclesOf(codes[i]);
     rows.push(next);
   });
   return rows;
 }
+
+const RAMP: [number, number, number][] = [
+  [253, 212, 158],
+  [252, 141, 89],
+  [227, 74, 51],
+  [179, 0, 0],
+];
+
+/** Sequential light-to-dark orange-red for 1..max cycles; values past max take the darkest step. */
+export function cycleColor(n: number, max: number): [number, number, number] {
+  const f = Math.min(1, Math.max(0, (n - 1) / Math.max(1, max - 1))) * (RAMP.length - 1);
+  const i = Math.min(RAMP.length - 2, Math.floor(f));
+  const t = f - i;
+  return RAMP[i].map((c, k) => Math.round(c + (RAMP[i + 1][k] - c) * t)) as [number, number, number];
+}
+
+export const rgb = ([r, g, b]: [number, number, number]): string => `rgb(${r}, ${g}, ${b})`;
 
 /** Index of the frame nearest a time in kyr. Frames are in time order. */
 export function frameIndexAt(frames: HistoryFrame[], tKyr: number): number {
@@ -161,30 +197,3 @@ export async function loadHistory(): Promise<History> {
   return getJson<History>("data/history.json");
 }
 
-/** Overlap of two sets of inclusive latitude bands. */
-export function intersectSegments(a: Segment[], b: Segment[]): Segment[] {
-  const out: Segment[] = [];
-  for (const [a0, a1] of a) {
-    for (const [b0, b1] of b) {
-      const lo = Math.max(a0, b0);
-      const hi = Math.min(a1, b1);
-      if (lo <= hi) out.push([lo, hi]);
-    }
-  }
-  return out.sort((p, q) => p[0] - q[0]);
-}
-
-/** Bands of `a` outside every band of `b`, on a latitude grid with spacing `step`. */
-export function subtractSegments(a: Segment[], b: Segment[], step = 1): Segment[] {
-  let pieces: Segment[] = a.map(([lo, hi]) => [lo, hi]);
-  for (const [b0, b1] of b) {
-    pieces = pieces.flatMap(([lo, hi]): Segment[] => {
-      if (b1 < lo || b0 > hi) return [[lo, hi]];
-      const keep: Segment[] = [];
-      if (b0 - step >= lo) keep.push([lo, b0 - step]);
-      if (b1 + step <= hi) keep.push([b1 + step, hi]);
-      return keep;
-    });
-  }
-  return pieces;
-}

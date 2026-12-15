@@ -1,36 +1,41 @@
-import { Suspense, useEffect, useMemo, useState } from "react";
-import { COLORS } from "./colors";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
+  bandCycles,
   bandSummary,
-  extendToPoles,
+  cyclesPrefix,
+  decodeState,
   findCase,
-  freezeThawPrefix,
-  intersectSegments,
-  subtractSegments,
   loadData,
   loadHistory,
+  northIceEdge,
+  type Band,
   type Detections,
   type History,
   type IceData,
 } from "./data";
 import { Globe, type Layers } from "./Globe";
-import { Profile, type FreezeThaw } from "./Profile";
+import { Legend } from "./Legend";
+import { Profile, type Cumulative } from "./Profile";
 import { SPEEDS, Timeline } from "./Timeline";
-
-const TICK_MS = 40;
 
 const PERIHELIA = [
   { value: 251, label: "Today", hint: "Perihelion in southern summer (Ls 251°)" },
   { value: 71, label: "Flipped", hint: "Perihelion in northern summer (Ls 71°)" },
 ];
 
-const LAYER_LABELS: { key: keyof Layers; label: string; color: string }[] = [
-  { key: "ice", label: "Ice within 1 m, stays below 250 K", color: COLORS.ice },
-  { key: "brine", label: "Ice within 1 m that passes 250 K at 2 cm", color: COLORS.brine },
-  { key: "band", label: "Brain terrain band", color: COLORS.band },
-  { key: "confirmed", label: "Confirmed detections", color: COLORS.confirmed },
-  { key: "candidates", label: "Candidate detections", color: COLORS.candidate },
+const LAYER_LABELS: { key: keyof Layers; label: string }[] = [
+  { key: "ice", label: "Shallow ice below 250 K" },
+  { key: "cycles", label: "Freeze–thaw cycles" },
+  { key: "bands", label: "Brain terrain bands" },
+  { key: "confirmed", label: "Confirmed detections" },
+  { key: "candidates", label: "Candidate detections" },
 ];
+
+const bandName = (b: Band) => (b.name === "north" ? "N band" : "S band");
+const bandSpan = (b: Band) => {
+  const [lo, hi] = b.range.map(Math.abs).sort((p, q) => p - q);
+  return `${lo.toFixed(0)}–${hi.toFixed(0)}°${b.name === "north" ? "N" : "S"}`;
+};
 
 export function App() {
   const [data, setData] = useState<{ ice: IceData; detections: Detections } | null>(null);
@@ -38,12 +43,14 @@ export function App() {
   const [obliquity, setObliquity] = useState(25.19);
   const [perihelion, setPerihelion] = useState(251);
   const [spinning, setSpinning] = useState(true);
-  const [layers, setLayers] = useState<Layers>({ ice: true, brine: true, band: true, confirmed: true, candidates: true });
-
+  const [flatLight, setFlatLight] = useState(false);
+  const [layers, setLayers] = useState<Layers>({ ice: true, cycles: true, bands: true, confirmed: true, candidates: true });
   const [history, setHistory] = useState<History | null>(null);
-  const [frameIdx, setFrameIdx] = useState<number | null>(null);
+  const [position, setPosition] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(SPEEDS[1].kyrPerSecond);
+  const posRef = useRef<number | null>(null);
+  posRef.current = position;
 
   useEffect(() => {
     loadData().then(setData).catch((e: unknown) => setError(String(e)));
@@ -53,107 +60,129 @@ export function App() {
 
   useEffect(() => {
     if (!playing || !history) return;
-    const perTick = Math.max(1, Math.round((speed * TICK_MS) / 1000 / history.frame_kyr));
-    const id = window.setInterval(() => {
-      setFrameIdx((i) => {
-        const next = (i ?? 0) + perTick;
-        if (next >= history.frames.length - 1) {
-          setPlaying(false);
-          return history.frames.length - 1;
-        }
-        return next;
-      });
-    }, TICK_MS);
-    return () => window.clearInterval(id);
+    const last = history.frames.length - 1;
+    let raf = 0;
+    let prev = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(0.1, (now - prev) / 1000);
+      prev = now;
+      const next = (posRef.current ?? 0) + (dt * speed) / history.frame_kyr;
+      if (next >= last) {
+        setPosition(last);
+        setPlaying(false);
+        return;
+      }
+      setPosition(next);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
   }, [playing, speed, history]);
 
-  const prefix = useMemo(() => (history ? freezeThawPrefix(history) : null), [history]);
-  const frame = history && frameIdx !== null ? history.frames[frameIdx] : null;
-  const freeze: FreezeThaw | undefined = useMemo(() => {
-    if (!history || !prefix || frameIdx === null) return undefined;
-    const n = frameIdx + 1;
-    const last = prefix[prefix.length - 1];
-    return {
-      lat: history.lat,
-      soFar: Array.from(prefix[n], (c) => c / n),
-      total: Array.from(last, (c) => c / history.frames.length),
-      elapsedMyr: (n * history.frame_kyr) / 1000,
+  // Hooks for scripted capture (web/scripts/capture.cjs): jump to a frame or a single climate.
+  useEffect(() => {
+    const w = window as unknown as Record<string, unknown>;
+    w.__explorer = {
+      seek: (p: number) => { setPlaying(false); setPosition(p); },
+      climate: (o: number, lp: number) => { setPlaying(false); setPosition(null); setObliquity(o); setPerihelion(lp); },
+      spin: (on: boolean) => setSpinning(on),
+      flatLight: (on: boolean) => setFlatLight(on),
     };
-  }, [history, prefix, frameIdx]);
+  }, []);
 
-  const togglePlay = () => {
-    if (!history) return;
-    if (!playing && (frameIdx === null || frameIdx >= history.frames.length - 1)) setFrameIdx(0);
-    setPlaying(!playing);
-  };
-  const chooseObliquity = (o: number) => {
-    setPlaying(false);
-    setFrameIdx(null);
-    setObliquity(o);
-  };
-  const choosePerihelion = (p: number) => {
-    setPlaying(false);
-    setFrameIdx(null);
-    setPerihelion(p);
-  };
-
+  const states = useMemo(() => (history ? history.frames.map((f) => decodeState(f.s)) : []), [history]);
+  const prefix = useMemo(() => (history ? cyclesPrefix(states, history.lat.length) : null), [history, states]);
   const iceCase = useMemo(() => (data ? findCase(data.ice, perihelion, obliquity) : undefined), [data, perihelion, obliquity]);
-  const summary = useMemo(() => (data ? bandSummary(data.detections.rate, data.detections.band) : null), [data]);
-  const shownIce = extendToPoles((frame ? frame.ice : iceCase?.ice) ?? []);
-  // Freeze–thaw needs ice that is both shallow and warm enough, so the orange layer is the overlap.
-  const active = intersectSegments(shownIce, (frame ? frame.brine : iceCase?.brine) ?? []);
-  const coldIce = subtractSegments(shownIce, active);
-  const northEdge = shownIce.filter(([, b]) => b > 0).map(([a]) => Math.max(a, 0))[0];
+  const caseCodes = useMemo(() => (iceCase ? decodeState(iceCase.s) : null), [iceCase]);
 
   if (error) return <main className="message">Could not load data: {error}</main>;
   if (!data) return <main className="message">Loading Mars…</main>;
-  const { band } = data.detections;
+
+  const { bands } = data.detections;
+  const inHistory = history !== null && position !== null;
+  const idx = inHistory ? Math.min(history.frames.length - 1, Math.floor(position)) : 0;
+  const frame = inHistory ? history.frames[idx] : null;
+  const next = inHistory ? history.frames[Math.min(history.frames.length - 1, idx + 1)] : null;
+  // Interpolate the tilt between frames so the globe moves smoothly at slow speeds.
+  const tilt = frame && next && position !== null ? frame.obl + (next.obl - frame.obl) * (position - idx) : obliquity;
+  const codes = inHistory ? states[idx] : caseCodes;
+  const lat = inHistory ? history.lat : data.ice.lat;
+  const edge = codes ? northIceEdge(codes, lat) : undefined;
+
+  const cumulative: Cumulative | undefined =
+    inHistory && prefix
+      ? {
+          soFar: prefix[idx + 1],
+          total: prefix[prefix.length - 1],
+          marsYearsPerFrame: history.mars_years_per_frame,
+          elapsedMyr: ((idx + 1) * history.frame_kyr) / 1000,
+        }
+      : undefined;
+  const bandTotal = (b: Band) => {
+    if (!cumulative) return null;
+    let sum = 0;
+    let n = 0;
+    lat.forEach((l, i) => {
+      if (l >= b.range[0] && l <= b.range[1]) {
+        sum += cumulative.soFar[i];
+        n += 1;
+      }
+    });
+    return n ? (sum / n) * cumulative.marsYearsPerFrame : 0;
+  };
+
+  const togglePlay = () => {
+    if (!history) return;
+    if (!playing && (position === null || position >= history.frames.length - 1)) setPosition(0);
+    setPlaying(!playing);
+  };
+  const leaveHistory = () => {
+    setPlaying(false);
+    setPosition(null);
+  };
+  const obliquityIndex = data.ice.obliquities.indexOf(obliquity);
 
   return (
     <div className="app">
       <section className="viewer" aria-label="3D globe">
         <Suspense fallback={null}>
-          <Globe
-            obliquity={frame ? frame.obl : obliquity}
-            ice={coldIce}
-            brine={active}
-            points={data.detections.points} band={band} layers={layers} spinning={spinning} />
+          <Globe obliquity={tilt} codes={codes} lat={lat} points={data.detections.points} bands={bands} layers={layers} spinning={spinning} flatLight={flatLight} />
         </Suspense>
+        <Legend bands={bands} showUnmodelled={Math.max(...lat) < 89} />
         <p className="sun">Sun →</p>
         {history && (
-          <Timeline frames={history.frames} index={frameIdx} playing={playing} speed={speed}
-            onSeek={(i) => { setPlaying(false); setFrameIdx(i); }} onTogglePlay={togglePlay} onSpeed={setSpeed} />
+          <Timeline frames={history.frames} states={states} lat={history.lat} bands={bands} position={position}
+            playing={playing} speed={speed} onSeek={(p) => { setPlaying(false); setPosition(p); }}
+            onTogglePlay={togglePlay} onSpeed={setSpeed} />
         )}
       </section>
       <aside className="panel">
         <header>
           <h1>Brain terrain and Mars ground ice</h1>
           <p className="lede">
-            Brain terrain clusters between {band[0]}° and {band[1]}°N. Tilt the planet to see where shallow ice sits, and where it
-            would get warm enough for thin films of brine, in past climates.
+            Brain terrain clusters in mid-latitude bands in both hemispheres. Change the tilt, or play the last 20 million
+            years, to see where shallow ice warms past 250 K and how many freeze–thaw cycles each band sees.
           </p>
         </header>
 
         <fieldset>
-          <legend>Axial tilt (obliquity)</legend>
-          <div className="segmented" role="radiogroup">
-            {data.ice.obliquities.map((o) => (
-              <button key={o} role="radio" aria-checked={!frame && o === obliquity} className={!frame && o === obliquity ? "on" : ""} onClick={() => chooseObliquity(o)}>
-                {Math.round(o)}°
-              </button>
-            ))}
+          <legend>Axial tilt (obliquity){inHistory ? ": following the timeline" : ""}</legend>
+          <div className="slider-row">
+            <input type="range" min={0} max={data.ice.obliquities.length - 1} step={1}
+              value={obliquityIndex < 0 ? 0 : obliquityIndex} aria-label="Obliquity"
+              onChange={(e) => { leaveHistory(); setObliquity(data.ice.obliquities[Number(e.target.value)]); }} />
+            <output>{(inHistory ? tilt : obliquity).toFixed(1)}°</output>
           </div>
-          <p className="hint">
-            Today is 25°. Press play under the globe to run the last 20 Myr; picking a tilt here returns to a single climate.
-          </p>
+          <p className="hint">Today is 25.2°. Moving this slider leaves the timeline and shows one climate.</p>
         </fieldset>
 
         <fieldset>
           <legend>Season of closest approach to the Sun</legend>
           <div className="segmented" role="radiogroup">
             {PERIHELIA.map((p) => (
-              <button key={p.value} role="radio" aria-checked={!frame && p.value === perihelion} title={p.hint}
-                className={!frame && p.value === perihelion ? "on" : ""} onClick={() => choosePerihelion(p.value)}>
+              <button key={p.value} role="radio" aria-checked={!inHistory && p.value === perihelion} title={p.hint}
+                className={!inHistory && p.value === perihelion ? "on" : ""}
+                onClick={() => { leaveHistory(); setPerihelion(p.value); }}>
                 {p.label}
               </button>
             ))}
@@ -161,34 +190,52 @@ export function App() {
         </fieldset>
 
         <dl className="stats">
-          <div><dt>Ice reaches</dt><dd>{northEdge === undefined ? "No N ice" : northEdge === 0 ? "Equator" : `${northEdge.toFixed(0)}°N`}</dd></div>
-          <div><dt>Band detection rate</dt><dd>{summary ? `${(summary.rate * 100).toFixed(1)}%` : "–"}</dd></div>
+          <div>
+            <dt>Shallow ice reaches</dt>
+            <dd>{edge === undefined ? "No N ice" : edge <= 0 ? "Equator" : `${edge.toFixed(0)}°N`}</dd>
+          </div>
+          {bands.map((b) => {
+            const total = bandTotal(b);
+            return (
+              <div key={b.name}>
+                <dt>{bandName(b)} ({bandSpan(b)})</dt>
+                <dd>
+                  {codes ? bandCycles(codes, lat, b.range).toFixed(0) : "–"}<span className="unit"> cycles/yr</span>
+                  {total !== null && <small>{(total / 1e6).toFixed(2)} M so far</small>}
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+
+        <Profile rate={data.detections.rate} lat={lat} bands={bands} codes={codes} cumulative={cumulative} />
+
+        <dl className="stats two">
+          <div><dt>Detection rate in N band</dt><dd>{(bandSummary(data.detections.rate, bands[0].range).rate * 100).toFixed(1)}%</dd></div>
           <div><dt>Images searched</dt><dd>{data.detections.n_searched.toLocaleString()}</dd></div>
         </dl>
 
-        <Profile rate={data.detections.rate} iceCase={iceCase} lat={data.ice.lat} band={band} freeze={freeze} />
-
         <fieldset className="layers">
           <legend>Layers</legend>
-          {LAYER_LABELS.map(({ key, label, color }) => (
+          {LAYER_LABELS.map(({ key, label }) => (
             <label key={key}>
               <input type="checkbox" checked={layers[key]} onChange={() => setLayers({ ...layers, [key]: !layers[key] })} />
-              <span className="swatch" style={{ background: color }} />
               {label}
             </label>
           ))}
           <label>
             <input type="checkbox" checked={spinning} onChange={() => setSpinning(!spinning)} />
-            <span className="swatch" style={{ background: "transparent" }} />
             Rotate the planet
           </label>
         </fieldset>
 
         <footer>
-          Model: 1D thermal model with an equilibrium ice table (mars-ground-ice 0.2.0), checked against Vos et al. 2023 and
-          Schorghofer 2007 in <code>climate/VALIDATION.md</code>. Obliquity history: Laskar et al. 2004 (IMCCE); each step blends the model grid by obliquity and perihelion
-          rather than re-running it. Detections: Mars Brain Coral Network over HiRISE. Basemap:
-          HRSC–MOLA blended DEM (USGS). Drag to orbit, scroll to zoom.
+          A freeze–thaw cycle here is one warming crossing of 250 K by ice 2 cm below the surface, counted only where the
+          equilibrium ice table is within 1 m. Model: 1D thermal model with an equilibrium ice table (mars-ground-ice),
+          checked against Vos et al. 2023 and Schorghofer 2007 in <code>climate/VALIDATION.md</code>. Obliquity history:
+          Laskar et al. 2004 (IMCCE); each step blends the model runs by tilt and perihelion season rather than re-running
+          the model. Bands: 5–95% of confirmed detections between 25° and 60° latitude ({bands.find((b) => b.name === "south")?.confirmed ?? 0} confirmed
+          in the south, so that band is tentative). Basemap: HRSC–MOLA blended DEM (USGS). Drag to orbit, scroll to zoom.
         </footer>
       </aside>
     </div>

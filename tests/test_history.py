@@ -66,3 +66,30 @@ def test_time_fraction_and_years() -> None:
     mask = np.array([[True, False], [True, True], [False, False], [True, False]])
     np.testing.assert_allclose(time_fraction(mask), [0.75, 0.25])
     assert mars_years_per_step(1.0) == pytest.approx(531.7, abs=0.5)
+
+
+def test_encode_state_packs_ice_and_cycles() -> None:
+    from climate.history import decode_state, encode_state
+
+    z = np.array([0.5, 0.5, 2.0, np.nan, 0.1])
+    cycles = np.array([0.0, 12.4, 30.0, 5.0, 900.0])
+    codes = encode_state(z, cycles)
+    # 0: no ice within 1 m; 1: shallow ice that stays below 250 K; 2 + n: shallow ice with n cycles a year.
+    np.testing.assert_array_equal(codes, [1, 14, 0, 0, 255])
+    ice, cyc = decode_state(codes)
+    np.testing.assert_array_equal(ice, [True, True, False, False, True])
+    np.testing.assert_array_equal(cyc, [0, 12, 0, 0, 253])
+
+
+def test_follow_history_shapes_and_today() -> None:
+    from climate.history import follow_history
+
+    h = OrbitalHistory(time_kyr=np.array([-1.0, 0.0]), eccentricity=np.array([0.0934, 0.0934]),
+                       obliquity=np.array([20.0, 30.0]), ls_perihelion=np.array([251.0, 71.0]))
+    obl = np.array([20.0, 30.0])
+    z_grid = np.stack([np.full((2, 3), 0.5), np.full((2, 3), 0.1)])
+    c_grid = np.stack([np.zeros((2, 3)), np.full((2, 3), 7.0)])
+    z, c = follow_history(h, obl, z_grid, c_grid)
+    assert z.shape == c.shape == (2, 3)
+    np.testing.assert_allclose(z[0], 0.5)
+    np.testing.assert_allclose(c[1], 7.0)

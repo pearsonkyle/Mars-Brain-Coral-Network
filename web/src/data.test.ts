@@ -1,18 +1,19 @@
 import { describe, expect, it } from "vitest";
 import {
+  bandCycles,
   bandSummary,
-  extendToPoles,
+  cycleColor,
+  cyclesOf,
+  cyclesPrefix,
+  decodeState,
   findCase,
   frameIndexAt,
-  freezeThawPrefix,
-  inSegments,
-  intersectSegments,
-  subtractSegments,
+  hasIce,
   latLonToVector,
   nearestObliquity,
-  segmentToTheta,
+  northIceEdge,
+  type HistoryFrame,
   type IceData,
-  type Segment,
 } from "./data";
 
 const ice: IceData = {
@@ -20,8 +21,8 @@ const ice: IceData = {
   obliquities: [25.19, 35],
   perihelia: [251, 71],
   cases: [
-    { perihelion: 251, obliquity: 25.19, ice: [[50, 50]], brine: [], z_ice: [null, null, 0.5], cycles250: [0, 0, 0], tmax2cm: [null, null, 200] },
-    { perihelion: 71, obliquity: 35, ice: [[40, 50]], brine: [[45, 50]], z_ice: [null, 0.3, 0.1], cycles250: [0, 0, 3], tmax2cm: [null, 230, 255] },
+    { perihelion: 251, obliquity: 25.19, ice: [[50, 50]], brine: [], z_ice: [null, null, 0.5], cycles250: [0, 0, 0], tmax2cm: [null, null, 200], s: "AAAB" },
+    { perihelion: 71, obliquity: 35, ice: [[40, 50]], brine: [[45, 50]], z_ice: [null, 0.3, 0.1], cycles250: [0, 0, 3], tmax2cm: [null, 230, 255], s: "AAEF" },
   ],
 };
 
@@ -44,26 +45,13 @@ describe("latLonToVector", () => {
   });
 });
 
-describe("segmentToTheta", () => {
-  it("maps a latitude band to a polar-angle start and length", () => {
-    expect(segmentToTheta([35, 70])).toEqual({ start: (20 * Math.PI) / 180, length: (35 * Math.PI) / 180 });
-  });
-
-  it("gives a minimum width to single-sample bands", () => {
-    expect(segmentToTheta([50, 50]).length).toBeGreaterThan(0);
-  });
-});
-
 describe("findCase and nearestObliquity", () => {
-  it("returns the exact case", () => {
+  it("returns the exact case or undefined", () => {
     expect(findCase(ice, 71, 35)?.ice).toEqual([[40, 50]]);
-  });
-
-  it("returns undefined when no case matches", () => {
     expect(findCase(ice, 71, 25.19)).toBeUndefined();
   });
 
-  it("snaps a slider value to the nearest modelled obliquity", () => {
+  it("snaps to the nearest modelled obliquity", () => {
     expect(nearestObliquity(ice.obliquities, 33)).toBe(35);
     expect(nearestObliquity(ice.obliquities, 26)).toBe(25.19);
   });
@@ -77,44 +65,45 @@ describe("bandSummary", () => {
   });
 });
 
-describe("extendToPoles", () => {
-  it("carries bands that touch the grid edge to the pole and leaves the rest", () => {
-    expect(extendToPoles([[-70, -50], [40, 70], [10, 20]])).toEqual([[-90, -50], [40, 90], [10, 20]]);
+describe("state codes", () => {
+  it("decodes base64 bytes and reads ice and cycles", () => {
+    const codes = decodeState("AAEF"); // bytes 0, 1, 5
+    expect(Array.from(codes)).toEqual([0, 1, 5]);
+    expect(Array.from(codes, hasIce)).toEqual([false, true, true]);
+    expect(Array.from(codes, cyclesOf)).toEqual([0, 0, 3]);
+  });
+
+  it("averages cycles inside a band and finds the polar ice edge", () => {
+    const lat = [-40, 0, 38, 40, 42, 60];
+    const codes = Uint8Array.from([12, 0, 0, 22, 12, 1]);
+    expect(bandCycles(codes, lat, [39, 45])).toBeCloseTo(15);
+    expect(bandCycles(codes, lat, [-45, -35])).toBeCloseTo(10);
+    expect(bandCycles(codes, lat, [70, 80])).toBe(0);
+    expect(northIceEdge(codes, lat)).toBe(40);
+    expect(northIceEdge(Uint8Array.from([0, 0, 0, 0, 0, 0]), lat)).toBeUndefined();
+  });
+
+  it("accumulates cycles over frames", () => {
+    const prefix = cyclesPrefix([Uint8Array.from([2, 5]), Uint8Array.from([1, 12])], 2);
+    expect(prefix).toHaveLength(3);
+    expect(Array.from(prefix[2])).toEqual([0, 13]);
   });
 });
 
-describe("history helpers", () => {
-  const frames = [
-    { t: -10, obl: 35, e: 0.1, lsp: 71, ice: [[30, 60]] as Segment[], brine: [[40, 70]] as Segment[] },
-    { t: -5, obl: 30, e: 0.1, lsp: 71, ice: [[50, 60]] as Segment[], brine: [] as Segment[] },
-    { t: 0, obl: 25, e: 0.1, lsp: 251, ice: [[40, 60]] as Segment[], brine: [[40, 45]] as Segment[] },
-  ];
-  const lat = [35, 40, 45, 55, 65];
-
-  it("counts frames with both shallow ice and 250 K crossings", () => {
-    const prefix = freezeThawPrefix({ lat, frames });
-    expect(prefix).toHaveLength(4);
-    expect(Array.from(prefix[3])).toEqual([0, 2, 2, 1, 0]);
-    expect(Array.from(prefix[1])).toEqual([0, 1, 1, 1, 0]);
+describe("cycleColor", () => {
+  it("runs light to dark and clamps", () => {
+    expect(cycleColor(1, 60)).toEqual([253, 212, 158]);
+    expect(cycleColor(60, 60)).toEqual([179, 0, 0]);
+    expect(cycleColor(500, 60)).toEqual([179, 0, 0]);
+    const mid = cycleColor(30, 60);
+    expect(mid[0]).toBeLessThan(253);
   });
+});
 
-  it("finds the nearest frame and tests segment membership", () => {
+describe("frameIndexAt", () => {
+  it("finds the nearest frame", () => {
+    const frames: HistoryFrame[] = [-10, -5, 0].map((t) => ({ t, obl: 25, e: 0.09, lsp: 251, s: "" }));
     expect(frameIndexAt(frames, -6)).toBe(1);
     expect(frameIndexAt(frames, 3)).toBe(2);
-    expect(inSegments(45, [[40, 45]])).toBe(true);
-    expect(inSegments(46, [[40, 45]])).toBe(false);
-  });
-});
-
-describe("segment set operations", () => {
-  it("intersects bands", () => {
-    expect(intersectSegments([[-70, -40], [7, 70]], [[39, 70]])).toEqual([[39, 70]]);
-    expect(intersectSegments([[50, 70]], [[10, 20]])).toEqual([]);
-  });
-
-  it("subtracts bands on a 1 degree grid", () => {
-    expect(subtractSegments([[7, 70]], [[39, 70]])).toEqual([[7, 38]]);
-    expect(subtractSegments([[-70, 70]], [[0, 10]])).toEqual([[-70, -1], [11, 70]]);
-    expect(subtractSegments([[40, 50]], [])).toEqual([[40, 50]]);
   });
 });

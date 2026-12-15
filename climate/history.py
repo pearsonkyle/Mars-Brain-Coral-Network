@@ -19,6 +19,11 @@ LASKAR_URL = "https://vo.imcce.fr/insola/earth/online/mars/La2003-04/INSOLN.LA20
 REFERENCE_ECCENTRICITY = 0.0934
 #: Ls of perihelion for the northern-summer case in the model grid.
 NORTH_PERIHELION_LS = 71.0
+#: Ice deeper than this is not "shallow" for the freeze-thaw layers.
+SHALLOW_ICE_M = 1.0
+#: Fewer 250 K crossings a year than this counts as none.
+MIN_CYCLES_PER_YEAR = 0.5
+MAX_CODE = 255
 EARTH_DAYS_PER_YEAR = 365.25
 MARS_DAYS_PER_YEAR = 686.98
 
@@ -91,3 +96,36 @@ def time_fraction(mask: np.ndarray) -> np.ndarray:
 def mars_years_per_step(step_kyr: float) -> float:
     """Mars years in a time step given in thousands of Earth years."""
     return step_kyr * 1000.0 * EARTH_DAYS_PER_YEAR / MARS_DAYS_PER_YEAR
+
+
+def encode_state(z_ice: np.ndarray, cycles: np.ndarray, shallow: float = SHALLOW_ICE_M) -> np.ndarray:
+    """Pack ice-table depth and 250 K cycles a year into one byte per latitude.
+
+    0 means no ice within ``shallow`` metres; 1 shallow ice that stays below 250 K;
+    2 + n shallow ice with n warming crossings of 250 K a year (n capped at 253).
+    """
+    z = np.asarray(z_ice, dtype=float)
+    c = np.nan_to_num(np.asarray(cycles, dtype=float), nan=0.0)
+    ice = np.isfinite(z) & (z <= shallow)
+    n = np.where(c >= MIN_CYCLES_PER_YEAR, np.minimum(np.rint(c), MAX_CODE - 2), 0)
+    code = np.where(ice, np.where(n > 0, 2 + n, 1), 0)
+    return code.astype(np.uint8)
+
+
+def decode_state(codes: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Inverse of encode_state: (shallow ice mask, cycles a year)."""
+    c = np.asarray(codes, dtype=int)
+    return c > 0, np.where(c >= 2, c - 2, 0)
+
+
+def follow_history(history: OrbitalHistory, obliquity_axis: np.ndarray, z_grid: np.ndarray,
+                   cycles_grid: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Ice-table depth and 250 K crossings a year at each time step, shape (time, lat).
+
+    ``z_grid`` and ``cycles_grid`` have shape (perihelion [251, 71], obliquity, lat); missing
+    ice-table depths should already be replaced by a large depth.
+    """
+    w = perihelion_weight(history.ls_perihelion, history.eccentricity)
+    z = np.array([field_at(z_grid, obliquity_axis, o, wi) for o, wi in zip(history.obliquity, w, strict=True)])
+    c = np.array([field_at(cycles_grid, obliquity_axis, o, wi) for o, wi in zip(history.obliquity, w, strict=True)])
+    return z, c

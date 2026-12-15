@@ -27,7 +27,7 @@ from climate.epochs import EPOCHS, arcsine_weights, epoch_average  # noqa: E402
 BLUE, ORANGE, AQUA, GREY = "#257de0", "#f47230", "#00b894", "#9a9a9a"
 TEXT, TEXT2 = "#191919", "#666666"
 SEQ = LinearSegmentedColormap.from_list("seq_blue", ["#f3f7fd", "#9cc3f0", "#257de0", "#0b3d7a"])
-BAND = (34.4, 43.8)  # 5-95% of confirmed northern detections
+BAND = (34.7, 44.4)  # 5-95% of confirmed northern detections between 25 and 60°N (latitude_band)
 
 plt.rcParams.update({
     "font.size": 10, "axes.edgecolor": "#c8c8c8", "axes.labelcolor": TEXT, "xtick.color": TEXT2,
@@ -37,7 +37,7 @@ plt.rcParams.update({
 
 
 def shade_band(ax: plt.Axes, label: bool = False) -> None:
-    ax.axvspan(*BAND, color=ORANGE, alpha=0.12, lw=0, label="Confirmed band (34-44°N)" if label else None)
+    ax.axvspan(*BAND, color=ORANGE, alpha=0.12, lw=0, label="Confirmed band (35-44°N)" if label else None)
 
 
 def fig_detection_rate(cat, edges: np.ndarray, purity: float, out: Path) -> dict:

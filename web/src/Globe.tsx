@@ -1,28 +1,32 @@
-import { OrbitControls } from "@react-three/drei";
+import { Line, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useLoader } from "@react-three/fiber";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { COLORS } from "./colors";
-import { latLonToVector, segmentToTheta, type DetectionPoint, type Segment } from "./data";
+import { COLORS, CYCLE_RAMP_MAX } from "./colors";
+import { cycleColor, cyclesOf, hasIce, latLonToVector, type Band, type DetectionPoint } from "./data";
 
 const DEG = Math.PI / 180;
+const ROWS = 180;
 
 export interface Layers {
   ice: boolean;
-  brine: boolean;
-  band: boolean;
+  cycles: boolean;
+  bands: boolean;
   confirmed: boolean;
   candidates: boolean;
 }
 
 interface GlobeProps {
   obliquity: number;
-  ice: Segment[];
-  brine: Segment[];
+  /** State codes per model latitude (see decodeState). */
+  codes: Uint8Array | null;
+  lat: number[];
   points: DetectionPoint[];
-  band: Segment;
+  bands: Band[];
   layers: Layers;
   spinning: boolean;
+  /** Even lighting for figures, instead of sunlight from one side. */
+  flatLight?: boolean;
 }
 
 function Surface() {
@@ -37,31 +41,64 @@ function Surface() {
   );
 }
 
-function Shells({ segments, radius, color, opacity }: { segments: Segment[]; radius: number; color: string; opacity: number }) {
+const hex = (c: string): [number, number, number] => {
+  const n = parseInt(c.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+
+/** Fill a 1 x 180 texture, one row per degree of latitude from the south pole, with the ice state. */
+function paintState(data: Uint8Array, codes: Uint8Array | null, lat: number[], layers: Layers) {
+  const ice = hex(COLORS.ice);
+  const gap = hex(COLORS.unmodelled);
+  for (let row = 0; row < ROWS; row++) {
+    const centre = -90 + row + 0.5;
+    let best = -1;
+    lat.forEach((l, i) => {
+      if (Math.abs(l - centre) <= 0.6 && (best < 0 || Math.abs(l - centre) < Math.abs(lat[best] - centre))) best = i;
+    });
+    let rgba: [number, number, number, number] = [0, 0, 0, 0];
+    if (best < 0) rgba = [...gap, 110];
+    else if (codes) {
+      const code = codes[best];
+      const n = cyclesOf(code);
+      if (n > 0 && layers.cycles) rgba = [...cycleColor(n, CYCLE_RAMP_MAX), 200];
+      else if (hasIce(code) && layers.ice) rgba = [...ice, 105];
+    }
+    data.set(rgba, row * 4);
+  }
+}
+
+function StateLayer({ codes, lat, layers }: { codes: Uint8Array | null; lat: number[]; layers: Layers }) {
+  const texture = useMemo(() => {
+    const t = new THREE.DataTexture(new Uint8Array(ROWS * 4), 1, ROWS, THREE.RGBAFormat);
+    t.magFilter = THREE.NearestFilter;
+    t.minFilter = THREE.NearestFilter;
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }, []);
+  useEffect(() => () => texture.dispose(), [texture]);
+  useLayoutEffect(() => {
+    paintState(texture.image.data as Uint8Array, codes, lat, layers);
+    texture.needsUpdate = true;
+  }, [texture, codes, lat, layers]);
   return (
-    <>
-      {segments.map((seg) => {
-        // Each latitude sample stands for a 1° cell, so draw half a degree past each end.
-        const { start, length } = segmentToTheta([Math.max(-90, seg[0] - 0.5), Math.min(90, seg[1] + 0.5)]);
-        return (
-          <mesh key={`${seg[0]}-${seg[1]}`}>
-            <sphereGeometry args={[radius, 128, 24, 0, Math.PI * 2, start, length]} />
-            <meshBasicMaterial color={color} transparent opacity={opacity} depthWrite={false} />
-          </mesh>
-        );
-      })}
-    </>
+    <mesh>
+      <sphereGeometry args={[1.004, 128, ROWS]} />
+      <meshBasicMaterial map={texture} transparent depthWrite={false} />
+    </mesh>
   );
 }
 
-function LatitudeRing({ lat, color }: { lat: number; color: string }) {
-  const r = Math.cos(lat * DEG) * 1.02;
-  return (
-    <mesh position={[0, Math.sin(lat * DEG) * 1.02, 0]} rotation={[Math.PI / 2, 0, 0]}>
-      <torusGeometry args={[r, 0.004, 8, 160]} />
-      <meshBasicMaterial color={color} />
-    </mesh>
-  );
+function LatitudeRing({ lat, opacity }: { lat: number; opacity: number }) {
+  const points = useMemo(() => {
+    const r = Math.cos(lat * DEG) * 1.012;
+    const y = Math.sin(lat * DEG) * 1.012;
+    return Array.from({ length: 181 }, (_, i) => {
+      const a = (i / 180) * 2 * Math.PI;
+      return new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
+    });
+  }, [lat]);
+  return <Line points={points} color={COLORS.band} lineWidth={1.6} dashed dashSize={0.03} gapSize={0.018} transparent opacity={opacity} />;
 }
 
 function Points({ points, size, color }: { points: DetectionPoint[]; size: number; color: string }) {
@@ -94,7 +131,7 @@ function SpinAxis() {
   );
 }
 
-function Planet({ obliquity, ice, brine, points, band, layers, spinning }: GlobeProps) {
+function Planet({ obliquity, codes, lat, points, bands, layers, spinning }: GlobeProps) {
   const spin = useRef<THREE.Group>(null);
   useFrame((_, dt) => {
     if (spinning && spin.current) spin.current.rotation.y += dt * 0.12;
@@ -107,22 +144,24 @@ function Planet({ obliquity, ice, brine, points, band, layers, spinning }: Globe
       <SpinAxis />
       <group ref={spin}>
         <Surface />
-        {layers.ice && <Shells segments={ice} radius={1.004} color={COLORS.ice} opacity={0.38} />}
-        {layers.brine && <Shells segments={brine} radius={1.005} color={COLORS.brine} opacity={0.62} />}
+        <StateLayer codes={codes} lat={lat} layers={layers} />
         {layers.candidates && <Points points={candidates} size={0.0055} color={COLORS.candidate} />}
         {layers.confirmed && <Points points={confirmed} size={0.009} color={COLORS.confirmed} />}
       </group>
-      {layers.band && band.map((lat) => <LatitudeRing key={lat} lat={lat} color={COLORS.band} />)}
+      {layers.bands &&
+        bands.flatMap((b) =>
+          b.range.map((l) => <LatitudeRing key={`${b.name}-${l}`} lat={l} opacity={b.name === "north" ? 0.95 : 0.7} />),
+        )}
     </group>
   );
 }
 
 export function Globe(props: GlobeProps) {
   return (
-    <Canvas camera={{ position: [2.0, 1.0, 2.4], fov: 40 }} dpr={[1, 2]}>
+    <Canvas camera={{ position: [2.4, 0.3, 2.3], fov: 40 }} dpr={[1, 2]} gl={{ preserveDrawingBuffer: true }}>
       <color attach="background" args={[COLORS.surface]} />
-      <ambientLight intensity={0.55} />
-      <directionalLight position={[5, 0, 0]} intensity={2.2} />
+      <ambientLight intensity={props.flatLight ? 1.7 : 0.6} />
+      <directionalLight position={[5, 0, 0]} intensity={props.flatLight ? 0.5 : 2.2} />
       <Planet {...props} />
       <OrbitControls enablePan={false} minDistance={1.6} maxDistance={6} />
     </Canvas>

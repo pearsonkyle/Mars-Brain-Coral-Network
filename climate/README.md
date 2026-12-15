@@ -79,10 +79,36 @@ are 5–6 sites, with stereo pairs counted twice.
 `python scripts/export_history.py` downloads the Laskar et al. (2004) Mars solution from IMCCE into
 `climate/data/` (not committed) and follows the model through it at 1 kyr steps. Each step interpolates
 the model grid in obliquity and blends the two perihelion cases (Ls 251 and Ls 71) by where perihelion
-falls, scaled by eccentricity; the model is not re-run at each step. Results:
-[`results/freeze_thaw_history.csv`](results/freeze_thaw_history.csv) (share of time with ice within 1 m,
-with 250 K crossings at 2 cm, and with both, over the last 5 and 20 Myr) and the explorer's timeline.
+falls, scaled by eccentricity; the model is not re-run at each step.
 
-Over 20 Myr, shallow ice that passes 250 K appears from about 36–39°N poleward: under 1% of the time
-south of 36°N, about 19% at 36–38°N and 42–44% at 39–55°N. Over the last 5 Myr it drops to about 8%
-at 39–55°N. With only seven obliquities in the grid, these edges move in steps; a denser grid is the fix.
+The grid used is the pole-to-pole run (`*_polar.npz`: 89°S–89°N, 13 obliquities from 15° to 45°, both
+perihelion seasons), made with
+
+```bash
+OBL="15 17.5 20 22.5 25.19 27.5 30 32.5 35 37.5 40 42.5 45"
+python scripts/run_freeze_thaw.py --out climate/results/freeze_thaw_grid_polar.npz \
+    --obliquities $OBL --lat-min -89 --lat-max 89 --workers 4
+python scripts/run_freeze_thaw.py --out climate/results/freeze_thaw_buried_0p02m_polar.npz --buried-depth 0.02 \
+    --obliquities $OBL --lat-min -89 --lat-max 89 --workers 4
+```
+
+The `*_polar.npz` files in the repo drop the `daily_max_ice` array to stay small; re-run to get it.
+
+A freeze-thaw cycle is one warming crossing of 250 K by ice 2 cm below the surface, counted only where
+the equilibrium ice table is within 1 m. Outputs: [`results/freeze_thaw_history.csv`](results/freeze_thaw_history.csv)
+(share of time with shallow ice, with 250 K crossings and with both, and total cycles, by latitude, over
+5 and 20 Myr), [`results/freeze_thaw_bands.json`](results/freeze_thaw_bands.json) (totals for each brain
+terrain band) and the explorer's timeline.
+
+Brain terrain bands are the 5–95% range of confirmed detections between 25° and 60° latitude
+(`climate.detections.latitude_band`): 34.7–44.4°N (178 confirmed) and 35.7–42.4°S (5 confirmed, so tentative).
+
+Main result: over 20 Myr, shallow ice that passes 250 K begins at 35–36° latitude in both hemispheres,
+the equatorward edge of both brain terrain bands, and none occurs equatorward of 34°. Totals for the
+last 20 Myr: about 46 million cycles averaged over the northern band and 34 million over the southern one;
+in the last 5 Myr only 0.5 and 0.1 million, because obliquity has stayed lower since about 4 Myr ago.
+Shallow ice keeps cycling poleward of the bands, so the bands' poleward edges are not explained by this
+mechanism alone.
+
+`python scripts/make_paper_figures.py` writes the static figures in `figures/paper/`
+(`freeze_thaw_history`, `freeze_thaw_profiles`, and `globe_panels` from the explorer captures; see `web/README.md`).

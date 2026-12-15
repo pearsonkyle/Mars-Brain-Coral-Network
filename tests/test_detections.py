@@ -47,3 +47,17 @@ def test_is_glacial_host(title: str, expected: bool) -> None:
     from climate.detections import is_glacial_host
 
     assert is_glacial_host(title) is expected
+
+
+def test_latitude_band_per_hemisphere() -> None:
+    import numpy as np
+
+    from climate.detections import latitude_band
+
+    lat = np.array([-40.0, -38.0, -36.0, 35.0, 40.0, 45.0, 80.0])
+    lo, hi = latitude_band(lat, hemisphere="north", window=(25.0, 60.0), percentiles=(0.0, 100.0))
+    assert (lo, hi) == (35.0, 45.0)
+    lo, hi = latitude_band(lat, hemisphere="south", window=(25.0, 60.0), percentiles=(0.0, 100.0))
+    assert (lo, hi) == (-40.0, -36.0)
+    with pytest.raises(ValueError):
+        latitude_band(np.array([10.0]), hemisphere="south")

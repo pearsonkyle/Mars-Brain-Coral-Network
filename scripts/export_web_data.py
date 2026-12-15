@@ -5,6 +5,7 @@ Usage: python scripts/export_web_data.py --rocks ../Mars-Rock-Detector/output
 from __future__ import annotations
 
 import argparse
+import base64
 import csv
 import json
 import math
@@ -17,7 +18,13 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from climate.detections import STRONG_SEGMENTATION_PERCENT, latitude_rate, load_catalog  # noqa: E402
+from climate.detections import (  # noqa: E402
+    STRONG_SEGMENTATION_PERCENT,
+    latitude_band,
+    latitude_rate,
+    load_catalog,
+)
+from climate.history import encode_state  # noqa: E402
 
 
 def clean(values) -> list:
@@ -54,7 +61,11 @@ def export_detections(cat, out: Path) -> None:
     out.write_text(json.dumps({
         "points": points,
         "rate": {"lat": clean(rate["lat"]), "rate": clean(rate["rate"]), "n": rate["n_searched"].tolist()},
-        "band": [34.4, 43.8],
+        "bands": [
+            {"name": name, "range": [round(v, 1) for v in latitude_band(cat.vetted_lat[conf], name)],
+             "confirmed": int(((cat.vetted_lat[conf] > 0) == (name == "north")).sum())}
+            for name in ("north", "south")
+        ],
         "n_searched": int(cat.searched_lat.size),
     }, separators=(",", ":")))
 
@@ -72,6 +83,7 @@ def export_ice(grid: Path, buried: Path, surfaces: Path | None, out: Path) -> No
                     "perihelion": float(lp[p]), "obliquity": float(obl[i]),
                     "ice": segments(lat, ice), "brine": segments(lat, warm),
                     "z_ice": clean(z), "cycles250": clean(b["cycles"][p, i, 1]), "tmax2cm": clean(b["tmax_ice"][p, i]),
+                    "s": base64.b64encode(encode_state(z, b["cycles"][p, i, 1]).tobytes()).decode("ascii"),
                 })
         data = {"lat": clean(lat), "obliquities": clean(obl), "perihelia": clean(lp), "cases": cases}
     if surfaces is not None and surfaces.exists():
@@ -114,7 +126,9 @@ def main() -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     cat = load_catalog(Path("output/statevector.json"), Path("Brain Coral Assessment - Revised_Table.csv"))
     export_detections(cat, args.out / "detections.json")
-    export_ice(res / "freeze_thaw_grid.npz", res / "freeze_thaw_buried_0p02m.npz",
+    polar = (res / "freeze_thaw_grid_polar.npz").exists()
+    sfx = "_polar" if polar else ""
+    export_ice(res / f"freeze_thaw_grid{sfx}.npz", res / f"freeze_thaw_buried_0p02m{sfx}.npz",
                res / "step2_surfaces_eq.npz", args.out / "ice.json")
     if (res / "rock_sorting.csv").exists():
         export_rocks(res / "rock_sorting.csv", args.out / "rocks.json")

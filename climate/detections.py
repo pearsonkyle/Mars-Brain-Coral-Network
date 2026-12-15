@@ -142,3 +142,21 @@ def load_catalog(statevector: Path, assessment_csv: Path) -> DetectionCatalog:
         vetted_lon=np.array(v_lon),
         vetted_label=np.array(v_lab),
     )
+
+
+def latitude_band(lat: NDArray[np.float64], hemisphere: str, window: tuple[float, float] = (25.0, 60.0),
+                  percentiles: tuple[float, float] = (5.0, 95.0)) -> tuple[float, float]:
+    """Latitude band holding the central detections of one hemisphere, as (south edge, north edge).
+
+    Detections are kept when their absolute latitude lies in ``window`` (mid-latitudes), and the
+    band runs between the given percentiles of their latitudes.
+    """
+    if hemisphere not in ("north", "south"):
+        raise ValueError("hemisphere must be 'north' or 'south'")
+    lat = np.asarray(lat, dtype=float)
+    sign = 1.0 if hemisphere == "north" else -1.0
+    keep = lat[(sign * lat >= window[0]) & (sign * lat <= window[1])]
+    if keep.size == 0:
+        raise ValueError(f"no detections in the {hemisphere}ern window {window}")
+    lo, hi = np.percentile(keep, percentiles)
+    return float(lo), float(hi)
