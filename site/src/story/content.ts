@@ -1,0 +1,152 @@
+// Text and tables of the Story page that do not come from story.json: the references, the
+// validation of each component, and results that live in the other repositories.
+
+export const REPO = "https://github.com/pearsonkyle/Mars-Brain-Coral-Network";
+export const CLIMATE_REPO = "https://github.com/pearsonkyle/Mars-Liquid-Water-Climatology";
+export const CLIMATE_SITE = "https://pearsonkyle.github.io/Mars-Liquid-Water-Climatology/";
+export const ROCK_REPO = "https://github.com/pearsonkyle/Mars-Rock-Detector";
+export const CRATER_REPO = "https://github.com/pearsonkyle/Mars-Crater-Classifier";
+export const HEAVE_PR = `${REPO}/pull/3`;
+export const ROCK_PR = `${ROCK_REPO}/pull/2`;
+
+export interface Reference {
+  key: string;
+  /** In-text form, e.g. "Levy et al. 2009". */
+  short: string;
+  text: string;
+  url?: string;
+}
+
+/** Every work the page cites, in the order of the list at the bottom. */
+export const REFERENCES: Reference[] = [
+  { key: "Pearson2024", short: "Pearson et al. 2024", text: "Pearson, K. A., et al. (2024). Mapping “brain terrain” regions on Mars using deep learning. arXiv:2311.12292.", url: "https://arxiv.org/abs/2311.12292" },
+  { key: "Morgan2025", short: "Morgan et al. 2025", text: "Morgan, A. M., Noe Dobrea, E. Z., Pearson, K. A., & Altinok, A. (2025). Crater retention timescales of brain coral terrain record past climatic change on Mars. Planet. Sci. J. 6, 200.", url: "https://doi.org/10.3847/PSJ/adf1aa" },
+  { key: "Levy2009", short: "Levy et al. 2009", text: "Levy, J. S., Head, J. W., & Marchant, D. R. (2009). Concentric crater fill in Utopia Planitia: history and interaction between glacial “brain terrain” and periglacial mantle processes. Icarus 202, 462–476.", url: "https://doi.org/10.1016/j.icarus.2009.02.018" },
+  { key: "Levy2010", short: "Levy et al. 2010", text: "Levy, J. S., Head, J. W., & Marchant, D. R. (2010). Concentric crater fill in the northern mid-latitudes of Mars: formation processes and relationships to similar landforms of glacial origin. Icarus 209, 390–404.", url: "https://doi.org/10.1016/j.icarus.2010.03.036" },
+  { key: "Sejourne2018", short: "Séjourné et al. 2019", text: "Séjourné, A., et al. (2019). Grid-mapping the northern plains of Mars: using morphotype and distribution of ice-related landforms to understand multiple ice-rich deposits in Utopia Planitia. J. Geophys. Res. Planets 124, 483–503.", url: "https://oro.open.ac.uk/56657/" },
+  { key: "Mangold2003", short: "Mangold 2003", text: "Mangold, N. (2003). Geomorphic analysis of lobate debris aprons on Mars at Mars Orbiter Camera scale: evidence for ice sublimation initiated by fractures. J. Geophys. Res. 108(E4), 8021.", url: "https://doi.org/10.1029/2002JE001885" },
+  { key: "NoeDobrea2007", short: "Noe Dobrea et al. 2007", text: "Noe Dobrea, E. Z., et al. (2007). Mid-latitude brain coral terrain on Mars: evidence for freeze–thaw? Seventh Int. Conf. on Mars, LPI Contrib. 1353, 3358." },
+  { key: "Kessler2003", short: "Kessler & Werner 2003", text: "Kessler, M. A., & Werner, B. T. (2003). Self-organization of sorted patterned ground. Science 299, 380–383.", url: "https://doi.org/10.1126/science.1077309" },
+  { key: "Laskar2004", short: "Laskar et al. 2004", text: "Laskar, J., et al. (2004). Long term evolution and chaotic diffusion of the insolation quantities of Mars. Icarus 170, 343–364.", url: "https://doi.org/10.1016/j.icarus.2004.04.005" },
+  { key: "Head2003", short: "Head et al. 2003", text: "Head, J. W., Mustard, J. F., Kreslavsky, M. A., Milliken, R. E., & Marchant, D. R. (2003). Recent ice ages on Mars. Nature 426, 797–802.", url: "https://doi.org/10.1038/nature02114" },
+  { key: "Head2006", short: "Head et al. 2006", text: "Head, J. W., Marchant, D. R., Agnew, M. C., Fassett, C. I., & Kreslavsky, M. A. (2006). Extensive valley glacier deposits in the northern mid-latitudes of Mars. Earth Planet. Sci. Lett. 241, 663–671.", url: "https://doi.org/10.1016/j.epsl.2005.11.016" },
+  { key: "Madeleine2009", short: "Madeleine et al. 2009", text: "Madeleine, J.-B., et al. (2009). Amazonian northern mid-latitude glaciation on Mars: a proposed climate scenario. Icarus 203, 390–405.", url: "https://doi.org/10.1016/j.icarus.2009.04.037" },
+  { key: "Plaut2009", short: "Plaut et al. 2009", text: "Plaut, J. J., et al. (2009). Radar evidence for ice in lobate debris aprons in the mid-northern latitudes of Mars. Geophys. Res. Lett. 36, L02203.", url: "https://doi.org/10.1029/2008GL036379" },
+  { key: "Mustard2001", short: "Mustard et al. 2001", text: "Mustard, J. F., Cooper, C. D., & Rifkin, M. K. (2001). Evidence for recent climate change on Mars from the identification of youthful near-surface ground ice. Nature 412, 411–414.", url: "https://doi.org/10.1038/35086515" },
+  { key: "Kreslavsky2002", short: "Kreslavsky & Head 2002", text: "Kreslavsky, M. A., & Head, J. W. (2002). Mars: nature and evolution of young latitude-dependent water-ice-rich mantle. Geophys. Res. Lett. 29(15), 1719.", url: "https://doi.org/10.1029/2002GL015392" },
+  { key: "Kreslavsky2008", short: "Kreslavsky et al. 2008", text: "Kreslavsky, M. A., Head, J. W., & Marchant, D. R. (2008). Periods of active permafrost layer formation during the geological history of Mars: implications for circum-polar and mid-latitude surface processes. Planet. Space Sci. 56, 289–302.", url: "https://doi.org/10.1016/j.pss.2006.02.010" },
+  { key: "Schorghofer2005", short: "Schorghofer & Aharonson 2005", text: "Schorghofer, N., & Aharonson, O. (2005). Stability and exchange of subsurface ice on Mars. J. Geophys. Res. 110, E05003.", url: "https://doi.org/10.1029/2004JE002350" },
+  { key: "Dundas2014", short: "Dundas et al. 2014", text: "Dundas, C. M., et al. (2014). HiRISE observations of new impact craters exposing Martian ground ice. J. Geophys. Res. Planets 119, 109–127.", url: "https://doi.org/10.1002/2013JE004482" },
+  { key: "Posiolova2022", short: "Posiolova et al. 2022", text: "Posiolova, L. V., et al. (2022). Largest recent impact craters on Mars: orbital imaging and surface seismic co-investigation. Science 378, 412–417.", url: "https://doi.org/10.1126/science.abq7704" },
+  { key: "Morgan2021", short: "Morgan et al. 2021", text: "Morgan, G. A., et al. (2021). Availability of subsurface water-ice resources in the northern mid-latitudes of Mars. Nature Astronomy 5, 230–236 (SWIM ice consistency maps).", url: "https://doi.org/10.1038/s41550-020-01290-z" },
+  { key: "Smith2001", short: "Smith et al. 2001", text: "Smith, D. E., et al. (2001). Mars Orbiter Laser Altimeter: experiment summary after the first year of global mapping of Mars. J. Geophys. Res. 106, 23689–23722.", url: "https://doi.org/10.1029/2000JE001364" },
+  { key: "McEwen2007", short: "McEwen et al. 2007", text: "McEwen, A. S., et al. (2007). Mars Reconnaissance Orbiter's High Resolution Imaging Science Experiment (HiRISE). J. Geophys. Res. 112, E05S02.", url: "https://doi.org/10.1029/2005JE002605" },
+  { key: "Christensen2004", short: "Christensen et al. 2004", text: "Christensen, P. R., et al. (2004). The Thermal Emission Imaging System (THEMIS) for the Mars 2001 Odyssey mission. Space Sci. Rev. 110, 85–130.", url: "https://doi.org/10.1023/B:SPAC.0000021008.16305.94" },
+  { key: "Putzig2007", short: "Putzig & Mellon 2007", text: "Putzig, N. E., & Mellon, M. T. (2007). Apparent thermal inertia and the surface heterogeneity of Mars. Icarus 191, 68–94.", url: "https://doi.org/10.1016/j.icarus.2007.05.013" },
+  { key: "Hartmann2005", short: "Hartmann 2005", text: "Hartmann, W. K. (2005). Martian cratering 8: isochron refinement and the chronology of Mars. Icarus 174, 294–320.", url: "https://doi.org/10.1016/j.icarus.2004.11.023" },
+  { key: "Michael2013", short: "Michael 2013", text: "Michael, G. G. (2013). Planetary surface dating from crater size–frequency distribution measurements: multiple resurfacing episodes and differential isochron fitting. Icarus 226, 885–890.", url: "https://doi.org/10.1016/j.icarus.2013.07.004" },
+];
+
+export const REF_SHORT: Record<string, string> = Object.fromEntries(REFERENCES.map((r) => [r.key, r.short]));
+
+export interface ValidationRow {
+  component: string;
+  check: string;
+  result: string;
+  kind: "independent" | "internal" | "none";
+  where: { label: string; url: string };
+}
+
+/** One row per component the story rests on: what it was checked against, and how it came out. */
+export const VALIDATION: ValidationRow[] = [
+  {
+    component: "Tile classifier (MobileNetV3, 128 px)",
+    check: "Held-out tiles from the training set",
+    result: "F1 0.988 (98.6% of brain coral and 99.0% of background tiles). Tiles from the same images can sit on both sides of the split, so this is an upper bound.",
+    kind: "internal",
+    where: { label: "README, model table", url: `${REPO}#searching-for-brain-coral` },
+  },
+  {
+    component: "Classifier in the field",
+    check: "People vetted 300 flagged images (yes, maybe, no)",
+    result: "Precision by segmented area (section 1): the rates on this page use it, not the tile scores.",
+    kind: "independent",
+    where: { label: "story/make_story.py", url: `${REPO}/blob/main/story/make_story.py` },
+  },
+  {
+    component: "Classifier in the browser",
+    check: "ONNX model against the Keras model on ESP_016287_2205",
+    result: "Same mask, tile for tile (3,663 brain coral tiles).",
+    kind: "internal",
+    where: { label: "site/README.md", url: `${REPO}/tree/main/site#the-in-browser-classifier` },
+  },
+  {
+    component: "Ice and thermal model",
+    check: "Surface temperatures against Schorghofer's MSIM; ice margin against published ranges",
+    result: "Within 0.3 K of MSIM. 4 of 6 published values in range; misses: margin shift 25→30° tilt (6° vs ~15°) and ice depth at the Phoenix site (41 cm vs ~5 cm).",
+    kind: "independent",
+    where: { label: "docs/VALIDATION.md", url: `${CLIMATE_REPO}/blob/main/docs/VALIDATION.md` },
+  },
+  {
+    component: "Browser port of the model (Analyze tab)",
+    check: "TypeScript against the Python model, four cases",
+    result: "Equal to 1e-6 K, including ice-table depth and freeze–thaw counts.",
+    kind: "internal",
+    where: { label: "web/src/model/model.test.ts", url: `${CLIMATE_REPO}/blob/main/web/src/model/model.test.ts` },
+  },
+  {
+    component: "Dust radiative transfer",
+    check: "Analytic limits (clear sky, Beer–Lambert, conservative scattering)",
+    result: "All pass; the dust's thermal glow is not validated.",
+    kind: "independent",
+    where: { label: "tests/test_dust.py", url: `${CLIMATE_REPO}/blob/main/tests/test_dust.py` },
+  },
+  {
+    component: "Rock detector (shadow-based)",
+    check: "Repeat images of the same sites; tiled against untiled runs",
+    result: "Repeat images agree within 3–5%. No full-scene ground truth yet, so no precision or recall.",
+    kind: "internal",
+    where: { label: "Mars-Rock-Detector PR 2", url: ROCK_PR },
+  },
+  {
+    component: "Frost heave model",
+    check: "Mars scaling (Clapeyron, skin depth) and Kessler & Werner (2003) units; erosion against diffusion theory",
+    result: "No errors found in the scaling. Heave per cycle on Mars is a free number.",
+    kind: "independent",
+    where: { label: "PR 3", url: HEAVE_PR },
+  },
+  {
+    component: "Crater chronology",
+    check: "Poisson ages against Morgan et al. (2025) Table 1; size–frequency against craterstats",
+    result: "All 22 published ages within 4%. The automatic crater detector is still being scored.",
+    kind: "independent",
+    where: { label: "Mars-Crater-Classifier", url: CRATER_REPO },
+  },
+  {
+    component: "SWIM and MOLA sampling",
+    check: "None beyond reading the published rasters at each image centre",
+    result: "Not validated: one value per image (centre pixel), no check against footprints.",
+    kind: "none",
+    where: { label: "story/sample_env.py", url: `${REPO}/blob/main/story/sample_env.py` },
+  },
+  {
+    component: "Story numbers",
+    check: "Unit tests of the weighting, binning, band edges and timeline decoding; the crater table against the paper",
+    result: "12 Python tests (tests/test_story.py) and 7 page tests (site/src/story/story.test.ts).",
+    kind: "internal",
+    where: { label: "tests/test_story.py", url: `${REPO}/blob/main/tests/test_story.py` },
+  },
+];
+
+/** Shape and rock results measured in the other repositories (numbers are quoted, with their source). */
+export const ROCKS = {
+  ridgeScenes: "8 of 10",
+  densityPooled: 0.66,
+  densityEdgeMedian: 0.54,
+  aboveInside: 0.59,
+  aboveOutside: 0.46,
+  modelEdgeRatio: 0.91,
+  modelAboveEarly: 0.59,
+  ridgesDownslope: "17–24%",
+  ridgesDownslopeChance: "33%",
+};

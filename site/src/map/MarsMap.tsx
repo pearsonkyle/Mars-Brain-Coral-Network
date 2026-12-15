@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Results } from "./data";
+import { latLabel, lonLabel } from "./labels";
 
 /** Point style per status code (searched, flagged, vetted no, maybe, yes). */
 export const STATUS_STYLE = [
@@ -126,11 +127,11 @@ export function MarsMap({ results, visible, selected, onSelect, basemap, focus }
     ctx.stroke();
     for (let lat = -90 + step; lat < 90; lat += step) {
       const [, y] = toScreen(0, lat);
-      if (y > 12 && y < size.h - 4) ctx.fillText(`${lat > 0 ? "+" : ""}${lat}°`, 6, y - 3);
+      if (y > 12 && y < size.h - 4) ctx.fillText(latLabel(lat), 6, y - 3);
     }
     for (let lon = -180 + step; lon < 180; lon += step) {
       const [x] = toScreen(lon, 0);
-      if (x > 30 && x < size.w - 30) ctx.fillText(`${lon}°E`, x + 3, size.h - 6);
+      if (x > 30 && x < size.w - 30) ctx.fillText(lonLabel(lon), x + 3, size.h - 6);
     }
 
     // Points, lowest status first (the data is sorted that way).
@@ -211,7 +212,7 @@ export function MarsMap({ results, visible, selected, onSelect, basemap, focus }
     <div className="map" ref={wrap}>
       <canvas
         ref={canvas}
-        style={{ width: size.w, height: size.h }}
+        style={{ width: "100%", height: "100%" }}
         role="img"
         aria-label="Map of Mars with HiRISE images searched for brain coral"
         onWheel={(e) => {

@@ -1,0 +1,179 @@
+"""Tests for story/make_story.py: the numbers behind the Story page."""
+
+from __future__ import annotations
+
+import base64
+import csv
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "story"))
+
+import make_story as ms
+
+DATA = Path(__file__).resolve().parents[1] / "story" / "data"
+
+
+def _images(rows: list[tuple[float, str, float]]) -> pd.DataFrame:
+    """(lat, status, coverage %) rows as the joined image table."""
+    return pd.DataFrame(
+        {
+            "id": [f"I{i}" for i in range(len(rows))],
+            "lat": [r[0] for r in rows],
+            "status": [r[1] for r in rows],
+            "coverage": [r[2] for r in rows],
+        }
+    )
+
+
+def test_tier_follows_the_segmented_area() -> None:
+    assert ms.tier_of(0.0) == "none"
+    assert ms.tier_of(0.049) == "none"
+    assert ms.tier_of(0.05) == "weak"
+    assert ms.tier_of(0.5) == "moderate"
+    assert ms.tier_of(2.0) == "moderate"
+    assert ms.tier_of(2.01) == "strong"
+
+
+def test_tier_precision_counts_maybe_as_half() -> None:
+    df = _images(
+        [
+            (40, "vetted_yes", 3.0),
+            (40, "vetted_maybe", 3.0),
+            (40, "vetted_no", 3.0),
+            (40, "vetted_no", 3.0),
+            (40, "vetted_yes", 1.0),
+        ]
+    )
+    prec = ms.tier_precision(df)
+    assert prec["strong"]["precision"] == pytest.approx(1.5 / 4)
+    assert prec["strong"]["n"] == 4
+    assert prec["moderate"]["precision"] == pytest.approx(1.0)
+
+
+def test_weights_use_vetting_first_then_tier_precision() -> None:
+    df = _images(
+        [
+            (40, "vetted_yes", 0.0),
+            (40, "vetted_maybe", 0.0),
+            (40, "vetted_no", 9.0),
+            (40, "flagged", 3.0),
+            (40, "searched", 0.0),
+        ]
+    )
+    prec = {
+        "strong": {"precision": 0.8},
+        "moderate": {"precision": 0.6},
+        "weak": {"precision": 0.5},
+    }
+    w = ms.image_weights(df, prec)
+    assert list(w) == pytest.approx([1.0, 0.5, 0.0, 0.8, 0.0])
+
+
+def test_rate_by_bin_and_its_error() -> None:
+    lat = np.array([1.0, 1.5, 3.0, 3.5])
+    w = np.array([1.0, 0.0, 0.5, 0.5])
+    rows = ms.rate_by(lat, w, [0, 2, 4])
+    assert rows[0]["n"] == 2 and rows[0]["rate"] == pytest.approx(0.5)
+    assert rows[1]["rate"] == pytest.approx(0.5)
+    # Error of a sum of Bernoulli trials with p = w: sqrt(sum w(1-w)) / n.
+    assert rows[1]["err"] == pytest.approx(np.sqrt(0.5) / 2)
+    assert rows[0]["err"] == pytest.approx(0.0)
+
+
+def test_half_maximum_band_of_a_known_profile() -> None:
+    centres = np.arange(0.5, 90, 1.0)
+    rate = np.exp(-0.5 * ((centres - 40.0) / 3.0) ** 2)
+    lo, hi = ms.half_max_band(centres, rate)
+    # Full width at half maximum of a Gaussian is 2.3548 sigma.
+    assert hi - lo == pytest.approx(2.3548 * 3.0, abs=1.0)
+    assert (lo + hi) / 2 == pytest.approx(40.0, abs=0.6)
+
+
+def test_activity_timeline_reads_the_explorer_codes() -> None:
+    # Codes: 0 no ice, 1 ice that never warms past the threshold, 2 + n for n cycles a year.
+    lat = [30.0, 40.0, 50.0]
+    frames = []
+    for t, codes in [(-2000, [0, 5, 1]), (-1995, [0, 2, 1]), (-1000, [0, 1, 1])]:
+        frames.append(
+            {"t": t, "obl": 30.0, "s": base64.b64encode(bytes(codes)).decode()}
+        )
+    hist = {"lat": lat, "frames": frames}
+    out = ms.activity_timeline(hist, {"N": (35.0, 45.0)}, bin_kyr=1000)
+    # Only the 40° cell is in the band; code 5 is active, codes 2 and 1 are not.
+    assert out["t_kyr"] == [-2000, -1000]
+    assert out["N"] == pytest.approx([0.5, 0.0])
+
+
+def test_last_active_time() -> None:
+    t = [-5000, -4000, -3000, -2000]
+    frac = [0.3, 0.2, 0.01, 0.0]
+    assert ms.last_active(t, frac, 0.05, bin_kyr=1000) == -3000
+
+
+def test_morgan_table_matches_the_paper() -> None:
+    """Spot-check the transcription of Morgan et al. (2025) Table 1."""
+    with (DATA / "morgan2025_table1.csv").open() as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 22
+    fresh = {
+        (r["region"], r["landform"]): float(r["age_ma"])
+        for r in rows
+        if r["crater_types"] == "fresh" and r["fit"] == "1"
+    }
+    assert fresh == {
+        ("Ismenius Lacus", "CCF"): 3.3,
+        ("Ismenius Lacus", "LDA"): 2.9,
+        ("Ismenius Lacus", "LVF"): 2.6,
+        ("Arcadia Planitia", "LDA"): 4.6,
+    }
+
+
+def test_env_table_covers_the_swim_footprint() -> None:
+    env = pd.read_csv(DATA / "images_env.csv.gz")
+    assert len(env) == 45382
+    assert set(env.columns) == {
+        "id",
+        "ci_0_1",
+        "ci_1_5",
+        "ci_5",
+        "elev_m",
+        "slope_deg_2km",
+    }
+    ci = env["ci_1_5"].dropna()
+    assert ci.between(-1, 1).all()
+
+
+def test_ice_depth_interpolation_is_bilinear() -> None:
+    lat = np.array([30.0, 40.0])
+    elev = np.array([-4000.0, -2000.0])
+    z = np.array([[1.0, 2.0], [3.0, 4.0]])  # [elev, lat]
+    assert ms.interp_ice(z, elev, lat, -3000.0, 35.0) == pytest.approx(2.5)
+    assert ms.interp_ice(z, elev, lat, -4000.0, 40.0) == pytest.approx(2.0)
+
+
+def test_equatorward_edge_interpolates_and_reads_nan_as_absent() -> None:
+    lat = np.array([30.0, 35.0, 40.0, 45.0])
+    assert ms.equatorward_edge(
+        lat, np.array([0.0, 0.1, 0.3, 0.4]), 0.2
+    ) == pytest.approx(37.5)
+    depth = np.array([np.nan, np.nan, 1.2, 0.8])
+    # A step from no ice to ice puts the edge at the first latitude with ice.
+    assert ms.equatorward_edge(
+        lat, np.isfinite(depth).astype(float), 1.0
+    ) == pytest.approx(40.0)
+    assert ms.equatorward_edge(lat, np.zeros(4), 1.0) is None
+
+
+def test_mann_whitney_against_a_hand_computed_case() -> None:
+    # U = 0 for complete separation of 3 and 3: z = -4.5 / sqrt(3*3*7/12) = -1.964, p = 0.0495.
+    assert ms.mann_whitney_p(np.array([1, 2, 3]), np.array([4, 5, 6])) == pytest.approx(
+        0.0495, abs=2e-4
+    )
+    assert ms.mann_whitney_p(np.array([1, 2, 3]), np.array([1, 2, 3])) == pytest.approx(
+        1.0
+    )

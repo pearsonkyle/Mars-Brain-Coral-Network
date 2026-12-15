@@ -6,7 +6,7 @@ export function AboutPage() {
       <h1>How this works</h1>
       <p className="lede">
         Brain coral terrain is a patterned ground on Mars, a few metres across per cell, that forms where ice sits close to
-        the surface. This project searched the HiRISE archive for it with a two-stage neural network.
+        the surface. This project searched the HiRISE archive for it with a two-stage neural network. <a href="#/story">The story</a> sets what it found against climate and frost heave models.
       </p>
       <section>
         <h2>The search</h2>

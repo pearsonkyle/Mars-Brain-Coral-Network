@@ -5,6 +5,7 @@ One of the key drivers of the Mars Exploration Program is the search for evidenc
 For more information:
 - [Arxiv Paper](https://arxiv.org/abs/2311.12292)
 -  [Results Table](https://pearsonkyle.github.io/Mars-Brain-Coral-Network/)
+- [The story](https://pearsonkyle.github.io/Mars-Brain-Coral-Network/#/story): where brain coral is, why it is there, when it formed and why it looks the way it does, with each number set against a model, a validation of each component and a reference list. Rebuild its numbers with `python story/make_story.py --climate ../Mars-Liquid-Water-Climatology` (inputs in [story/](story/), tests in `tests/test_story.py`).
 
 ![](figures/ESP_016287_ZOOM.png)
 

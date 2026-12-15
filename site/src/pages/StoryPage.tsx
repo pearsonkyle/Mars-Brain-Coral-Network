@@ -1,0 +1,519 @@
+import { useEffect, useState } from "react";
+import { FactorChart, LatitudeChart, TimelineChart } from "../story/charts";
+import {
+  CLIMATE_REPO,
+  CLIMATE_SITE,
+  CRATER_REPO,
+  HEAVE_PR,
+  REF_SHORT,
+  REFERENCES,
+  REPO,
+  ROCK_PR,
+  ROCKS,
+  VALIDATION,
+} from "../story/content";
+import { bandLabel, ma, pct, type Story } from "../story/data";
+
+/** An in-text citation that scrolls to its entry (hash links would change the page's route). */
+function Cite({ k }: { k: string | string[] }) {
+  const keys = Array.isArray(k) ? k : [k];
+  return (
+    <span className="cites">
+      (
+      {keys.map((key, i) => {
+        if (!(key in REF_SHORT)) throw new Error(`unknown reference ${key}`);
+        return (
+          <span key={key}>
+            {i > 0 && "; "}
+            <a
+              href="#/story"
+              className="cite"
+              onClick={(e) => {
+                e.preventDefault();
+                document.getElementById(`ref-${key}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+              }}
+            >
+              {REF_SHORT[key]}
+            </a>
+          </span>
+        );
+      })}
+      )
+    </span>
+  );
+}
+
+type Verdict = "agrees" | "differs" | "untested";
+
+function Verdict({ v }: { v: Verdict }) {
+  return <span className={`verdict ${v}`}>{v}</span>;
+}
+
+export function StoryPage() {
+  const [s, setS] = useState<Story | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    fetch(`${import.meta.env.BASE_URL}data/story.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`story.json: HTTP ${r.status}`))))
+      .then(setS)
+      .catch((e: Error) => setError(e.message));
+  }, []);
+  if (error) return <div className="message">Could not load the story's numbers ({error}).</div>;
+  if (!s) return <div className="message">Loading…</div>;
+
+  const obs = s.latitude.observed_band;
+  const me = s.latitude.model_edges;
+  const fN = s.factors.N;
+  const fS = s.factors.S;
+  const ci15 = fN.ci_1_5.rows;
+  const ci01 = fN.ci_0_1.rows;
+  const slope = fN.slope_deg_2km.rows;
+  const elev = fN.elev_m.rows;
+  const endN = s.model_end_of_thaw_kyr.N;
+  const young = s.morgan2025_fresh.filter((r) => r.fit === 1);
+  const youngAges = young.map((r) => r.age_ma);
+  const alb = s.thermal.tes_lambert_albedo;
+  const nir = s.thermal.themis_night_dn_contrast;
+  const lat40 = s.latitude.rows.find((r) => r.lo === 40);
+  const st = s.counts.statuses;
+  const prec = s.tier_precision;
+
+  return (
+    <article className="about story">
+      <h1>How brain coral terrain formed, and why it is where it is</h1>
+      <p className="lede">
+        Brain coral terrain is a maze of ridges 10–20 m wide and about 2 m high on the surface of buried mid-latitude
+        glaciers <Cite k="Levy2009" />. This page puts together what our search of {s.counts.searched.toLocaleString()}{" "}
+        HiRISE images <Cite k={["McEwen2007", "Pearson2024"]} /> found, what published and our own models predict, and where the two agree. Every number below is
+        made by <a href={`${REPO}/blob/main/story/make_story.py`}>story/make_story.py</a> from public data, and each
+        model can be run in your browser.
+      </p>
+
+      <section className="answer">
+        <h2>The short answer</h2>
+        <ol>
+          <li>
+            <strong>It needs a buried glacier.</strong> It sits on ice-rich debris-covered glaciers (concentric crater
+            fill, lobate debris aprons, lineated valley fill) laid down at higher obliquity <Cite k={["Head2003", "Madeleine2009", "Plaut2009"]} />. That is why it is common along the dichotomy at 0–60°E and in Arcadia, and rare on
+            Acidalia's plains at the same latitude <Cite k="Levy2010" />.
+          </li>
+          <li>
+            <strong>It lives where that ice is out of equilibrium.</strong> The band ({bandLabel(obs.N)},{" "}
+            {bandLabel(obs.S)}) starts where our model's buried ice thawed during the last 20 Myr (
+            {me.N.past_thaw_edge?.toFixed(1)}°N) and ends where a younger ice-rich mantle buries it{" "}
+            <Cite k="Sejourne2018" />. In between, the model says no ice is stable at today's 25° tilt, yet SWIM and
+            fresh impacts show ice a few metres down: the ice is relict and slowly subliming.
+          </li>
+          <li>
+            <strong>It stopped forming about 3.5 Myr ago.</strong> In the model, the bands' ice stops thawing at{" "}
+            {ma(endN)} when the mean obliquity drops from about 35° to 25°. Fresh craters on brain coral date the end
+            of its resurfacing to {Math.min(...youngAges)}–{Math.max(...youngAges)} Ma <Cite k="Morgan2025" />.
+          </li>
+          <li>
+            <strong>Its shape needs sorting plus ice loss.</strong> Boulders sit on the ridges, as frost sorting
+            predicts, but brain coral holds a third to a half fewer boulders than the ground around it, which sorting
+            cannot make. Ice loss under the ridges' boulder cover is the leading candidate; whether that loss was wet,
+            by freeze–thaw <Cite k="NoeDobrea2007" />, or dry, by sublimation along cracks <Cite k="Mangold2003" />, is
+            still open.
+          </li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>1. Where it is</h2>
+        <figure className="chart wide">
+          <LatitudeChart s={s} />
+          <figcaption>
+            <span className="key north" /> north <span className="key south" /> south: share of searched images with
+            brain coral per 2.5°, with ±1σ. <span className="key model" /> model: share of the last 20 Myr in which
+            ice within 1 m warms past 250 K. Blue shading: ice stable today in the model.
+          </figcaption>
+        </figure>
+        <ul>
+          <li>
+            Half-maximum band: <strong>{bandLabel(obs.N)}</strong> and <strong>{bandLabel(obs.S)}</strong>. At 30–50°
+            the rate is {pct(fN.band_rate)} of images in the north and {pct(fS.band_rate)} in the south, so the bands
+            mirror each other but differ by {(fN.band_rate / fS.band_rate).toFixed(0)}×.
+          </li>
+          <li>
+            Rates count each vetted image as yes 1, maybe ½, no 0, and every unvetted image by the precision of its
+            segmented-area tier among the {st.vetted_yes + st.vetted_maybe + st.vetted_no} vetted images: strong{" "}
+            {pct(prec.strong.precision, 0)} (n = {prec.strong.n}), moderate {pct(prec.moderate.precision, 0)} (n ={" "}
+            {prec.moderate.n}), weak {pct(prec.weak.precision, 0)} (n = {prec.weak.n}). Few southern images were
+            vetted, so the southern rate is the less certain one.
+          </li>
+          <li>
+            HiRISE images 30–50°S as often as 30–50°N, so the asymmetry is not targeting. The south lacks a fretted
+            terrain like Deuteronilus–Protonilus to host glaciers <Cite k="Head2006" />.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>2. What controls it</h2>
+        <p className="muted">
+          Rate in each class divided by the hemisphere's 30–50° average (1× = average), north{" "}
+          <span className="key north" /> and south <span className="key south" />. Classes with fewer than 30 images
+          are left out.
+        </p>
+        <div className="chart-grid">
+          <FactorChart s={s} factor="ci_1_5" classes={["< 0.1", "0.1–0.3", "0.3–0.5", "> 0.5"]} />
+          <FactorChart s={s} factor="ci_0_1" classes={["< 0.1", "0.1–0.3", "0.3–0.5", "> 0.5"]} />
+          <FactorChart s={s} factor="slope_deg_2km" classes={["< 0.5", "0.5–1", "1–2", "> 2"]} />
+          <FactorChart s={s} factor="elev_m" classes={["< −4", "−4", "−3", "−2", "−1", "0–2", "> 2 km"]} />
+        </div>
+        <ul>
+          <li>
+            <strong>Ice 1–5 m down</strong> (SWIM <Cite k="Morgan2021" />): {pct(ci15[3].rate)} of northern images
+            where its consistency is above 0.5, against {pct(ci15[0].rate)} below 0.1.
+          </li>
+          <li>
+            <strong>But not ice at the surface:</strong> where ice in the top metre is strongest the rate falls to{" "}
+            {pct(ci01[3].rate)}, from {pct(ci01[2].rate)}. That is the intact mantle covering the texture{" "}
+            <Cite k={["Mustard2001", "Kreslavsky2002"]} />.
+          </li>
+          <li>
+            <strong>Rugged ground</strong> (MOLA <Cite k="Smith2001" />): {pct(slope[3].rate)} on slopes over 2° against {pct(slope[0].rate)} on flat
+            ground. In the north the peak is at −3 to −1 km ({pct(elev[2].rate)}), the dichotomy slope; in the south
+            the rate rises with height, on crater fills and the Hellas rim. Elevation itself is not the control; the
+            glacier-bearing relief is.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>3. When it was active</h2>
+        <figure className="chart wide">
+          <TimelineChart s={s} />
+          <figcaption>
+            White: obliquity averaged over 250 kyr <Cite k="Laskar2004" />. <span className="key north" /> northern and{" "}
+            <span className="key south" /> southern band: share of latitudes where buried ice thaws at least once a
+            year (250 K). <span className="key model" /> Fresh-crater retention ages with 1σ{" "}
+            <Cite k={["Morgan2025", "Hartmann2005", "Michael2013"]} />.
+          </figcaption>
+        </figure>
+        <ul>
+          <li>
+            The model's ice at 40°N and −3 km is stable only above {s.ice_40N_min_obliquity}° obliquity. Thaw in both
+            bands ends at {ma(endN)}, when the mean tilt falls from about 35° to 25°.
+          </li>
+          <li>
+            Fresh craters on brain coral record the end of resurfacing at{" "}
+            {young.map((r) => `${r.age_ma} ± ${r.age_err_ma} Ma (${r.landform}, ${r.region})`).join("; ")}. Their older
+            fits (22–33 Ma) mark when deflation of about 10 m began <Cite k="Morgan2025" />.
+          </li>
+          <li>
+            Before that, brain coral surfaces are 50–250 Myr old (all craters), the age of the glaciers themselves.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>4. Why it looks like that</h2>
+        <ul>
+          <li>
+            <strong>Boulders on ridges.</strong> Inside brain coral, ridges hold more rocks than troughs in{" "}
+            {ROCKS.ridgeScenes} HiRISE scenes, and {pct(ROCKS.aboveInside, 0)} of rocks sit above the local surface
+            against {pct(ROCKS.aboveOutside, 0)} outside (<a href={ROCK_PR}>rock survey</a>, 9.3 M rocks ≥ 0.75 m).
+          </li>
+          <li>
+            <strong>Frost sorting gets the position right.</strong> The sorting model{" "}
+            <Cite k="Kessler2003" />, scaled to Mars, puts {pct(ROCKS.modelAboveEarly, 0)} of boulders on the higher
+            half after 10 iterations, the same share. The rocks allow only the first few percent of a full sorting
+            run (<a href={HEAVE_PR}>frost heave model</a>).
+          </li>
+          <li>
+            <strong>It gets the number wrong.</strong> Brain coral holds {ROCKS.densityEdgeMedian}–{ROCKS.densityPooled}{" "}
+            of the rocks per area of the ground around it; sorting keeps the count ({ROCKS.modelEdgeRatio}). Something
+            else, such as burial or the loss of the icy matrix, removes boulders. Not modelled yet.
+          </li>
+          <li>
+            <strong>Ridges follow contours.</strong> On ground steeper than 5°, {ROCKS.ridgesDownslope} of ridges run
+            downslope against {ROCKS.ridgesDownslopeChance} by chance. The sorting model turns ridges downslope above
+            about 4°, so here model and data disagree.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>5. Measured against simulated</h2>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Quantity</th>
+                <th>Measured</th>
+                <th>Simulated</th>
+                <th>Verdict</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Equatorward edge of the band</td>
+                <td>{Math.abs(obs.N[0]).toFixed(1)}°N, {Math.abs(obs.S[1]).toFixed(1)}°S (this search)</td>
+                <td>
+                  {me.N.past_thaw_edge?.toFixed(1)}°N, {me.S.past_thaw_edge?.toFixed(1)}°S: buried ice that thawed in
+                  20 Myr (climate model)
+                </td>
+                <td>
+                  <Verdict v="agrees" /> within 3°
+                </td>
+              </tr>
+              <tr>
+                <td>Poleward edge of the band</td>
+                <td>
+                  {Math.abs(obs.N[1]).toFixed(1)}°N, {Math.abs(obs.S[0]).toFixed(1)}°S; mapped burial by mantle above
+                  45°N, complete above 48°N <Cite k="Sejourne2018" />
+                </td>
+                <td>
+                  Ice stable today from {me.N.present_ice_edge}°N, {me.S.present_ice_edge}°S; the model has no mantle,
+                  and its ice sits too deep at the Phoenix site (41 cm against about 5 cm)
+                </td>
+                <td>
+                  <Verdict v="differs" /> mantle burial, not modelled
+                </td>
+              </tr>
+              <tr>
+                <td>Ground ice at 40°N today</td>
+                <td>
+                  SWIM 1–5 m consistency {lat40?.swim_ci_1_5} at 40–42.5°N; ice exposed by impacts at 39°N{" "}
+                  <Cite k="Dundas2014" /> and 35°N <Cite k="Posiolova2022" />
+                </td>
+                <td>Not stable at any elevation at 25° tilt; stable above {s.ice_40N_min_obliquity}°</td>
+                <td>
+                  <Verdict v="differs" /> the ice is relict
+                </td>
+              </tr>
+              <tr>
+                <td>End of activity</td>
+                <td>
+                  {Math.min(...youngAges)}–{Math.max(...youngAges)} Ma, fresh craters <Cite k="Morgan2025" />
+                </td>
+                <td>{ma(endN)}, last thaw in the bands</td>
+                <td>
+                  <Verdict v="agrees" />
+                </td>
+              </tr>
+              <tr>
+                <td>Rocks above the local surface</td>
+                <td>
+                  {pct(ROCKS.aboveInside, 0)} inside, {pct(ROCKS.aboveOutside, 0)} outside
+                </td>
+                <td>{pct(ROCKS.modelAboveEarly, 0)} after 10 sorting iterations</td>
+                <td>
+                  <Verdict v="agrees" />
+                </td>
+              </tr>
+              <tr>
+                <td>Rocks inside ÷ outside</td>
+                <td>
+                  {ROCKS.densityEdgeMedian}–{ROCKS.densityPooled}
+                </td>
+                <td>{ROCKS.modelEdgeRatio} (sorting alone)</td>
+                <td>
+                  <Verdict v="differs" /> needs another process
+                </td>
+              </tr>
+              <tr>
+                <td>Ridges on slopes over 5° running downslope</td>
+                <td>{ROCKS.ridgesDownslope}</td>
+                <td>most, above about 4°</td>
+                <td>
+                  <Verdict v="differs" />
+                </td>
+              </tr>
+              <tr>
+                <td>Surface albedo</td>
+                <td>
+                  TES {alb.median_yes.toFixed(3)} at confirmed sites <Cite k="Christensen2004" />
+                </td>
+                <td>{s.model_albedo} (model's nominal surface)</td>
+                <td>
+                  <Verdict v="agrees" />
+                </td>
+              </tr>
+              <tr>
+                <td>Thermal inertia</td>
+                <td>Not measured: the numeric maps <Cite k="Putzig2007" /> are on a host this work could not reach</td>
+                <td>{s.model_inertia} J m⁻² K⁻¹ s⁻½ (assumed)</td>
+                <td>
+                  <Verdict v="untested" />
+                </td>
+              </tr>
+              <tr>
+                <td>Deflation since ~25 Ma</td>
+                <td>about 10 m <Cite k="Morgan2025" /></td>
+                <td>Not simulated (no sublimation-rate model yet)</td>
+                <td>
+                  <Verdict v="untested" />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2>6. Thermal and ice proxies</h2>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Proxy</th>
+                <th>What it senses</th>
+                <th>At brain coral (30–50°N)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>SWIM ice consistency <Cite k="Morgan2021" /></td>
+                <td>Radar, neutron, thermal and landform evidence for ice in the top 1 m, 1–5 m, below 5 m</td>
+                <td>
+                  Rate rises {(ci15[3].rate / ci15[0].rate).toFixed(0)}× from the lowest to the highest 1–5 m class; falls
+                  where ice fills the top metre
+                </td>
+              </tr>
+              <tr>
+                <td>Fresh impacts exposing ice</td>
+                <td>Clean ice within a metre or so</td>
+                <td>
+                  Seen at 39°N and 35°N <Cite k={["Dundas2014", "Posiolova2022"]} />
+                </td>
+              </tr>
+              <tr>
+                <td>SHARAD radar</td>
+                <td>Bulk ice in the host landforms</td>
+                <td>
+                  Lobate debris aprons are mostly ice under a thin debris cover <Cite k="Plaut2009" />
+                </td>
+              </tr>
+              <tr>
+                <td>TES albedo</td>
+                <td>Bright dust against darker rock or lag</td>
+                <td>
+                  Lower at confirmed sites: {alb.median_yes.toFixed(3)} against {alb.median_no.toFixed(3)} at rejected
+                  ones (n = {alb.n_yes}, {alb.n_no}; Mann–Whitney p = {alb.p})
+                </td>
+              </tr>
+              <tr>
+                <td>THEMIS night IR</td>
+                <td>Night warmth, a stand-in for thermal inertia (rock, crust or ice-cemented ground)</td>
+                <td>
+                  Relative brightness only (the mosaic is stretched); local contrast does not separate confirmed from
+                  rejected sites (p = {nir.p})
+                </td>
+              </tr>
+              <tr>
+                <td>Crater retention <Cite k="Morgan2025" /></td>
+                <td>How recently the surface was reworked</td>
+                <td>Resurfacing ended about 3 Ma after ~10 m of deflation</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="muted">
+          Missing: quantitative thermal inertia at each site (THEMIS and TES maps from ASU's map server, which the
+          environment used here blocks) and HiRISE-scale temperature from THEMIS daytime and night pairs.
+        </p>
+      </section>
+
+      <section>
+        <h2>7. What would change this story</h2>
+        <ul>
+          <li>Vetting the southern candidates at full resolution: if few hold up, the southern band shrinks.</li>
+          <li>
+            Thermal inertia of brain coral against the ground around it: higher values would point to ice-cemented or
+            rocky ridges and set how deep the ice is.
+          </li>
+          <li>
+            Brain coral poleward of 48°N where the mantle has been stripped, in scarps or fresh craters, would confirm
+            burial as the poleward cut-off.
+          </li>
+          <li>
+            A sublimation model that removes about 10 m of ice between 25 and 3 Ma under a boulder lag, and leaves half
+            the boulders, would join the shape to the timing.
+          </li>
+          <li>
+            Liquid water: our model's thaw is at 250 K (thin films or brines). Buried ice in the bands never reaches
+            273 K in the last 20 Myr, in line with the rarity of a thawing active layer at these obliquities{" "}
+            <Cite k="Kreslavsky2008" />. A wet origin would need slopes, brines or an older, wetter climate.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>8. Do it yourself</h2>
+        <ul>
+          <li>
+            <a href="#/classify">Classify an image</a>: run the brain coral network on any HiRISE image in your
+            browser. <a href="#/map">The map</a> shows every image searched and every vetting note.
+          </li>
+          <li>
+            <a href={`${CLIMATE_SITE}#/analyze`}>Ground temperature and ice</a>: the thermal and ice-table model
+            <Cite k="Schorghofer2005" /> for any latitude, elevation, tilt, surface and dust.{" "}
+            <a href={CLIMATE_SITE}>Explore</a> plays the last 20 Myr.
+          </li>
+          <li>
+            <a href={HEAVE_PR}>Frost heave</a>: stone sorting <Cite k="Kessler2003" />, scaled to Mars (in
+            review).
+          </li>
+          <li>
+            Rebuild these numbers:{" "}
+            <code>python story/make_story.py --climate ../Mars-Liquid-Water-Climatology</code> (inputs listed in the
+            script; SWIM and MOLA sampling in <code>story/sample_env.py</code>).
+          </li>
+          <li>
+            Code: <a href={REPO}>brain coral</a>, <a href={CLIMATE_REPO}>climate model</a>,{" "}
+            <a href={ROCK_PR}>rock detector</a>, <a href={CRATER_REPO}>crater counting</a>. Climate model commit used:{" "}
+            <code>{s.climate_commit.slice(0, 7)}</code>.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>9. Validation of each component</h2>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Component</th>
+                <th>Checked against</th>
+                <th>Result</th>
+                <th>Kind</th>
+              </tr>
+            </thead>
+            <tbody>
+              {VALIDATION.map((v) => (
+                <tr key={v.component}>
+                  <td>
+                    <a href={v.where.url}>{v.component}</a>
+                  </td>
+                  <td>{v.check}</td>
+                  <td>{v.result}</td>
+                  <td>
+                    <span className={`kind ${v.kind}`}>{v.kind}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="muted">
+          Independent: compared with something outside this project (a published value, another code, an analytic
+          limit). Internal: compared with itself (held-out data, a port, a repeat). None: not checked.
+        </p>
+      </section>
+
+      <section>
+        <h2>References</h2>
+        <ol className="refs">
+          {REFERENCES.map((r) => (
+            <li key={r.key} id={`ref-${r.key}`}>
+              {r.text} {r.url && <a href={r.url}>link</a>}
+            </li>
+          ))}
+        </ol>
+      </section>
+    </article>
+  );
+}

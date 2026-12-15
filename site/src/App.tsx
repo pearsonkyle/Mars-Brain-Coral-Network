@@ -3,6 +3,7 @@ import { Guide } from "./components/Guide";
 import { AboutPage } from "./pages/AboutPage";
 import { ClassifyPage } from "./pages/ClassifyPage";
 import { MapPage } from "./pages/MapPage";
+import { StoryPage } from "./pages/StoryPage";
 import { useRoute } from "./router";
 
 const REPO = "https://github.com/pearsonkyle/Mars-Brain-Coral-Network";
@@ -38,11 +39,12 @@ export function App() {
         </a>
         <div className="tabs">
           {tab("map", "Map")}
+          {tab("story", "The story")}
           {tab("classify", "Classify an image")}
           {globe && <a href={GLOBE}>Ice globe</a>}
           {tab("about", "About")}
         </div>
-        {route.page !== "about" && (
+        {route.page !== "about" && route.page !== "story" && (
           <button className="help" onClick={() => setHelp((n) => n + 1)} aria-label="Show the guide" title="Show the guide">?</button>
         )}
         <a className="gh" href={REPO} target="_blank" rel="noreferrer">GitHub ↗</a>
@@ -51,7 +53,8 @@ export function App() {
         {route.page === "map" && <MapPage key={id ?? "map"} initialId={id} />}
         {route.page === "classify" && <ClassifyPage key={id ?? "classify"} initialId={id} />}
         {route.page === "about" && <AboutPage />}
-        {route.page !== "about" && <Guide key={route.page} page={route.page} reopen={help} />}
+        {route.page === "story" && <StoryPage />}
+        {route.page !== "about" && route.page !== "story" && <Guide key={`guide-${route.page}`} page={route.page} reopen={help} />}
       </div>
     </div>
   );
