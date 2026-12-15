@@ -126,8 +126,14 @@ footer { margin-top: auto; color: var(--muted); font-size: 12px; border-top: 1px
   position: absolute; right: 12px; top: 10px; background: transparent; color: var(--muted); font-size: 22px; padding: 2px 8px;
 }
 .chip { align-self: flex-start; color: #07090d; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
-.thumb { position: relative; border-radius: 10px; overflow: hidden; background: #000; min-height: 80px; }
-.thumb img { display: block; width: 100%; height: auto; }
+/* The mask is positioned in % of .thumb, so .thumb must be exactly the image's size:
+   no flex shrinking (the card scrolls instead) and shrink-wrapped to the image. */
+.thumb {
+  position: relative; flex-shrink: 0; align-self: center; width: fit-content; max-width: 100%;
+  border-radius: 10px; overflow: hidden; background: #000; line-height: 0;
+}
+.thumb img { display: block; max-width: 100%; max-height: 460px; width: auto; height: auto; }
+.thumb .muted { line-height: 1.5; padding: 24px; }
 .mask-overlay { position: absolute; left: 0; top: 0; image-rendering: pixelated; pointer-events: none; }
 .toggle { display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--muted); cursor: pointer; }
 .toggle input { accent-color: var(--accent); }
