@@ -102,6 +102,12 @@ Various models are available in the `models` directory.
 
 We recommend using one of the spatial MobileNET models for the classifier and the U-net for segmentation. The MobileNET classifier is more accurate than the DCT classifier but at the expense of being a 2x as slow. We argue MobileNET is a bit more robust due to the additional training data when using a smaller window size. Inference on a typical HiRISE image will take a few seconds with the MobileNET classifier (assuming you're using a GPU). The biggest bottleneck is usually downloading + opening the image (it's best to use multi-threading when decoding).
 
+## Run the classifier in a web browser
+
+`web-classifier/` is a Vite + React page that runs the MobileNet-128-spatial classifier on a full HiRISE image entirely in the browser (ONNX Runtime Web + OpenJPEG compiled to WASM). It fetches only the JPEG 2000 packets needed for 1 m/px, about 85 MB of a 1 GB RED image, and its mask matches the Keras model tile for tile. See [web-classifier/README.md](web-classifier/README.md).
+
+The same trick works from Python: `python jp2_stream.py <url to *_RED.JP2> out.j2k --reduce 2` writes a small codestream that decodes (glymur `[::4, ::4]`, OpenJPEG `-r 2`) to exactly the pixels of the full file, in about a quarter of the download time. `python export_classifier_onnx.py` re-exports the classifier to ONNX.
+
 ## How to create new training data
 
 This repository already comes with lots of hirise images to identify multiple classes: 20 brain coral images and 129 background images. The training data is located in: `training/data` with directories pertaining to the classes used in the prediction algorithm. Masks identifying brain coral can be made by hand in photoshop or gimp. Below is a mosaic of tiles representing images correspoding to brain coral. Each tile is 512 x 512 pixels at the 0.25cm/px resolution.
