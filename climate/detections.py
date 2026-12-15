@@ -160,3 +160,43 @@ def latitude_band(lat: NDArray[np.float64], hemisphere: str, window: tuple[float
         raise ValueError(f"no detections in the {hemisphere}ern window {window}")
     lo, hi = np.percentile(keep, percentiles)
     return float(lo), float(hi)
+
+
+@dataclass(frozen=True)
+class DetectionPoints:
+    """Every detection that was not rejected, for maps and bands."""
+
+    lat: NDArray[np.float64]
+    lon: NDArray[np.float64]
+    kind: NDArray[np.str_]  # 'confirmed' or 'candidate'
+    strong: NDArray[np.bool_]  # confirmed, vetted 'maybe', or >= STRONG_SEGMENTATION_PERCENT segmented
+
+    def count(self, kind: str, hemisphere: str) -> int:
+        north = self.lat > 0 if hemisphere == "north" else self.lat < 0
+        return int(((self.kind == kind) & north).sum())
+
+
+def detection_points(cat: DetectionCatalog, strong_percent: float = STRONG_SEGMENTATION_PERCENT) -> DetectionPoints:
+    """Confirmed detections (vetted table) and candidates: unvetted pipeline detections at any
+    segmentation plus images vetted as 'maybe'. Rejected images are left out."""
+    conf = cat.vetted_label == "confirmed"
+    maybe = cat.vetted_label == "maybe"
+    unvetted = cat.select({"unvetted"})
+    lat = np.concatenate([cat.vetted_lat[conf], cat.flagged_lat[unvetted], cat.vetted_lat[maybe]])
+    lon = np.concatenate([cat.vetted_lon[conf], cat.flagged_lon[unvetted], cat.vetted_lon[maybe]])
+    n_conf, n_unv, n_maybe = int(conf.sum()), int(unvetted.sum()), int(maybe.sum())
+    kind = np.array(["confirmed"] * n_conf + ["candidate"] * (n_unv + n_maybe))
+    strong = np.concatenate([np.ones(n_conf, bool), cat.flagged_percent[unvetted] >= strong_percent,
+                             np.ones(n_maybe, bool)])
+    return DetectionPoints(lat=lat, lon=lon, kind=kind, strong=strong)
+
+
+def detection_bands(points: DetectionPoints, window: tuple[float, float] = (25.0, 60.0),
+                    percentiles: tuple[float, float] = (5.0, 95.0)) -> dict[str, tuple[float, float]]:
+    """Brain terrain band per hemisphere from confirmed detections and strong candidates.
+
+    Weak candidates (under STRONG_SEGMENTATION_PERCENT segmented) are mapped but left out of the
+    band: in the vetted sample only 24-39% of them are real, against 78% of strong ones.
+    """
+    lat = points.lat[points.strong]
+    return {h: latitude_band(lat, h, window, percentiles) for h in ("north", "south")}

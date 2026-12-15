@@ -20,7 +20,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from climate.detections import latitude_band, load_catalog  # noqa: E402
+from climate.detections import detection_bands, detection_points, load_catalog  # noqa: E402
 from climate.history import (  # noqa: E402
     LASKAR_URL,
     MIN_CYCLES_PER_YEAR,
@@ -50,10 +50,9 @@ def pick(res: Path, stem: str) -> Path:
     return polar if polar.exists() else res / f"{stem}.npz"
 
 
-def detection_bands() -> dict[str, list[float]]:
+def brain_terrain_bands() -> dict[str, list[float]]:
     cat = load_catalog(Path("output/statevector.json"), Path("Brain Coral Assessment - Revised_Table.csv"))
-    conf = cat.vetted_lat[cat.vetted_label == "confirmed"]
-    return {h: [round(v, 1) for v in latitude_band(conf, h)] for h in ("north", "south")}
+    return {h: [round(v, 1) for v in band] for h, band in detection_bands(detection_points(cat)).items()}
 
 
 def band_mean(values: np.ndarray, lat: np.ndarray, band: list[float]) -> np.ndarray:
@@ -98,7 +97,7 @@ def main() -> None:
         rows[f"cycles_250k_{myr}myr"] = (cyc[k] * warm[k]).sum(axis=0) * per_step
         warm273 = cyc273[k] >= MIN_CYCLES_PER_YEAR
         rows[f"cycles_273k_{myr}myr"] = (cyc273[k] * (warm273 & ice[k])).sum(axis=0) * per_step
-    bands = detection_bands()
+    bands = brain_terrain_bands()
     active = np.where(ice & warm, cyc, 0.0)
     band_rows = {}
     for name, band in bands.items():

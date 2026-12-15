@@ -20,7 +20,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from climate.detections import (  # noqa: E402
     STRONG_SEGMENTATION_PERCENT,
-    latitude_band,
+    detection_bands,
+    detection_points,
     latitude_rate,
     load_catalog,
 )
@@ -50,20 +51,23 @@ def segments(lat: np.ndarray, mask: np.ndarray) -> list[list[float]]:
 
 
 def export_detections(cat, out: Path) -> None:
-    conf = cat.vetted_label == "confirmed"
-    strong = cat.select({"unvetted"}, STRONG_SEGMENTATION_PERCENT)
-    points = [{"lat": round(float(a), 3), "lon": round(float(b), 3), "kind": "confirmed"}
-              for a, b in zip(cat.vetted_lat[conf], cat.vetted_lon[conf], strict=True)]
-    points += [{"lat": round(float(a), 3), "lon": round(float(b), 3), "kind": "candidate"}
-               for a, b in zip(cat.flagged_lat[strong], cat.flagged_lon[strong], strict=True)]
+    pts = detection_points(cat)
+    points = []
+    for la, lo, kind, strong in zip(pts.lat, pts.lon, pts.kind, pts.strong, strict=True):
+        p = {"lat": round(float(la), 3), "lon": round(float(lo), 3), "kind": str(kind)}
+        if not strong:
+            p["weak"] = True
+        points.append(p)
     real = cat.select({"unvetted", "confirmed", "maybe"}, STRONG_SEGMENTATION_PERCENT)
     rate = latitude_rate(cat.searched_lat, cat.flagged_lat[real], np.arange(-70.0, 71.0, 1.0))
+    bands = detection_bands(pts)
     out.write_text(json.dumps({
         "points": points,
         "rate": {"lat": clean(rate["lat"]), "rate": clean(rate["rate"]), "n": rate["n_searched"].tolist()},
         "bands": [
-            {"name": name, "range": [round(v, 1) for v in latitude_band(cat.vetted_lat[conf], name)],
-             "confirmed": int(((cat.vetted_lat[conf] > 0) == (name == "north")).sum())}
+            {"name": name, "range": [round(v, 1) for v in bands[name]],
+             "confirmed": pts.count("confirmed", name), "candidates": pts.count("candidate", name),
+             "in_band": int(((pts.lat >= bands[name][0]) & (pts.lat <= bands[name][1]) & pts.strong).sum())}
             for name in ("north", "south")
         ],
         "n_searched": int(cat.searched_lat.size),

@@ -117,6 +117,9 @@ export function App() {
   if (!data) return <main className="message">Loading Mars…</main>;
 
   const { bands } = data.detections;
+  const bandCounts = bands
+    .map((b) => `${b.name}: ${b.confirmed} confirmed and ${b.candidates ?? 0} candidates in the hemisphere`)
+    .join("; ");
   const inHistory = history !== null && position !== null;
   const idx = inHistory ? Math.min(history.frames.length - 1, Math.floor(position)) : 0;
   const frame = inHistory ? history.frames[idx] : null;
@@ -288,8 +291,9 @@ export function App() {
           equilibrium ice table is within 1 m. Model: 1D thermal model with an equilibrium ice table (mars-ground-ice),
           checked against Vos et al. 2023 and Schorghofer 2007 in <code>climate/VALIDATION.md</code>. Obliquity history:
           Laskar et al. 2004 (IMCCE); each step blends the model runs by tilt and perihelion season rather than re-running
-          the model. Bands: 5–95% of confirmed detections between 25° and 60° latitude ({bands.find((b) => b.name === "south")?.confirmed ?? 0} confirmed
-          in the south, so that band is tentative). Basemap: HRSC–MOLA blended DEM (USGS). Drag to orbit, scroll to zoom.
+          the model. Detections: every confirmed one (green) and every candidate (yellow; paler and smaller when under 0.5% of
+          the image is segmented, of which only a quarter to a third proved real when vetted). Bands: 5–95% of confirmed
+          detections and the stronger candidates between 25° and 60° latitude ({bandCounts}). Basemap: HRSC–MOLA blended DEM (USGS). Drag to orbit, scroll to zoom.
         </footer>
       </aside>
     </div>

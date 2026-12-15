@@ -79,6 +79,7 @@ code { font-size: 11px; }
 .chip { width: 14px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
 .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 .dot.small { width: 7px; height: 7px; }
+.dot.tiny { width: 5px; height: 5px; }
 .dash { width: 16px; border-top: 2px dashed var(--text); display: inline-block; }
 .band-strip-label { position: absolute; left: 0; font-size: 10px; color: var(--muted); }
 .stats dd small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }

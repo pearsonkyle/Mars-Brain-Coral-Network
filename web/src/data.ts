@@ -30,6 +30,8 @@ export interface DetectionPoint {
   lat: number;
   lon: number;
   kind: "confirmed" | "candidate";
+  /** candidate with under 0.5% of the image segmented (lower purity); mapped, not used for the bands */
+  weak?: boolean;
 }
 
 export interface Rate {
@@ -42,6 +44,9 @@ export interface Band {
   name: "north" | "south";
   range: Segment;
   confirmed: number;
+  candidates?: number;
+  /** confirmed + strong candidates inside the band */
+  in_band?: number;
 }
 
 export interface Detections {

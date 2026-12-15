@@ -67,7 +67,8 @@ export function Legend({ bands, showUnmodelled, shading, threshold, maps }: Lege
       </div>
       <div className="legend-row">
         <span className="dot" style={{ background: COLORS.confirmed }} /> Confirmed
-        <span className="dot small" style={{ background: COLORS.candidate, marginLeft: 12 }} /> Candidate detections
+        <span className="dot small" style={{ background: COLORS.candidate, marginLeft: 12 }} /> Candidate
+        <span className="dot tiny" style={{ background: COLORS.candidateWeak, marginLeft: 12 }} /> Weaker candidate
       </div>
       {showUnmodelled && (
         <div className="legend-row">

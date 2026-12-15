@@ -4,6 +4,7 @@ export const COLORS = {
   band: "#f5f3ee",
   confirmed: "#3ddc84",
   candidate: "#ffd23f",
+  candidateWeak: "#bfa45a",
   unmodelled: "#5b616b",
   marsTint: "#d9946a",
   axis: "#e8e6e1",

@@ -26,7 +26,14 @@ from matplotlib.colors import BoundaryNorm, ListedColormap  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from climate.detections import STRONG_SEGMENTATION_PERCENT, latitude_band, latitude_rate, load_catalog  # noqa: E402
+from climate.detections import (  # noqa: E402
+    STRONG_SEGMENTATION_PERCENT,
+    DetectionPoints,
+    detection_bands,
+    detection_points,
+    latitude_rate,
+    load_catalog,
+)
 from climate.history import (  # noqa: E402
     MIN_CYCLES_PER_YEAR,
     SHALLOW_ICE_M,
@@ -38,6 +45,8 @@ from climate.history import (  # noqa: E402
 ICE_BLUE, TEXT, TEXT2 = "#257de0", "#191919", "#666666"
 NORTH, SOUTH = "#1b6ec2", "#c2410c"
 RAMP = ["#fdd49e", "#fc8d59", "#e34a33", "#b30000"]
+# detections: same hues as the 3D explorer (green confirmed, yellow candidates), darkened for white paper
+CONFIRMED, CANDIDATE, CANDIDATE_WEAK = "#1f9d55", "#e0a800", "#f3d98a"
 RES = Path("climate/results")
 OUT = Path("figures/paper")
 
@@ -117,11 +126,35 @@ def history_figure(history, lat, ice, active, bands) -> Path:
     return path
 
 
-def profiles_figure(history, lat, ice, active, cat, bands) -> Path:
+def counts_panel(ax, pts: DetectionPoints) -> None:
+    """Detections per 1° of latitude, stacked: confirmed, strong candidates, weak candidates."""
+    edges = np.arange(-90.0, 91.0, 1.0)
+    mids = edges[:-1] + 0.5
+    conf = pts.kind == "confirmed"
+    strong = (pts.kind == "candidate") & pts.strong
+    weak = (pts.kind == "candidate") & ~pts.strong
+    groups = [
+        (conf, CONFIRMED, f"Confirmed ({int(conf.sum())})"),
+        (strong, CANDIDATE, f"Candidates ≥{STRONG_SEGMENTATION_PERCENT}% segmented ({int(strong.sum())})"),
+        (weak, CANDIDATE_WEAK, f"Weaker candidates ({int(weak.sum())})"),
+    ]
+    bottom = np.zeros(mids.size)
+    for mask, color, label in groups:
+        n, _ = np.histogram(pts.lat[mask], edges)
+        ax.bar(mids, n, width=0.9, bottom=bottom, color=color, label=label, lw=0)
+        bottom += n
+    ax.set_yscale("symlog", linthresh=10)
+    ax.set_ylabel("Detections\nper 1°")
+    ax.legend(fontsize=7.5, frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3,
+              handlelength=1.2, columnspacing=1.0)
+
+
+def profiles_figure(history, lat, ice, active, cat, bands, pts: DetectionPoints) -> Path:
     per_step = mars_years_per_step(float(np.median(np.diff(history.time_kyr))))
     real = cat.select({"unvetted", "confirmed", "maybe"}, STRONG_SEGMENTATION_PERCENT)
     rate = latitude_rate(cat.searched_lat, cat.flagged_lat[real], np.arange(-90.0, 91.0, 1.0))
-    fig, (a, b) = plt.subplots(2, 1, figsize=(7.2, 4.8), sharex=True, gridspec_kw={"hspace": 0.12})
+    fig, (c, a, b) = plt.subplots(3, 1, figsize=(7.2, 6.6), sharex=True, gridspec_kw={"hspace": 0.12})
+    counts_panel(c, pts)
     a.bar(rate["lat"], np.nan_to_num(rate["rate"]) * 100, width=0.9, color="#4d4d4d")
     a.set_ylabel("Images with brain\nterrain (%)")
     for myr, ls in ((20, "-"), (5, "--")):
@@ -136,7 +169,7 @@ def profiles_figure(history, lat, ice, active, cat, bands) -> Path:
         ax.tick_params(labelsize=8.5)
     b.set_xlim(-90, 90)
     b.set_xticks(np.arange(-90, 91, 30))
-    for ax, letter in zip((a, b), "ab", strict=True):
+    for ax, letter in zip((c, a, b), "abc", strict=True):
         ax.text(-0.1, 1.0, letter, transform=ax.transAxes, fontweight="bold", fontsize=11, va="top")
     path = OUT / "freeze_thaw_profiles.png"
     fig.savefig(path, bbox_inches="tight")
@@ -167,7 +200,7 @@ def globe_panels(src: Path) -> Path | None:
     return path
 
 
-def spots_figure(cat, bands) -> Path | None:
+def spots_figure(cat, bands, pts: DetectionPoints) -> Path | None:
     path_npz = RES / "spots_1deg.npz"
     if not path_npz.exists():
         return None
@@ -177,8 +210,10 @@ def spots_figure(cat, bands) -> Path | None:
 
     m = np.load(path_npz)
     lon, lat = m["lon"], m["lat"]
-    conf = cat.vetted_label == "confirmed"
-    vlon = (cat.vetted_lon[conf] + 180) % 360 - 180
+    plon = (pts.lon + 180) % 360 - 180
+    weak = (pts.kind == "candidate") & ~pts.strong
+    strong = (pts.kind == "candidate") & pts.strong
+    conf = pts.kind == "confirmed"
     panels = [
         ("cycles_250", "Freeze–thaw cycles, last 20 Myr (millions)", LinearSegmentedColormap.from_list("c", RAMP)),
         ("water_cm", "Pore-ice water in the top metre, 20 Myr mean (cm)",
@@ -193,7 +228,9 @@ def spots_figure(cat, bands) -> Path | None:
         im = ax.imshow(data, extent=(-180, 180, -90, 90), cmap=cmap, aspect="auto", interpolation="nearest")
         if key == "elevation":
             ax.contour(lon, lat, m["pressure"], levels=[611.657], colors="white", linewidths=0.6)
-        ax.scatter(vlon, cat.vetted_lat[conf], s=4, c="#111111", edgecolors="white", linewidths=0.3, zorder=3)
+        ax.scatter(plon[weak], pts.lat[weak], s=1.2, c=CANDIDATE_WEAK, linewidths=0, zorder=3)
+        ax.scatter(plon[strong], pts.lat[strong], s=3, c=CANDIDATE, edgecolors="#111111", linewidths=0.2, zorder=4)
+        ax.scatter(plon[conf], pts.lat[conf], s=6, c=CONFIRMED, edgecolors="#111111", linewidths=0.3, zorder=5)
         for lo, hi in bands.values():
             for v in (lo, hi):
                 ax.axhline(v, color="#111111", lw=0.5, ls=(0, (3, 2)))
@@ -203,6 +240,17 @@ def spots_figure(cat, bands) -> Path | None:
         ax.tick_params(labelsize=8)
         fig.colorbar(im, cax=fig.add_subplot(gs[r, 1]))
         ax.text(-0.08, 1.05, "abcd"[r], transform=ax.transAxes, fontweight="bold", fontsize=11)
+    marks = [
+        plt.Line2D([], [], ls="", marker="o", ms=4, mfc=CONFIRMED, mec="#111111", mew=0.3,
+                   label=f"Confirmed ({int(conf.sum())})"),
+        plt.Line2D([], [], ls="", marker="o", ms=3, mfc=CANDIDATE, mec="#111111", mew=0.2,
+                   label=f"Candidate ≥{STRONG_SEGMENTATION_PERCENT}% segmented ({int(strong.sum())})"),
+        plt.Line2D([], [], ls="", marker="o", ms=2, mfc=CANDIDATE_WEAK, mec="none",
+                   label=f"Weaker candidate ({int(weak.sum())})"),
+        plt.Line2D([], [], color="#111111", lw=0.6, ls=(0, (3, 2)), label="Brain terrain bands"),
+    ]
+    fig.legend(handles=marks, loc="lower center", bbox_to_anchor=(0.5, 0.905), ncol=4, fontsize=7, frameon=False,
+               handletextpad=0.3, columnspacing=1.0)
     ax = fig.add_subplot(gs[3, :])
     with open(RES / "spots_detection.csv", newline="") as fh:
         rows = [r for r in csv.DictReader(fh) if r["map"] in ("elevation", "water_cm")]
@@ -228,13 +276,14 @@ def spots_figure(cat, bands) -> Path | None:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     cat = load_catalog(Path("output/statevector.json"), Path("Brain Coral Assessment - Revised_Table.csv"))
-    conf = cat.vetted_lat[cat.vetted_label == "confirmed"]
-    bands = {"N": latitude_band(conf, "north"), "S": latitude_band(conf, "south")}
+    pts = detection_points(cat)
+    found = detection_bands(pts)
+    bands = {"N": found["north"], "S": found["south"]}
     history, lat, ice, active = load_model()
     print(history_figure(history, lat, ice, active, bands))
-    print(profiles_figure(history, lat, ice, active, cat, bands))
+    print(profiles_figure(history, lat, ice, active, cat, bands, pts))
     print(globe_panels(OUT / "globe"))
-    print(spots_figure(cat, bands))
+    print(spots_figure(cat, bands, pts))
     per_kyr = mars_years_per_step(1.0)
     summary = {}
     for name, band in bands.items():

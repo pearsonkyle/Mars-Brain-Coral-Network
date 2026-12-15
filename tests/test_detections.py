@@ -2,7 +2,14 @@
 import numpy as np
 import pytest
 
-from climate.detections import classify_detection, latitude_rate, wilson_interval
+from climate.detections import (
+    DetectionCatalog,
+    classify_detection,
+    detection_bands,
+    detection_points,
+    latitude_rate,
+    wilson_interval,
+)
 
 
 def test_latitude_rate_counts_and_fraction() -> None:
@@ -61,3 +68,33 @@ def test_latitude_band_per_hemisphere() -> None:
     assert (lo, hi) == (-40.0, -36.0)
     with pytest.raises(ValueError):
         latitude_band(np.array([10.0]), hemisphere="south")
+
+
+def _catalog() -> DetectionCatalog:
+    return DetectionCatalog(
+        searched_lat=np.zeros(1), searched_lon=np.zeros(1), searched_glacial=np.zeros(1, bool),
+        flagged_lat=np.array([40.0, 41.0, -38.0, -39.0, 45.0]),
+        flagged_lon=np.array([10.0, 11.0, 12.0, 13.0, 14.0]),
+        flagged_percent=np.array([2.0, 0.01, 0.8, 0.3, 5.0]),
+        flagged_name=["a", "b", "c", "d", "e"],
+        flagged_glacial=np.zeros(5, bool),
+        vetted={"a": "confirmed", "e": "rejected"},
+        vetted_lat=np.array([40.0, 42.0, -36.0]), vetted_lon=np.array([10.0, 20.0, 30.0]),
+        vetted_label=np.array(["confirmed", "maybe", "rejected"]),
+    )
+
+
+def test_detection_points_keep_every_non_rejected_detection() -> None:
+    pts = detection_points(_catalog())
+    # confirmed from the vetted table; candidates: unvetted flagged images (any segmentation) + vetted 'maybe'
+    assert list(pts.kind) == ["confirmed", "candidate", "candidate", "candidate", "candidate"]
+    np.testing.assert_allclose(pts.lat, [40.0, 41.0, -38.0, -39.0, 42.0])
+    assert list(pts.strong) == [True, False, True, False, True]
+    assert pts.count("candidate", "south") == 2 and pts.count("confirmed", "north") == 1
+
+
+def test_detection_bands_use_confirmed_and_strong_candidates() -> None:
+    pts = detection_points(_catalog())
+    bands = detection_bands(pts, percentiles=(0.0, 100.0))
+    assert bands["north"] == (40.0, 42.0)  # the weak 41N candidate is left out of the band
+    assert bands["south"] == (-38.0, -38.0)

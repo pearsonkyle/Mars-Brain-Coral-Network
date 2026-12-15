@@ -167,7 +167,8 @@ function Planet({ obliquity, codes, lat, points, bands, layers, spinning, map }:
     if (spinning && spin.current) spin.current.rotation.y += dt * 0.12;
   });
   const confirmed = useMemo(() => points.filter((p) => p.kind === "confirmed"), [points]);
-  const candidates = useMemo(() => points.filter((p) => p.kind === "candidate"), [points]);
+  const candidates = useMemo(() => points.filter((p) => p.kind === "candidate" && !p.weak), [points]);
+  const weak = useMemo(() => points.filter((p) => p.kind === "candidate" && p.weak), [points]);
   return (
     // Tilt the spin axis away from the orbit normal (+y) toward the sun (+x).
     <group rotation={[0, 0, -obliquity * DEG]}>
@@ -175,6 +176,7 @@ function Planet({ obliquity, codes, lat, points, bands, layers, spinning, map }:
       <group ref={spin}>
         <Surface />
         {map ? <MapTexture {...map} /> : <StateLayer codes={codes} lat={lat} layers={layers} />}
+        {layers.candidates && <Points points={weak} size={0.0035} color={COLORS.candidateWeak} />}
         {layers.candidates && <Points points={candidates} size={0.0055} color={COLORS.candidate} />}
         {layers.confirmed && <Points points={confirmed} size={0.009} color={COLORS.confirmed} />}
       </group>

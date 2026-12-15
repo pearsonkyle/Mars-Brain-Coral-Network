@@ -100,13 +100,20 @@ the equilibrium ice table is within 1 m. Outputs: [`results/freeze_thaw_history.
 5 and 20 Myr), [`results/freeze_thaw_bands.json`](results/freeze_thaw_bands.json) (totals for each brain
 terrain band) and the explorer's timeline.
 
-Brain terrain bands are the 5–95% range of confirmed detections between 25° and 60° latitude
-(`climate.detections.latitude_band`): 34.7–44.4°N (178 confirmed) and 35.7–42.4°S (5 confirmed, so tentative).
+All detections are mapped (`climate.detections.detection_points`): 183 confirmed (178 north, 5 south) and
+3,150 candidates (2,104 north, 1,046 south): unvetted pipeline detections at any segmentation plus images
+vetted as "maybe". Candidates with under 0.5% of the image segmented are drawn smaller and paler: in the vetted
+sample only 24–39% of them proved real, against 78% of the stronger ones.
+
+Brain terrain bands are the 5–95% range of confirmed detections and stronger candidates between 25° and 60°
+latitude (`climate.detections.detection_bands`): 33.7–45.4°N (696 detections) and 29.8–49.1°S (78). With
+confirmed detections alone they were 34.7–44.4°N and 35.7–42.4°S (only 5 in the south). Of the 88 stronger
+southern detections at 25–60°S, 69 lie at 35–46°S and 14 equatorward of 35°S.
 
 Main result: over 20 Myr, shallow ice that passes 250 K begins at 35–36° latitude in both hemispheres,
-the equatorward edge of both brain terrain bands, and none occurs equatorward of 34°. Totals for the
-last 20 Myr: about 46 million cycles averaged over the northern band and 34 million over the southern one;
-in the last 5 Myr only 0.5 and 0.1 million, because obliquity has stayed lower since about 4 Myr ago.
+close to where most detections begin (35°N and 35°S), and none occurs equatorward of 34°; the southern band's 14 stronger detections at 30–35°S lie outside it. Totals for the
+last 20 Myr: about 45 million cycles averaged over the northern band and 43 million over the southern one;
+in the last 5 Myr only 0.5 and 0.4 million, because obliquity has stayed lower since about 4 Myr ago.
 Shallow ice keeps cycling poleward of the bands, so the bands' poleward edges are not explained by this
 mechanism alone.
 
