@@ -245,6 +245,12 @@ export function StoryPage() {
         <h2>4. Why it looks like that</h2>
         <ul>
           <li>
+            <strong>Cells about 20 m apart.</strong> Ridge-to-ridge spacing from the 2D power spectrum of 933 windows in
+            119 confirmed images has a median of 20 m (10th–90th percentile 16–25 m), with no trend in latitude. It is
+            finer where the ground is lower and shallow ice more likely, and finer in Arcadia (16 m) than in the Mensae
+            (21 m) (<a href={`${REPO}/pull/5`}>cell size, in review</a>).
+          </li>
+          <li>
             <strong>Boulders on ridges.</strong> Inside brain coral, ridges hold more rocks than troughs in{" "}
             {ROCKS.ridgeScenes} HiRISE scenes, and {pct(ROCKS.aboveInside, 0)} of rocks sit above the local surface
             against {pct(ROCKS.aboveOutside, 0)} outside (<a href={ROCK_PR}>rock survey</a>, 9.3 M rocks ≥ 0.75 m).
@@ -379,7 +385,7 @@ export function StoryPage() {
                 <td>{ROCKS.ridgeExcessHeight} (HiRISE DTMs, 1 m posting)</td>
                 <td>Earth: rings rise up to 0.5 m around 3–4 m circles</td>
                 <td>
-                  <Verdict v="agrees" /> height ÷ cell width about 0.1–0.2 on both
+                  <Verdict v="differs" /> height ÷ spacing 0.03–0.12 on Mars (20 m cells), about 0.15 on Earth
                 </td>
               </tr>
               <tr>
