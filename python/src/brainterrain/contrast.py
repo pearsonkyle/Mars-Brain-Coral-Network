@@ -9,6 +9,7 @@ image; the pooled share of pairs where brain coral is higher is the AUC (0.5: no
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 import numpy as np
@@ -111,4 +112,56 @@ def matched_contrast(
         n_target=n_t,
         n_control=n_c,
         n_strata=n_s,
+    )
+
+
+@dataclass(frozen=True)
+class SceneTest:
+    """Brain coral in each scene against random patches of the same scene, the scene as the unit."""
+
+    n: int
+    below: int  # scenes below the random patches' central range
+    above: int  # scenes above it
+    higher: int  # scenes where brain coral is above the random patches' median
+    p_outside: (
+        float  # binomial: this many scenes outside the range by chance (two-sided)
+    )
+    p_sign: float  # sign test across scenes: brain coral on one side of the random median consistently (two-sided)
+
+
+def _binom_sf(k: int, n: int, q: float) -> float:
+    """P(X >= k) for X ~ Binomial(n, q)."""
+    return float(
+        sum(math.comb(n, i) * q**i * (1 - q) ** (n - i) for i in range(k, n + 1))
+    )
+
+
+def scene_test(
+    inside: ArrayLike,
+    random: ArrayLike,
+    lo: ArrayLike,
+    hi: ArrayLike,
+    tail: float = 0.025,
+) -> SceneTest:
+    """Count scenes where brain coral falls outside the random patches' range [lo, hi], and on which side of their median.
+
+    Under chance each scene falls below ``lo`` with probability ``tail`` and above ``hi`` with the same, and on either side
+    of the median with probability one half. ``p_outside`` is twice the smaller binomial tail of the two counts;
+    ``p_sign`` the two-sided sign test. A factor that differs scene by scene, but in either direction, passes the first
+    and not the second.
+    """
+    x, r, a, b = (np.asarray(v, dtype=float) for v in (inside, random, lo, hi))
+    if not (x.shape == r.shape == a.shape == b.shape):
+        raise ValueError("inside, random, lo and hi must have the same length")
+    if not 0 < tail < 0.5:
+        raise ValueError("tail must be between 0 and 0.5")
+    ok = np.isfinite(x) & np.isfinite(r) & np.isfinite(a) & np.isfinite(b)
+    x, r, a, b = x[ok], r[ok], a[ok], b[ok]
+    n, below, above = len(x), int(np.sum(x < a)), int(np.sum(x > b))
+    higher, lower = int(np.sum(x > r)), int(np.sum(x < r))
+    p_out = min(1.0, 2 * min(_binom_sf(below, n, tail), _binom_sf(above, n, tail)))
+    m = higher + lower
+    p_sign = min(1.0, 2 * _binom_sf(max(higher, lower), m, 0.5)) if m else 1.0
+    return SceneTest(
+        n=n, below=below, above=above, higher=higher, p_outside=p_out, p_sign=p_sign
     )

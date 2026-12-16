@@ -137,3 +137,38 @@ def test_published_contrast_follows_its_rule() -> None:
             assert r["distinguishes"] == (
                 r["p_holm"] < out["alpha"] and r["p_fine_holm"] < out["alpha"]
             )
+
+
+def test_scene_test_counts_and_binomial_tails() -> None:
+    from brainterrain.contrast import scene_test
+
+    inside = [1.0, 1.0, 1.0, 5.0]
+    rand = [2.5, 2.5, 2.0, 2.0]
+    lo = [2.0, 2.0, 0.0, 0.0]
+    hi = [3.0, 3.0, 3.0, 3.0]
+    r = scene_test(inside, rand, lo, hi, tail=0.025)
+    assert (r.below, r.above, r.higher, r.n) == (2, 1, 1, 4)
+    # P(X >= 2) and P(X >= 1), X ~ Binomial(4, 0.025)
+    p2 = 1 - 0.975**4 - 4 * 0.025 * 0.975**3
+    assert r.p_outside == pytest.approx(2 * p2)
+    # 3 of 4 on one side: sign test 2 * P(X >= 3 | n=4, 1/2) = 2 * 5/16
+    assert r.p_sign == pytest.approx(10 / 16)
+
+
+def test_scene_test_against_scipy() -> None:
+    stats = pytest.importorskip("scipy.stats")
+    from brainterrain.contrast import scene_test
+
+    r = scene_test([0.0] * 9 + [1.5], [1.0] * 10, [0.5] * 10, [2.0] * 10)
+    assert r.p_outside == pytest.approx(min(1.0, 2 * stats.binom.sf(8, 10, 0.025)))
+    assert r.p_sign == pytest.approx(stats.binomtest(9, 10, 0.5).pvalue)
+    with pytest.raises(ValueError):
+        scene_test([1.0], [1.0], [2.0], [1.5, 2.0])
+
+
+def test_mixed_directions_fail_the_sign_test() -> None:
+    from brainterrain.contrast import scene_test
+
+    r = scene_test([0.0] * 5 + [3.0] * 5, [1.0] * 10, [0.5] * 10, [2.0] * 10)
+    assert r.p_outside < 1e-4
+    assert r.p_sign == pytest.approx(1.0)

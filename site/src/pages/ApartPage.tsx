@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { CONTROL_LABEL, type Control, type ContrastFile, type ContrastRow, fmtP, LOCAL_ROWS, separation } from "../apart/contrast";
-import { CRATER_SITE, HEAVE_PR, ROCK_PR } from "../story/content";
+import { CRATER_SITE, DEFICIT_FITS, HEAVE_PR, ROCK_PR } from "../story/content";
 
 const BASE = import.meta.env.BASE_URL;
 /** Wide: labels left of the axis. Narrow (phones): each label sits above its row. */
@@ -111,13 +111,37 @@ export function ApartPage() {
 
       <h2>Inside its own images</h2>
       <p>
-        Measured inside the brain coral outline against the rest of the same HiRISE scene, so latitude, region and lighting are the
-        same on both sides.
+        Measured inside the brain coral outline against random patches of the same shape elsewhere in the same HiRISE scene, so
+        latitude, region and lighting are the same. Each scene counts once: a factor sets brain coral apart when it falls on the
+        same side of the random patches in nearly every scene (sign test, corrected for the seven factors) and outside their
+        range in most.
       </p>
       <div className="table-wrap">
         <table>
           <thead>
-            <tr><th>Factor</th><th>Brain coral</th><th>Around it</th><th>Test</th><th>Sets it apart</th></tr>
+            <tr><th>Factor</th><th>Brain coral ÷ random patches (median)</th><th>Scenes below / above their range</th><th>p (corrected)</th><th>Sets it apart</th></tr>
+          </thead>
+          <tbody>
+            {f.local.rows.map((l) => (
+              <tr key={l.factor}>
+                <td>{l.label}</td>
+                <td>{l.median_ratio_to_random.toFixed(2)}</td>
+                <td>{l.below} / {l.above} of {l.scenes}</td>
+                <td>{fmtP(l.p_holm, 1e9)}</td>
+                <td>{l.verdict}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="muted">
+        {f.local.control}. Source: {f.local.source} (<a href={HEAVE_PR}>PR 3</a>). Rock counts under 1.5 m are below the
+        catalogue's completeness; "likely" means p {"<"} 0.05 before the correction; "troughs per ridge" counts rocks more than 0.9 m below and above the 100 m plane, not per area.
+      </p>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Also measured</th><th>Brain coral</th><th>Around it</th><th>Test</th><th>Sets it apart</th></tr>
           </thead>
           <tbody>
             {LOCAL_ROWS.map((l) => (
@@ -126,19 +150,43 @@ export function ApartPage() {
                 <td>{l.inside}</td>
                 <td>{l.outside}</td>
                 <td>{l.test} (<a href={SOURCE_URL[l.source]}>source</a>)</td>
-                <td>{l.distinguishes === null ? "not measured" : l.distinguishes ? "yes" : "no"}</td>
+                <td>{l.distinguishes === null ? "not measured" : l.distinguishes ? "yes (no random-patch test)" : "no"}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
 
+      <h3>What could make the rock deficit</h3>
+      <p>
+        Each process run on the survey's rock sizes in our frost heave model, against the inside-to-outside ratio in seven size
+        bins (0.75–4 m). Lower misfit is better.
+      </p>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Process</th><th>Best fit</th><th>Misfit (rms)</th></tr>
+          </thead>
+          <tbody>
+            {DEFICIT_FITS.map((d) => (
+              <tr key={d.name}><td>{d.name}</td><td>{d.params || "—"}</td><td>{d.rms.toFixed(3)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="muted">
+        Sorting moves rocks but keeps their number; a cover would hide the smallest and halve their shadows, which the shadows rule
+        out. The two best fits need fewer rocks to start with and a loss that grows with size; the 6% shrink could also be how sizes
+        are measured (<a href={HEAVE_PR}>deficit runs</a>).
+      </p>
+
       <h2>Reading</h2>
       <p>
         Brain coral sits in particular regions: higher, a little steeper, and with SWIM's ice signal nearer the surface than other
         ground at its latitude. Within its own region none of those sets it apart, and against the look-alikes the scientists
         rejected only SWIM's top-metre ice signal does. Thermal inertia and albedo do not set it apart at any control. What does is
-        local and at the scale of the cells: fewer and smaller rocks, rocks on the ridges, and flatter ground over 30–100 m.
+        local: its rocks lie on flatter ground in all ten scenes, and it holds fewer rocks than random patches of the same scene in
+        9 of 10 (likely, not yet past the correction with ten scenes). More scenes would settle the rock counts.
       </p>
       <p className="muted">
         Not validated: the "found nothing" images were chosen by HiRISE's targeting, not at random, and some may hold brain coral the

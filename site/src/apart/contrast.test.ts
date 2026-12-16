@@ -11,6 +11,14 @@ describe("contrast", () => {
       for (const r of rows) expect(r.distinguishes).toBe(r.p_holm < file.alpha && r.p_fine_holm < file.alpha);
     }
   });
+  it("reads the local tests: a factor sets brain coral apart only if consistent across scenes", () => {
+    expect(file.local.rows.length).toBeGreaterThan(0);
+    for (const r of file.local.rows) {
+      expect(r.below + r.above).toBeLessThanOrEqual(r.scenes);
+      expect(r.distinguishes).toBe(r.verdict === "yes");
+      if (r.verdict === "yes") expect(r.p_holm).toBeLessThan(file.alpha);
+    }
+  });
   it("words the separation from the AUC symmetrically", () => {
     expect(separation(0.5)).toBe("no difference");
     expect(separation(0.62)).toBe("moderate");

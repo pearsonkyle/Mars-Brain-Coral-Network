@@ -115,17 +115,17 @@ export function StoryPage() {
             of its resurfacing to {Math.min(...youngAges)}–{Math.max(...youngAges)} Ma <Cite k="Morgan2025" />.
           </li>
           <li>
-            <strong>Its ground holds fewer and smaller rocks.</strong> Boulders sit on the ridges, as frost sorting
-            predicts, but brain coral holds about half the rocks of the ground around it, and the shortfall grows with
-            rock size. Its rocks are not half buried, so a cover burying them is not favoured: the material itself
-            differs. How it lost or never had its larger rocks, wet by freeze–thaw <Cite k="NoeDobrea2007" /> or dry by
+            <strong>Its ground holds fewer rocks.</strong> Boulders sit on the ridges, as frost sorting predicts, but
+            brain coral holds about half the rocks of the ground around it, in 9 of 10 scenes below what random patches of
+            the same scene hold. Whether the shortfall grows with size is not settled. Its rocks are not half buried, so a
+            cover burying them is not favoured: the ground itself differs. How it lost or never had its rocks, wet by freeze–thaw <Cite k="NoeDobrea2007" /> or dry by
             sublimation along cracks <Cite k="Mangold2003" />, is still open.
           </li>
           <li>
             <strong>What sets it apart is local.</strong> Against other ground at its latitude it sits higher, a little
             steeper and where SWIM finds ice nearer the surface, but within its own region none of these sets it apart, and
-            thermal inertia never does. Its rocks and its relief at 30–100 m do (<a href="#/analyze/apart">what sets it
-            apart</a>).
+            thermal inertia never does. Its relief at 30–100 m does, and its rock count probably does: fewer rocks than
+            random patches of the same scene in 9 of 10 scenes (<a href="#/analyze/apart">what sets it apart</a>).
           </li>
           <li>
             <strong>Its size points to cracks over shallow ice.</strong> Cells 20 m apart match thermal contraction
@@ -295,12 +295,16 @@ export function StoryPage() {
           <li>
             <strong>It gets the number wrong.</strong> Brain coral holds {ROCKS.densityAll} of the rocks per area of the
             ground around it ({ROCKS.densityConfident} counting only detections the classifier scores 0.95 or more, so
-            faint detections do not make the deficit); sorting keeps the count ({ROCKS.modelEdgeRatio}). The deficit
-            grows with size, from {ROCKS.densitySmall} for rocks 0.75–1 m across to {ROCKS.densityLarge} for 2–4 m, in all
-            ten scenes (<a href={HEAVE_PR}>rock classifier</a>, medians of ten scenes). Burial would hide the smallest
+            faint detections do not make the deficit); sorting keeps the count ({ROCKS.modelEdgeRatio}). By size the
+            medians run from {ROCKS.densitySmall} for rocks 0.75–1 m across to {ROCKS.densityLarge} for 2–4 m (<a
+            href={HEAVE_PR}>rock classifier</a>, medians of ten scenes), but the catalogue is complete only from about
+            1.5 m, and above that the ratio falls with size in 5 scenes and is flat in 5. Burial would hide the smallest
             first, and rock shadows inside are as tall for their width as outside ({ROCKS.shadowAspectRatio} times), so
             the rocks are not half buried. Scene by scene, the deficit and the share of rocks on high ground are unrelated
-            (ρ = {ROCKS.deficitVsHighGroundRho}): fewer rocks is a property of the ground, not of the sorting. Only{" "}
+            (ρ = {ROCKS.deficitVsHighGroundRho}): fewer rocks is a property of the ground, not of the sorting. Our frost heave model cannot make the
+            deficit by sorting alone; the median scene fits with about a third fewer rocks to start with and a loss that
+            grows with size, either frost cracking (46% of rocks split) or every rock 6% smaller, which could
+            also be how sizes are measured, a third of a pixel (<a href={HEAVE_PR}>deficit runs</a>). Only{" "}
             {ROCKS.smallRockRecovery} of rocks 0.75–1 m across are found again in a second image of the same ground, so
             counts of small rocks are lower limits; the classifier's detection rate on brain coral texture against hand
             counts is not validated.
@@ -422,12 +426,12 @@ export function StoryPage() {
               <tr>
                 <td>Rocks inside per rock outside, by size (0.75–4 m)</td>
                 <td>
-                  {ROCKS.densitySmall} for 0.75–1 m to {ROCKS.densityLarge} for 2–4 m; shadows as tall for their width as
-                  outside
+                  medians {ROCKS.densitySmall} for 0.75–1 m to {ROCKS.densityLarge} for 2–4 m; above 1.5 m (complete)
+                  falling in 5 scenes, flat in 5; shadows as tall for their width as outside
                 </td>
                 <td>sorting keeps the count ({ROCKS.modelEdgeRatio}); burial hides the smallest first</td>
                 <td>
-                  <Verdict v="differs" /> neither: the ground holds fewer large rocks
+                  <Verdict v="differs" /> neither: the ground holds fewer rocks
                 </td>
               </tr>
               <tr>

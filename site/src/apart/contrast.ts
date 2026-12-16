@@ -22,12 +22,32 @@ export interface ContrastRow {
   distinguishes: boolean;
 }
 
+export interface LocalTest {
+  factor: string;
+  label: string;
+  unit: string;
+  median_brain_coral: number;
+  median_outside: number;
+  median_random: number;
+  median_ratio_to_random: number;
+  scenes: number;
+  below: number;
+  above: number;
+  higher: number;
+  p_outside: number;
+  p: number;
+  p_holm: number;
+  distinguishes: boolean;
+  verdict: "yes" | "likely" | "no";
+}
+
 export interface ContrastFile {
   generated_by: string;
   n_perm: number;
   alpha: number;
   controls: Record<Control, string>;
   tests: Record<Control, ContrastRow[]>;
+  local: { control: string; source: string; rows: LocalTest[] };
 }
 
 export const CONTROL_LABEL: Record<Control, string> = {
@@ -61,61 +81,21 @@ export interface LocalRow {
   source: "rocks" | "heave" | "craters";
 }
 
-/** Measured inside the brain coral mask against the rest of the same image (other threads' numbers, quoted). */
+/** Measured inside the brain coral mask against the rest of the same scene, without a random-patch test (quoted). */
 export const LOCAL_ROWS: LocalRow[] = [
   {
-    label: "Rocks per area (≥ 0.75 m)",
-    inside: `${ROCKS.densityAll} of outside`,
-    outside: "1",
-    test: `fewer in ${ROCKS.deficitScenes} scenes; ${ROCKS.densityConfident} counting only confident detections`,
-    distinguishes: true,
-    source: "heave",
-  },
-  {
-    label: "Large rocks (2–4 m) per area",
-    inside: `${ROCKS.densityLarge} of outside`,
-    outside: "1",
-    test: `the shortfall grows with size, from ${ROCKS.densitySmall} at 0.75–1 m, in all ten scenes`,
-    distinguishes: true,
-    source: "heave",
-  },
-  {
-    label: "Rocks in troughs per rock on ridges",
-    inside: ROCKS.troughRidgeBySize,
-    outside: ROCKS.troughRidgeOutside,
-    test: `ridges hold more rocks in ${ROCKS.ridgeScenes} scenes`,
-    distinguishes: true,
-    source: "rocks",
-  },
-  {
-    label: "Rocks above the local surface",
-    inside: `${Math.round(ROCKS.aboveInsideLarge * 100)}–${Math.round(ROCKS.aboveInsideSmall * 100)}%`,
-    outside: `${Math.round(ROCKS.aboveOutsideEvery * 100)}%`,
-    test: "every size class, ten scenes",
-    distinguishes: true,
-    source: "heave",
-  },
-  {
-    label: "Rock shadow height over width",
-    inside: `${ROCKS.shadowAspectRatio} of outside`,
-    outside: "1",
-    test: "rocks inside are not half buried",
-    distinguishes: false,
-    source: "heave",
-  },
-  {
-    label: "Area on slopes ≤ 3° over 30 m",
+    label: "Ground on slopes ≤ 3° over 30 m",
     inside: `${Math.round(ROCKS.flatShare30m * 100)}%`,
     outside: `${Math.round(ROCKS.flatShare30mOutside * 100)}%`,
-    test: "HiRISE DTMs",
+    test: "HiRISE DTMs, share of area",
     distinguishes: true,
     source: "heave",
   },
   {
-    label: "Area on slopes ≤ 3° over 100 m",
+    label: "Ground on slopes ≤ 3° over 100 m",
     inside: `${Math.round(ROCKS.flatShare100m * 100)}%`,
     outside: `${Math.round(ROCKS.flatShare100mOutside * 100)}%`,
-    test: "HiRISE DTMs",
+    test: "HiRISE DTMs, share of area",
     distinguishes: true,
     source: "heave",
   },
@@ -123,7 +103,7 @@ export const LOCAL_ROWS: LocalRow[] = [
     label: "Crater density and age",
     inside: "not measured",
     outside: "not measured",
-    test: "the automatic counter mistakes brain coral cells for craters on HiRISE",
+    test: "the crater counter's HiRISE counts pass every crater but are 6–17% craters; waiting on a model trained on new labels",
     distinguishes: null,
     source: "craters",
   },

@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python" / "src"))
 
 from brainterrain import data
-from brainterrain.contrast import matched_contrast, strata
+from brainterrain.contrast import matched_contrast, scene_test, strata
 
 N_PERM = 4000
 ALPHA = 0.05
@@ -76,6 +76,20 @@ THERMAL_FACTORS = {
         "THEMIS 100 m mosaic",
         "100 m",
     ),
+}
+
+
+ROCK_FACTORS = {
+    "rock_density_per_km2": ("Rocks per km² (≥ 0.75 m)", "per km²"),
+    "rock_density_0.75_1m_per_km2": (
+        "Rocks 0.75–1 m per km² (below completeness)",
+        "per km²",
+    ),
+    "rock_density_2_4m_per_km2": ("Rocks 2–4 m per km²", "per km²"),
+    "share_above_local_surface": ("Share of rocks above the local surface", ""),
+    "trough_over_ridge_rocks": ("Rocks in troughs per rock on ridges", ""),
+    "share_on_flat_100m": ("Share of rocks on ground under 5° (100 m)", ""),
+    "shadow_aspect": ("Rock shadow height over width", ""),
 }
 
 
@@ -167,6 +181,61 @@ def thermal_contrasts(path: Path) -> list[dict]:
     return _finish(rows)
 
 
+def rock_contrasts(path: Path) -> list[dict]:
+    """Per scene: brain coral against random patches of the same scene (frost heave thread, rock_patches.py)."""
+    d = pd.read_csv(path)
+    missing = {
+        "scene",
+        "factor",
+        "inside",
+        "outside",
+        "random",
+        "random_lo",
+        "random_hi",
+    } - set(d.columns)
+    if missing:
+        raise ValueError(f"{path}: missing columns {sorted(missing)}")
+    rows = []
+    for col, (label, unit) in ROCK_FACTORS.items():
+        g = d[d["factor"] == col]
+        if g.empty:
+            continue
+        t = scene_test(g["inside"], g["random"], g["random_lo"], g["random_hi"])
+        rows.append(
+            {
+                "factor": col,
+                "label": label,
+                "unit": unit,
+                "median_brain_coral": round(float(g["inside"].median()), 4),
+                "median_outside": round(float(g["outside"].median()), 4),
+                "median_random": round(float(g["random"].median()), 4),
+                "median_ratio_to_random": round(
+                    float((g["inside"] / g["random"]).median()), 3
+                ),
+                "scenes": t.n,
+                "below": t.below,
+                "above": t.above,
+                "higher": t.higher,
+                "p_outside": round(t.p_outside, 6),
+                "p": round(t.p_sign, 6),
+            }
+        )
+    for r, ph in zip(rows, holm([r["p"] for r in rows]), strict=True):
+        r["p_holm"] = round(ph, 6)
+        # consistent across scenes (sign test) and outside the random range in most of them
+        most = max(r["below"], r["above"]) > r["scenes"] / 2
+        r["distinguishes"] = bool(ph < ALPHA and most)
+        # "likely": consistent before the correction for seven factors, and outside the random range in most scenes
+        r["verdict"] = (
+            "yes"
+            if r["distinguishes"]
+            else "likely"
+            if (r["p"] < ALPHA and most)
+            else "no"
+        )
+    return rows
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--data", type=Path, default=ROOT / "site" / "public" / "data")
@@ -175,9 +244,12 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         default=ROOT / "story" / "data" / "vetted_sites_thermal_inertia.csv",
     )
+    ap.add_argument(
+        "--rocks", type=Path, default=ROOT / "story" / "data" / "rocks_by_scene.csv"
+    )
     ap.add_argument("--out", type=Path, default=None)
     a = ap.parse_args(argv)
-    for p in (a.data / "results.json", a.data / "env.json", a.thermal):
+    for p in (a.data / "results.json", a.data / "env.json", a.thermal, a.rocks):
         if not p.exists():
             ap.error(f"{p} not found")
     env = env_contrasts(a.data)
@@ -198,6 +270,13 @@ def main(argv: list[str] | None = None) -> int:
             "rejected": "images the scientists looked at and rejected, same latitude bins",
         },
         "tests": env,
+        "local": {
+            "control": "random patches the shape of the brain coral mask, elsewhere in the same scene (500 draws; "
+            "a scene counts when brain coral falls outside their 2.5–97.5% range; the scene is the unit: a sign test "
+            "across scenes, Holm-corrected, and outside the range in more than half of them)",
+            "source": "frost heave thread, site/scripts/rock_patches.py (Brain-Coral-Network PR 3)",
+            "rows": rock_contrasts(a.rocks),
+        },
     }
     path = a.out or a.data / "contrast.json"
     with path.open("w") as f:
@@ -208,6 +287,11 @@ def main(argv: list[str] | None = None) -> int:
                 f"{c:9s} {r['label']:45s} AUC {r['auc']:.2f} p {r['p_holm']:.3f}/{r['p_fine_holm']:.3f} "
                 f"{'DISTINGUISHES' if r['distinguishes'] else ''}"
             )
+    for r in out["local"]["rows"]:
+        print(
+            f"local     {r['label']:45s} below {r['below']} above {r['above']} higher {r['higher']} "
+            f"of {r['scenes']} p {r['p']:.3f} holm {r['p_holm']:.3f} {r['verdict']}"
+        )
     return 0
 
 

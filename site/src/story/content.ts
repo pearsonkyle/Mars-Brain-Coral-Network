@@ -187,7 +187,7 @@ export const VALIDATION: ValidationRow[] = [
   {
     component: "Rock deficit by size",
     check: "Rocks per area inside over outside brain coral, by diameter and classifier score, ten HiRISE scenes",
-    result: "0.64 (0.75–1 m) falling to 0.44 (2–4 m) in all ten scenes; 0.54 at scores of 0.95 and up; shadow height over width 1.03 times outside. Not validated: the classifier's detection rate on brain coral texture against hand counts.",
+    result: "Medians 0.64 (0.75–1 m) to 0.44 (2–4 m); complete only from about 1.5 m, above which the ratio falls with size in 5 scenes and is flat in 5; 0.54 at scores of 0.95 and up; shadow height over width 1.03 times outside. Not validated: the classifier's detection rate on brain coral texture against hand counts.",
     kind: "none",
     where: { label: "frost heave PR 3, rock_classifier.json", url: HEAVE_PR },
   },
@@ -275,3 +275,15 @@ export const ROCKS = {
   modelAboveWholeLayer: "57–59%",
   deficitVsHighGroundRho: -0.03,
 };
+
+/**
+ * Which process makes the deficit by size: frost heave PR 3, commit ce37cc2, site/public/data/heave/deficit_runs.json.
+ * rms: root-mean-square misfit to the median scene's inside/outside ratio in 7 size bins (0.75-4 m).
+ */
+export const DEFICIT_FITS = [
+  { name: "Sorting only", params: "", rms: 0.513 },
+  { name: "A cover that hides low rocks", params: "best cover 0.7 m; shadows would halve", rms: 0.494 },
+  { name: "Fewer rocks of every size", params: "49% kept", rms: 0.085 },
+  { name: "Fewer rocks, and frost cracking", params: "66% kept, 46% split in two", rms: 0.021 },
+  { name: "Fewer rocks, and every rock shrinks", params: "74% kept, diameters 6% smaller", rms: 0.018 },
+] as const;
