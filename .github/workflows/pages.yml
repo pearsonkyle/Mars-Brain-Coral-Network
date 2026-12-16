@@ -59,8 +59,8 @@ jobs:
       - name: Test the brainterrain kit and the story's numbers
         run: |
           pip install "./python[dev]" scipy "mars-crater-classifier @ git+https://github.com/pearsonkyle/Mars-Crater-Classifier@68194cc97b989447738cc7b246c17937f4d10ae7"
-          ruff check python story cellsize tests/test_kit.py tests/test_story.py tests/test_cellsize.py tests/test_contrast.py tests/test_radiance_pds.py tests/test_tiles.py
-          pytest tests/test_kit.py tests/test_story.py tests/test_cellsize.py tests/test_contrast.py tests/test_radiance_pds.py tests/test_tiles.py -q
+          ruff check python story cellsize tests/test_kit.py tests/test_story.py tests/test_cellsize.py tests/test_contrast.py tests/test_radiance_pds.py tests/test_tiles.py tests/test_crism.py tests/test_crism_story.py
+          pytest tests/test_kit.py tests/test_story.py tests/test_cellsize.py tests/test_contrast.py tests/test_radiance_pds.py tests/test_tiles.py tests/test_crism.py tests/test_crism_story.py -q
 
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

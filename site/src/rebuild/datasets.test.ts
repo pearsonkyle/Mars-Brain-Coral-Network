@@ -31,6 +31,12 @@ describe("dataset guides", () => {
       }
     }
   });
+  it("show figures that exist under site/public", () => {
+    for (const d of DATASETS) for (const f of d.figures ?? []) {
+      expect(existsSync(resolve(__dirname, "../../public", f.src)), f.src).toBe(true);
+      expect(f.alt.length).toBeGreaterThan(20);
+    }
+  });
   it("name example scripts that exist", () => {
     for (const d of DATASETS) if (d.example) expect(existsSync(`${PY}/examples/${d.example}`), d.example).toBe(true);
   });
