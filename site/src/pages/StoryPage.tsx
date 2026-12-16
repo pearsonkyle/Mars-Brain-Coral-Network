@@ -130,11 +130,13 @@ export function StoryPage() {
             regional thermal inertia does not either. Its northern band (35.0–44.4°N for 90% of images) ends at the
             low-latitude edge of ice exposed by new impacts (35.1°N), and radar, neutrons and icy craters place it in icy
             ground, but no icier than the rest of its region. Within its own images it is rougher, 1.7 times at 8 m (the
-            cells themselves), at all 11 DTM sites, the most consistent difference; after correcting for detection its ground holds
+            cells themselves), at all 11 DTM sites, the most consistent difference, and 1.4 times rougher than textured
+            look-alike ground; after correcting for detection its ground holds
             about 15–20% fewer rocks than ground of the same slopes;
             THEMIS inertia is about 4% lower and nights about 0.6 K colder under it. Part of the inertia drop is where the
             classifier looks, since its tiles in rejected images are lower too, and day images rule out an emissivity difference above
-            0.24%. CRISM sees the same surface material inside and out (
+            0.24%. Repeat CTX images hint that it darkens more than the ground beside it in the cold season at 2 of 4
+            sites, a candidate frost signal, not a detection. CRISM sees the same surface material inside and out (
             <a href="#/analyze/apart">what sets it apart</a>; click any image on the <a href="#/explore">map</a> for its
             layers).
           </li>

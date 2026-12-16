@@ -10,6 +10,7 @@ export const HEAVE_PR = `${REPO}/pull/3`;
 export const SITES_PR = `${CLIMATE_REPO}/pull/3`;
 export const CRISM_PR = `${CLIMATE_REPO}/pull/8`;
 export const ICE_PR = `${REPO}/pull/6`;
+export const FROST_PR = `${REPO}/pull/9`;
 export const CRATER_SITE = "https://pearsonkyle.github.io/Mars-Crater-Classifier/";
 export const ROCK_PR = `${ROCK_REPO}/pull/2`;
 

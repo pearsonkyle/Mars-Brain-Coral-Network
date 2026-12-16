@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { CONTROL_LABEL, type Control, type ContrastFile, type ContrastRow, fmtP, LOCAL_ROWS, type MatchedSize, separation } from "../apart/contrast";
-import { CRATER_SITE, CRISM_PR, ICE_PR, ROCK_CORRECTED, DEFICIT_FITS, HEAVE_PR, ROCK_PR } from "../story/content";
+import { CRATER_SITE, CRISM_PR, FROST_PR, ICE_PR, ROCK_CORRECTED, DEFICIT_FITS, HEAVE_PR, ROCK_PR } from "../story/content";
 
 const BASE = import.meta.env.BASE_URL;
 /** Wide: labels left of the axis. Narrow (phones): each label sits above its row. */
 const WIDE = { W: 720, ROW: 30, M: { l: 250, r: 20, t: 26, b: 34 }, label: "left" as const };
 const NARROW = { W: 360, ROW: 44, M: { l: 14, r: 14, t: 26, b: 44 }, label: "above" as const };
 const CONTROLS: Control[] = ["band", "region", "rejected"];
-const SOURCE_URL = { rocks: ROCK_PR, heave: HEAVE_PR, craters: CRATER_SITE, crism: CRISM_PR, ice: ICE_PR };
+const SOURCE_URL = { rocks: ROCK_PR, heave: HEAVE_PR, craters: CRATER_SITE, crism: CRISM_PR, ice: ICE_PR, frost: FROST_PR };
 
 function fmtValue(v: number, unit: string): string {
   const a = Math.abs(v);
@@ -253,7 +253,7 @@ export function ApartPage() {
                 <td>{l.inside}</td>
                 <td>{l.outside}</td>
                 <td>{l.test} (<a href={SOURCE_URL[l.source]}>source</a>)</td>
-                <td>{l.distinguishes === null ? "not measured" : l.distinguishes ? "yes (no random-patch test)" : "no"}</td>
+                <td>{l.distinguishes === null ? "not measured" : l.distinguishes === "candidate" ? "candidate" : l.distinguishes ? (l.source === "heave" ? "yes (no random-patch test)" : "yes") : "no"}</td>
               </tr>
             ))}
           </tbody>
