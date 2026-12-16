@@ -18,6 +18,8 @@ export interface Dataset {
   python?: string;
   /** Example script under python/examples, if any. */
   example?: string;
+  /** Figures under site/public (written by a script), shown below the steps. */
+  figures?: { src: string; alt: string; caption: string }[];
   check: string;
   code: { label: string; url: string }[];
 }
@@ -110,21 +112,56 @@ export const DATASETS: Dataset[] = [
   {
     id: "crism",
     title: "CRISM composition",
-    what: "MRO CRISM MTRDR (map-projected targeted observations, 18 or 36 m), summary parameters of Viviano-Beck et al. (2014).",
-    source: { label: "PDS ODE (MTRDR)", url: "https://oderest.rsl.wustl.edu/" },
+    what: "MRO CRISM MTRDR (map-projected targeted observations, 18 m for FRT and HRS, 36 m for HRL; 0.4 to 3.9 µm), with the summary parameters of Viviano-Beck et al. (2014). It sees the top millimetre of the surface.",
+    source: { label: "PDS Geosciences Node (MTRDR)", url: "https://pds-geosciences.wustl.edu/missions/mro/crism.htm" },
     steps: [
-      "Find MTRDRs that meet the HiRISE footprint (ODE).",
-      "Read one summary-parameter band at a time from the SR cube by HTTP range: BD1900 (hydration), D2300 (Fe/Mg clays), olivine and pyroxene indices.",
-      "Average each over the 128 m classifier tiles (about 50 CRISM pixels each).",
-      "Take out the 1.9 µm band's dependence on albedo across the image's tiles (dust carries adsorbed water).",
-      "Inside against outside, against the moved outline, against rejected images: the same design as THEMIS.",
+      "Coverage. PDS ODE lists the MTRDRs whose footprint meets the HiRISE footprint; the share of the HiRISE image under each is computed from the two polygons. A scene is used when it covers 10% or more: 28 of the 287 vetted images have one, and 18 of those have a classifier mask.",
+      "What an observation is. Each MTRDR has an I/F cube (489 channels, about 1.5 GB), a wavelength table (WV), and two cubes of 60 summary parameters: SU from the I/F as it is, SR (\"refined\") after the team's noise remediation. All are band-sequential 32-bit floats, equirectangular, with 65535 for no data; the label's MAP_SCALE is in kilometres.",
+      "Read only what is needed. One band of a cube is one contiguous block, so an HTTP range request fetches a parameter in about 3 MB. Seventeen parameters come from the SR cube: brightness (R770, R1330), water (BD1900R2, BD1900_2), ices (BD1500_2, BD1435), clays and sulfates (D2300, BD2290, BD2210_2, SINDEX2, BD2100_2), olivine and pyroxene (OLINDEX3, LCPINDEX2, HCPINDEX2), dust and grain size (RBR, BD530_2, ISLOPE1).",
+      "Check the archive's numbers. The 1.9 µm band is computed again from 20 channels of the I/F cube: medians of 5 channels at 1850, 1930, 1985 and 2067 nm, band depth 1 − R/RC with RC the straight line between the two outer kernels.",
+      "Onto the classifier's tiles. Every CRISM pixel centre goes through the CRISM label to latitude and longitude and through the HiRISE label to a 128 m tile (512 full-resolution pixels). A tile holds about 50 pixels at 18 m and 13 at 36 m; tiles with under 40% of that number, or without HiRISE data over 95% of their area, are dropped.",
+      "Albedo. Dust carries adsorbed water, so BD1900R2 follows brightness. Its straight-line trend against R770 across the image's tiles is removed and the residual tested as well.",
+      "The test. Median over brain coral tiles minus median over the image's other tiles; the null is the same outline moved to 200 other positions in the image (95% range); the control is the same test on images a person rejected. Repeat images of one place under one CRISM scene count once: 9 confirmed places, 5 rejected.",
+      "For the site. Eight parameters are resampled onto the tile grid split 4 × 4 (32 m) and written as 8-bit images with their value ranges in an index, for the overlays on each image.",
     ],
     pitfalls: [
-      "CRISM sees the top millimetre: no difference there says nothing about ice a few centimetres down.",
-      "Summary parameters are recomputed from I/F as a check; the archive's SR cube has noise remediation that I/F does not.",
+      "The archive's band named BD1900_2 is not the published two-term formula. It equals the 1930 nm term alone, to 9e-6 on all 14 scenes; adding the 1985 nm term of the paper lowers it by about 0.005. We report both. BD1900R2 does not depend on this.",
+      "A fixed minimum of pixels per tile silently dropped every 36 m scene. The limit is now a share of the pixels a tile should hold.",
+      "The moved outline's range is wide where the image has few tiles; a difference inside it is no detection, and one parameter in 20 falls outside by chance. Seventeen parameters are tested: correct for that (Holm) before believing one.",
+      "CO2 or water frost changes every band: check BD1435 and BD1500_2 and the season (Ls) before reading a difference as mineral.",
+      "CRISM sees the top millimetre. A uniform dust coat hides both the rock below and the grain size of what lies under it: no difference here says nothing about ice a few centimetres down.",
     ],
-    check: "BD1900 recomputed from the I/F cube; 9 places, no hydration or mineral difference, sensitive to 0.001–0.002 in band depth (Mars-Liquid-Water-Climatology).",
-    code: [{ label: "terrain_crism.py", url: `${CRISM_PR}/files` }],
+    python:
+      "from brainterrain import crism\n" +
+      "lab = crism.parse_mtrdr_label(open(\"frt00016c8d_07_sr167j_mtr3.lbl\").read())\n" +
+      "band = lab[\"bands\"].index(\"BD1900R2\")\n" +
+      "# fetch(start, stop) returns those bytes of the .img: a file slice or an HTTP range request\n" +
+      "image = crism.clean(crism.read_band(fetch, band, lab[\"LINES\"], lab[\"LINE_SAMPLES\"]))\n" +
+      "depth = crism.bd1930(wavelengths_nm, cube)   # the archive's BD1900_2; crism.bd1900_2 is the published one",
+    example: "07_crism_composition.py",
+    figures: [
+      {
+        src: "data/crism/fig_crism_summary.png",
+        alt: "Per place, the water, clay and ice band depths on brain coral tiles against the same outline moved elsewhere in the image.",
+        caption: "Water, clays and ice. Each dot is one place; the grey bar is where the same outline lands when moved elsewhere in the image. Dots stay inside their bars for confirmed and rejected images alike.",
+      },
+      {
+        src: "data/crism/fig_crism_dust.png",
+        alt: "Per place, brightness, red/blue ratio, the 0.53 µm band and the infrared slope on brain coral tiles against the moved outline.",
+        caption: "Dust and grain size. Brain coral is 0.9% darker at 0.77 µm in the median (7 of 9 places, not significant) with no difference in colour or slope: CRISM neither shows nor rules out the finer grains that night temperatures suggest.",
+      },
+      {
+        src: "data/crism/fig_crism_sites.png",
+        alt: "The ten confirmed images: HiRISE with the brain coral outline, CRISM brightness and the 1.9 µm water band under the same outline.",
+        caption: "The confirmed images: HiRISE, CRISM brightness, and the 1.9 µm bound water band, with the classifier's outline. The outline shows in neither CRISM map.",
+      },
+    ],
+    check: "Our 1930 nm band depth from the I/F cube equals the archive's BD1900_2 to 9e-6 on 14 scenes (story/data/crism/inside_outside.csv, archive_check). Example 07 and story/make_crism.py reproduce the survey of Mars-Liquid-Water-Climatology: 9 confirmed places, median BD1900R2 difference −0.0002 against a sensitivity of 0.001 to 0.002; no parameter differs after correction.",
+    code: [
+      { label: "brainterrain/crism.py", url: `${KIT}/crism.py` },
+      { label: "make_crism.py (all images)", url: `${REPO}/blob/main/story/make_crism.py` },
+      { label: "terrain_crism.py (survey)", url: `${CRISM_PR}/files` },
+    ],
   },
   {
     id: "ctx",

@@ -24,6 +24,14 @@ export function DataPage() {
             <ol className="data-steps">{d.steps.map((s) => <li key={s}>{s}</li>)}</ol>
             <h3>Pitfalls</h3>
             <ul>{d.pitfalls.map((s) => <li key={s}>{s}</li>)}</ul>
+            {d.figures?.map((f) => (
+              <figure key={f.src} className="chart">
+                <a href={`${import.meta.env.BASE_URL}${f.src}`} target="_blank" rel="noreferrer">
+                  <img src={`${import.meta.env.BASE_URL}${f.src}`} alt={f.alt} loading="lazy" style={{ width: "100%", height: "auto" }} />
+                </a>
+                <figcaption>{f.caption}</figcaption>
+              </figure>
+            ))}
             <div className="rebuild-actions">
               <a className="button" href={d.source.url} target="_blank" rel="noreferrer">Data: {d.source.label} ↗</a>
               {d.code.map((c) => (
