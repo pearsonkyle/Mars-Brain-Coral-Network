@@ -69,3 +69,30 @@ def valid_tiles(
     t = extract_tiles(image, size)
     ny, nx = grid_shape(np.asarray(image).shape, size)
     return ((t > threshold).mean(axis=(1, 2)) >= min_fraction).reshape(ny, nx)
+
+
+def tile_mean(
+    rows: ArrayLike,
+    cols: ArrayLike,
+    values: ArrayLike,
+    shape: tuple[int, int],
+    tile_px: int,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Mean of point values per tile, and the number of points, on a grid of ``shape`` tiles.
+
+    ``rows`` and ``cols`` are full-resolution pixel positions (for example THEMIS pixels placed on a HiRISE
+    image); points outside the grid and NaN values are left out. Tiles with no point are NaN.
+    """
+    if tile_px <= 0:
+        raise ValueError("tile_px must be positive")
+    r, c, v = (np.asarray(a, dtype=float).ravel() for a in (rows, cols, values))
+    if not (r.shape == c.shape == v.shape):
+        raise ValueError("rows, cols and values must have the same length")
+    ti, tj = np.floor(r / tile_px).astype(int), np.floor(c / tile_px).astype(int)
+    ok = (ti >= 0) & (ti < shape[0]) & (tj >= 0) & (tj < shape[1]) & np.isfinite(v)
+    flat = ti[ok] * shape[1] + tj[ok]
+    n = np.bincount(flat, minlength=shape[0] * shape[1]).reshape(shape)
+    s = np.bincount(flat, weights=v[ok], minlength=shape[0] * shape[1]).reshape(shape)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        mean = np.where(n > 0, s / np.maximum(n, 1), np.nan)
+    return mean, n
