@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { CONTROL_LABEL, type Control, type ContrastFile, type ContrastRow, fmtP, LOCAL_ROWS, type MatchedSize, separation } from "../apart/contrast";
-import { CRATER_SITE, CRISM_PR, DEFICIT_FITS, HEAVE_PR, ROCK_PR } from "../story/content";
+import { CRATER_SITE, CRISM_PR, ICE_PR, DEFICIT_FITS, HEAVE_PR, ROCK_PR } from "../story/content";
 
 const BASE = import.meta.env.BASE_URL;
 /** Wide: labels left of the axis. Narrow (phones): each label sits above its row. */
 const WIDE = { W: 720, ROW: 30, M: { l: 250, r: 20, t: 26, b: 34 }, label: "left" as const };
 const NARROW = { W: 360, ROW: 44, M: { l: 14, r: 14, t: 26, b: 44 }, label: "above" as const };
 const CONTROLS: Control[] = ["band", "region", "rejected"];
-const SOURCE_URL = { rocks: ROCK_PR, heave: HEAVE_PR, craters: CRATER_SITE, crism: CRISM_PR };
+const SOURCE_URL = { rocks: ROCK_PR, heave: HEAVE_PR, craters: CRATER_SITE, crism: CRISM_PR, ice: ICE_PR };
 
 function fmtValue(v: number, unit: string): string {
   const a = Math.abs(v);
@@ -303,9 +303,11 @@ export function ApartPage() {
               Reading, from the thermal thread's model fitted across seasons and times of night: a finer surface fits (χ² 6 for 4
               degrees of freedom); ice 2–10 cm down under brain coral alone does not (χ² 99–164: after dusk at Ls 180–270 it would
               make brain coral 0.4–0.7 K warmer, and it is 0.5 K colder). A finer surface over ice 15 cm or deeper is not
-              excluded. Caveat: THEMIS brightness temperature assumes emissivity 1, and a 1% lower emissivity at 12.6 µm would give
-              about half of the night contrast; day images test this (a lower inertia warms afternoons, a lower emissivity cools
-              them). Because rejected images show a similar drop, the cold goes with the textured, low-inertia ground the classifier
+              excluded. Emissivity is ruled out as the cause: fitting day and night contrasts together (1,273 confirmed images, 9
+              groups by time of sol and season), lower inertia alone fits (χ² 13.7 for 8 dof, about 3% lower inertia) while
+              emissivity or albedo alone do not (χ² 107, 120). Afternoons read −0.06 ± 0.06 K where 1% lower emissivity would
+              give −0.52 K, so emissivity is at most 0.24% lower and albedo at most 0.002 higher (2σ). In rejected images the
+              same fit gives a third of that inertia drop (0.22 ± 0.11 against 0.67 ± 0.06). Because rejected images show a similar drop, the cold goes with the textured, low-inertia ground the classifier
               responds to, brain coral or not; it is stronger and more consistent where brain coral was confirmed. Rejected images
               alone are too few to tell a finer surface from ice. Source: {t.source}.
             </p>

@@ -127,10 +127,15 @@ export function StoryPage() {
           <li>
             <strong>What sets it apart is local.</strong> Against other ground at its latitude it sits higher, a little
             steeper and where SWIM finds ice nearer the surface, but within its own region none of these sets it apart, and
-            regional thermal inertia does not either. Within its own images, THEMIS inertia is about 4% lower under it and its
-            ground holds fewer rocks than ground of the same slopes at 10 of 11 sites; part of the inertia drop is where the
-            classifier looks, since its tiles in rejected images are lower too. CRISM sees the same surface material inside and
-            out (<a href="#/analyze/apart">what sets it apart</a>).
+            regional thermal inertia does not either. Its northern band (35.0–44.4°N for 90% of images) ends at the
+            low-latitude edge of ice exposed by new impacts (35.1°N), and radar, neutrons and icy craters place it in icy
+            ground, but no icier than the rest of its region. Within its own images it is rougher, 1.7 times at 8 m (the
+            cells themselves), at all 11 DTM sites; its ground holds fewer rocks than ground of the same slopes at 10 of 11;
+            THEMIS inertia is about 4% lower and nights about 0.6 K colder under it. Part of the inertia drop is where the
+            classifier looks, since its tiles in rejected images are lower too, and day images rule out an emissivity difference above
+            0.24%. CRISM sees the same surface material inside and out (
+            <a href="#/analyze/apart">what sets it apart</a>; click any image on the <a href="#/explore">map</a> for its
+            layers).
           </li>
           <li>
             <strong>Its size points to cracks over shallow ice.</strong> Cells 20 m apart match thermal contraction
@@ -520,7 +525,8 @@ export function StoryPage() {
                 <td>Fresh impacts exposing ice</td>
                 <td>Clean ice within a metre or so</td>
                 <td>
-                  Seen at 39°N and 35°N <Cite k={["Dundas2014", "Posiolova2022"]} />
+                  Seen at 39°N and 35°N <Cite k={["Dundas2014", "Posiolova2022"]} />: the band's equatorward edge. Inside
+                  the band, 10 new craters show ice, 6 possibly, 52 none
                 </td>
               </tr>
               <tr>
@@ -562,8 +568,8 @@ export function StoryPage() {
           4% lower than the rest of the image in 85% of confirmed images, more than in rejected ones (<a
           href="#/analyze/apart">what sets it apart</a>): a finer surface, not ice within 2 cm. Night temperatures through the year
           narrow it further: brain coral is about 0.6 K colder at night, which a finer surface fits and ice 2–10 cm down does
-          not; ice 15 cm or deeper, the depth the crack spacing needs, is not excluded. A 1% lower emissivity at 12.6 µm would give about half of the night contrast; day images
-          test this. Rejected images show a smaller drop of
+          not; ice 15 cm or deeper, the depth the crack spacing needs, is not excluded. Day and night together fit a surface about 3% less inert; day images exclude an
+          emissivity difference above 0.24%, and rejected images show a third of the effect. Rejected images show a smaller drop of
           the same sign: the cold goes with the textured, low-inertia ground the classifier responds to, and is strongest where
           brain coral was confirmed. Missing:
           HiRISE-scale temperature from THEMIS daytime and night pairs.

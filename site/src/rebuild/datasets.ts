@@ -91,7 +91,7 @@ export const DATASETS: Dataset[] = [
     ],
     pitfalls: [
       "Counting no-data tiles as \"rest\" flipped the sign at ESP_016287_2205 (+0.23 K instead of −0.32 K).",
-      "Emissivity: 1% lower emissivity reads as 0.3 K colder at 180 K. Same composition (CRISM) bounds this but does not rule it out for fine grains.",
+      "Emissivity: 1% lower emissivity reads as 0.3 K colder at 180 K, half the night contrast. Night data alone cannot tell it from inertia; day images can (lower inertia warms afternoons, lower emissivity cools them). Fitted together, emissivity is at most 0.24% lower.",
       "The atmosphere is not removed from IRPBT. Inside and outside share it within one image, so the difference cancels it; values across images do not.",
       "100 m pixels against 128 m tiles: edges mix. Moving the outline measures what mixing alone does.",
     ],

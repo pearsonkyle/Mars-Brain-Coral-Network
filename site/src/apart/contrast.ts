@@ -141,7 +141,7 @@ export interface LocalRow {
   outside: string;
   test: string;
   distinguishes: boolean | null;
-  source: "rocks" | "heave" | "craters" | "crism";
+  source: "rocks" | "heave" | "craters" | "crism" | "ice";
 }
 
 /** Measured inside the brain coral mask against the rest of the same scene, without a random-patch test (quoted). */
@@ -161,6 +161,22 @@ export const LOCAL_ROWS: LocalRow[] = [
     test: "HiRISE DTMs, share of area",
     distinguishes: true,
     source: "heave",
+  },
+  {
+    label: "Roughness at 8 m (RMS height, slope-matched)",
+    inside: "1.68 × the rest of the image (geometric mean)",
+    outside: "random layouts on control scenes 0.85–1.23",
+    test: "HiRISE DTMs, 11 sites: rougher at all 11 (sign test p 0.001), above the null at 9; peaks at 8 m, the cells themselves",
+    distinguishes: true,
+    source: "ice",
+  },
+  {
+    label: "Radar and exposed ice (SHARAD, neutrons, icy new craters)",
+    inside: "icy region: new craters within 300 km expose ice (median share 0.33)",
+    outside: "same as other ground in its 10° region",
+    test: "separates brain coral from its latitude band, not from its region or from rejected images; SHARAD over the image vs its 10–30 km ring: no difference",
+    distinguishes: false,
+    source: "ice",
   },
   {
     label: "CRISM 1.9 µm bound water (hydration)",
