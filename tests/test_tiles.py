@@ -61,3 +61,23 @@ def test_valid_tiles_need_image_data_over_most_of_the_tile() -> None:
     assert v.shape == (2, 3)
     assert not v[:, 0].any() and not v[:, 1].any() and v[:, 2].all()
     assert tiles.valid_tiles(img, 4, min_fraction=0.7)[:, 1].all()
+
+
+def test_tile_mean_equals_a_loop_over_points() -> None:
+    rng = np.random.default_rng(3)
+    rows, cols = rng.uniform(-50, 1100, 500), rng.uniform(-50, 700, 500)
+    vals = rng.normal(180, 2, 500)
+    mean, count = tiles.tile_mean(rows, cols, vals, (3, 2), 512)
+    for i in range(3):
+        for j in range(2):
+            sel = (rows >= i * 512) & (rows < (i + 1) * 512) & (cols >= j * 512) & (cols < (j + 1) * 512)
+            assert count[i, j] == sel.sum()
+            if sel.any():
+                assert mean[i, j] == pytest.approx(vals[sel].mean())
+            else:
+                assert np.isnan(mean[i, j])
+
+
+def test_tile_mean_ignores_nan_values() -> None:
+    mean, count = tiles.tile_mean(np.array([1.0, 2.0]), np.array([1.0, 2.0]), np.array([1.0, np.nan]), (1, 1), 10)
+    assert count[0, 0] == 1 and mean[0, 0] == 1.0

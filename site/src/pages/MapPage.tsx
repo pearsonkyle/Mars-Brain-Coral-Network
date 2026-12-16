@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { pdsPaths } from "../hirise";
 import { findImage, latitudeBins, loadResults, STATUS, STATUS_LABEL, type Results } from "../map/data";
 import { MarsMap, STATUS_STYLE } from "../map/MarsMap";
-import { MaskOverlay } from "../components/MaskOverlay";
+import { ImageLayer, type LayerChoice, Measurements, NightLegend, RocksPanel, useSite } from "../components/SiteLayers";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -41,7 +41,8 @@ function LatitudeChart({ results }: { results: Results }) {
 function Detail({ results, i, onClose }: { results: Results; i: number; onClose: () => void }) {
   const id = results.id[i];
   const p = pdsPaths(id);
-  const [showMask, setShowMask] = useState(true);
+  const [choice, setChoice] = useState<LayerChoice>("mask");
+  const { entry, layers } = useSite(id);
   const [thumbOk, setThumbOk] = useState(true);
   useEffect(() => setThumbOk(true), [id]);
   const s = results.status[i];
@@ -58,16 +59,23 @@ function Detail({ results, i, onClose }: { results: Results; i: number; onClose:
         ) : (
           <p className="muted">No preview image.</p>
         )}
-        {hasMask && showMask && thumbOk && (
-          <MaskOverlay src={`${BASE}data/masks/${id}.png`} />
-        )}
+        {thumbOk && <ImageLayer id={id} choice={choice} layers={layers} hasMask={hasMask} />}
       </div>
-      {hasMask && (
-        <label className="toggle">
-          <input type="checkbox" checked={showMask} onChange={(e) => setShowMask(e.target.checked)} />
-          Classifier mask (each pixel is a 128 m tile)
-        </label>
+      {(hasMask || layers) && (
+        <div className="seg layer-seg" role="group" aria-label="Layer over the image">
+          {([
+            ["mask", "Brain coral", hasMask],
+            ["night", "Night temperature", !!layers?.layers.themis_night],
+            ["valid", "No-data tiles", !!layers?.layers.valid],
+            ["none", "Image only", true],
+          ] as [LayerChoice, string, boolean][]).filter(([, , ok]) => ok).map(([k, label]) => (
+            <button key={k} className={choice === k ? "button" : "button secondary"} aria-pressed={choice === k} onClick={() => setChoice(k)}>{label}</button>
+          ))}
+        </div>
       )}
+      {choice === "mask" && hasMask && <p className="muted small">Classifier mask: each square is a 128 m tile.</p>}
+      {choice === "night" && layers && <NightLegend layers={layers} />}
+      {choice === "valid" && <p className="muted small">Red: tiles with image data over less than 95% of their area, left out of every inside-versus-outside comparison.</p>}
       <dl className="facts">
         <div><dt>Latitude</dt><dd>{results.lat[i].toFixed(2)}°</dd></div>
         <div><dt>Longitude</dt><dd>{results.lon[i].toFixed(2)}°E</dd></div>
@@ -77,6 +85,8 @@ function Detail({ results, i, onClose }: { results: Results; i: number; onClose:
         <div><dt>Segmented area</dt><dd>{results.coverage[i] ? `${results.coverage[i].toFixed(1)}%` : "–"}</dd></div>
         {results.comment[i] && <div className="wide"><dt>Reviewer note</dt><dd>{results.comment[i]}</dd></div>}
       </dl>
+      {entry && <Measurements rows={entry.rows} />}
+      {layers?.layers.rocks && <RocksPanel layers={layers} />}
       <div className="actions">
         <a className="button" href={`#/analyze/classify?id=${id}`}>Run the classifier on it</a>
         <a href={p.page} target="_blank" rel="noreferrer">HiRISE page ↗</a>
