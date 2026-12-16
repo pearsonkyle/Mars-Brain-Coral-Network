@@ -303,7 +303,9 @@ export function ApartPage() {
               Reading, from the thermal thread's model fitted across seasons and times of night: a finer surface fits (χ² 6 for 4
               degrees of freedom); ice 2–10 cm down under brain coral alone does not (χ² 99–164: after dusk at Ls 180–270 it would
               make brain coral 0.4–0.7 K warmer, and it is 0.5 K colder). A finer surface over ice 15 cm or deeper is not
-              excluded. Because rejected images show a similar drop, the cold goes with the textured, low-inertia ground the classifier
+              excluded. Caveat: THEMIS brightness temperature assumes emissivity 1, and a 1% lower emissivity at 12.6 µm would give
+              about half of the night contrast; day images test this (a lower inertia warms afternoons, a lower emissivity cools
+              them). Because rejected images show a similar drop, the cold goes with the textured, low-inertia ground the classifier
               responds to, brain coral or not; it is stronger and more consistent where brain coral was confirmed. Rejected images
               alone are too few to tell a finer surface from ice. Source: {t.source}.
             </p>
