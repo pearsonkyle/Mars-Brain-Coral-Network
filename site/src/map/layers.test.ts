@@ -37,3 +37,14 @@ describe("site layers", () => {
     expect(p).toEqual({ left: -50, top: -50, width: 200, height: 200 });
   });
 });
+
+import { byteStretch } from "../components/SiteLayers";
+describe("CRISM stretch", () => {
+  it("ignores no-data bytes and spans the 2-98% range", () => {
+    const v = new Uint8Array(1000).map((_, i) => (i < 100 ? 255 : 10 + ((i * 7) % 90)));
+    const [lo, hi] = byteStretch(v)!;
+    expect(lo).toBeGreaterThanOrEqual(10);
+    expect(hi).toBeLessThanOrEqual(99);
+    expect(byteStretch(new Uint8Array([255, 255]))).toBe(null);
+  });
+});

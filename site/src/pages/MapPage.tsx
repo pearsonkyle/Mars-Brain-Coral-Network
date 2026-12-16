@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { pdsPaths } from "../hirise";
 import { findImage, latitudeBins, loadResults, STATUS, STATUS_LABEL, type Results } from "../map/data";
 import { MarsMap, STATUS_STYLE } from "../map/MarsMap";
-import { ImageLayer, InertiaLegend, type LayerChoice, Measurements, NightLegend, RocksPanel, useSite } from "../components/SiteLayers";
+import { CRISM_DEFAULT, CrismControls, CrismLayer, ImageLayer, InertiaLegend, type LayerChoice, useCrism, Measurements, NightLegend, RocksPanel, useSite } from "../components/SiteLayers";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -43,6 +43,8 @@ function Detail({ results, i, onClose }: { results: Results; i: number; onClose:
   const p = pdsPaths(id);
   const [choice, setChoice] = useState<LayerChoice>("mask");
   const { entry, layers } = useSite(id);
+  const crism = useCrism(id);
+  const [param, setParam] = useState(CRISM_DEFAULT);
   const [thumbOk, setThumbOk] = useState(true);
   useEffect(() => setThumbOk(true), [id]);
   const s = results.status[i];
@@ -59,14 +61,16 @@ function Detail({ results, i, onClose }: { results: Results; i: number; onClose:
         ) : (
           <p className="muted">No preview image.</p>
         )}
-        {thumbOk && <ImageLayer id={id} choice={choice} layers={layers} hasMask={hasMask} />}
+        {thumbOk && choice !== "crism" && <ImageLayer id={id} choice={choice} layers={layers} hasMask={hasMask} />}
+        {thumbOk && choice === "crism" && crism && <CrismLayer id={id} crism={crism} param={param} />}
       </div>
-      {(hasMask || layers) && (
+      {(hasMask || layers || crism) && (
         <div className="seg layer-seg" role="group" aria-label="Layer over the image">
           {([
             ["mask", "Brain coral", hasMask],
             ["inertia", "Thermal inertia", !!layers?.layers.themis_ti],
             ["night", "Night temperature", !!layers?.layers.themis_night],
+            ["crism", "CRISM", !!crism],
             ["valid", "No-data tiles", !!layers?.layers.valid],
             ["none", "Image only", true],
           ] as [LayerChoice, string, boolean][]).filter(([, , ok]) => ok).map(([k, label]) => (
@@ -77,6 +81,7 @@ function Detail({ results, i, onClose }: { results: Results; i: number; onClose:
       {choice === "mask" && hasMask && <p className="muted small">Classifier mask: each square is a 128 m tile.</p>}
       {choice === "inertia" && layers && <InertiaLegend layers={layers} />}
       {choice === "night" && layers && <NightLegend layers={layers} />}
+      {choice === "crism" && crism && <CrismControls id={id} crism={crism} param={param} setParam={setParam} />}
       {choice === "valid" && <p className="muted small">Red: tiles with image data over less than 95% of their area, left out of every inside-versus-outside comparison.</p>}
       <dl className="facts">
         <div><dt>Latitude</dt><dd>{results.lat[i].toFixed(2)}°</dd></div>

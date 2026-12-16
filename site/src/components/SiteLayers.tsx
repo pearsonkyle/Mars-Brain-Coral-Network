@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { decodeGrid, diverging, placeBox, type Measurement, outsideRange, sequential, type SiteEntry, type SiteIndex, type SiteLayers } from "../map/layers";
-import { GridCanvas, useMaskGrid } from "./GridOverlay";
+import { GridCanvas, useMaskGrid, usePngGrid } from "./GridOverlay";
 
 const BASE = import.meta.env.BASE_URL;
 export const NIGHT_LIMIT = 1; // K at the ends of the colour ramp
@@ -39,7 +39,96 @@ export function useSite(id: string): { entry: SiteEntry | null; layers: SiteLaye
   return { entry, layers };
 }
 
-export type LayerChoice = "mask" | "inertia" | "night" | "valid" | "none";
+export type LayerChoice = "mask" | "inertia" | "night" | "crism" | "valid" | "none";
+
+export interface CrismIndex {
+  sub: number;
+  params: Record<string, { label: string; lo: number; hi: number }>;
+  images: Record<string, { vetting: string; product: string; ls: number; pixel_m: number; share_of_image: number; shape: [number, number];
+    files: Record<string, string>; stats: Record<string, { inside: number; around: number; random_lo: number; random_hi: number }> }>;
+}
+
+let crismPromise: Promise<CrismIndex | null> | null = null;
+export function useCrism(id: string): CrismIndex | null {
+  const [idx, setIdx] = useState<CrismIndex | null>(null);
+  useEffect(() => {
+    crismPromise ??= fetch(`${BASE}data/crism/index.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    let cancelled = false;
+    crismPromise.then((d) => !cancelled && setIdx(d));
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+  return idx && idx.images[id] ? idx : null;
+}
+
+export const CRISM_DEFAULT = "BD1900R2";
+
+/** 2nd and 98th percentiles of the data bytes (255 = no data), so each image's own range fills the colour ramp. */
+export function byteStretch(v: Uint8Array): [number, number] | null {
+  const hist = new Array(255).fill(0);
+  let n = 0;
+  for (const b of v) if (b !== 255) { hist[b]++; n++; }
+  if (!n) return null;
+  const at = (q: number) => {
+    let c = 0;
+    for (let k = 0; k < 255; k++) if ((c += hist[k]) >= q * n) return k;
+    return 254;
+  };
+  const lo = at(0.02), hi = at(0.98);
+  return [lo, Math.max(hi, lo + 1)];
+}
+
+/** One CRISM summary parameter over the image, on the mask's tiles split sub x sub, with the brain coral outline. */
+export function CrismLayer({ id, crism, param }: { id: string; crism: CrismIndex; param: string }) {
+  const im = crism.images[id];
+  const p = crism.params[param];
+  const g = usePngGrid(im.files[param] ? `${BASE}data/crism/${im.files[param]}` : null);
+  const mask = useMaskGrid(`${BASE}data/masks/${id}.png`);
+  const stretch = useMemo(() => (g ? byteStretch(g.v) : null), [g]);
+  const color = useCallback(
+    (i: number) => (g && stretch && g.v[i] !== 255 ? sequential(g.v[i], stretch[0], stretch[1]) : null),
+    [g, stretch],
+  );
+  if (!g || !p) return null;
+  return (
+    <>
+      <GridCanvas w={g.w} h={g.h} color={color} alpha={225} sizeAs={[g.w / crism.sub, g.h / crism.sub]} />
+      {mask && <GridCanvas w={mask.w} h={mask.h} color={() => null} outline={mask.on} />}
+    </>
+  );
+}
+
+export function CrismControls({ id, crism, param, setParam }: { id: string; crism: CrismIndex; param: string; setParam: (p: string) => void }) {
+  const im = crism.images[id];
+  const p = crism.params[param];
+  const st = im.stats[param];
+  const g = usePngGrid(im.files[param] ? `${BASE}data/crism/${im.files[param]}` : null);
+  const stretch = useMemo(() => (g ? byteStretch(g.v) : null), [g]);
+  const val = (b: number) => fmt(p.lo + (b / 254) * (p.hi - p.lo));
+  return (
+    <div className="layer-legend">
+      <label className="crism-pick">
+        Parameter{" "}
+        <select value={param} onChange={(e) => setParam(e.target.value)}>
+          {Object.keys(im.files).map((k) => <option key={k} value={k}>{crism.params[k]?.label ?? k} ({k})</option>)}
+        </select>
+      </label>
+      <div className="ramp" style={{ background: `linear-gradient(90deg, rgb(${sequential(0, 0, 1).join(",")}), rgb(${sequential(1, 0, 1).join(",")}))` }} />
+      <div className="ramp-ticks"><span>{stretch ? val(stretch[0]) : p.lo}</span><span>this image's 2–98% range</span><span>{stretch ? val(stretch[1]) : p.hi}</span></div>
+      {st && (
+        <p className="muted">
+          Brain coral {fmt(st.inside)}, rest {fmt(st.around)}, moved outlines {fmt(st.random_lo)} to {fmt(st.random_hi)}.
+        </p>
+      )}
+      <p className="muted">
+        CRISM {im.product} ({im.pixel_m} m pixels, Ls {im.ls.toFixed(0)}, {Math.round(im.share_of_image * 100)}% of the image),
+        averaged over quarter tiles. White line: brain coral. Across 9 places CRISM finds no hydration, mineral, dust or grain
+        size difference; it sees only the top millimetre.
+      </p>
+    </div>
+  );
+}
 
 /** The chosen layer drawn over the browse image, on the classifier's tile grid. */
 export function ImageLayer({ id, choice, layers, hasMask }: { id: string; choice: LayerChoice; layers: SiteLayers | null; hasMask: boolean }) {
@@ -108,7 +197,7 @@ export function NightLegend({ layers }: { layers: SiteLayers }) {
   );
 }
 
-const fmt = (v: number | null) => (v === null ? "–" : Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 1 ? v.toFixed(2) : v.toPrecision(2));
+const fmt = (v: number | null): string => (v === null ? "–" : Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 1 ? v.toFixed(2) : v.toPrecision(2));
 
 export function Measurements({ rows }: { rows: Measurement[] }) {
   if (!rows.length) return null;

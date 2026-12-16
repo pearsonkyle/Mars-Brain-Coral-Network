@@ -250,6 +250,12 @@ export function StoryPage() {
             (any latitude, or half the band, at 1 kyr steps). Every rule falls inside the crater ages.
           </li>
           <li>
+            <strong>Caveat on these absolute numbers.</strong> Against THEMIS, the climate model reads about 10 K warm at night
+            with the mapped thermal inertia. Calibrated to THEMIS (inertia × 0.63), shallow ice is stable over much more of the
+            band, so the thaw shares and the date thaw ended may move; the ice thread is re-running the band edge. Contrasts
+            within one image (inertia, night temperature) do not depend on this (<a href={SITES_PR}>thermal audit</a>).
+          </li>
+          <li>
             Fresh craters on brain coral record the end of resurfacing at{" "}
             {young.map((r) => `${r.age_ma} ± ${r.age_err_ma} Ma (${r.landform}, ${r.region})`).join("; ")}. Their older
             fits (22–33 Ma) mark when deflation of about 10 m began <Cite k="Morgan2025" />.
