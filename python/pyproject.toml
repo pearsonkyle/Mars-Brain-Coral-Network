@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "brainterrain"
-version = "0.1.0"
+version = "0.2.0"
 description = "Brain coral terrain on Mars: detection rates, cell spacing, ice-table history and crack scale"
 readme = "README.md"
 requires-python = ">=3.10"

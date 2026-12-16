@@ -16,12 +16,17 @@ brainterrain estimate --maybe 0.3 --unvetted hemisphere
 | `cells` | Ridge spacing of an image patch from its 2D power spectrum; `bin_patch` for coarser pixels | synthetic labyrinths, hexagons, shaded relief; 24 hand counts (`tests/test_cellsize.py`) |
 | `timeline` | When the bands thawed (climate model history) and when the 40°N ice table sat at the depth for ~20 m cracks (Mellon et al. 2008) | hand cases (`tests/test_story.py`) |
 | `contrast` | Brain coral against latitude-matched control ground: stratified AUC, permutation p (`story/make_contrast.py` runs every factor) | equals Mann–Whitney with one stratum; latitude alone is not read as a difference (`tests/test_contrast.py`) |
+| `pds` | PDS3 labels: HiRISE equirectangular and THEMIS sinusoidal geometry, sun azimuth in the image, DN to I/F | corners within 1.5 px of the label's bounds; round trips (`tests/test_radiance_pds.py`) |
+| `radiance` | Planck, band radiance (a band edge pair or a response table), brightness and kinetic temperature; THEMIS band 9. Ported from Exoplanet Science Lab | Rayleigh–Jeans and Wien limits, Stefan–Boltzmann (`tests/test_radiance_pds.py`) |
+| `tiles`, `classify` | The classifier's tiles, isolated-tile removal, valid tiles (image data over 95%); the ONNX tile classifier (`brainterrain[classify]`) | against `scipy.ndimage.label` (`tests/test_tiles.py`); the search's mask for ESP_016287_2205 |
 | `ages` | Poisson crater ages through the crater component | the 5 fresh-crater ages of Morgan et al. (2025) within 5% |
 | `data` | `results.json`, `env.json`, `story.json` from a checkout or GitHub (the only module that uses the network) | |
 | `components` | The component repositories, pinned by commit, with install hints | |
 
 Examples in `examples/`: your own estimate, cell spacing of a patch, crack scale and its timing under the model's
-ice-depth bias, crater ages from your own count.
+ice-depth bias, crater ages from your own count, a HiRISE image classified from its streamed reduced
+resolution (05), THEMIS night temperature over brain coral against the rest of the image (06; equals the
+thermal survey within 0.04 K). How each dataset is read and calibrated: the site's Analyze → Process the data.
 
 Component repositories, kept separate with their own tests and validation:
 [Mars-Liquid-Water-Climatology](https://github.com/pearsonkyle/Mars-Liquid-Water-Climatology) (`marsclimate`),

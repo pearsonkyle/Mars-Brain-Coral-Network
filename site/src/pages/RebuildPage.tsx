@@ -31,7 +31,8 @@ export function RebuildPage() {
       <p className="muted">
         The Python kit is <a href={`${REPO}/tree/main/python`}>brainterrain</a>; the crater and climate components install with{" "}
         <code>brainterrain[all]</code>. The <strong>Ask</strong> button at the top answers questions from these same numbers with a
-        language model you choose.
+        language model you choose. How each dataset (HiRISE, THEMIS, CRISM, CTX, DTMs) is read and calibrated:{" "}
+        <a href="#/analyze/process">Process the data</a>.
       </p>
       <ol className="rebuild-steps">
         {STEPS.map((s, i) => (

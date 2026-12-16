@@ -352,3 +352,7 @@ footer { margin-top: auto; color: var(--muted); font-size: 12px; border-top: 1px
 /* What sets it apart */
 .seg { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
 .seg .button { min-height: 40px; }
+.data-index { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0 18px; font-size: 14px; }
+.rebuild-steps h3 { font-size: 14px; margin: 12px 0 4px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.rebuild-steps ol.data-steps, .rebuild-steps li ul { padding-left: 20px; margin: 0; }
+.rebuild-steps ol.data-steps li, .rebuild-steps li ul li { margin: 3px 0; }

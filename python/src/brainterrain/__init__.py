@@ -9,6 +9,6 @@ Modules: ``rates`` (tiers, precision, rates by latitude), ``estimate`` (the site
 ``data`` (published tables), ``components`` (the crater and climate packages this hub builds on).
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = ["__version__"]
