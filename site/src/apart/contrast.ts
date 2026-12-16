@@ -41,6 +41,15 @@ export interface LocalTest {
   verdict: "yes" | "likely" | "no";
 }
 
+export interface ThermalGroup {
+  n: number;
+  median_inside_minus_around: number;
+  median_random_minus_around: number;
+  median_relative: number;
+  share_lower: number;
+  p_sign: number;
+}
+
 export interface ContrastFile {
   generated_by: string;
   n_perm: number;
@@ -48,6 +57,14 @@ export interface ContrastFile {
   controls: Record<Control, string>;
   tests: Record<Control, ContrastRow[]>;
   local: { control: string; source: string; rows: LocalTest[] };
+  thermal_local: {
+    source: string;
+    inside: string;
+    around: string;
+    confirmed: ThermalGroup;
+    rejected: ThermalGroup;
+    confirmed_vs_rejected: { auc: number; p: number; n: [number, number] };
+  };
 }
 
 export const CONTROL_LABEL: Record<Control, string> = {

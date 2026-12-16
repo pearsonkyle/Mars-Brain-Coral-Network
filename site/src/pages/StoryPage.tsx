@@ -124,7 +124,8 @@ export function StoryPage() {
           <li>
             <strong>What sets it apart is local.</strong> Against other ground at its latitude it sits higher, a little
             steeper and where SWIM finds ice nearer the surface, but within its own region none of these sets it apart, and
-            thermal inertia never does. Its relief at 30–100 m does, and its rock count probably does: fewer rocks than
+            regional thermal inertia does not either. Within its own images, THEMIS inertia is about 4% lower under it and its
+            relief at 30–100 m is flatter, and its rock count probably does: fewer rocks than
             random patches of the same scene in 9 of 10 scenes (<a href="#/analyze/apart">what sets it apart</a>).
           </li>
           <li>
@@ -552,7 +553,10 @@ export function StoryPage() {
           Thermal inertia follows latitude, not brain coral: over 30–50° confirmed images sit on slightly higher TES night
           inertia ({THERMAL.tesNightBand}, p = {THERMAL.tesNightBandP}), but rejected images lie further south, and at
           matched latitude the difference is gone. A 100 m THEMIS pixel spans several ridges, so this does not rule out a
-          contrast between ridge and trough. Missing: HiRISE-scale temperature from THEMIS daytime and night pairs.
+          contrast between ridge and trough. Within each image, though, inertia under the classifier's brain coral tiles is about
+          4% lower than the rest of the image in 85% of confirmed images, more than in rejected ones (<a
+          href="#/analyze/apart">what sets it apart</a>): a finer surface or ice 5–10 cm down, not ice within 2 cm. Missing:
+          HiRISE-scale temperature from THEMIS daytime and night pairs.
         </p>
       </section>
 

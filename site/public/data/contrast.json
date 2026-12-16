@@ -526,5 +526,34 @@
     "verdict": "likely"
    }
   ]
+ },
+ "thermal_local": {
+  "source": "thermal thread, Mars-Liquid-Water-Climatology PR 3 (983918e), scripts/export_site_contrast.py",
+  "inside": "mean THEMIS 100 m inertia under the classifier's brain coral tiles",
+  "around": "the rest of the same image",
+  "confirmed": {
+   "n": 100,
+   "median_inside_minus_around": -8.9,
+   "median_random_minus_around": 0.0,
+   "median_relative": -0.0453,
+   "share_lower": 0.848,
+   "p_sign": 8.222851373157005e-13
+  },
+  "rejected": {
+   "n": 35,
+   "median_inside_minus_around": -3.9,
+   "median_random_minus_around": 0.0,
+   "median_relative": -0.0121,
+   "share_lower": 0.676,
+   "p_sign": 0.05761267291381955
+  },
+  "confirmed_vs_rejected": {
+   "auc": 0.335,
+   "p": 0.0525,
+   "n": [
+    100,
+    28
+   ]
+  }
  }
 }

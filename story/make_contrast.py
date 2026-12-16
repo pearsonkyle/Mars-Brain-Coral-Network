@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -236,6 +237,56 @@ def rock_contrasts(path: Path) -> list[dict]:
     return rows
 
 
+def _sign_p(lower: int, higher: int) -> float:
+    n = lower + higher
+    if n == 0:
+        return 1.0
+    k = max(lower, higher)
+    return min(1.0, 2 * sum(math.comb(n, i) for i in range(k, n + 1)) / 2**n)
+
+
+def thermal_local(path: Path) -> dict:
+    """THEMIS inertia under the classifier's brain coral tiles against the rest of the same image (thermal thread)."""
+    d = pd.read_csv(path)
+    t = (
+        d[d["factor"] == "themis_ti"]
+        .dropna(subset=["inside", "around"])
+        .reset_index(drop=True)
+    )
+    if t.empty:
+        raise ValueError(f"{path}: no themis_ti rows")
+    t["diff"] = t["inside"] - t["around"]
+    t["diff_random"] = t["random"] - t["around"]
+    groups = {}
+    for v in ("yes", "no"):
+        g = t[t["vetting"] == v]
+        lower, higher = int((g["diff"] < 0).sum()), int((g["diff"] > 0).sum())
+        groups[v] = {
+            "n": len(g),
+            "median_inside_minus_around": round(float(g["diff"].median()), 1),
+            "median_random_minus_around": round(float(g["diff_random"].median()), 1),
+            "median_relative": round(float((g["diff"] / g["around"]).median()), 4),
+            "share_lower": round(lower / max(1, lower + higher), 3),
+            "p_sign": _sign_p(lower, higher),
+        }
+    m = t[t["vetting"].isin(["yes", "no"])].reset_index(drop=True)
+    c = matched_contrast(
+        m["diff"], m["vetting"] == "yes", strata(m, 2.5), n_perm=N_PERM, seed=0
+    )
+    return {
+        "source": "thermal thread, Mars-Liquid-Water-Climatology PR 3 (983918e), scripts/export_site_contrast.py",
+        "inside": "mean THEMIS 100 m inertia under the classifier's brain coral tiles",
+        "around": "the rest of the same image",
+        "confirmed": groups["yes"],
+        "rejected": groups["no"],
+        "confirmed_vs_rejected": {
+            "auc": round(c.auc, 3),
+            "p": round(c.p, 4),
+            "n": [c.n_target, c.n_control],
+        },
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--data", type=Path, default=ROOT / "site" / "public" / "data")
@@ -247,9 +298,20 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--rocks", type=Path, default=ROOT / "story" / "data" / "rocks_by_scene.csv"
     )
+    ap.add_argument(
+        "--thermal-local",
+        type=Path,
+        default=ROOT / "story" / "data" / "thermal_by_site.csv",
+    )
     ap.add_argument("--out", type=Path, default=None)
     a = ap.parse_args(argv)
-    for p in (a.data / "results.json", a.data / "env.json", a.thermal, a.rocks):
+    for p in (
+        a.data / "results.json",
+        a.data / "env.json",
+        a.thermal,
+        a.rocks,
+        a.thermal_local,
+    ):
         if not p.exists():
             ap.error(f"{p} not found")
     env = env_contrasts(a.data)
@@ -277,6 +339,7 @@ def main(argv: list[str] | None = None) -> int:
             "source": "frost heave thread, site/scripts/rock_patches.py (Brain-Coral-Network PR 3)",
             "rows": rock_contrasts(a.rocks),
         },
+        "thermal_local": thermal_local(a.thermal_local),
     }
     path = a.out or a.data / "contrast.json"
     with path.open("w") as f:
@@ -287,6 +350,12 @@ def main(argv: list[str] | None = None) -> int:
                 f"{c:9s} {r['label']:45s} AUC {r['auc']:.2f} p {r['p_holm']:.3f}/{r['p_fine_holm']:.3f} "
                 f"{'DISTINGUISHES' if r['distinguishes'] else ''}"
             )
+    print(
+        "thermal_local",
+        json.dumps(out["thermal_local"]["confirmed"]),
+        json.dumps(out["thermal_local"]["rejected"]),
+        out["thermal_local"]["confirmed_vs_rejected"],
+    )
     for r in out["local"]["rows"]:
         print(
             f"local     {r['label']:45s} below {r['below']} above {r['above']} higher {r['higher']} "

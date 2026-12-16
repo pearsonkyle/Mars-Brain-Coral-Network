@@ -93,7 +93,10 @@ export function ApartPage() {
           </button>
         ))}
       </div>
-      <p className="muted">{f.controls[control]}.</p>
+      <p className="muted">
+        {f.controls[control]}. SWIM's ice consistency counts mapped landforms, brain coral among them, so its separation is partly
+        circular.
+      </p>
       <figure className="chart wide">
         <figcaption>Filled dots set brain coral apart; the bar shows the same test with 1° latitude bins. Tap a row for its numbers.</figcaption>
         <AucChart rows={rows} nPerm={f.n_perm} pick={setOn} on={on} narrow={narrow} />
@@ -157,6 +160,30 @@ export function ApartPage() {
         </table>
       </div>
 
+      <h3>Thermal inertia inside the image</h3>
+      {(() => {
+        const t = f.thermal_local;
+        const c = t.confirmed;
+        const j = t.rejected;
+        return (
+          <>
+            <p>
+              Under the classifier's brain coral tiles, THEMIS thermal inertia (100 m) is {Math.abs(c.median_inside_minus_around)} lower
+              than the rest of the same image ({(100 * c.median_relative).toFixed(1)}%), lower in {Math.round(100 * c.share_lower)}% of{" "}
+              {c.n} confirmed images (sign test p {fmtP(c.p_sign, 1e12)}); the same tiles moved at random in the image give{" "}
+              {c.median_random_minus_around}. In images the scientists rejected, the classifier's tiles are{" "}
+              {Math.abs(j.median_inside_minus_around)} lower ({Math.round(100 * j.share_lower)}% of {j.n}), so part of the drop may be
+              what the classifier picks. Confirmed against rejected at matched latitude: AUC {t.confirmed_vs_rejected.auc.toFixed(2)},
+              p {fmtP(t.confirmed_vs_rejected.p, 4000)} ({t.confirmed_vs_rejected.n[0]} against {t.confirmed_vs_rejected.n[1]} images).
+            </p>
+            <p className="muted">
+              Reading, from the thermal thread's two-layer model: ice within 2 cm would raise inertia by 54–216, so it is not there; a
+              finer surface, or ice 5–10 cm down (−10 to −24), fits the drop, and one map cannot tell them apart. Source: {t.source}.
+            </p>
+          </>
+        );
+      })()}
+
       <h3>What could make the rock deficit</h3>
       <p>
         Each process run on the survey's rock sizes in our frost heave model, against the inside-to-outside ratio in seven size
@@ -184,8 +211,9 @@ export function ApartPage() {
       <p>
         Brain coral sits in particular regions: higher, a little steeper, and with SWIM's ice signal nearer the surface than other
         ground at its latitude. Within its own region none of those sets it apart, and against the look-alikes the scientists
-        rejected only SWIM's top-metre ice signal does. Thermal inertia and albedo do not set it apart at any control. What does is
-        local: its rocks lie on flatter ground in all ten scenes, and it holds fewer rocks than random patches of the same scene in
+        rejected only SWIM's top-metre ice signal does, and SWIM partly counts brain coral itself. Thermal inertia and albedo do not set it apart at any control. What does is
+        local: THEMIS inertia drops by about 4% under its tiles within the same image (less so in rejected images), its rocks lie
+        on flatter ground in all ten scenes, and it holds fewer rocks than random patches of the same scene in
         9 of 10 (likely, not yet past the correction with ten scenes). More scenes would settle the rock counts.
       </p>
       <p className="muted">

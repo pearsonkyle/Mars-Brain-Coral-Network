@@ -172,3 +172,12 @@ def test_mixed_directions_fail_the_sign_test() -> None:
     r = scene_test([0.0] * 5 + [3.0] * 5, [1.0] * 10, [0.5] * 10, [2.0] * 10)
     assert r.p_outside < 1e-4
     assert r.p_sign == pytest.approx(1.0)
+
+
+def test_sign_p_against_hand_values() -> None:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "story"))
+    from make_contrast import _sign_p
+
+    assert _sign_p(9, 1) == pytest.approx(2 * 11 / 1024)
+    assert _sign_p(5, 5) == pytest.approx(1.0)
+    assert _sign_p(0, 0) == 1.0
