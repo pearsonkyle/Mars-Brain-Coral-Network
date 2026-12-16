@@ -193,14 +193,14 @@ export function ApartPage() {
       <h3>More factors against random patches</h3>
       <p>
         Measured inside the brain coral outline against random patches of the same shape elsewhere in the same HiRISE scene, so
-        latitude, region and lighting are the same. Each site counts once (two stereo pairs share a site, so ten scenes are eight
+        latitude, region and lighting are the same. Each site counts once (two stereo pairs share a site, so thirteen scenes are eleven
         sites): a factor sets brain coral apart when it falls on the same side of the random patches at nearly every site (sign
         test, corrected for the seven factors) and outside their range at most.
       </p>
       <div className="table-wrap">
         <table>
           <thead>
-            <tr><th>Factor</th><th>Brain coral ÷ random patches (median)</th><th>Sites below / above their range</th><th>p (corrected)</th><th>Sets it apart</th></tr>
+            <tr><th>Factor</th><th>Brain coral ÷ random patches (median)</th><th>Sites below / above their range</th><th>Scenes without brain coral, same test</th><th>p (corrected)</th><th>Sets it apart</th></tr>
           </thead>
           <tbody>
             {f.local.rows.map((l) => (
@@ -208,6 +208,12 @@ export function ApartPage() {
                 <td>{l.label}</td>
                 <td>{l.median_ratio_to_random.toFixed(2)}</td>
                 <td>{l.below} / {l.above} of {l.scenes}</td>
+                <td>
+                  {(() => {
+                    const n = f.local.null_rows?.find((x) => x.factor === l.factor);
+                    return n ? `${n.below} / ${n.above} of ${n.scenes}` : "—";
+                  })()}
+                </td>
                 <td>{fmtP(l.p_holm, 1e9)}</td>
                 <td>{l.verdict}</td>
               </tr>

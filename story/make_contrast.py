@@ -195,9 +195,16 @@ def by_site(d: pd.DataFrame) -> pd.DataFrame:
     return d.groupby(["site", "factor"], as_index=False)[cols].mean()
 
 
-def rock_contrasts(path: Path) -> list[dict]:
-    """Per site: brain coral against random patches of the same scene (frost heave thread, rock_patches.py)."""
+def rock_contrasts(path: Path, control: int = 0) -> list[dict]:
+    """Per site: brain coral against random patches of the same scene (frost heave thread, rock_patches.py).
+
+    ``control=1`` runs the same test on scenes without brain coral, a stand-in mask placed at random: the null.
+    """
     d = pd.read_csv(path)
+    if "control" in d.columns:
+        d = d[d["control"] == control]
+    elif control:
+        return []
     missing = {
         "scene",
         "factor",
@@ -426,6 +433,7 @@ def main(argv: list[str] | None = None) -> int:
             "across sites, Holm-corrected, and outside the range in more than half of them)",
             "source": "frost heave thread, site/scripts/rock_patches.py (Brain-Coral-Network PR 3)",
             "rows": rock_contrasts(a.rocks),
+            "null_rows": rock_contrasts(a.rocks, control=1),
         },
         "thermal_local": thermal_local(a.thermal_local),
         "rocks_matched": rocks_matched(a.rock_survey),
@@ -463,6 +471,10 @@ def main(argv: list[str] | None = None) -> int:
             },
         )
     print(out["rocks_matched"]["ridge_over_trough"])
+    for r in out["local"]["null_rows"]:
+        print(
+            f"null      {r['label']:45s} below {r['below']} above {r['above']} of {r['scenes']}"
+        )
     for r in out["local"]["rows"]:
         print(
             f"local     {r['label']:45s} below {r['below']} above {r['above']} higher {r['higher']} "

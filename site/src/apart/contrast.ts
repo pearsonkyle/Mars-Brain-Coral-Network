@@ -79,7 +79,7 @@ export interface ContrastFile {
   alpha: number;
   controls: Record<Control, string>;
   tests: Record<Control, ContrastRow[]>;
-  local: { control: string; source: string; rows: LocalTest[] };
+  local: { control: string; source: string; rows: LocalTest[]; null_rows?: LocalTest[] };
   thermal_local: {
     source: string;
     inside: string;

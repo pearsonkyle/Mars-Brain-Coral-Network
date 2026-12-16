@@ -19,6 +19,10 @@ describe("contrast", () => {
       if (r.verdict === "yes") expect(r.p_holm).toBeLessThan(file.alpha);
     }
   });
+  it("runs the same local test on scenes without brain coral", () => {
+    const nul = file.local.null_rows ?? [];
+    expect(nul.length).toBe(file.local.rows.length);
+  });
   it("words the separation from the AUC symmetrically", () => {
     expect(separation(0.5)).toBe("no difference");
     expect(separation(0.62)).toBe("moderate");
