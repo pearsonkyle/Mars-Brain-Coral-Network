@@ -384,6 +384,12 @@ def build(climate: Path) -> dict[str, Any]:
         "model_end_of_thaw_kyr": end,
         "last_obliquity_above_ice40_kyr": last_high,
         "polygon_scale": polygon_scale(ice40, frame_t, frame_obl),
+        # Laskar et al. (2004) obliquity at the climate history's 5 kyr frames, for the site's time view.
+        "obliquity_frames": {
+            "t0_kyr": float(frame_t[0]),
+            "dt_kyr": float(frame_t[1] - frame_t[0]),
+            "obliquity": [round(float(o), 2) for o in frame_obl],
+        },
         # The model's ice table is about 8 times too deep at the Phoenix site (climate VALIDATION.md).
         "polygon_scale_phoenix_bias": polygon_scale(
             ice40, frame_t, frame_obl, model_bias=8.0

@@ -9,12 +9,17 @@ const ClassifyPage = lazy(() => import("./pages/ClassifyPage").then((m) => ({ de
 const HeavePage = lazy(() => import("./pages/HeavePage").then((m) => ({ default: m.HeavePage })));
 const EstimatePage = lazy(() => import("./pages/EstimatePage").then((m) => ({ default: m.EstimatePage })));
 const LabelPage = lazy(() => import("./pages/LabelPage").then((m) => ({ default: m.LabelPage })));
+const AssistantPanel = lazy(() => import("./assistant/AssistantPanel").then((m) => ({ default: m.AssistantPanel })));
+const RebuildPage = lazy(() => import("./pages/RebuildPage").then((m) => ({ default: m.RebuildPage })));
+const TimePage = lazy(() => import("./pages/TimePage").then((m) => ({ default: m.TimePage })));
 const MethodsPage = lazy(() => import("./pages/MethodsPage").then((m) => ({ default: m.MethodsPage })));
 
 const ANALYZE_LABEL: Record<AnalyzeTab, string> = {
+  rebuild: "Rebuild it",
   classify: "Classify an image",
   estimate: "Your own estimate",
   label: "Label images",
+  time: "Through time",
   heave: "Frost heave model",
 };
 const METHOD_LABEL: Record<MethodTab, string> = {
@@ -42,6 +47,7 @@ function SubNav<T extends string>({ page, tabs, labels, on }: { page: Page; tabs
 export function App() {
   const route = useRoute();
   const [help, setHelp] = useState(0);
+  const [asking, setAsking] = useState(false);
   const id = route.params.get("id") ?? undefined;
   const guide = route.page === "explore" ? "map" : route.page === "analyze" && route.tab === "classify" ? "classify" : null;
   const tab = (page: Page, label: string) => (
@@ -65,6 +71,7 @@ export function App() {
         {guide && (
           <button className="help" onClick={() => setHelp((n) => n + 1)} aria-label="Show the guide" title="Show the guide">?</button>
         )}
+        <button className="ask-open" onClick={() => setAsking(!asking)} aria-expanded={asking}>Ask</button>
         <a className="gh climate-link" href={CLIMATE_SITE} target="_blank" rel="noreferrer">Ice and climate ↗</a>
         <a className="gh" href={REPO} target="_blank" rel="noreferrer">Code ↗</a>
       </nav>
@@ -79,10 +86,17 @@ export function App() {
             {route.page === "analyze" && route.tab === "estimate" && <EstimatePage />}
             {route.page === "analyze" && route.tab === "label" && <LabelPage />}
             {route.page === "analyze" && route.tab === "heave" && <HeavePage />}
+            {route.page === "analyze" && route.tab === "rebuild" && <RebuildPage />}
+            {route.page === "analyze" && route.tab === "time" && <TimePage />}
             {route.page === "methods" && <MethodsPage tab={route.tab as MethodTab} />}
           </div>
         </Suspense>
         {guide && <Guide key={`guide-${guide}`} page={guide} reopen={help} />}
+        {asking && (
+          <Suspense fallback={null}>
+            <AssistantPanel onClose={() => setAsking(false)} />
+          </Suspense>
+        )}
       </div>
     </div>
   );

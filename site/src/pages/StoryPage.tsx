@@ -113,7 +113,7 @@ export function StoryPage() {
             of its resurfacing to {Math.min(...youngAges)}–{Math.max(...youngAges)} Ma <Cite k="Morgan2025" />.
           </li>
           <li>
-            <strong>Its shape needs sorting plus ice loss.</strong> Boulders sit on the ridges, as frost sorting
+            <strong>Its boulders need more than sorting.</strong> Boulders sit on the ridges, as frost sorting
             predicts, but brain coral holds a third to a half fewer boulders than the ground around it, which sorting
             cannot make. Ice loss under the ridges' boulder cover is the leading candidate; whether that loss was wet,
             by freeze–thaw <Cite k="NoeDobrea2007" />, or dry, by sublimation along cracks <Cite k="Mangold2003" />, is

@@ -156,6 +156,20 @@ export const VALIDATION: ValidationRow[] = [
     where: { label: "story/make_story.py, polygon_scale", url: `${REPO}/blob/main/story/make_story.py` },
   },
   {
+    component: "Python kit and browser tools",
+    check: "brainterrain's estimate, the site's estimate and the time view against story.json",
+    result: "Equal to make_story.py at the defaults (rates to 1e-10, bands to 0.1°, crack windows to 0.01°); brainterrain.ages gives the 5 fresh-crater ages of Morgan et al. (2025) within 5%.",
+    kind: "internal",
+    where: { label: "tests/test_kit.py, site/src/estimate, site/src/time", url: `${REPO}/blob/main/tests/test_kit.py` },
+  },
+  {
+    component: "Assistant",
+    check: "Its harness and tools against a stand-in model server; its answers depend on the model you choose",
+    result: "Not validated: the tools return the site's numbers and the panel shows every call, but what a model writes from them is not checked. Model text is sanitized (DOMPurify) before it is shown.",
+    kind: "none",
+    where: { label: "site/src/assistant", url: `${REPO}/tree/main/site/src/assistant` },
+  },
+  {
     component: "Training positives",
     check: "Where the 20 brain coral training images lie",
     result: "All 20 are in the northern Mensae band (about 37–42°N). Recall elsewhere, and at other pixel scales, has not been measured; the Label images tool collects the labels to measure it.",

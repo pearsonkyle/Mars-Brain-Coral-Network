@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 export type Page = "explore" | "story" | "analyze" | "methods";
-export const ANALYZE_TABS = ["classify", "estimate", "label", "heave"] as const;
+export const ANALYZE_TABS = ["rebuild", "classify", "estimate", "label", "time", "heave"] as const;
 export type AnalyzeTab = (typeof ANALYZE_TABS)[number];
 export const METHOD_TABS = ["methods", "training", "data", "validation", "reproduce", "references", "cite"] as const;
 export type MethodTab = (typeof METHOD_TABS)[number];
@@ -30,7 +30,7 @@ export function parseHash(hash: string): Route {
   const [head = "", sub = ""] = path.split("/").filter(Boolean);
   const params = new URLSearchParams(query);
   if (head === "analyze") {
-    const tab = (ANALYZE_TABS as readonly string[]).includes(sub) ? (sub as AnalyzeTab) : "classify";
+    const tab = (ANALYZE_TABS as readonly string[]).includes(sub) ? (sub as AnalyzeTab) : "rebuild";
     return { page: "analyze", tab, params };
   }
   if (head === "methods") {

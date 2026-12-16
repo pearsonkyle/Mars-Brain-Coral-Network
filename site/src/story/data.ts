@@ -72,6 +72,7 @@ export interface Story {
   last_obliquity_above_ice40_kyr: number | null;
   polygon_scale: PolygonScale;
   polygon_scale_phoenix_bias: PolygonScale;
+  obliquity_frames: { t0_kyr: number; dt_kyr: number; obliquity: number[] };
   morgan2025_fresh: MorganRow[];
   thermal: { n_sites: number; tes_lambert_albedo: ThermalStat; themis_night_dn_contrast: ThermalStat };
   model_albedo: number;

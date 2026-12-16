@@ -27,4 +27,9 @@ describe("parseHash", () => {
     expect(parseHash(hrefFor("methods", "cite")).tab).toBe("cite");
     expect(hrefFor("explore", "", "id=ESP_1")).toBe("#/explore?id=ESP_1");
   });
+  it("opens Analyze on the walkthrough, and knows the new tabs", () => {
+    expect(parseHash("#/analyze").tab).toBe("rebuild");
+    expect(parseHash("#/analyze/time").tab).toBe("time");
+    expect(parseHash("#/analyze/nope").tab).toBe("rebuild");
+  });
 });

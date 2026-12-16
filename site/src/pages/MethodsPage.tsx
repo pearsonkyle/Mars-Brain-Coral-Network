@@ -237,6 +237,7 @@ function ValidationTab() {
 
 function ReproduceTab() {
   const steps: [string, string][] = [
+    ["Install the Python kit (no clone needed)", 'pip install "brainterrain[all] @ git+https://github.com/pearsonkyle/Mars-Brain-Coral-Network#subdirectory=python"\nbrainterrain estimate --maybe 0.3'],
     ["Search one image", "python eval_classifier.py --input images/PSP_001410_2210_RED.JP2\npython eval_segmentation.py --input images/PSP_001410_2210_RED.JP2 --fast"],
     ["Sample SWIM and MOLA at every image", "python story/sample_env.py"],
     ["Rebuild the Story's numbers (and env.json)", "python story/make_story.py --climate ../Mars-Liquid-Water-Climatology"],
@@ -247,7 +248,10 @@ function ReproduceTab() {
   ];
   return (
     <>
-      <p className="lede">Commands that rebuild each result from its inputs, run from the repository's root.</p>
+      <p className="lede">
+        Commands that rebuild each result from its inputs, run from the repository's root. To go piece by piece, with each step in
+        the browser and in Python, see <a href="#/analyze/rebuild">Analyze → Rebuild it</a>.
+      </p>
       {steps.map(([what, cmd]) => (
         <section className="method" key={what}>
           <h2>{what}</h2>
