@@ -1,0 +1,693 @@
+"""Seasonal frost on brain coral from repeat CTX images: is brain coral brighter than the ground around it in
+winter than in summer?
+
+For each terrain model with a brain coral mask (story/texture_dtm.py), every CTX image in the PDS index whose
+footprint holds the model's centre is read (only the lines over the model, by HTTP range), placed through its
+corner coordinates, registered to shaded relief of the terrain model under the same sun, and reduced to the
+median raw value of each 128 m tile. Per image, brightness inside brain coral is compared with outside tiles of
+the same slope and facing (stratified AUC, brainterrain.contrast; 0.5 = no difference), which ignores the
+camera's companding, gain and offset. The seasonal frost signal is the AUC in northern autumn and winter
+(Ls 180-360) against the frost-free spring and summer images at the same site.
+
+    python story/frost_ctx.py --dtm-dir /tmp/dtm --cache /tmp/ctx [--sites 016287,062519]
+
+Needs the CTX cumulative index (fetched into --cache) and story/data/texture_tiles.csv.gz.
+Writes site/public/data/frost.json, docs/FROST_CTX.md and story/data/frost_ctx_images.csv
+(``--figure``: story/figures/fig6_frost.png and its CSV).
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+import re
+import sys
+import time
+import urllib.request
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "python" / "src"))
+sys.path.insert(0, str(ROOT / "site" / "scripts"))
+sys.path.insert(0, str(ROOT / "story"))
+
+from brainterrain.contrast import matched_contrast
+from brainterrain.frost import (
+    CornerGeometry,
+    band_pass,
+    edge_strength,
+    graphic_to_centric,
+    hillshade,
+    map_to_lonlat,
+    register,
+    seasonal_excess,
+    sun_direction,
+)
+from dtm_slopes import read_dtm
+from texture_dtm import TERRAIN, TILE_M
+
+CTX = "https://planetarydata.jpl.nasa.gov/img/data/mro/ctx"
+INDEX_VOLUME = "mrox_5626"  # newest volume when this was run; its cumindex lists every earlier image
+TILES = ROOT / "story" / "data" / "texture_tiles.csv.gz"
+OUT_JSON = ROOT / "site" / "public" / "data" / "frost.json"
+OUT_CSV = ROOT / "story" / "data" / "frost_ctx_images.csv"
+OUT_MD = ROOT / "docs" / "FROST_CTX.md"
+FIG = ROOT / "story" / "figures" / "fig6_frost.png"
+GRID_M = 8.0  # resampling grid, about the CTX pixel
+MARGIN_M = 2000.0  # registration search, each way
+MIN_NCC = 0.05  # with AGREE_PX, a weak but consistent peak is accepted
+AGREE_PX = 2
+FROST_FREE = (0.0, 180.0)  # northern spring and summer
+SLOPE_STRATA = (0.0, 2.0, 5.0, 90.0)
+
+
+def fetch(url: str, path: Path, byte_range: tuple[int, int] | None = None) -> bytes:
+    if path.exists():
+        return path.read_bytes()
+    req = urllib.request.Request(url)
+    if byte_range:
+        req.add_header("Range", f"bytes={byte_range[0]}-{byte_range[1]}")
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                data = r.read()
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+            return data
+        except OSError:
+            if attempt == 3:
+                raise
+            time.sleep(5 * 2**attempt)
+    raise AssertionError
+
+
+def read_index(cache: Path) -> list[dict[str, Any]]:
+    lbl = fetch(
+        f"{CTX}/{INDEX_VOLUME}/index/cumindex.lbl", cache / "cumindex.lbl"
+    ).decode("latin-1")
+    fetch(f"{CTX}/{INDEX_VOLUME}/index/cumindex.tab", cache / "cumindex.tab")
+    names = [
+        m.group(1) for m in re.finditer(r"^\s*NAME\s*=\s*(\w+)", lbl, re.MULTILINE)
+    ]
+    rows = []
+    with (cache / "cumindex.tab").open(newline="") as handle:
+        for r in csv.reader(handle):
+            rows.append({n: v.strip() for n, v in zip(names, r, strict=False)})
+    return rows
+
+
+def _num(row: dict[str, Any], key: str) -> float:
+    try:
+        return float(row[key])
+    except (KeyError, ValueError):
+        return float("nan")
+
+
+def corners(row: dict[str, Any]) -> list[tuple[float, float]]:
+    """(lon east, planetocentric lat) of UL, UR, LR, LL; the index gives west longitudes, areographic latitudes."""
+    return [
+        (
+            (360.0 - _num(row, f"{k}_LONGITUDE")) % 360.0,
+            float(graphic_to_centric(_num(row, f"{k}_LATITUDE"))),
+        )
+        for k in ("UPPER_LEFT", "UPPER_RIGHT", "LOWER_RIGHT", "LOWER_LEFT")
+    ]
+
+
+def covering(
+    rows: list[dict[str, Any]], lon: float, lat: float
+) -> list[dict[str, Any]]:
+    """Images whose footprint holds the point (longitude east)."""
+    out = []
+    for r in rows:
+        if r.get("TARGET_NAME") != "MARS" or r.get("DATA_QUALITY_DESC", "OK") != "OK":
+            continue
+        if not abs(_num(r, "CENTER_LATITUDE") - lat) < 5:
+            continue
+        g = CornerGeometry.from_corners(
+            corners(r), int(r["LINES"]), int(r["LINE_SAMPLES"])
+        )
+        if np.ptp(g.lon) > 10:
+            continue
+        line, sample = g.inverse(np.array([lon]), np.array([lat]))
+        if 0 <= line[0] <= g.lines - 1 and 0 <= sample[0] <= g.samples - 1:
+            out.append(r)
+    return out
+
+
+def dtm_grid(dtm_path: Path) -> tuple[np.ndarray, Any, int]:
+    """The terrain model averaged to about GRID_M, with its label and the block size in posts."""
+    dem, meta = read_dtm(dtm_path)
+    f = max(1, round(GRID_M / meta.scale))
+    h, w = meta.lines // f, meta.samples // f
+    z = np.empty((h, w))
+    for i in range(h):
+        block = np.asarray(dem[i * f : (i + 1) * f, : w * f], dtype=np.float64)
+        block[block < -1e30] = np.nan
+        z[i] = (
+            np.nanmean(block.reshape(f, w, f), axis=(0, 2))
+            if np.isfinite(block).any()
+            else np.nan
+        )
+    return z, meta, f
+
+
+def read_ctx_lines(
+    row: dict[str, Any], first: int, last: int, cache: Path
+) -> np.ndarray:
+    url = f"{CTX}/{row['VOLUME_ID'].lower()}/data/{row['FILE_SPECIFICATION_NAME'].split('/')[-1]}"
+    head = fetch(url, cache / "labels" / f"{row['PRODUCT_ID']}.lbl", (0, 8191)).decode(
+        "latin-1"
+    )
+    rb = int(re.search(r"RECORD_BYTES\s*=\s*(\d+)", head).group(1))
+    ptr = int(re.search(r"\^IMAGE\s*=\s*(\d+)", head).group(1))
+    samples = int(re.search(r"LINE_SAMPLES\s*=\s*(\d+)", head).group(1))
+    prefix = int(re.search(r"LINE_PREFIX_BYTES\s*=\s*(\d+)", head).group(1))
+    start = (ptr - 1) * rb + first * rb
+    data = fetch(
+        url,
+        cache / "lines" / f"{row['PRODUCT_ID']}_{first}_{last}.bin",
+        (start, start + (last - first + 1) * rb - 1),
+    )
+    a = np.frombuffer(data, dtype=np.uint8).reshape(-1, rb)
+    return a[:, prefix : prefix + samples].astype(np.float32)
+
+
+def bilinear(img: np.ndarray, line: np.ndarray, sample: np.ndarray) -> np.ndarray:
+    l0 = np.floor(line).astype(int)
+    s0 = np.floor(sample).astype(int)
+    ok = (l0 >= 0) & (s0 >= 0) & (l0 < img.shape[0] - 1) & (s0 < img.shape[1] - 1)
+    out = np.full(line.shape, np.nan, dtype=np.float32)
+    l0, s0, fl, fs = (
+        l0[ok],
+        s0[ok],
+        (line - np.floor(line))[ok],
+        (sample - np.floor(sample))[ok],
+    )
+    out[ok] = (
+        img[l0, s0] * (1 - fl) * (1 - fs)
+        + img[l0, s0 + 1] * (1 - fl) * fs
+        + img[l0 + 1, s0] * fl * (1 - fs)
+        + img[l0 + 1, s0 + 1] * fl * fs
+    )
+    return out
+
+
+def sample_ctx(
+    row: dict[str, Any], z: np.ndarray, meta: Any, f: int, cache: Path
+) -> dict[str, Any] | None:
+    """One CTX image resampled onto the terrain model's grid plus MARGIN_M each way, by its corners alone."""
+    m = round(MARGIN_M / (meta.scale * f))
+    h, w = z.shape
+    rr, cc = np.mgrid[-m : h + m, -m : w + m]
+    east = (cc * f + (f - 1) / 2 - meta.sample_offset) * meta.scale
+    north = (meta.line_offset - (rr * f + (f - 1) / 2)) * meta.scale
+    lon, lat = map_to_lonlat(
+        east, north, meta.radius_m, meta.center_lat, meta.center_lon
+    )
+    g = CornerGeometry.from_corners(
+        corners(row), int(row["LINES"]), int(row["LINE_SAMPLES"])
+    )
+    line, sample = g.inverse(lon, lat)
+    first, last = (
+        int(max(0, np.floor(np.nanmin(line)) - 2)),
+        int(min(g.lines - 1, np.ceil(np.nanmax(line)) + 2)),
+    )
+    if last - first < 10:
+        return None
+    ctx = bilinear(read_ctx_lines(row, first, last, cache), line - first, sample)
+    inner = ctx[m : m + h, m : m + w]
+    if (
+        np.mean(np.isfinite(inner[np.isfinite(z)])) < 0.95
+    ):  # the image must cover the whole model
+        return None
+    az, inc = sun_direction(
+        float(np.mean(lat)),
+        float(np.mean(lon)),
+        float(graphic_to_centric(_num(row, "SUB_SOLAR_LATITUDE"))),
+        (360.0 - _num(row, "SUB_SOLAR_LONGITUDE")) % 360.0,
+    )
+    return {"ctx": ctx, "m": m, "sun_az": az, "incidence": inc}
+
+
+def tile_medians(
+    on_grid: np.ndarray, meta: Any, f: int, tiles: pd.DataFrame
+) -> pd.DataFrame:
+    """Median value of each 128 m tile (the tiles of texture_dtm.py, n posts each), joined to the tile table."""
+    h, w = on_grid.shape
+    n = round(TILE_M / meta.scale)
+    tr = (np.arange(h) * f + f // 2) // n
+    tc = (np.arange(w) * f + f // 2) // n
+    key = tr[:, None] * 100_000 + tc[None, :]
+    frame = pd.DataFrame({"key": key.ravel(), "v": on_grid.ravel()}).dropna()
+    med = frame.groupby("key")["v"].agg(["median", "size"])
+    med = med[med["size"] >= 0.8 * (n / f) ** 2]
+    return tiles.assign(key=tiles["row"] * 100_000 + tiles["col"]).merge(
+        med, left_on="key", right_index=True
+    )
+
+
+def two_ways(ref: np.ndarray, img: np.ndarray, m: int) -> tuple[int, int, float, bool]:
+    """Register on band-passed brightness and on edge strength; the shift counts only if both agree."""
+    a = register(band_pass(ref), band_pass(img), m)
+    b = register(edge_strength(ref), edge_strength(img), m)
+    agree = abs(a[0] - b[0]) <= AGREE_PX and abs(a[1] - b[1]) <= AGREE_PX
+    return a[0], a[1], a[2], agree
+
+
+def register_site(
+    samples: list[dict[str, Any]], z: np.ndarray, meta: Any, f: int
+) -> None:
+    """Register every image: the one that best matches shaded relief is placed on the terrain model, the rest
+    on it (CTX to CTX matches far better than CTX to shading, whose albedo it lacks). Adds shift, NCC and
+    ``agree`` (band-pass and edge registration within AGREE_PX of each other)."""
+    h, w = z.shape
+    for s in samples:
+        shade = hillshade(
+            np.where(np.isfinite(z), z, np.nanmean(z)),
+            meta.scale * f,
+            s["sun_az"],
+            s["incidence"],
+        )
+        shade[~np.isfinite(z)] = np.nan
+        s["shift"] = two_ways(shade, s["ctx"], s["m"])
+    agreeing = [s for s in samples if s["shift"][3]] or samples
+    ref = max(agreeing, key=lambda s: s["shift"][2])
+    dr, dc, _, _ = ref["shift"]
+    m = ref["m"]
+    ref_grid = ref["ctx"][m + dr : m + dr + h, m + dc : m + dc + w]
+    for s in samples:
+        s["ncc_shade"] = s["shift"][2]
+        s["ref_agree"] = ref["shift"][3]
+        s["ref"] = s is ref
+        if s is not ref:
+            s["shift"] = two_ways(ref_grid, s["ctx"], s["m"])
+        dr, dc, ncc, agree = s["shift"]
+        s["agree"] = agree
+        s["ncc"] = ncc if s is not ref else 1.0
+        s["on_grid"] = np.where(
+            np.isfinite(z), s["ctx"][m + dr : m + dr + h, m + dc : m + dc + w], np.nan
+        )
+        s["shift_m"] = (dr * meta.scale * f, dc * meta.scale * f)
+
+
+def strata_of(t: pd.DataFrame) -> np.ndarray:
+    s = np.digitize(t["slope_deg"].to_numpy(), SLOPE_STRATA) - 1
+    facing = (((t["downhill_deg"].to_numpy() + 90.0) % 360.0 + 45.0) // 90.0).astype(
+        int
+    ) % 4  # 0 N, 1 E, 2 S, 3 W
+    facing = np.where(s == 0, 9, facing)  # flat ground: facing does not matter
+    return s * 10 + facing
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("--dtm-dir", type=Path, required=True)
+    parser.add_argument("--cache", type=Path, required=True)
+    parser.add_argument(
+        "--sites",
+        default="",
+        help="comma-separated orbit numbers in the DTM names; default every model with a mask",
+    )
+    parser.add_argument("--min-images", type=int, default=8)
+    parser.add_argument("--n-perm", type=int, default=500)
+    parser.add_argument(
+        "--figure", action="store_true", help="also write story/figures/fig6_frost.png"
+    )
+    parser.add_argument(
+        "--reuse",
+        action="store_true",
+        help="recompute the summary from story/data/frost_ctx_images.csv",
+    )
+    args = parser.parse_args()
+    if args.min_images < 1 or args.n_perm < 1:
+        parser.error("--min-images and --n-perm must be at least 1")
+
+    if not args.reuse:
+        tiles_all = pd.read_csv(TILES)
+        index = read_index(args.cache)
+        wanted = [s for s in args.sites.split(",") if s]
+        records = []
+        for t in TERRAIN:
+            if t.kind == "control" or (wanted and not any(w in t.dtm for w in wanted)):
+                continue
+            tiles = tiles_all[tiles_all.dtm == t.dtm]
+            if (tiles.region == "inside").sum() < 30:
+                continue
+            z, meta, f = dtm_grid(args.dtm_dir / t.dtm)
+            c_lon, c_lat = map_to_lonlat(
+                np.array([(meta.samples / 2 - meta.sample_offset) * meta.scale]),
+                np.array([(meta.line_offset - meta.lines / 2) * meta.scale]),
+                meta.radius_m,
+                meta.center_lat,
+                meta.center_lon,
+            )
+            imgs = covering(index, float(c_lon[0]), float(c_lat[0]))
+            print(f"{t.dtm}: {len(imgs)} CTX images", flush=True)
+            if len(imgs) < args.min_images:
+                continue
+            samples = []
+            for row in sorted(imgs, key=lambda r: _num(r, "SOLAR_LONGITUDE")):
+                try:
+                    smp = sample_ctx(row, z, meta, f, args.cache)
+                except (OSError, ValueError) as err:
+                    print("  ", row["PRODUCT_ID"], "failed:", err)
+                    continue
+                if smp is not None:
+                    samples.append({**smp, "row": row})
+            if len(samples) < args.min_images:
+                continue
+            register_site(samples, z, meta, f)
+            print(
+                f"  reference {next(s['row']['PRODUCT_ID'] for s in samples if s['ref'])}",
+                flush=True,
+            )
+            for smp in samples:
+                row = smp["row"]
+                tt = tile_medians(smp.pop("on_grid"), meta, f, tiles)
+                smp.pop("ctx")
+                rec = {
+                    "dtm": t.dtm,
+                    "kind": t.kind,
+                    "site": t.site,
+                    "product_id": row["PRODUCT_ID"],
+                    "time": row["IMAGE_TIME"],
+                    "ls": _num(row, "SOLAR_LONGITUDE"),
+                    "incidence_index": _num(row, "INCIDENCE_ANGLE"),
+                    "incidence": round(smp["incidence"], 2),
+                    "sun_az": round(smp["sun_az"], 1),
+                    "local_time": _num(row, "LOCAL_TIME"),
+                    "pixel_m": _num(row, "SCALED_PIXEL_WIDTH"),
+                    "ncc": round(smp["ncc"], 3),
+                    "ncc_shade": round(smp["ncc_shade"], 3),
+                    "reference": smp["ref"],
+                    "agree": bool(smp["agree"]),
+                    "reference_agree": bool(smp["ref_agree"]),
+                    "shift_e_m": round(smp["shift_m"][1], 1),
+                    "shift_s_m": round(smp["shift_m"][0], 1),
+                    "tiles_in": int((tt.region == "inside").sum()),
+                    "tiles_out": int((tt.region == "outside").sum()),
+                }
+                if (
+                    rec["tiles_in"] >= 30
+                    and rec["tiles_out"] >= 30
+                    and rec["ncc"] >= MIN_NCC
+                    and rec["agree"]
+                ):
+                    k = tt.region.isin(["inside", "outside"])
+                    c = matched_contrast(
+                        tt["median"][k],
+                        tt.region[k] == "inside",
+                        strata_of(tt[k]),
+                        n_perm=args.n_perm,
+                    )
+                    rec.update(
+                        auc=round(c.auc, 4),
+                        p=round(c.p, 4),
+                        median_in=c.median_target,
+                        median_out=c.median_control,
+                    )
+                    # pole-facing ground alone: where frost lasts longest
+                    pf = (
+                        k
+                        & (tt.slope_deg >= 2)
+                        & (
+                            ((tt.downhill_deg + 90) % 360 > 315)
+                            | ((tt.downhill_deg + 90) % 360 < 45)
+                        )
+                    )
+                    if (tt.region[pf] == "inside").sum() >= 15 and (
+                        tt.region[pf] == "outside"
+                    ).sum() >= 15:
+                        cp = matched_contrast(
+                            tt["median"][pf],
+                            tt.region[pf] == "inside",
+                            strata_of(tt[pf]),
+                            n_perm=args.n_perm,
+                        )
+                        rec.update(auc_pole=round(cp.auc, 4))
+                print(
+                    "  ",
+                    rec["product_id"],
+                    f"Ls {rec['ls']:.1f} i {rec['incidence']:.1f} ncc {rec['ncc']:.2f}/{rec['ncc_shade']:.2f} shift {rec['shift_e_m']:.0f},{rec['shift_s_m']:.0f} m AUC {rec.get('auc')}",
+                    flush=True,
+                )
+                records.append(rec)
+        OUT_CSV.parent.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame(records).to_csv(OUT_CSV, index=False)
+    data = summarise(pd.read_csv(OUT_CSV))
+    if args.figure:
+        figure(data)
+
+
+def _clean(v: Any) -> Any:
+    return None if isinstance(v, float) and not math.isfinite(v) else v
+
+
+def summarise(df: pd.DataFrame) -> dict[str, Any]:
+    """Per site: the seasonal excess of the inside/outside contrast (brainterrain.frost.seasonal_excess)."""
+    sites = []
+    for dtm, d in df[df.auc.notna()].groupby("dtm", sort=False):
+        row: dict[str, Any] = {
+            "dtm": dtm,
+            "site": d.site.iloc[0],
+            "kind": d.kind.iloc[0],
+            "images_read": int((df.dtm == dtm).sum()),
+            "images_measured": len(d),
+        }
+        for col, key in (("auc", "all_ground"), ("auc_pole", "pole_facing")):
+            dd = d[d[col].notna()] if col in d else d.iloc[:0]
+            try:
+                e = seasonal_excess(dd.ls, dd.incidence, dd[col], FROST_FREE)
+            except ValueError:
+                continue
+            row[key] = {
+                "frost_free_images": e.n_free,
+                "cold_images": e.n_cold,
+                "trend_per_deg": round(e.slope_per_deg, 5),
+                "intercept": round(e.intercept, 4),
+                "frost_free_rms": round(e.rms, 4),
+                "cold_excess_median": _clean(round(e.cold_median, 4)),
+                "p": _clean(round(e.p, 4)),
+                "frost_free_incidence": [
+                    round(float(dd.incidence[(dd.ls < FROST_FREE[1])].min()), 1),
+                    round(float(dd.incidence[(dd.ls < FROST_FREE[1])].max()), 1),
+                ],
+                "cold_incidence": [
+                    round(float(dd.incidence[dd.ls >= FROST_FREE[1]].min()), 1),
+                    round(float(dd.incidence[dd.ls >= FROST_FREE[1]].max()), 1),
+                ]
+                if e.n_cold
+                else None,
+            }
+            in_range = (dd.ls >= FROST_FREE[1]).to_numpy() & (
+                dd.incidence <= dd.incidence[dd.ls < FROST_FREE[1]].max()
+            ).to_numpy()
+            row[key]["cold_within_frost_free_incidence"] = {
+                "images": int(in_range.sum()),
+                "excess_median": _clean(round(float(np.median(e.excess[in_range])), 4))
+                if in_range.any()
+                else None,
+            }
+            if key == "all_ground":
+                d = d.assign(excess=np.nan)
+                d.loc[dd.index, "excess"] = e.excess
+        row["median_contrast_frost_free"] = round(
+            float(d.auc[d.ls < FROST_FREE[1]].median()), 4
+        )
+        row["series"] = [
+            {k: _clean(v) for k, v in r.items()}
+            for r in d.reindex(
+                columns=[
+                    "product_id",
+                    "ls",
+                    "incidence",
+                    "auc",
+                    "auc_pole",
+                    "excess",
+                    "ncc",
+                ]
+            )
+            .round(4)
+            .to_dict("records")
+        ]
+        sites.append(row)
+    data = {
+        "source": "MRO CTX EDRs (NASA/JPL/MSSS) from the PDS Imaging Node; HiRISE DTMs; classifier masks of this project",
+        "method": {
+            "placement": "index corner coordinates (areographic latitudes converted); the image best matching DTM shaded relief under its own sun is registered to the DTM, every other image to it on band-passed brightness and on edge strength (search +-2 km); an image counts only when both agree within 2 grid cells (16 m)",
+            "brightness": "median raw value per 128 m tile; inside vs outside by stratified AUC (slope 0-2, 2-5, >5 deg x facing), so companding, gain and offset cancel; 0.5 = no difference",
+            "frost_free": f"Ls {FROST_FREE[0]:g}-{FROST_FREE[1]:g}; the contrast's trend with incidence there is the terrain's shading alone",
+            "excess": "contrast less that trend; cold_excess_median > 0 means brain coral is brighter in autumn and winter than the sun angle explains, as frost would make it",
+        },
+        "sites": sites,
+    }
+    OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
+    OUT_JSON.write_text(json.dumps(data, indent=1))
+    OUT_MD.write_text(write_md(data, df))
+    print(
+        json.dumps(
+            [{k: v for k, v in x.items() if k != "series"} for x in sites], indent=1
+        )
+    )
+    return data
+
+
+def write_md(data: dict[str, Any], df: pd.DataFrame) -> str:
+    lines = [
+        "# Seasonal frost on brain coral in repeat CTX images",
+        "",
+        (
+            "Generated by `story/frost_ctx.py` from `story/data/frost_ctx_images.csv`. Builds on docs/FROST.md (the coverage list). "
+            "Each CTX EDR over a terrain-model site is placed by its corner coordinates, registered to the HiRISE DTM (shaded relief "
+            "under the image's own sun for one reference image, then image to image), and reduced to the median raw value of each "
+            "128 m tile. The contrast is the AUC of brain coral tiles against outside tiles of the same slope and facing "
+            "(0.5 = no difference; ranks, so the camera's companding, gain and offset cancel). Frost would make brain coral brighter "
+            "in autumn and winter (Ls 180-360) than in spring and summer at the same sun angle: the excess is the contrast less its "
+            "frost-free trend with incidence."
+        ),
+        "",
+        "## Per site",
+        "",
+        "| Site | Images read / measured | Frost-free contrast (median) | Trend per deg incidence | Frost-free scatter | Cold images | Cold excess (median) | p | Cold images at frost-free sun angles: n, excess | Pole-facing cold excess | p |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for s in data["sites"]:
+        a, pf = s.get("all_ground", {}), s.get("pole_facing", {})
+        lines.append(
+            f"| {s['site']} | {s['images_read']} / {s['images_measured']} | {s['median_contrast_frost_free']} | {a.get('trend_per_deg', '-')} | "
+            f"{a.get('frost_free_rms', '-')} | {a.get('cold_images', 0)} | {a.get('cold_excess_median', '-')} | {a.get('p', '-')} | "
+            f"{a.get('cold_within_frost_free_incidence', {}).get('images', 0)}, {a.get('cold_within_frost_free_incidence', {}).get('excess_median', '-')} | "
+            f"{pf.get('cold_excess_median', '-')} | {pf.get('p', '-')} |"
+        )
+    cold = df[(df.ls >= 180) & df.auc.notna()]
+    cls = np.sort(cold.ls.to_numpy())
+    k = int(np.argmax(np.diff(cls))) if len(cls) > 1 else 0
+    gap = (cls[k], cls[k + 1]) if len(cls) > 1 else (180.0, 360.0)
+    lines += [
+        "",
+        f"Autumn and winter images measured: {len(cold)}, Ls {cold.ls.min():.0f}-{cold.ls.max():.0f}. Ls of every cold image: "
+        + ", ".join(f"{x:.0f}" for x in sorted(cold.ls))
+        + ".",
+        "",
+        "## Reading it",
+        "",
+        *reading(data),
+        "",
+        "## Not validated",
+        "",
+        (
+            f"* Mid-winter is thinly sampled: between Ls {gap[0]:.0f} and {gap[1]:.0f} no image was measured at any site "
+            "(CTX rarely images at very low sun). Frost at 37-42N is thin or absent in early autumn and late winter, so a frost "
+            "difference in mid-winter is not ruled out."
+        ),
+        "* Most cold images are at lower sun than any frost-free one, so their excess extrapolates the frost-free trend.",
+        (
+            "* EDRs are not calibrated (no flat field): brightness that varies across the swath is not removed; inside and outside "
+            "tiles share the swath, which limits but does not remove it."
+        ),
+        (
+            "* Placement uses the index's corners and a translation; a residual rotation or scale error of the corner geometry is "
+            "not corrected. Images whose two registrations disagree are left out (images read vs measured)."
+        ),
+        (
+            "* MARCI was not used: at 1 km or coarser it cannot separate brain coral from the ground around it, and its framelets "
+            "need ISIS and SPICE to place. THEMIS daytime temperatures (frost at about 148 K) were not looked at here."
+        ),
+        "* HiRISE cold-season images (docs/FROST.md) were not measured.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def reading(data: dict[str, Any]) -> list[str]:
+    """The conclusions, from the numbers (so they change when the numbers do)."""
+    tested = [
+        x for x in data["sites"] if x.get("all_ground", {}).get("cold_images", 0) >= 3
+    ]
+    sig = [
+        x
+        for x in tested
+        if x["all_ground"]["p"] is not None and x["all_ground"]["p"] < 0.01
+    ]
+    darker = [x for x in sig if x["all_ground"]["cold_excess_median"] < 0]
+    brighter = [x for x in sig if x["all_ground"]["cold_excess_median"] > 0]
+    quiet = [x for x in tested if x not in sig]
+    above = sum(x["median_contrast_frost_free"] > 0.5 for x in data["sites"])
+
+    def names(xs: list[dict[str, Any]]) -> str:
+        return (
+            ", ".join(
+                f"{x['site']} ({x['kind'].replace('_', ' ')}, excess {x['all_ground']['cold_excess_median']}, p {x['all_ground']['p']})"
+                for x in xs
+            )
+            or "none"
+        )
+
+    out = [
+        (
+            f"* In spring and summer brain coral tiles are brighter than matched ground around them at {above} of {len(data['sites'])} "
+            "sites (median contrast above 0.5). Brighter ground fits finer, dustier material, as the lower rock density and colder "
+            "nights do; CTX alone cannot tell dust from other bright material."
+        ),
+        (
+            f"* {len(tested)} sites have three or more autumn and winter images. Brain coral is brighter than the sun angle explains "
+            f"at: {names(brighter)}. It is darker at: {names(darker)}. No difference (p of 0.01 or more): {names(quiet)}."
+        ),
+    ]
+    if darker and not brighter:
+        out.append(
+            "* Where there is a seasonal signal, brain coral is darker, not brighter: in the cold season the ground around it "
+            "brightens more. Frost that stays longer on the surroundings in these mid-afternoon images, or sublimates sooner "
+            "from brain coral, would do this, and so would low-inertia ground warming faster by day. It is a candidate, not a "
+            "detection: most cold images are at lower sun than any frost-free one, where shadows on rougher brain coral "
+            "darken it too; the few cold images at frost-free sun angles are listed in the table."
+        )
+    return out
+
+
+def figure(data: dict[str, Any]) -> None:
+    """story/figures/fig6_frost.png (+ .csv): contrast against Ls and its excess, per site."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    sites = [s for s in data["sites"] if "all_ground" in s]
+    rows = [{"site": s["site"], **r} for s in sites for r in s["series"]]
+    pd.DataFrame(rows).to_csv(FIG.with_suffix(".csv"), index=False)
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.8), dpi=150)
+    for k, s in enumerate(sites):
+        d = pd.DataFrame(s["series"])
+        colour = plt.cm.tab10(k % 10)
+        label = s["site"] + (
+            " (rejected look-alike)" if s["kind"] == "rejected" else ""
+        )
+        axes[0].plot(d.ls, d.auc, "o", ms=4, color=colour, label=label)
+        axes[1].plot(d.ls, d.excess, "o", ms=4, color=colour)
+    for ax in axes:
+        ax.axvspan(180, 360, color="0.92", zorder=0)
+        ax.set_xlim(0, 360)
+        ax.set_xlabel("Solar longitude Ls (deg)")
+    axes[0].axhline(0.5, color="0.4", lw=0.8)
+    axes[0].set_ylabel("Brightness contrast, brain coral vs matched ground (AUC)")
+    axes[1].axhline(0.0, color="0.4", lw=0.8)
+    axes[1].set_ylabel("Contrast less its frost-free trend with incidence")
+    axes[0].legend(fontsize=7, loc="lower left")
+    fig.suptitle(
+        "Brain coral brightness through the Mars year in CTX (grey: northern autumn and winter)"
+    )
+    fig.tight_layout()
+    fig.savefig(FIG, dpi=150, facecolor="white")
+
+
+if __name__ == "__main__":
+    main()

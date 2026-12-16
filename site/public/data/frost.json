@@ -1,0 +1,1852 @@
+{
+ "source": "MRO CTX EDRs (NASA/JPL/MSSS) from the PDS Imaging Node; HiRISE DTMs; classifier masks of this project",
+ "method": {
+  "placement": "index corner coordinates (areographic latitudes converted); the image best matching DTM shaded relief under its own sun is registered to the DTM, every other image to it on band-passed brightness and on edge strength (search +-2 km); an image counts only when both agree within 2 grid cells (16 m)",
+  "brightness": "median raw value per 128 m tile; inside vs outside by stratified AUC (slope 0-2, 2-5, >5 deg x facing), so companding, gain and offset cancel; 0.5 = no difference",
+  "frost_free": "Ls 0-180; the contrast's trend with incidence there is the terrain's shading alone",
+  "excess": "contrast less that trend; cold_excess_median > 0 means brain coral is brighter in autumn and winter than the sun angle explains, as frost would make it"
+ },
+ "sites": [
+  {
+   "dtm": "DTEED_077488_2205_016287_2205_A01.IMG",
+   "site": "Deuteronilus 40.0N 15.5E",
+   "kind": "brain_coral",
+   "images_read": 34,
+   "images_measured": 27,
+   "all_ground": {
+    "frost_free_images": 20,
+    "cold_images": 7,
+    "trend_per_deg": 0.00285,
+    "intercept": 0.4701,
+    "frost_free_rms": 0.0689,
+    "cold_excess_median": 0.0211,
+    "p": 0.4721,
+    "frost_free_incidence": [
+     39.0,
+     57.6
+    ],
+    "cold_incidence": [
+     59.0,
+     73.8
+    ],
+    "cold_within_frost_free_incidence": {
+     "images": 0,
+     "excess_median": null
+    }
+   },
+   "pole_facing": {
+    "frost_free_images": 20,
+    "cold_images": 7,
+    "trend_per_deg": -0.00825,
+    "intercept": 1.0269,
+    "frost_free_rms": 0.0953,
+    "cold_excess_median": 0.0433,
+    "p": 0.4023,
+    "frost_free_incidence": [
+     39.0,
+     57.6
+    ],
+    "cold_incidence": [
+     59.0,
+     73.8
+    ],
+    "cold_within_frost_free_incidence": {
+     "images": 0,
+     "excess_median": null
+    }
+   },
+   "median_contrast_frost_free": 0.5968,
+   "series": [
+    {
+     "product_id": "J15_050598_2203_XI_40N344W",
+     "ls": 3.8,
+     "incidence": 48.23,
+     "auc": 0.5808,
+     "auc_pole": 0.8448,
+     "excess": -0.0269,
+     "ncc": 0.327
+    },
+    {
+     "product_id": "G16_024502_2203_XI_40N344W",
+     "ls": 17.08,
+     "incidence": 45.76,
+     "auc": 0.5512,
+     "auc_pole": 0.7433,
+     "excess": -0.0495,
+     "ncc": 0.261
+    },
+    {
+     "product_id": "D16_033350_2203_XI_40N344W",
+     "ls": 18.26,
+     "incidence": 46.09,
+     "auc": 0.5915,
+     "auc_pole": 0.7561,
+     "excess": -0.0101,
+     "ncc": 0.273
+    },
+    {
+     "product_id": "U17_077488_2203_XI_40N344W",
+     "ls": 20.22,
+     "incidence": 46.32,
+     "auc": 0.6142,
+     "auc_pole": 0.6963,
+     "excess": 0.0119,
+     "ncc": 0.399
+    },
+    {
+     "product_id": "P15_007057_2179_XN_37N344W",
+     "ls": 23.93,
+     "incidence": 44.92,
+     "auc": 0.549,
+     "auc_pole": 0.5761,
+     "excess": -0.0493,
+     "ncc": 0.314
+    },
+    {
+     "product_id": "K17_060119_2203_XI_40N344W",
+     "ls": 29.86,
+     "incidence": 42.87,
+     "auc": 0.6841,
+     "auc_pole": 0.7682,
+     "excess": 0.0917,
+     "ncc": 0.194
+    },
+    {
+     "product_id": "N19_069642_2203_XI_40N344W",
+     "ls": 54.47,
+     "incidence": 47.54,
+     "auc": 0.6584,
+     "auc_pole": 0.7076,
+     "excess": 0.0527,
+     "ncc": 0.352
+    },
+    {
+     "product_id": "J20_052444_2203_XI_40N344W",
+     "ls": 69.38,
+     "incidence": 38.95,
+     "auc": 0.602,
+     "auc_pole": 0.6847,
+     "excess": 0.0208,
+     "ncc": 0.534
+    },
+    {
+     "product_id": "D20_034985_2203_XI_40N344W",
+     "ls": 75.28,
+     "incidence": 40.88,
+     "auc": 0.5677,
+     "auc_pole": 0.6415,
+     "excess": -0.019,
+     "ncc": 0.435
+    },
+    {
+     "product_id": "V21_087984_2212_XN_41N344W",
+     "ls": 78.64,
+     "incidence": 42.38,
+     "auc": 0.3947,
+     "auc_pole": 0.699,
+     "excess": -0.1963,
+     "ncc": 1.0
+    },
+    {
+     "product_id": "G21_026414_2203_XI_40N344W",
+     "ls": 83.64,
+     "incidence": 41.07,
+     "auc": 0.5473,
+     "auc_pole": 0.5723,
+     "excess": -0.04,
+     "ncc": 0.396
+    },
+    {
+     "product_id": "U21_079334_2203_XI_40N344W",
+     "ls": 84.31,
+     "incidence": 43.71,
+     "auc": 0.6414,
+     "auc_pole": 0.6104,
+     "excess": 0.0466,
+     "ncc": 0.364
+    },
+    {
+     "product_id": "K22_061807_2203_XI_40N344W",
+     "ls": 88.0,
+     "incidence": 40.9,
+     "auc": 0.7081,
+     "auc_pole": 0.6356,
+     "excess": 0.1213,
+     "ncc": 0.327
+    },
+    {
+     "product_id": "F23_044717_2204_XI_40N344W",
+     "ls": 106.87,
+     "incidence": 40.33,
+     "auc": 0.5844,
+     "auc_pole": 0.6349,
+     "excess": -0.0008,
+     "ncc": 0.584
+    },
+    {
+     "product_id": "U02_071633_2203_XI_40N344W",
+     "ls": 123.62,
+     "incidence": 47.96,
+     "auc": 0.6537,
+     "auc_pole": 0.6235,
+     "excess": 0.0468,
+     "ncc": 0.319
+    },
+    {
+     "product_id": "K02_054079_2203_XI_40N344W",
+     "ls": 126.62,
+     "incidence": 44.47,
+     "auc": 0.5868,
+     "auc_pole": 0.6335,
+     "excess": -0.0102,
+     "ncc": 0.548
+    },
+    {
+     "product_id": "V03_080956_2204_XI_40N344W",
+     "ls": 142.79,
+     "incidence": 52.84,
+     "auc": 0.6337,
+     "auc_pole": 0.6148,
+     "excess": 0.0128,
+     "ncc": 0.318
+    },
+    {
+     "product_id": "W03_090041_2203_XI_40N344W",
+     "ls": 153.44,
+     "incidence": 55.91,
+     "auc": 0.6903,
+     "auc_pole": 0.3641,
+     "excess": 0.0607,
+     "ncc": 0.086
+    },
+    {
+     "product_id": "D04_028669_2203_XI_40N344W",
+     "ls": 167.69,
+     "incidence": 57.56,
+     "auc": 0.5674,
+     "auc_pole": 0.4987,
+     "excess": -0.0669,
+     "ncc": 0.563
+    },
+    {
+     "product_id": "J04_046339_2204_XI_40N344W",
+     "ls": 169.24,
+     "incidence": 56.2,
+     "auc": 0.6341,
+     "auc_pole": 0.604,
+     "excess": 0.0037,
+     "ncc": 0.28
+    },
+    {
+     "product_id": "J05_046761_2212_XI_41N344W",
+     "ls": 187.68,
+     "incidence": 63.12,
+     "auc": 0.6826,
+     "auc_pole": 0.4143,
+     "excess": 0.0324,
+     "ncc": 0.416
+    },
+    {
+     "product_id": "U06_073413_2203_XI_40N344W",
+     "ls": 196.81,
+     "incidence": 69.2,
+     "auc": 0.6659,
+     "auc_pole": 0.4994,
+     "excess": -0.0016,
+     "ncc": 0.228
+    },
+    {
+     "product_id": "F06_038229_2203_XI_40N344W",
+     "ls": 200.71,
+     "incidence": 70.38,
+     "auc": 0.6293,
+     "auc_pole": 0.6608,
+     "excess": -0.0416,
+     "ncc": 0.271
+    },
+    {
+     "product_id": "B06_012041_2204_XI_40N344W",
+     "ls": 212.99,
+     "incidence": 73.79,
+     "auc": 0.6044,
+     "auc_pole": 0.3459,
+     "excess": -0.0762,
+     "ncc": 0.235
+    },
+    {
+     "product_id": "U12_075747_2203_XN_40N344W",
+     "ls": 309.21,
+     "incidence": 67.1,
+     "auc": 0.6826,
+     "auc_pole": 0.4626,
+     "excess": 0.0211,
+     "ncc": 0.093
+    },
+    {
+     "product_id": "V12_084582_2202_XN_40N344W",
+     "ls": 310.05,
+     "incidence": 66.9,
+     "auc": 0.6919,
+     "auc_pole": 0.5346,
+     "excess": 0.0309,
+     "ncc": 0.068
+    },
+    {
+     "product_id": "N13_067623_2203_XN_40N344W",
+     "ls": 339.44,
+     "incidence": 58.98,
+     "auc": 0.6766,
+     "auc_pole": 0.6633,
+     "excess": 0.0382,
+     "ncc": 0.233
+    }
+   ]
+  },
+  {
+   "dtm": "DTEEC_062519_2210_062730_2210_A01.IMG",
+   "site": "Deuteronilus 40.4N 15.5E",
+   "kind": "brain_coral",
+   "images_read": 33,
+   "images_measured": 23,
+   "all_ground": {
+    "frost_free_images": 18,
+    "cold_images": 5,
+    "trend_per_deg": -0.00258,
+    "intercept": 0.7153,
+    "frost_free_rms": 0.0408,
+    "cold_excess_median": -0.0111,
+    "p": 0.6537,
+    "frost_free_incidence": [
+     39.0,
+     57.7
+    ],
+    "cold_incidence": [
+     63.3,
+     74.0
+    ],
+    "cold_within_frost_free_incidence": {
+     "images": 0,
+     "excess_median": null
+    }
+   },
+   "median_contrast_frost_free": 0.5963,
+   "series": [
+    {
+     "product_id": "J15_050598_2203_XI_40N344W",
+     "ls": 3.8,
+     "incidence": 48.47,
+     "auc": 0.5907,
+     "auc_pole": null,
+     "excess": 0.0003,
+     "ncc": 0.559
+    },
+    {
+     "product_id": "G16_024502_2203_XI_40N344W",
+     "ls": 17.08,
+     "incidence": 45.95,
+     "auc": 0.564,
+     "auc_pole": null,
+     "excess": -0.0329,
+     "ncc": 0.523
+    },
+    {
+     "product_id": "D16_033350_2203_XI_40N344W",
+     "ls": 18.26,
+     "incidence": 46.28,
+     "auc": 0.6087,
+     "auc_pole": null,
+     "excess": 0.0127,
+     "ncc": 0.556
+    },
+    {
+     "product_id": "F17_042383_2203_XI_40N344W",
+     "ls": 26.15,
+     "incidence": 44.94,
+     "auc": 0.5531,
+     "auc_pole": null,
+     "excess": -0.0464,
+     "ncc": 0.527
+    },
+    {
+     "product_id": "K17_060119_2203_XI_40N344W",
+     "ls": 29.86,
+     "incidence": 43.03,
+     "auc": 0.6513,
+     "auc_pole": null,
+     "excess": 0.0469,
+     "ncc": 0.467
+    },
+    {
+     "product_id": "B17_016287_2222_XI_42N344W",
+     "ls": 38.7,
+     "incidence": 43.38,
+     "auc": 0.5624,
+     "auc_pole": null,
+     "excess": -0.0411,
+     "ncc": 0.301
+    },
+    {
+     "product_id": "V18_086850_2203_XI_40N344W",
+     "ls": 39.76,
+     "incidence": 44.52,
+     "auc": 0.6491,
+     "auc_pole": null,
+     "excess": 0.0485,
+     "ncc": 0.386
+    },
+    {
+     "product_id": "J20_052444_2203_XI_40N344W",
+     "ls": 69.38,
+     "incidence": 39.0,
+     "auc": 0.6396,
+     "auc_pole": null,
+     "excess": 0.0248,
+     "ncc": 0.435
+    },
+    {
+     "product_id": "V21_087984_2212_XN_41N344W",
+     "ls": 78.64,
+     "incidence": 42.39,
+     "auc": 0.5549,
+     "auc_pole": null,
+     "excess": -0.0512,
+     "ncc": 0.549
+    },
+    {
+     "product_id": "G21_026414_2203_XI_40N344W",
+     "ls": 83.64,
+     "incidence": 41.08,
+     "auc": 0.5972,
+     "auc_pole": null,
+     "excess": -0.0122,
+     "ncc": 0.35
+    },
+    {
+     "product_id": "U21_079334_2203_XI_40N344W",
+     "ls": 84.31,
+     "incidence": 43.7,
+     "auc": 0.6512,
+     "auc_pole": null,
+     "excess": 0.0485,
+     "ncc": 0.396
+    },
+    {
+     "product_id": "K22_061807_2203_XI_40N344W",
+     "ls": 88.0,
+     "incidence": 40.91,
+     "auc": 0.6513,
+     "auc_pole": null,
+     "excess": 0.0414,
+     "ncc": 0.448
+    },
+    {
+     "product_id": "F23_044717_2204_XI_40N344W",
+     "ls": 106.87,
+     "incidence": 40.36,
+     "auc": 0.5955,
+     "auc_pole": null,
+     "excess": -0.0158,
+     "ncc": 0.38
+    },
+    {
+     "product_id": "F01_036185_2217_XN_41N344W",
+     "ls": 117.04,
+     "incidence": 45.28,
+     "auc": 0.5321,
+     "auc_pole": null,
+     "excess": -0.0665,
+     "ncc": 0.146
+    },
+    {
+     "product_id": "K02_054079_2203_XI_40N344W",
+     "ls": 126.62,
+     "incidence": 44.52,
+     "auc": 0.6264,
+     "auc_pole": null,
+     "excess": 0.0258,
+     "ncc": 0.469
+    },
+    {
+     "product_id": "W03_090041_2203_XI_40N344W",
+     "ls": 153.44,
+     "incidence": 55.97,
+     "auc": 0.531,
+     "auc_pole": null,
+     "excess": -0.0401,
+     "ncc": 0.382
+    },
+    {
+     "product_id": "D04_028669_2203_XI_40N344W",
+     "ls": 167.69,
+     "incidence": 57.68,
+     "auc": 0.5731,
+     "auc_pole": null,
+     "excess": 0.0064,
+     "ncc": 0.548
+    },
+    {
+     "product_id": "J04_046339_2204_XI_40N344W",
+     "ls": 169.24,
+     "incidence": 56.34,
+     "auc": 0.6209,
+     "auc_pole": null,
+     "excess": 0.0508,
+     "ncc": 0.507
+    },
+    {
+     "product_id": "J05_046761_2212_XI_41N344W",
+     "ls": 187.68,
+     "incidence": 63.28,
+     "auc": 0.5465,
+     "auc_pole": null,
+     "excess": -0.0057,
+     "ncc": 0.648
+    },
+    {
+     "product_id": "F06_038229_2203_XI_40N344W",
+     "ls": 200.71,
+     "incidence": 70.54,
+     "auc": 0.608,
+     "auc_pole": null,
+     "excess": 0.0745,
+     "ncc": 0.487
+    },
+    {
+     "product_id": "B06_012041_2204_XI_40N344W",
+     "ls": 212.99,
+     "incidence": 73.97,
+     "auc": 0.4165,
+     "auc_pole": null,
+     "excess": -0.1082,
+     "ncc": 0.528
+    },
+    {
+     "product_id": "U12_075747_2203_XN_40N344W",
+     "ls": 309.21,
+     "incidence": 67.39,
+     "auc": 0.5305,
+     "auc_pole": null,
+     "excess": -0.0111,
+     "ncc": 1.0
+    },
+    {
+     "product_id": "V12_084582_2202_XN_40N344W",
+     "ls": 310.05,
+     "incidence": 67.19,
+     "auc": 0.5212,
+     "auc_pole": null,
+     "excess": -0.021,
+     "ncc": 0.171
+    }
+   ]
+  },
+  {
+   "dtm": "DTEEC_033165_2195_032875_2195_A01.IMG",
+   "site": "Deuteronilus 39.3N 24.7E",
+   "kind": "brain_coral",
+   "images_read": 10,
+   "images_measured": 9,
+   "all_ground": {
+    "frost_free_images": 9,
+    "cold_images": 0,
+    "trend_per_deg": 0.00197,
+    "intercept": 0.5105,
+    "frost_free_rms": 0.0258,
+    "cold_excess_median": null,
+    "p": null,
+    "frost_free_incidence": [
+     39.9,
+     49.8
+    ],
+    "cold_incidence": null,
+    "cold_within_frost_free_incidence": {
+     "images": 0,
+     "excess_median": null
+    }
+   },
+   "pole_facing": {
+    "frost_free_images": 9,
+    "cold_images": 0,
+    "trend_per_deg": 0.02478,
+    "intercept": -0.5222,
+    "frost_free_rms": 0.0885,
+    "cold_excess_median": null,
+    "p": null,
+    "frost_free_incidence": [
+     39.9,
+     49.8
+    ],
+    "cold_incidence": null,
+    "cold_within_frost_free_incidence": {
+     "images": 0,
+     "excess_median": null
+    }
+   },
+   "median_contrast_frost_free": 0.6041,
+   "series": [
+    {
+     "product_id": "D15_032875_2196_XN_39N335W",
+     "ls": 0.29,
+     "incidence": 49.77,
+     "auc": 0.5926,
+     "auc_pole": 0.7254,
+     "excess": -0.0161,
+     "ncc": 0.519
+    },
+    {
+     "product_id": "P14_006582_2214_XN_41N335W",
+     "ls": 6.27,
+     "incidence": 48.26,
+     "auc": 0.5986,
+     "auc_pole": 0.7364,
+     "excess": -0.0071,
+     "ncc": 1.0
+    },
+    {
+     "product_id": "V16_086019_2184_XN_38N335W",
+     "ls": 9.62,
+     "incidence": 48.37,
+     "auc": 0.6124,
+     "auc_pole": 0.6869,
+     "excess": 0.0065,
+     "ncc": 0.467
+    },
+    {
+     "product_id": "D15_033165_2196_XN_39N335W",
+     "ls": 11.37,
+     "incidence": 45.97,
+     "auc": 0.6041,
+     "auc_pole": 0.7184,
+     "excess": 0.0029,
+     "ncc": 0.458
+    },
+    {
+     "product_id": "P20_008876_2206_XN_40N335W",
+     "ls": 86.87,
+     "incidence": 42.51,
+     "auc": 0.6383,
+     "auc_pole": 0.596,
+     "excess": 0.0439,
+     "ncc": 0.531
+    },
+    {
+     "product_id": "F21_044176_2201_XN_40N335W",
+     "ls": 88.07,
+     "incidence": 39.91,
+     "auc": 0.5822,
+     "auc_pole": 0.4889,
+     "excess": -0.007,
+     "ncc": 0.379
+    },
+    {
+     "product_id": "G22_026862_2201_XN_40N335W",
+     "ls": 99.08,
+     "incidence": 41.82,
+     "auc": 0.5497,
+     "auc_pole": 0.3705,
+     "excess": -0.0433,
+     "ncc": 0.093
+    },
+    {
+     "product_id": "V23_089078_2198_XN_39N335W",
+     "ls": 116.78,
+     "incidence": 45.8,
+     "auc": 0.6223,
+     "auc_pole": 0.6035,
+     "excess": 0.0214,
+     "ncc": 0.405
+    },
+    {
+     "product_id": "W01_089355_2198_XN_39N335W",
+     "ls": 126.92,
+     "incidence": 49.76,
+     "auc": 0.6074,
+     "auc_pole": 0.5889,
+     "excess": -0.0013,
+     "ncc": 0.204
+    }
+   ]
+  },
+  {
+   "dtm": "DTEEC_033653_2225_033363_2225_A01.IMG",
+   "site": "Protonilus 42.1N 18.5E",
+   "kind": "brain_coral",
+   "images_read": 55,
+   "images_measured": 44,
+   "all_ground": {
+    "frost_free_images": 35,
+    "cold_images": 9,
+    "trend_per_deg": 0.00141,
+    "intercept": 0.531,
+    "frost_free_rms": 0.0597,
+    "cold_excess_median": -0.1046,
+    "p": 0.0002,
+    "frost_free_incidence": [
+     39.8,
+     61.8
+    ],
+    "cold_incidence": [
+     50.7,
+     70.4
+    ],
+    "cold_within_frost_free_incidence": {
+     "images": 4,
+     "excess_median": -0.0628
+    }
+   },
+   "pole_facing": {
+    "frost_free_images": 35,
+    "cold_images": 9,
+    "trend_per_deg": 0.00241,
+    "intercept": 0.3954,
+    "frost_free_rms": 0.0472,
+    "cold_excess_median": -0.0675,
+    "p": 0.0016,
+    "frost_free_incidence": [
+     39.8,
+     61.8
+    ],
+    "cold_incidence": [
+     50.7,
+     70.4
+    ],
+    "cold_within_frost_free_incidence": {
+     "images": 4,
+     "excess_median": -0.0217
+    }
+   },
+   "median_contrast_frost_free": 0.5833,
+   "series": [
+    {
+     "product_id": "U15_077013_2213_XN_41N341W",
+     "ls": 2.37,
+     "incidence": 52.07,
+     "auc": 0.5408,
+     "auc_pole": 0.488,
+     "excess": -0.0636,
+     "ncc": 0.569
+    },
+    {
+     "product_id": "N15_068230_2225_XI_42N341W",
+     "ls": 3.69,
+     "incidence": 54.54,
+     "auc": 0.5656,
+     "auc_pole": 0.5065,
+     "excess": -0.0423,
+     "ncc": 0.356
+    },
+    {
+     "product_id": "K16_059565_2226_XI_42N341W",
+     "ls": 9.51,
+     "incidence": 47.54,
+     "auc": 0.5341,
+     "auc_pole": 0.4843,
+     "excess": -0.0639,
+     "ncc": 0.347
+    },
+    {
+     "product_id": "D15_033218_2226_XI_42N341W",
+     "ls": 13.36,
+     "incidence": 47.9,
+     "auc": 0.5988,
+     "auc_pole": 0.5043,
+     "excess": 0.0003,
+     "ncc": 0.342
+    },
+    {
+     "product_id": "U16_077356_2207_XN_40N341W",
+     "ls": 15.36,
+     "incidence": 49.04,
+     "auc": 0.644,
+     "auc_pole": 0.6079,
+     "excess": 0.0439,
+     "ncc": 0.866
+    },
+    {
+     "product_id": "F16_042106_2226_XI_42N341W",
+     "ls": 16.03,
+     "incidence": 48.17,
+     "auc": 0.57,
+     "auc_pole": 0.5064,
+     "excess": -0.0289,
+     "ncc": 0.416
+    },
+    {
+     "product_id": "G16_024515_2224_XI_42N341W",
+     "ls": 17.57,
+     "incidence": 45.77,
+     "auc": 0.6345,
+     "auc_pole": 0.5189,
+     "excess": 0.039,
+     "ncc": 0.519
+    },
+    {
+     "product_id": "D16_033363_2226_XN_42N341W",
+     "ls": 18.73,
+     "incidence": 46.04,
+     "auc": 0.7683,
+     "auc_pole": 0.6457,
+     "excess": 0.1724,
+     "ncc": 0.343
+    },
+    {
+     "product_id": "J16_051178_2225_XI_42N341W",
+     "ls": 25.39,
+     "incidence": 43.58,
+     "auc": 0.5893,
+     "auc_pole": 0.487,
+     "excess": -0.0031,
+     "ncc": 0.462
+    },
+    {
+     "product_id": "B16_015944_2223_XI_42N341W",
+     "ls": 26.5,
+     "incidence": 45.09,
+     "auc": 0.659,
+     "auc_pole": 0.5372,
+     "excess": 0.0644,
+     "ncc": 0.477
+    },
+    {
+     "product_id": "D16_033653_2226_XN_42N341W",
+     "ls": 29.26,
+     "incidence": 42.51,
+     "auc": 0.6712,
+     "auc_pole": 0.5399,
+     "excess": 0.0803,
+     "ncc": 0.217
+    },
+    {
+     "product_id": "U18_077923_2225_XI_42N341W",
+     "ls": 35.86,
+     "incidence": 45.3,
+     "auc": 0.5999,
+     "auc_pole": 0.5046,
+     "excess": 0.005,
+     "ncc": 0.375
+    },
+    {
+     "product_id": "K18_060409_2226_XI_42N341W",
+     "ls": 40.11,
+     "incidence": 42.51,
+     "auc": 0.5194,
+     "auc_pole": 0.4683,
+     "excess": -0.0715,
+     "ncc": 0.305
+    },
+    {
+     "product_id": "N18_069233_2225_XI_42N341W",
+     "ls": 40.31,
+     "incidence": 49.17,
+     "auc": 0.572,
+     "auc_pole": 0.4854,
+     "excess": -0.0283,
+     "ncc": 0.328
+    },
+    {
+     "product_id": "G18_025293_2225_XN_42N341W",
+     "ls": 45.32,
+     "incidence": 41.95,
+     "auc": 0.5646,
+     "auc_pole": 0.4865,
+     "excess": -0.0255,
+     "ncc": 0.457
+    },
+    {
+     "product_id": "V18_087074_2225_XI_42N341W",
+     "ls": 47.56,
+     "incidence": 43.47,
+     "auc": 0.6031,
+     "auc_pole": 0.5116,
+     "excess": 0.0108,
+     "ncc": 0.435
+    },
+    {
+     "product_id": "P17_007782_2219_XN_41N341W",
+     "ls": 49.51,
+     "incidence": 42.87,
+     "auc": 0.6081,
+     "auc_pole": 0.4965,
+     "excess": 0.0167,
+     "ncc": 0.374
+    },
+    {
+     "product_id": "J18_051956_2225_XI_42N341W",
+     "ls": 52.72,
+     "incidence": 39.91,
+     "auc": 0.5765,
+     "auc_pole": 0.4851,
+     "excess": -0.0108,
+     "ncc": 0.517
+    },
+    {
+     "product_id": "K20_061042_2225_XI_42N341W",
+     "ls": 61.93,
+     "incidence": 41.09,
+     "auc": 0.5281,
+     "auc_pole": 0.4698,
+     "excess": -0.0608,
+     "ncc": 0.245
+    },
+    {
+     "product_id": "G21_026282_2225_XN_42N341W",
+     "ls": 79.14,
+     "incidence": 40.8,
+     "auc": 0.5482,
+     "auc_pole": 0.4751,
+     "excess": -0.0403,
+     "ncc": 0.357
+    },
+    {
+     "product_id": "J21_052879_2225_XI_42N341W",
+     "ls": 84.2,
+     "incidence": 39.79,
+     "auc": 0.5833,
+     "auc_pole": 0.4805,
+     "excess": -0.0038,
+     "ncc": 0.375
+    },
+    {
+     "product_id": "K22_061886_2225_XI_42N341W",
+     "ls": 90.72,
+     "incidence": 41.09,
+     "auc": 0.5287,
+     "auc_pole": 0.4592,
+     "excess": -0.0602,
+     "ncc": 0.389
+    },
+    {
+     "product_id": "F22_044374_2227_XI_42N341W",
+     "ls": 94.89,
+     "incidence": 39.88,
+     "auc": 0.5742,
+     "auc_pole": 0.4798,
+     "excess": -0.013,
+     "ncc": 0.448
+    },
+    {
+     "product_id": "G23_027271_2225_XN_42N341W",
+     "ls": 113.52,
+     "incidence": 43.58,
+     "auc": 0.6574,
+     "auc_pole": 0.5866,
+     "excess": 0.065,
+     "ncc": 0.54
+    },
+    {
+     "product_id": "V01_080257_2226_XI_42N341W",
+     "ls": 116.6,
+     "incidence": 47.0,
+     "auc": 0.5952,
+     "auc_pole": 0.4886,
+     "excess": -0.0021,
+     "ncc": 0.321
+    },
+    {
+     "product_id": "N01_062743_2222_XI_42N341W",
+     "ls": 120.99,
+     "incidence": 44.94,
+     "auc": 0.5378,
+     "auc_pole": 0.4509,
+     "excess": -0.0566,
+     "ncc": 0.583
+    },
+    {
+     "product_id": "U02_071712_2225_XI_42N341W",
+     "ls": 126.54,
+     "incidence": 48.68,
+     "auc": 0.5623,
+     "auc_pole": 0.4587,
+     "excess": -0.0373,
+     "ncc": 0.304
+    },
+    {
+     "product_id": "J01_045284_2227_XI_42N341W",
+     "ls": 127.39,
+     "incidence": 44.0,
+     "auc": 0.5679,
+     "auc_pole": 0.4755,
+     "excess": -0.0251,
+     "ncc": 0.524
+    },
+    {
+     "product_id": "F02_036475_2241_XI_44N341W",
+     "ls": 127.68,
+     "incidence": 47.55,
+     "auc": 0.5921,
+     "auc_pole": 0.4823,
+     "excess": -0.0059,
+     "ncc": 0.319
+    },
+    {
+     "product_id": "V02_080679_2237_XN_43N341W",
+     "ls": 132.17,
+     "incidence": 50.73,
+     "auc": 0.7688,
+     "auc_pole": 0.6258,
+     "excess": 0.1663,
+     "ncc": 0.684
+    },
+    {
+     "product_id": "G02_019201_2225_XI_42N341W",
+     "ls": 141.31,
+     "incidence": 51.05,
+     "auc": 0.6711,
+     "auc_pole": 0.5373,
+     "excess": 0.0681,
+     "ncc": 0.324
+    },
+    {
+     "product_id": "D02_028115_2225_XI_42N341W",
+     "ls": 145.12,
+     "incidence": 50.63,
+     "auc": 0.5771,
+     "auc_pole": 0.4693,
+     "excess": -0.0253,
+     "ncc": 0.543
+    },
+    {
+     "product_id": "V04_081457_2225_XI_42N341W",
+     "ls": 162.96,
+     "incidence": 60.32,
+     "auc": 0.585,
+     "auc_pole": 0.5002,
+     "excess": -0.031,
+     "ncc": 0.331
+    },
+    {
+     "product_id": "F05_037609_2225_XN_42N341W",
+     "ls": 172.96,
+     "incidence": 61.8,
+     "auc": 0.6401,
+     "auc_pole": 0.5967,
+     "excess": 0.022,
+     "ncc": 1.0
+    },
+    {
+     "product_id": "K05_055358_2225_XI_42N341W",
+     "ls": 178.0,
+     "incidence": 60.75,
+     "auc": 0.5622,
+     "auc_pole": 0.4997,
+     "excess": -0.0544,
+     "ncc": 0.396
+    },
+    {
+     "product_id": "N05_064233_2225_XI_42N341W",
+     "ls": 180.54,
+     "incidence": 65.23,
+     "auc": 0.5037,
+     "auc_pole": 0.4633,
+     "excess": -0.1193,
+     "ncc": 0.431
+    },
+    {
+     "product_id": "U06_073136_2225_XI_42N341W",
+     "ls": 184.28,
+     "incidence": 66.92,
+     "auc": 0.5429,
+     "auc_pole": 0.4967,
+     "excess": -0.0824,
+     "ncc": 0.267
+    },
+    {
+     "product_id": "G06_020691_2224_XI_42N341W",
+     "ls": 205.12,
+     "incidence": 70.38,
+     "auc": 0.4905,
+     "auc_pole": 0.4265,
+     "excess": -0.1397,
+     "ncc": 0.558
+    },
+    {
+     "product_id": "K12_057930_2227_XI_42N341W",
+     "ls": 300.81,
+     "incidence": 69.36,
+     "auc": 0.4449,
+     "auc_pole": 0.4466,
+     "excess": -0.1839,
+     "ncc": 0.352
+    },
+    {
+     "product_id": "J11_049266_2226_XI_42N341W",
+     "ls": 307.87,
+     "incidence": 67.06,
+     "auc": 0.4749,
+     "auc_pole": 0.4633,
+     "excess": -0.1506,
+     "ncc": 0.308
+    },
+    {
+     "product_id": "J13_049688_2226_XI_42N341W",
+     "ls": 326.67,
+     "incidence": 61.0,
+     "auc": 0.5312,
+     "auc_pole": 0.4751,
+     "excess": -0.0858,
+     "ncc": 0.491
+    },
+    {
+     "product_id": "K14_058787_2224_XI_42N341W",
+     "ls": 338.66,
+     "incidence": 56.76,
+     "auc": 0.5064,
+     "auc_pole": 0.4981,
+     "excess": -0.1046,
+     "ncc": 0.494
+    },
+    {
+     "product_id": "V14_085373_2227_XI_42N341W",
+     "ls": 344.23,
+     "incidence": 57.19,
+     "auc": 0.6106,
+     "auc_pole": 0.5299,
+     "excess": -0.001,
+     "ncc": 0.524
+    },
+    {
+     "product_id": "J15_050466_2227_XI_42N341W",
+     "ls": 358.68,
+     "incidence": 50.74,
+     "auc": 0.5627,
+     "auc_pole": 0.5087,
+     "excess": -0.0398,
+     "ncc": 0.333
+    }
+   ]
+  },
+  {
+   "dtm": "DTEEC_046707_2220_055146_2220_A01.IMG",
+   "site": "Protonilus 41.5N 48.7E",
+   "kind": "brain_coral",
+   "images_read": 15,
+   "images_measured": 12,
+   "all_ground": {
+    "frost_free_images": 11,
+    "cold_images": 1,
+    "trend_per_deg": -0.00531,
+    "intercept": 0.6256,
+    "frost_free_rms": 0.0609,
+    "cold_excess_median": -0.1187,
+    "p": 0.0796,
+    "frost_free_incidence": [
+     41.1,
+     55.4
+    ],
+    "cold_incidence": [
+     60.7,
+     60.7
+    ],
+    "cold_within_frost_free_incidence": {
+     "images": 0,
+     "excess_median": null
+    }
+   },
+   "pole_facing": {
+    "frost_free_images": 11,
+    "cold_images": 1,
+    "trend_per_deg": 0.00524,
+    "intercept": 0.5475,
+    "frost_free_rms": 0.1155,
+    "cold_excess_median": 0.0378,
+    "p": 0.835,
+    "frost_free_incidence": [
+     41.1,
+     55.4
+    ],
+    "cold_incidence": [
+     60.7,
+     60.7
+    ],
+    "cold_within_frost_free_incidence": {
+     "images": 0,
+     "excess_median": null
+    }
+   },
+   "median_contrast_frost_free": 0.4026,
+   "series": [
+    {
+     "product_id": "P15_006858_2226_XN_42N311W",
+     "ls": 16.64,
+     "incidence": 47.21,
+     "auc": 0.3098,
+     "auc_pole": 0.6812,
+     "excess": -0.0651,
+     "ncc": 0.609
+    },
+    {
+     "product_id": "V17_086440_2213_XN_41N311W",
+     "ls": 25.18,
+     "incidence": 46.39,
+     "auc": 0.4026,
+     "auc_pole": 0.5309,
+     "excess": 0.0233,
+     "ncc": 0.598
+    },
+    {
+     "product_id": "P16_007359_2220_XN_42N311W",
+     "ls": 34.75,
+     "incidence": 43.85,
+     "auc": 0.4294,
+     "auc_pole": 0.9087,
+     "excess": 0.0366,
+     "ncc": 0.067
+    },
+    {
+     "product_id": "U18_078001_2217_XN_41N311W",
+     "ls": 38.6,
+     "incidence": 44.68,
+     "auc": 0.3661,
+     "auc_pole": 0.7995,
+     "excess": -0.0223,
+     "ncc": 0.546
+    },
+    {
+     "product_id": "K19_060698_2217_XN_41N311W",
+     "ls": 50.15,
+     "incidence": 41.09,
+     "auc": 0.364,
+     "auc_pole": 0.7703,
+     "excess": -0.0434,
+     "ncc": 0.493
+    },
+    {
+     "product_id": "V19_087363_2217_XN_41N311W",
+     "ls": 57.49,
+     "incidence": 42.61,
+     "auc": 0.4091,
+     "auc_pole": 0.8318,
+     "excess": 0.0097,
+     "ncc": 0.452
+    },
+    {
+     "product_id": "V20_087785_2217_XN_41N311W",
+     "ls": 71.87,
+     "incidence": 42.39,
+     "auc": 0.4122,
+     "auc_pole": 0.8162,
+     "excess": 0.0117,
+     "ncc": 0.48
+    },
+    {
+     "product_id": "V02_080612_2218_XN_41N311W",
+     "ls": 129.65,
+     "incidence": 50.57,
+     "auc": 0.4349,
+     "auc_pole": 0.8467,
+     "excess": 0.0778,
+     "ncc": 0.296
+    },
+    {
+     "product_id": "V02_080757_2217_XN_41N311W",
+     "ls": 135.13,
+     "incidence": 51.17,
+     "auc": 0.4171,
+     "auc_pole": 0.7974,
+     "excess": 0.0632,
+     "ncc": 0.399
+    },
+    {
+     "product_id": "G04_019635_2220_XN_42N311W",
+     "ls": 158.62,
+     "incidence": 55.38,
+     "auc": 0.3579,
+     "auc_pole": 0.9556,
+     "excess": 0.0263,
+     "ncc": 0.488
+    },
+    {
+     "product_id": "J03_046140_2207_XN_40N311W",
+     "ls": 160.9,
+     "incidence": 54.05,
+     "auc": 0.2208,
+     "auc_pole": 0.8041,
+     "excess": -0.1178,
+     "ncc": 0.434
+    },
+    {
+     "product_id": "N13_067569_2217_XN_41N311W",
+     "ls": 337.19,
+     "incidence": 60.72,
+     "auc": 0.1845,
+     "auc_pole": 0.9033,
+     "excess": -0.1187,
+     "ncc": 1.0
+    }
+   ]
+  },
+  {
+   "dtm": "DTEEC_035618_2175_036884_2175_G01.IMG",
+   "site": "Mamers Valles 37.1N 15.1E",
+   "kind": "brain_coral",
+   "images_read": 10,
+   "images_measured": 7,
+   "all_ground": {
+    "frost_free_images": 7,
+    "cold_images": 0,
+    "trend_per_deg": 0.00077,
+    "intercept": 0.6579,
+    "frost_free_rms": 0.0758,
+    "cold_excess_median": null,
+    "p": null,
+    "frost_free_incidence": [
+     40.5,
+     59.8
+    ],
+    "cold_incidence": null,
+    "cold_within_frost_free_incidence": {
+     "images": 0,
+     "excess_median": null
+    }
+   },
+   "median_contrast_frost_free": 0.7356,
+   "series": [
+    {
+     "product_id": "B17_016221_2177_XI_37N344W",
+     "ls": 36.38,
+     "incidence": 40.51,
+     "auc": 0.7662,
+     "auc_pole": null,
+     "excess": 0.077,
+     "ncc": 0.432
+    },
+    {
+     "product_id": "D20_034972_2168_XN_36N345W",
+     "ls": 74.84,
+     "incidence": 44.03,
+     "auc": 0.5947,
+     "auc_pole": null,
+     "excess": -0.0973,
+     "ncc": 0.119
+    },
+    {
+     "product_id": "D22_035618_2159_XN_35N344W",
+     "ls": 96.98,
+     "incidence": 42.75,
+     "auc": 0.7453,
+     "auc_pole": null,
+     "excess": 0.0543,
+     "ncc": 0.521
+    },
+    {
+     "product_id": "F01_036040_2171_XN_37N345W",
+     "ls": 111.83,
+     "incidence": 44.92,
+     "auc": 0.6172,
+     "auc_pole": null,
+     "excess": -0.0754,
+     "ncc": 0.542
+    },
+    {
+     "product_id": "W01_089263_2164_XI_36N344W",
+     "ls": 123.52,
+     "incidence": 47.63,
+     "auc": 0.7356,
+     "auc_pole": null,
+     "excess": 0.0409,
+     "ncc": 0.15
+    },
+    {
+     "product_id": "F03_036884_2174_XN_37N344W",
+     "ls": 143.26,
+     "incidence": 53.26,
+     "auc": 0.6604,
+     "auc_pole": null,
+     "excess": -0.0387,
+     "ncc": 0.187
+    },
+    {
+     "product_id": "P03_002376_2169_XN_36N344W",
+     "ls": 174.32,
+     "incidence": 59.77,
+     "auc": 0.7434,
+     "auc_pole": null,
+     "excess": 0.0393,
+     "ncc": 1.0
+    }
+   ]
+  },
+  {
+   "dtm": "DTEED_042725_2210_042435_2210_A01.IMG",
+   "site": "Deuteronilus 41.0N 34.6E",
+   "kind": "brain_coral",
+   "images_read": 33,
+   "images_measured": 31,
+   "all_ground": {
+    "frost_free_images": 24,
+    "cold_images": 7,
+    "trend_per_deg": 0.00629,
+    "intercept": 0.1756,
+    "frost_free_rms": 0.0644,
+    "cold_excess_median": -0.1059,
+    "p": 0.001,
+    "frost_free_incidence": [
+     39.8,
+     61.1
+    ],
+    "cold_incidence": [
+     52.8,
+     74.4
+    ],
+    "cold_within_frost_free_incidence": {
+     "images": 1,
+     "excess_median": -0.1059
+    }
+   },
+   "pole_facing": {
+    "frost_free_images": 24,
+    "cold_images": 7,
+    "trend_per_deg": 0.0084,
+    "intercept": 0.1669,
+    "frost_free_rms": 0.0788,
+    "cold_excess_median": -0.1849,
+    "p": 0.0002,
+    "frost_free_incidence": [
+     39.8,
+     61.1
+    ],
+    "cold_incidence": [
+     52.8,
+     74.4
+    ],
+    "cold_within_frost_free_incidence": {
+     "images": 1,
+     "excess_median": -0.2183
+    }
+   },
+   "median_contrast_frost_free": 0.4542,
+   "series": [
+    {
+     "product_id": "N15_068203_2210_XN_41N325W",
+     "ls": 2.66,
+     "incidence": 53.87,
+     "auc": 0.5163,
+     "auc_pole": 0.6789,
+     "excess": 0.0018,
+     "ncc": 0.411
+    },
+    {
+     "product_id": "K15_059393_2212_XI_41N325W",
+     "ls": 2.95,
+     "incidence": 48.64,
+     "auc": 0.4092,
+     "auc_pole": 0.5851,
+     "excess": -0.0724,
+     "ncc": 0.418
+    },
+    {
+     "product_id": "U16_077052_2210_XI_41N325W",
+     "ls": 3.88,
+     "incidence": 51.17,
+     "auc": 0.4723,
+     "auc_pole": 0.6036,
+     "excess": -0.0252,
+     "ncc": 0.493
+    },
+    {
+     "product_id": "J15_050650_2215_XI_41N325W",
+     "ls": 5.79,
+     "incidence": 47.77,
+     "auc": 0.4373,
+     "auc_pole": 0.5981,
+     "excess": -0.0388,
+     "ncc": 0.672
+    },
+    {
+     "product_id": "D15_033046_2208_XI_40N325W",
+     "ls": 6.87,
+     "incidence": 48.63,
+     "auc": 0.428,
+     "auc_pole": 0.4845,
+     "excess": -0.0535,
+     "ncc": 0.475
+    },
+    {
+     "product_id": "V16_086045_2209_XN_40N325W",
+     "ls": 10.6,
+     "incidence": 49.19,
+     "auc": 0.6351,
+     "auc_pole": 0.7085,
+     "excess": 0.1501,
+     "ncc": 0.584
+    },
+    {
+     "product_id": "G16_024554_2210_XI_41N325W",
+     "ls": 19.0,
+     "incidence": 45.27,
+     "auc": 0.4218,
+     "auc_pole": 0.471,
+     "excess": -0.0386,
+     "ncc": 0.535
+    },
+    {
+     "product_id": "B16_015983_2210_XN_41N325W",
+     "ls": 27.91,
+     "incidence": 44.77,
+     "auc": 0.5911,
+     "auc_pole": 0.6529,
+     "excess": 0.1339,
+     "ncc": 0.427
+    },
+    {
+     "product_id": "F17_042435_2212_XI_41N325W",
+     "ls": 28.02,
+     "incidence": 44.2,
+     "auc": 0.3848,
+     "auc_pole": 0.4595,
+     "excess": -0.0688,
+     "ncc": 0.527
+    },
+    {
+     "product_id": "F18_042725_2212_XN_41N325W",
+     "ls": 38.32,
+     "incidence": 41.01,
+     "auc": 0.4297,
+     "auc_pole": 0.5345,
+     "excess": -0.0039,
+     "ncc": 0.398
+    },
+    {
+     "product_id": "K20_061015_2212_XI_41N325W",
+     "ls": 61.01,
+     "incidence": 40.08,
+     "auc": 0.4606,
+     "auc_pole": 0.5616,
+     "excess": 0.0329,
+     "ncc": 0.562
+    },
+    {
+     "product_id": "N19_069971_2210_XI_41N325W",
+     "ls": 65.7,
+     "incidence": 48.08,
+     "auc": 0.4766,
+     "auc_pole": 0.6354,
+     "excess": -0.0015,
+     "ncc": 0.344
+    },
+    {
+     "product_id": "U20_078819_2209_XI_40N325W",
+     "ls": 66.77,
+     "incidence": 42.85,
+     "auc": 0.4566,
+     "auc_pole": 0.5778,
+     "excess": 0.0114,
+     "ncc": 0.459
+    },
+    {
+     "product_id": "D19_034747_2212_XI_41N325W",
+     "ls": 67.19,
+     "incidence": 41.78,
+     "auc": 0.4012,
+     "auc_pole": 0.4137,
+     "excess": -0.0372,
+     "ncc": 0.525
+    },
+    {
+     "product_id": "G21_026255_2210_XI_41N325W",
+     "ls": 78.22,
+     "incidence": 39.76,
+     "auc": 0.4324,
+     "auc_pole": 0.4697,
+     "excess": 0.0067,
+     "ncc": 0.557
+    },
+    {
+     "product_id": "B21_017684_2210_XN_41N325W",
+     "ls": 86.59,
+     "incidence": 41.55,
+     "auc": 0.3786,
+     "auc_pole": 0.3681,
+     "excess": -0.0584,
+     "ncc": 0.384
+    },
+    {
+     "product_id": "J22_053274_2209_XI_40N325W",
+     "ls": 97.8,
+     "incidence": 40.98,
+     "auc": 0.4502,
+     "auc_pole": 0.5533,
+     "excess": 0.0168,
+     "ncc": 0.411
+    },
+    {
+     "product_id": "F23_044835_2216_XI_41N325W",
+     "ls": 111.06,
+     "incidence": 41.13,
+     "auc": 0.4101,
+     "auc_pole": 0.5038,
+     "excess": -0.0242,
+     "ncc": 0.384
+    },
+    {
+     "product_id": "V01_080507_2210_XI_41N325W",
+     "ls": 125.74,
+     "incidence": 48.81,
+     "auc": 0.48,
+     "auc_pole": 0.5718,
+     "excess": -0.0027,
+     "ncc": 0.537
+    },
+    {
+     "product_id": "U02_071896_2209_XI_40N325W",
+     "ls": 133.43,
+     "incidence": 50.02,
+     "auc": 0.5576,
+     "auc_pole": 0.6867,
+     "excess": 0.0673,
+     "ncc": 0.446
+    },
+    {
+     "product_id": "W02_089882_2211_XI_41N325W",
+     "ls": 147.1,
+     "incidence": 53.25,
+     "auc": 0.5497,
+     "auc_pole": 0.6474,
+     "excess": 0.0391,
+     "ncc": 0.588
+    },
+    {
+     "product_id": "G03_019385_2212_XI_41N325W",
+     "ls": 148.53,
+     "incidence": 52.48,
+     "auc": 0.4518,
+     "auc_pole": 0.5198,
+     "excess": -0.0539,
+     "ncc": 0.398
+    },
+    {
+     "product_id": "K04_054975_2212_XN_41N325W",
+     "ls": 161.7,
+     "incidence": 55.08,
+     "auc": 0.6268,
+     "auc_pole": 0.6757,
+     "excess": 0.1047,
+     "ncc": 0.593
+    },
+    {
+     "product_id": "K05_055397_2190_XI_39N325W",
+     "ls": 179.7,
+     "incidence": 61.09,
+     "auc": 0.4743,
+     "auc_pole": 0.5528,
+     "excess": -0.0856,
+     "ncc": 0.657
+    },
+    {
+     "product_id": "N05_064417_2214_XN_41N325W",
+     "ls": 188.73,
+     "incidence": 67.14,
+     "auc": 0.62,
+     "auc_pole": 0.6914,
+     "excess": 0.022,
+     "ncc": 0.457
+    },
+    {
+     "product_id": "B05_011526_2214_XN_41N325W",
+     "ls": 189.08,
+     "incidence": 67.32,
+     "auc": 0.5844,
+     "auc_pole": 0.6269,
+     "excess": -0.0147,
+     "ncc": 0.464
+    },
+    {
+     "product_id": "V06_082340_2215_XI_41N325W",
+     "ls": 201.93,
+     "incidence": 71.24,
+     "auc": 0.4398,
+     "auc_pole": 0.5761,
+     "excess": -0.184,
+     "ncc": 0.354
+    },
+    {
+     "product_id": "J06_047169_2215_XI_41N325W",
+     "ls": 206.45,
+     "incidence": 68.43,
+     "auc": 0.474,
+     "auc_pole": 0.5571,
+     "excess": -0.1321,
+     "ncc": 0.68
+    },
+    {
+     "product_id": "J07_047380_2218_XN_41N325W",
+     "ls": 216.48,
+     "incidence": 71.44,
+     "auc": 0.6193,
+     "auc_pole": 0.6677,
+     "excess": -0.0057,
+     "ncc": 0.472
+    },
+    {
+     "product_id": "U11_075232_2213_XN_41N325W",
+     "ls": 285.08,
+     "incidence": 74.43,
+     "auc": 0.3907,
+     "auc_pole": 0.4252,
+     "excess": -0.2531,
+     "ncc": 1.0
+    },
+    {
+     "product_id": "P13_006252_2208_XN_40N325W",
+     "ls": 353.43,
+     "incidence": 52.75,
+     "auc": 0.4015,
+     "auc_pole": 0.3919,
+     "excess": -0.1059,
+     "ncc": 0.635
+    }
+   ]
+  },
+  {
+   "dtm": "DTEEC_019503_2210_019213_2210_A01.IMG",
+   "site": "Protonilus 40.9N 51.4E",
+   "kind": "rejected",
+   "images_read": 11,
+   "images_measured": 11,
+   "all_ground": {
+    "frost_free_images": 9,
+    "cold_images": 2,
+    "trend_per_deg": 0.0006,
+    "intercept": 0.5363,
+    "frost_free_rms": 0.0256,
+    "cold_excess_median": 0.0113,
+    "p": 0.5081,
+    "frost_free_incidence": [
+     38.9,
+     58.5
+    ],
+    "cold_incidence": [
+     67.9,
+     69.0
+    ],
+    "cold_within_frost_free_incidence": {
+     "images": 0,
+     "excess_median": null
+    }
+   },
+   "pole_facing": {
+    "frost_free_images": 9,
+    "cold_images": 2,
+    "trend_per_deg": 0.00071,
+    "intercept": 0.506,
+    "frost_free_rms": 0.0247,
+    "cold_excess_median": 0.0126,
+    "p": 0.5425,
+    "frost_free_incidence": [
+     38.9,
+     58.5
+    ],
+    "cold_incidence": [
+     67.9,
+     69.0
+    ],
+    "cold_within_frost_free_incidence": {
+     "images": 0,
+     "excess_median": null
+    }
+   },
+   "median_contrast_frost_free": 0.5671,
+   "series": [
+    {
+     "product_id": "B16_015956_2222_XI_42N309W",
+     "ls": 26.94,
+     "incidence": 44.69,
+     "auc": 0.5149,
+     "auc_pole": 0.497,
+     "excess": -0.0482,
+     "ncc": 0.47
+    },
+    {
+     "product_id": "J20_052680_2211_XN_41N308W",
+     "ls": 77.41,
+     "incidence": 38.92,
+     "auc": 0.5561,
+     "auc_pole": 0.5279,
+     "excess": -0.0035,
+     "ncc": 0.403
+    },
+    {
+     "product_id": "F21_043964_2209_XN_40N308W",
+     "ls": 80.82,
+     "incidence": 39.6,
+     "auc": 0.5979,
+     "auc_pole": 0.5723,
+     "excess": 0.0379,
+     "ncc": 0.9
+    },
+    {
+     "product_id": "G03_019213_2208_XN_40N308W",
+     "ls": 141.77,
+     "incidence": 51.14,
+     "auc": 0.5569,
+     "auc_pole": 0.5231,
+     "excess": -0.01,
+     "ncc": 0.297
+    },
+    {
+     "product_id": "W02_089855_2213_XN_41N308W",
+     "ls": 146.03,
+     "incidence": 52.68,
+     "auc": 0.5661,
+     "auc_pole": 0.5396,
+     "excess": -0.0018,
+     "ncc": 0.297
+    },
+    {
+     "product_id": "G03_019503_2208_XN_40N308W",
+     "ls": 153.25,
+     "incidence": 52.65,
+     "auc": 0.5671,
+     "auc_pole": 0.5455,
+     "excess": -0.0008,
+     "ncc": 0.225
+    },
+    {
+     "product_id": "K04_054948_2225_XN_42N308W",
+     "ls": 160.59,
+     "incidence": 54.51,
+     "auc": 0.5952,
+     "auc_pole": 0.5715,
+     "excess": 0.0262,
+     "ncc": 1.0
+    },
+    {
+     "product_id": "N04_063823_2211_XN_41N308W",
+     "ls": 162.99,
+     "incidence": 57.87,
+     "auc": 0.5752,
+     "auc_pole": 0.5467,
+     "excess": 0.0042,
+     "ncc": 0.592
+    },
+    {
+     "product_id": "W04_090422_2192_XN_39N308W",
+     "ls": 169.21,
+     "incidence": 58.5,
+     "auc": 0.5673,
+     "auc_pole": 0.5506,
+     "excess": -0.0041,
+     "ncc": 0.192
+    },
+    {
+     "product_id": "U06_073293_2211_XN_41N308W",
+     "ls": 191.33,
+     "incidence": 67.93,
+     "auc": 0.5642,
+     "auc_pole": 0.5333,
+     "excess": -0.0128,
+     "ncc": 0.683
+    },
+    {
+     "product_id": "N12_066896_2209_XN_40N308W",
+     "ls": 307.71,
+     "incidence": 68.97,
+     "auc": 0.613,
+     "auc_pole": 0.6011,
+     "excess": 0.0354,
+     "ncc": 0.214
+    }
+   ]
+  }
+ ]
+}
