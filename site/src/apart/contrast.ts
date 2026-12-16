@@ -48,6 +48,9 @@ export interface ThermalGroup {
   median_relative: number;
   share_lower: number;
   p_sign: number;
+  below_range?: number;
+  above_range?: number;
+  p_outside?: number;
 }
 
 export interface ContrastFile {

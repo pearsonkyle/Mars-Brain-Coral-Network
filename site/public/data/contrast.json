@@ -537,7 +537,10 @@
    "median_random_minus_around": 0.0,
    "median_relative": -0.0453,
    "share_lower": 0.848,
-   "p_sign": 8.222851373157005e-13
+   "p_sign": 8.222851373157005e-13,
+   "below_range": 41,
+   "above_range": 2,
+   "p_outside": 1.9377669745262517e-38
   },
   "rejected": {
    "n": 35,
@@ -545,7 +548,10 @@
    "median_random_minus_around": 0.0,
    "median_relative": -0.0121,
    "share_lower": 0.676,
-   "p_sign": 0.05761267291381955
+   "p_sign": 0.05761267291381955,
+   "below_range": 4,
+   "above_range": 2,
+   "p_outside": 0.02205217335265505
   },
   "confirmed_vs_rejected": {
    "auc": 0.335,

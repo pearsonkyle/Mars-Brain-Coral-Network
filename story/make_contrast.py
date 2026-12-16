@@ -269,6 +269,13 @@ def thermal_local(path: Path) -> dict:
             "share_lower": round(lower / max(1, lower + higher), 3),
             "p_sign": _sign_p(lower, higher),
         }
+        if {"random_lo", "random_hi"} <= set(g.columns):
+            st = scene_test(g["inside"], g["random"], g["random_lo"], g["random_hi"])
+            groups[v] |= {
+                "below_range": st.below,
+                "above_range": st.above,
+                "p_outside": st.p_outside,
+            }
     m = t[t["vetting"].isin(["yes", "no"])].reset_index(drop=True)
     c = matched_contrast(
         m["diff"], m["vetting"] == "yes", strata(m, 2.5), n_perm=N_PERM, seed=0

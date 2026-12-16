@@ -171,7 +171,14 @@ export function ApartPage() {
               Under the classifier's brain coral tiles, THEMIS thermal inertia (100 m) is {Math.abs(c.median_inside_minus_around)} lower
               than the rest of the same image ({(100 * c.median_relative).toFixed(1)}%), lower in {Math.round(100 * c.share_lower)}% of{" "}
               {c.n} confirmed images (sign test p {fmtP(c.p_sign, 1e12)}); the same tiles moved at random in the image give{" "}
-              {c.median_random_minus_around}. In images the scientists rejected, the classifier's tiles are{" "}
+              {c.median_random_minus_around}
+              {c.below_range !== undefined && (
+                <>
+                  , and brain coral falls below the range of 200 moved placements in {c.below_range} of {c.n} images, where chance
+                  gives 2 or 3 (rejected: {j.below_range} of {j.n})
+                </>
+              )}
+              . In images the scientists rejected, the classifier's tiles are{" "}
               {Math.abs(j.median_inside_minus_around)} lower ({Math.round(100 * j.share_lower)}% of {j.n}), so part of the drop may be
               what the classifier picks. Confirmed against rejected at matched latitude: AUC {t.confirmed_vs_rejected.auc.toFixed(2)},
               p {fmtP(t.confirmed_vs_rejected.p, 4000)} ({t.confirmed_vs_rejected.n[0]} against {t.confirmed_vs_rejected.n[1]} images).
