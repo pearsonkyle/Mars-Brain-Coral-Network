@@ -1,0 +1,881 @@
+"""Brain coral wavelength against latitude, elevation, ice and region; figures and docs/CELLSIZE.md.
+
+Reads what ``cellsize/survey.py`` wrote (``cellsize/results/windows.csv``) with the SWIM ice and
+MOLA terrain at each image centre (``cellsize/data/vetted_env.csv``, copied from
+``story/data/images_env.csv.gz``, which ``story/sample_env.py`` samples) and the hand
+measurements (``cellsize/data/hand_check.csv``). Writes
+
+* ``cellsize/results/images.csv``: one row per image (median wavelength of its windows),
+* ``cellsize/results/summary.json``: every number quoted in docs/CELLSIZE.md,
+* ``cellsize/figures/*.png|pdf|csv``: publication stills on white, 2000 px wide, data beside,
+* ``docs/CELLSIZE.md``: the write-up (generated: edit this script, not the file).
+
+Usage::
+
+    python cellsize/analyze.py
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+HERE = ROOT / "cellsize"
+MIN_WINDOWS = 3
+RNG = np.random.default_rng(20261215)
+N_PERM = 20000
+N_BOOT = 5000
+
+REGIONS = [
+    # name, test on (lat, lon east 0-360)
+    ("Deuteronilus–Protonilus–Nilosyrtis Mensae", lambda la, lo: (la > 0) & (lo < 80)),
+    (
+        "Utopia and Elysium (80–160°E)",
+        lambda la, lo: (la > 0) & (lo >= 80) & (lo < 160),
+    ),
+    ("Arcadia (160–240°E)", lambda la, lo: (la > 0) & (lo >= 160) & (lo < 240)),
+    ("Other northern", lambda la, lo: (la > 0) & (lo >= 240)),
+    ("Southern hemisphere", lambda la, lo: la < 0),
+]
+
+
+# --- statistics (numpy only, so the numbers can be checked without scipy) ---
+
+
+def rank(x: np.ndarray) -> np.ndarray:
+    """Ranks with ties averaged."""
+    order = np.argsort(x, kind="mergesort")
+    r = np.empty(len(x))
+    r[order] = np.arange(1, len(x) + 1)
+    xs = x[order]
+    i = 0
+    while i < len(x):
+        j = i
+        while j + 1 < len(x) and xs[j + 1] == xs[i]:
+            j += 1
+        if j > i:
+            r[order[i : j + 1]] = (i + j + 2) / 2.0
+        i = j + 1
+    return r
+
+
+def spearman(x: np.ndarray, y: np.ndarray, n_perm: int = N_PERM) -> dict[str, float]:
+    """Spearman's rho with a two-sided permutation p-value."""
+    ok = np.isfinite(x) & np.isfinite(y)
+    rx, ry = rank(x[ok]), rank(y[ok])
+    rx, ry = rx - rx.mean(), ry - ry.mean()
+    rho = float(np.dot(rx, ry) / math.sqrt(np.dot(rx, rx) * np.dot(ry, ry)))
+    perms = np.array(
+        [np.dot(rx, RNG.permutation(ry)) for _ in range(n_perm)]
+    ) / math.sqrt(np.dot(rx, rx) * np.dot(ry, ry))
+    p = float((np.sum(np.abs(perms) >= abs(rho) - 1e-12) + 1) / (n_perm + 1))
+    return {"rho": round(rho, 3), "p": round(p, 4), "n": int(ok.sum())}
+
+
+def theil_sen(x: np.ndarray, y: np.ndarray) -> float:
+    i, j = np.triu_indices(len(x), 1)
+    dx = x[j] - x[i]
+    keep = dx != 0
+    return float(np.median((y[j] - y[i])[keep] / dx[keep]))
+
+
+def slope_ci(x: np.ndarray, y: np.ndarray) -> dict[str, float]:
+    """Theil–Sen slope with a bootstrap 95% interval over images."""
+    ok = np.isfinite(x) & np.isfinite(y)
+    x, y = x[ok], y[ok]
+    boots = []
+    for _ in range(1000):
+        idx = RNG.integers(0, len(x), len(x))
+        if np.ptp(x[idx]) > 0:
+            boots.append(theil_sen(x[idx], y[idx]))
+    lo, hi = np.percentile(boots, [2.5, 97.5])
+    return {
+        "slope": round(theil_sen(x, y), 3),
+        "lo": round(float(lo), 3),
+        "hi": round(float(hi), 3),
+        "n": len(x),
+    }
+
+
+def median_ci(v: np.ndarray) -> dict[str, float]:
+    v = v[np.isfinite(v)]
+    if len(v) == 0:
+        return {"median": float("nan"), "lo": float("nan"), "hi": float("nan"), "n": 0}
+    boots = np.median(RNG.choice(v, (N_BOOT, len(v))), axis=1)
+    lo, hi = np.percentile(boots, [2.5, 97.5])
+    return {
+        "median": round(float(np.median(v)), 2),
+        "lo": round(float(lo), 2),
+        "hi": round(float(hi), 2),
+        "n": len(v),
+    }
+
+
+def mann_whitney(
+    a: np.ndarray, b: np.ndarray, n_perm: int = N_PERM
+) -> dict[str, float]:
+    """Difference of medians and a two-sided permutation p-value on the rank-sum."""
+    a, b = a[np.isfinite(a)], b[np.isfinite(b)]
+    both = np.concatenate([a, b])
+    r = rank(both)
+    obs = r[: len(a)].sum()
+    expect = len(a) * (len(both) + 1) / 2
+    sims = np.array([RNG.permutation(r)[: len(a)].sum() for _ in range(n_perm)])
+    p = float(
+        (np.sum(np.abs(sims - expect) >= abs(obs - expect) - 1e-9) + 1) / (n_perm + 1)
+    )
+    return {
+        "diff_median": round(float(np.median(a) - np.median(b)), 2),
+        "p": round(p, 4),
+        "n_a": len(a),
+        "n_b": len(b),
+    }
+
+
+def ols(
+    design: np.ndarray, y: np.ndarray, names: list[str]
+) -> dict[str, dict[str, float]]:
+    """Least squares with bootstrap 95% intervals (cases resampled)."""
+    coef, *_ = np.linalg.lstsq(design, y, rcond=None)
+    boots = []
+    for _ in range(2000):
+        idx = RNG.integers(0, len(y), len(y))
+        c, *_ = np.linalg.lstsq(design[idx], y[idx], rcond=None)
+        boots.append(c)
+    lo, hi = np.percentile(np.array(boots), [2.5, 97.5], axis=0)
+    return {
+        n: {
+            "coef": round(float(c), 4),
+            "lo": round(float(a), 4),
+            "hi": round(float(b), 4),
+        }
+        for n, c, a, b in zip(names, coef, lo, hi)
+    }
+
+
+# --- tables ---
+
+
+def load(results: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    win = pd.read_csv(results / "windows.csv")
+    skipped = (
+        pd.read_csv(results / "skipped.csv")
+        if (results / "skipped.csv").exists()
+        else pd.DataFrame()
+    )
+    env = pd.read_csv(HERE / "data" / "vetted_env.csv")
+    win["significant"] = win["significant"].astype(str) == "True"
+    return win, skipped, env
+
+
+def per_image(win: pd.DataFrame, env: pd.DataFrame) -> pd.DataFrame:
+    good = win[win["significant"]]
+    g = good.groupby("id")
+    img = pd.DataFrame(
+        {
+            "n_windows": win.groupby("id").size(),
+            "n_ring": g.size(),
+            "wavelength_m": g["wavelength_m"].median(),
+            "wavelength_q25": g["wavelength_m"].quantile(0.25),
+            "wavelength_q75": g["wavelength_m"].quantile(0.75),
+            "excess_wavelength_m": g["excess_wavelength_m"].median(),
+            "anisotropy": g["anisotropy"].median(),
+        }
+    ).reset_index()
+    first = win.groupby("id").first()[
+        [
+            "lat",
+            "lon",
+            "pixel_m",
+            "incidence_deg",
+            "sub_solar_azimuth_deg",
+            "north_azimuth_deg",
+            "solar_longitude_deg",
+        ]
+    ]
+    img = img.merge(first.reset_index(), on="id").merge(env, on="id", how="left")
+    img["n_ring"] = img["n_ring"].fillna(0).astype(int)
+    img["lon360"] = img["lon"] % 360
+    img["region"] = ""
+    for name, test in REGIONS:
+        img.loc[
+            test(img["lat"].to_numpy(), img["lon360"].to_numpy())
+            & (img["region"] == ""),
+            "region",
+        ] = name
+    img["measured"] = img["n_ring"] >= MIN_WINDOWS
+    return img.sort_values("id").reset_index(drop=True)
+
+
+def hand_check(win: pd.DataFrame) -> dict[str, object]:
+    hand = pd.read_csv(HERE / "data" / "hand_check.csv")
+    j = hand.merge(win, on=["id", "window"], how="left")
+    rated = j.dropna(subset=["hand_m"])
+    out: dict[str, object] = {
+        "n_windows": len(hand),
+        "n_rated": len(rated),
+        "n_no_pattern": int(hand["hand_m"].isna().sum()),
+    }
+    for col in ("wavelength_m", "excess_wavelength_m", "acf_wavelength_m"):
+        r = np.log(rated[col] / rated["hand_m"])
+        out[col] = {
+            "median_ratio": round(float(np.exp(np.median(r))), 3),
+            "scatter_pct": round(float(100 * np.std(r)), 1),
+            "r_log": round(
+                float(np.corrcoef(np.log(rated[col]), np.log(rated["hand_m"]))[0, 1]), 3
+            ),
+            "within_25pct": int(np.sum(np.abs(r) <= math.log(1.25))),
+        }
+    no_pat = j[j["hand_m"].isna()]
+    out["no_pattern_ratio"] = [round(float(v), 1) for v in no_pat["peak_ratio"]]
+    out["table"] = (
+        rated[["id", "window", "hand_m", "wavelength_m", "excess_wavelength_m"]]
+        .round(2)
+        .to_dict("records")
+    )
+    return out
+
+
+def binned_check(
+    win: pd.DataFrame, thumbs: Path, n: int = 200
+) -> dict[str, float] | None:
+    """Measure 0.25 m windows again from their 0.5 m thumbnails: does the pixel scale move the wavelength?"""
+    import sys
+
+    from PIL import Image
+
+    sys.path.insert(0, str(ROOT))
+    from cellsize import measure
+
+    sel = win[(win["pixel_m"] == 0.25) & win["significant"]]
+    sel = sel[
+        [(thumbs / f"{r.id}_w{int(r.window)}.jpg").exists() for r in sel.itertuples()]
+    ]
+    if len(sel) < 20:
+        return None
+    sel = sel.sample(min(n, len(sel)), random_state=1)
+    lam = np.array(
+        [
+            measure.measure_wavelength(
+                np.asarray(Image.open(thumbs / f"{r.id}_w{int(r.window)}.jpg"), float),
+                0.5,
+            ).wavelength_m
+            for r in sel.itertuples()
+        ]
+    )
+    lr = np.log(lam / sel["wavelength_m"].to_numpy())
+    return {
+        "n": len(sel),
+        "median_ratio": round(float(np.exp(np.nanmedian(lr))), 3),
+        "within_10pct": round(float(np.nanmean(np.abs(lr) <= math.log(1.1))), 3),
+    }
+
+
+def summarise(
+    win: pd.DataFrame, skipped: pd.DataFrame, img: pd.DataFrame
+) -> dict[str, object]:
+    m = img[img["measured"]]
+    north = m[(m["lat"] > 30) & (m["lat"] < 50)]
+    lam = m["wavelength_m"].to_numpy()
+    s: dict[str, object] = {}
+    s["images"] = {
+        "confirmed": int(
+            win["id"].nunique() + (skipped["id"].nunique() if len(skipped) else 0)
+        ),
+        "with_windows": int(win["id"].nunique()),
+        "skipped": skipped.groupby("reason").size().to_dict() if len(skipped) else {},
+        "measured": len(m),
+        "too_few_rings": int((~img["measured"]).sum()),
+    }
+    valid = win[win["valid_frac"] >= 0.99]
+    s["windows"] = {
+        "total": len(win),
+        "valid": len(valid),
+        "with_ring": int(win["significant"].sum()),
+        "ring_fraction": round(float(win["significant"].sum() / max(len(valid), 1)), 3),
+    }
+    good = win[win["significant"]]
+    s["wavelength_windows"] = {
+        "median": round(float(good["wavelength_m"].median()), 2),
+        "p10": round(float(good["wavelength_m"].quantile(0.1)), 2),
+        "p90": round(float(good["wavelength_m"].quantile(0.9)), 2),
+    }
+    s["wavelength_images"] = median_ci(lam)
+    s["wavelength_images"].update(
+        {
+            "p10": round(float(np.percentile(lam, 10)), 2),
+            "p90": round(float(np.percentile(lam, 90)), 2),
+        }
+    )
+    s["share_images_5_15m"] = round(float(np.mean((lam >= 5) & (lam <= 15))), 3)
+    s["share_images_8_12m"] = round(float(np.mean((lam >= 8) & (lam <= 12))), 3)
+    # Within- against between-image spread (log wavelength).
+    lg = np.log(good["wavelength_m"])
+    within = float(good.assign(l=lg).groupby("id")["l"].var().mean())
+    s["between_image_share_of_variance"] = round(float(1 - within / lg.var()), 3)
+    s["anisotropy_median"] = round(float(m["anisotropy"].median()), 3)
+
+    tests = {}
+    for col, label in [
+        ("lat", "latitude (all measured)"),
+        ("elev_m", "MOLA elevation"),
+        ("ci_0_1", "SWIM ice consistency 0–1 m"),
+        ("ci_1_5", "SWIM ice consistency 1–5 m"),
+        ("ci_5", "SWIM ice consistency >5 m"),
+        ("slope_deg_2km", "MOLA slope at 2 km"),
+        ("pixel_m", "image pixel scale"),
+        ("incidence_deg", "solar incidence"),
+        ("solar_longitude_deg", "season (Ls)"),
+    ]:
+        tests[col] = {"label": label, **spearman(m[col].to_numpy(float), lam)}
+    tests["lat_north_band"] = {
+        "label": "latitude, 30–50°N only",
+        **spearman(north["lat"].to_numpy(float), north["wavelength_m"].to_numpy()),
+    }
+    mens = m[m["region"] == REGIONS[0][0]]
+    tests["lat_mensae"] = {
+        "label": "latitude, Mensae only",
+        **spearman(mens["lat"].to_numpy(float), mens["wavelength_m"].to_numpy()),
+    }
+    tests["elev_mensae"] = {
+        "label": "elevation, Mensae only",
+        **spearman(mens["elev_m"].to_numpy(float), mens["wavelength_m"].to_numpy()),
+    }
+    tests["ci_0_1_mensae"] = {
+        "label": "SWIM 0–1 m, Mensae only",
+        **spearman(mens["ci_0_1"].to_numpy(float), mens["wavelength_m"].to_numpy()),
+    }
+    s["spearman"] = tests
+    s["slope_per_degree_north"] = slope_ci(
+        north["lat"].to_numpy(float), north["wavelength_m"].to_numpy()
+    )
+
+    # Latitude with the observing conditions and elevation held fixed (log wavelength, northern band).
+    cols = ["lat", "elev_m", "pixel_m", "incidence_deg"]
+    nb = north.dropna(subset=cols)
+    design = np.column_stack(
+        [np.ones(len(nb))] + [(nb[c] - nb[c].mean()) / nb[c].std() for c in cols]
+    )
+    s["regression_log_wavelength_north"] = {
+        "n": len(nb),
+        "note": "coefficients per standard deviation of each predictor, on ln(wavelength)",
+        "sd": {c: round(float(nb[c].std()), 3) for c in cols},
+        "coef": ols(
+            design, np.log(nb["wavelength_m"].to_numpy()), ["intercept"] + cols
+        ),
+    }
+
+    s["latitude_bins"] = []
+    for lo, hi in [(30, 35), (35, 38), (38, 40), (40, 42), (42, 45), (45, 50)]:
+        sel = m[(m["lat"] >= lo) & (m["lat"] < hi)]
+        s["latitude_bins"].append(
+            {"lat_lo": lo, "lat_hi": hi, **median_ci(sel["wavelength_m"].to_numpy())}
+        )
+
+    s["regions"] = {
+        name: median_ci(m.loc[m["region"] == name, "wavelength_m"].to_numpy())
+        for name, _ in REGIONS
+    }
+    mensae = m.loc[m["region"] == REGIONS[0][0], "wavelength_m"].to_numpy()
+    arcadia = m.loc[m["region"] == REGIONS[2][0], "wavelength_m"].to_numpy()
+    s["arcadia_vs_mensae"] = mann_whitney(arcadia, mensae)
+    s["scale_025_vs_05"] = mann_whitney(
+        m.loc[m["pixel_m"] == 0.25, "wavelength_m"].to_numpy(),
+        m.loc[m["pixel_m"] == 0.5, "wavelength_m"].to_numpy(),
+    )
+    # Orientation of the wave vector against the sun: illumination picks out ridges facing it.
+    sun = (m["sub_solar_azimuth_deg"] - m["north_azimuth_deg"]) % 180
+    ori = good.groupby("id")["orientation_deg"].apply(
+        lambda v: float(
+            np.degrees(np.angle(np.mean(np.exp(2j * np.radians(v))))) / 2 % 180
+        )
+    )
+    d = ((ori.reindex(m["id"]).to_numpy() - sun.to_numpy() + 90) % 180) - 90
+    s["orientation_minus_sun_deg"] = {
+        "median_abs": round(float(np.nanmedian(np.abs(d))), 1),
+        "share_within_30": round(float(np.nanmean(np.abs(d) <= 30)), 3),
+        "note": "0 = wave vector along the sun's direction; 45 expected with no relation",
+    }
+    s["hand_check"] = hand_check(win)
+    return s
+
+
+# --- figures ---
+
+
+def figures(
+    img: pd.DataFrame, win: pd.DataFrame, s: dict[str, object], out: Path, thumbs: Path
+) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import matplotlib.ticker
+
+    out.mkdir(parents=True, exist_ok=True)
+    m = img[img["measured"]].copy()
+    colors = {
+        REGIONS[0][0]: "#1f6f8b",
+        REGIONS[1][0]: "#8c6bb1",
+        REGIONS[2][0]: "#d95f02",
+        REGIONS[3][0]: "#666666",
+        REGIONS[4][0]: "#1b9e77",
+    }
+    plt.rcParams.update(
+        {"font.size": 10, "axes.spines.top": False, "axes.spines.right": False}
+    )
+    fig, axes = plt.subplots(2, 2, figsize=(10, 8), dpi=200)
+    ax = axes[0, 0]
+    for name, c in colors.items():
+        sel = m[m["region"] == name]
+        if len(sel):
+            ax.errorbar(
+                sel["lat"],
+                sel["wavelength_m"],
+                yerr=[
+                    sel["wavelength_m"] - sel["wavelength_q25"],
+                    sel["wavelength_q75"] - sel["wavelength_m"],
+                ],
+                fmt="o",
+                ms=4,
+                color=c,
+                ecolor=c,
+                alpha=0.75,
+                elinewidth=0.6,
+                label=f"{name} ({len(sel)})",
+            )
+    bins = s["latitude_bins"]
+    xs = [(b["lat_lo"] + b["lat_hi"]) / 2 for b in bins if b["n"] >= 3]
+    ys = [b["median"] for b in bins if b["n"] >= 3]
+    ax.plot(xs, ys, "k-", lw=1.5, label="median per latitude bin")
+    ax.axhspan(8, 12, color="0.85", zorder=0, label="10 ± 2 m (Pearson et al. 2024)")
+    south = m[m["lat"] < 0]
+    ax.set_xlim(32, 48)
+    if len(south):
+        vals = ", ".join(f"{v:.0f}" for v in south["wavelength_m"])
+        ax.text(
+            0.98,
+            0.02,
+            f"Not shown: {len(south)} southern image(s), {vals} m",
+            transform=ax.transAxes,
+            ha="right",
+            va="bottom",
+            fontsize=7,
+            color="0.3",
+        )
+    ax.set_xlabel("Latitude (°N)")
+    ax.set_ylabel("Dominant wavelength (m)")
+    ax.set_title("a  Wavelength against latitude (northern band)")
+    ax.legend(fontsize=7, frameon=False, loc="upper left")
+    for ax, col, xlabel, title in [
+        (axes[0, 1], "elev_m", "MOLA elevation (m)", "b  Against elevation"),
+        (
+            axes[1, 0],
+            "ci_1_5",
+            "SWIM ice consistency, 1–5 m depth",
+            "c  Against SWIM ice (1–5 m)",
+        ),
+    ]:
+        for name, c in colors.items():
+            sel = m[m["region"] == name]
+            ax.scatter(sel[col], sel["wavelength_m"], s=14, color=c, alpha=0.75)
+        t = s["spearman"][col]
+        ax.set_title(f"{title}   ρ = {t['rho']:.2f}, p {fmt_p(t['p'])}")
+        ax.set_xlabel(xlabel)
+        ax.set_ylabel("Dominant wavelength (m)")
+    ax = axes[1, 1]
+    good = win[win["significant"]]
+    edges = np.logspace(np.log10(4), np.log10(45), 36)
+    ax.hist(
+        good["wavelength_m"],
+        bins=edges,
+        color="#1f6f8b",
+        alpha=0.8,
+        label=f"windows ({len(good)})",
+    )
+    ax.hist(
+        m["wavelength_m"],
+        bins=edges,
+        color="#d95f02",
+        alpha=0.8,
+        label=f"image medians ({len(m)})",
+    )
+    ax.axvspan(8, 12, color="0.85", zorder=0)
+    ax.set_xscale("log")
+    ax.set_xticks([5, 10, 15, 20, 30, 40])
+    ax.set_xticklabels(["5", "10", "15", "20", "30", "40"])
+    ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+    ax.set_xlabel("Dominant wavelength (m)")
+    ax.set_ylabel("Count")
+    ax.set_title("d  Distribution")
+    ax.legend(fontsize=8, frameon=False)
+    fig.suptitle(
+        "Brain coral wavelength in HiRISE images confirmed by eye (2D Fourier spectra, full resolution)",
+        fontsize=11,
+    )
+    fig.tight_layout()
+    fig.savefig(out / "fig_cellsize_latitude.png")
+    fig.savefig(out / "fig_cellsize_latitude.pdf")
+    plt.close(fig)
+    m[
+        [
+            "id",
+            "lat",
+            "lon",
+            "region",
+            "elev_m",
+            "ci_0_1",
+            "ci_1_5",
+            "ci_5",
+            "pixel_m",
+            "incidence_deg",
+            "n_ring",
+            "wavelength_m",
+            "wavelength_q25",
+            "wavelength_q75",
+        ]
+    ].to_csv(out / "fig_cellsize_latitude.csv", index=False)
+
+    # Gallery: windows at the 10th, 50th and 90th percentile of the window wavelengths.
+    if not thumbs.exists():
+        return
+    have = good[
+        [(thumbs / f"{r.id}_w{int(r.window)}.jpg").exists() for r in good.itertuples()]
+    ]
+    if not len(have):
+        return
+    from PIL import Image
+
+    picks = []
+    for q in (0.1, 0.5, 0.9):
+        target = have["wavelength_m"].quantile(q)
+        cand = have.iloc[(have["wavelength_m"] - target).abs().argsort()[:6]]
+        picks.append(cand.sort_values("peak_ratio", ascending=False).iloc[0])
+    fig, axes = plt.subplots(1, 3, figsize=(12, 4.6), dpi=200)
+    rows = []
+    for ax, r, q in zip(axes, picks, ("10th", "50th", "90th")):
+        im = np.array(Image.open(thumbs / f"{r['id']}_w{int(r['window'])}.jpg"))
+        width_m = r["pixel_m"] * r["size_px"]
+        crop = round(512 * min(1.0, 150.0 / width_m))
+        im = im[:crop, :crop]
+        ext = crop / 512 * width_m
+        ax.imshow(im, cmap="gray", extent=[0, ext, ext, 0])
+        ax.plot([ext * 0.06, ext * 0.06 + 50], [ext * 0.93] * 2, color="white", lw=3)
+        ax.text(
+            ext * 0.06 + 25, ext * 0.89, "50 m", color="white", ha="center", fontsize=9
+        )
+        ax.set_title(
+            f"{q} percentile: λ = {r['wavelength_m']:.1f} m\n{r['id']}, {r['lat']:.1f}°N",
+            fontsize=9,
+        )
+        ax.set_xlabel("Easting (m)")
+        ax.set_ylabel("Southing (m)")
+        rows.append(
+            {
+                k: r[k]
+                for k in (
+                    "id",
+                    "window",
+                    "lat",
+                    "lon",
+                    "pixel_m",
+                    "wavelength_m",
+                    "row0",
+                    "col0",
+                    "size_px",
+                )
+            }
+        )
+    fig.suptitle(
+        "Brain coral at the short, middle and long end of the measured wavelengths (HiRISE RED, north up)",
+        fontsize=10,
+    )
+    fig.tight_layout()
+    fig.savefig(out / "fig_cellsize_gallery.png")
+    fig.savefig(out / "fig_cellsize_gallery.pdf")
+    plt.close(fig)
+    pd.DataFrame(rows).to_csv(out / "fig_cellsize_gallery.csv", index=False)
+
+
+# --- write-up ---
+
+
+def fmt_p(p: float) -> str:
+    """'< 0.001' or '= 0.123', to follow 'p '."""
+    return "< 0.001" if p < 0.001 else f"= {p:.3f}"
+
+
+def write_doc(s: dict, path: Path) -> None:  # type: ignore[type-arg]
+    w = s["wavelength_images"]
+    hc = s["hand_check"]
+    sp = s["spearman"]
+    sl = s["slope_per_degree_north"]
+    reg = s["regression_log_wavelength_north"]["coef"]
+    lines = [
+        "# Brain coral wavelength against latitude",
+        "",
+        "_Generated by `cellsize/analyze.py` from `cellsize/results/`. Edit the script, not this file._",
+        "",
+        (
+            'The draft\'s Table 2 lists "mean cell size vs. latitude" as a test between the formation hypotheses. '
+            "This measures it: the dominant wavelength of the brain coral pattern (ridge to ridge, one ridge plus one trough) "
+            "in every HiRISE image people confirmed as brain coral, at full resolution, from 2D Fourier spectra."
+        ),
+        "",
+        "## Result",
+        "",
+        (
+            f"* **Wavelength:** median {w['median']} m over {w['n']} images (95% interval of the median {w['lo']}–{w['hi']} m); "
+            f"10th–90th percentile of image medians {w['p10']}–{w['p90']} m. "
+            f"{100 * s['share_images_5_15m']:.0f}% of images fall in 5–15 m and {100 * s['share_images_8_12m']:.0f}% in 8–12 m."
+        ),
+        (
+            f"* **Against latitude:** Spearman ρ = {sp['lat']['rho']} (p {fmt_p(sp['lat']['p'])}, n = {sp['lat']['n']}); "
+            f"30–50°N only ρ = {sp['lat_north_band']['rho']} (p {fmt_p(sp['lat_north_band']['p'])}); "
+            f"Theil–Sen slope {sl['slope']} m per degree (95% {sl['lo']} to {sl['hi']})."
+        ),
+        (
+            f"* **Held together (30–50°N, ln wavelength, per standard deviation):** latitude {reg['lat']['coef']} "
+            f"({reg['lat']['lo']} to {reg['lat']['hi']}), elevation {reg['elev_m']['coef']} ({reg['elev_m']['lo']} to {reg['elev_m']['hi']}), "
+            f"pixel scale {reg['pixel_m']['coef']} ({reg['pixel_m']['lo']} to {reg['pixel_m']['hi']}), "
+            f"incidence {reg['incidence_deg']['coef']} ({reg['incidence_deg']['lo']} to {reg['incidence_deg']['hi']})."
+        ),
+        (
+            f"* **Against elevation and ice:** elevation ρ = {sp['elev_m']['rho']} (p {fmt_p(sp['elev_m']['p'])}); "
+            f"SWIM 0–1 m ρ = {sp['ci_0_1']['rho']} (p {fmt_p(sp['ci_0_1']['p'])}), 1–5 m ρ = {sp['ci_1_5']['rho']} "
+            f"(p {fmt_p(sp['ci_1_5']['p'])}), >5 m ρ = {sp['ci_5']['rho']} (p {fmt_p(sp['ci_5']['p'])})."
+        ),
+        (
+            f"* **Arcadia against the Mensae:** median difference {s['arcadia_vs_mensae']['diff_median']} m "
+            f"(rank-sum p {fmt_p(s['arcadia_vs_mensae']['p'])}; n = {s['arcadia_vs_mensae']['n_a']} and {s['arcadia_vs_mensae']['n_b']})."
+        ),
+        (
+            f"* **Within against between images:** {100 * s['between_image_share_of_variance']:.0f}% of the variance of ln wavelength "
+            "over windows lies between images; the rest is within an image (several scales of the pattern side by side)."
+        ),
+        "",
+        (
+            f"* **Within the Mensae alone** (one region, so Arcadia's low, fine-scaled ground does not drive it): latitude ρ = {sp['lat_mensae']['rho']} "
+            f"(p {fmt_p(sp['lat_mensae']['p'])}), elevation ρ = {sp['elev_mensae']['rho']} (p {fmt_p(sp['elev_mensae']['p'])}), "
+            f"SWIM 0–1 m ρ = {sp['ci_0_1_mensae']['rho']} (p {fmt_p(sp['ci_0_1_mensae']['p'])})."
+        ),
+        "",
+        "Multiple tests: thirteen correlations are listed; at p < 0.05 about one would pass by chance. Read a single p near 0.05 accordingly.",
+        "",
+        "![Wavelength against latitude, elevation and SWIM ice (0–1 m)](../cellsize/figures/fig_cellsize_latitude.png)",
+        "",
+        "![Examples at the 10th, 50th and 90th percentile](../cellsize/figures/fig_cellsize_gallery.png)",
+        "",
+        "## Latitude bins",
+        "",
+        "| Latitude | Images | Median (m) | 95% interval |",
+        "|---|---|---|---|",
+    ]
+    for b in s["latitude_bins"]:
+        if b["n"]:
+            lines.append(
+                f"| {b['lat_lo']}–{b['lat_hi']}°N | {b['n']} | {b['median']} | {b['lo']}–{b['hi']} |"
+            )
+    lines += [
+        "",
+        "## Regions",
+        "",
+        "| Region | Images | Median (m) | 95% interval |",
+        "|---|---|---|---|",
+    ]
+    for name, r in s["regions"].items():
+        if r["n"]:
+            lines.append(f"| {name} | {r['n']} | {r['median']} | {r['lo']}–{r['hi']} |")
+    lines += [
+        "",
+        "## All correlations (image medians)",
+        "",
+        "| Against | ρ | p | n |",
+        "|---|---|---|---|",
+    ]
+    for t in sp.values():
+        lines.append(
+            f"| {t['label']} | {t['rho']} | {fmt_p(t['p']).lstrip('= ')} | {t['n']} |"
+        )
+    im = s["images"]
+    wn = s["windows"]
+    lines += [
+        "",
+        "## Method",
+        "",
+        f"1. **Images.** The {im['confirmed']} images marked `vetted_yes` on the results map (`site/public/data/results.json`). "
+        f"{im['with_windows']} had a classifier mask with at least one 2×2 block of brain coral tiles; skipped: "
+        + (", ".join(f"{n} ({r})" for r, n in im["skipped"].items()) or "none")
+        + ".",
+        (
+            "2. **Windows.** Up to 8 squares of 2×2 classifier tiles that are all brain coral, spread over the detection "
+            "(`cellsize/windows.py`). Each is 1024×1024 pixels at full resolution: 256 m at 0.25 m/px, 512 m at 0.5 m/px."
+        ),
+        (
+            "3. **Pixels.** Only the JPEG 2000 packets each window needs are downloaded from the PDS (`jp2_stream.build_region_codestream`, "
+            "about 3 MB a window instead of the whole 0.3–2 GB file) and decoded with OpenJPEG. `tests/test_jp2_stream.py` checks that the "
+            "pixels equal OpenJPEG's decode of the whole file in the same area, for five progression orders, both wavelet filters and an offset grid."
+        ),
+        (
+            "4. **Spectrum.** Each window: best plane removed, Hann window, 2D FFT, power averaged in rings one fundamental wide. "
+            "The background is a power law plus a white floor, fitted with every octave weighted the same and the bins above it left out "
+            "(Perron et al. 2008). The wavelength is where the power stands highest above the background, between 2 and 40 m, refined with a "
+            "parabola in log k. A ring counts when it is at least twice the background and six times the scatter expected in that bin."
+        ),
+        (
+            f"5. **Image value.** The median over windows with a ring; images with fewer than {MIN_WINDOWS} such windows are left out "
+            f"({im['too_few_rings']}). {wn['with_ring']} of {wn['valid']} complete windows had a ring ({100 * wn['ring_fraction']:.0f}%)."
+        ),
+        "",
+        "## Checks",
+        "",
+        "| Check | Reference | Result |",
+        "|---|---|---|",
+        "| Plane waves, 4–25 m, three directions | exact | within 2% (`test_plane_wave_exact`) |",
+        "| Labyrinths from band-limited noise, 6–14 m, 0.25 and 0.5 m/px | wavelength by construction | median within 5% |",
+        "| The same labyrinth as shaded relief on a red-noise surface, sun at 45° and 70° | by construction | within 8% |",
+        "| Hexagonal cells, 12 m centre spacing | row spacing √3/2 × 12 m | within 4% |",
+        "| Red-noise surfaces with no pattern | no ring | none found in 4 of 4 |",
+        "| Region decode against whole-file decode | OpenJPEG | identical (`tests/test_jp2_stream.py`) |",
+        (
+            f"| By eye: {hc['n_windows']} random windows, ridges counted along the dominant direction on a 10 m grid over 200 m, before looking at the numbers | hand count | "
+            f"{hc['n_rated']} rated ({hc['n_no_pattern']} showed no clear pattern); spectral wavelength / hand = {hc['wavelength_m']['median_ratio']} "
+            f"(scatter {hc['wavelength_m']['scatter_pct']}%, r = {hc['wavelength_m']['r_log']}, {hc['wavelength_m']['within_25pct']} within 25%) |"
+        ),
+        f"| The same windows, peak of power minus background | hand count | {hc['excess_wavelength_m']['median_ratio']} (scatter {hc['excess_wavelength_m']['scatter_pct']}%): follows the coarser of two scales; not used |",
+        f"| The same windows, autocorrelation | hand count | {hc['acf_wavelength_m']['median_ratio']} (scatter {hc['acf_wavelength_m']['scatter_pct']}%): a cross-check only |",
+        (
+            f"| {s['binned_to_05m']['n']} windows at 0.25 m/px measured again after reducing them to 0.5 m/px | same wavelength | "
+            f"ratio {s['binned_to_05m']['median_ratio']}, {100 * s['binned_to_05m']['within_10pct']:.0f}% within 10%: the pixel scale does not move the number |"
+        )
+        if s.get("binned_to_05m")
+        else "| Pixel scale | binned re-measure | not run (no thumbnails) |",
+        (
+            f"| Images taken at 0.25 against 0.5 m/px | none if the scale does not matter | 0.25 m images {s['scale_025_vs_05']['diff_median']} m shorter "
+            f"(p {fmt_p(s['scale_025_vs_05']['p'])}, n = {s['scale_025_vs_05']['n_a']} and {s['scale_025_vs_05']['n_b']}); since binning does not move the number, this is the ground the 0.5 m images saw |"
+        ),
+        "",
+        "## What it means for the story",
+        "",
+        (
+            '* **Table 2, "mean cell size vs. latitude": no trend.** Across the band the wavelength does not change with latitude '
+            "(the slope's 95% interval includes zero, and latitude adds nothing once elevation and pixel scale are held). This is what the draft's footnote "
+            "expected: the band is too narrow (most images within 35–45°N) to test a latitude dependence. A climate-controlled freeze–thaw depth that "
+            "changed strongly over a few degrees is not seen; a weak one cannot be excluded."
+        ),
+        (
+            "* **Elevation and shallow ice do correlate.** Brain coral is finer at low elevation and where SWIM finds ice within 1 m most consistent, and "
+            "the correlation holds inside the Mensae alone. Arcadia, low and ice-rich, has the finest pattern (median about 16 m against 21 m). "
+            "On Earth the spacing of sorted patterns grows with the depth of the layer that freezes and thaws (e.g. Kessler & Werner 2003), "
+            "so a shallower ice table, and a thinner active layer above it, would give a finer pattern. That reading is a hypothesis these "
+            "correlations are consistent with, not a result: elevation, ice and region move together here."
+        ),
+        (
+            "* **The size the draft quotes is half of this.** 10 ± 2 m matches the classic fine brain coral and the cell interior, not the "
+            "ridge-to-ridge spacing of most confirmed ground; the text should say which one it means."
+        ),
+        "",
+        "## What the number is, and what it is not",
+        "",
+        (
+            "* It is the ridge-to-ridge spacing, one ridge plus one trough. A cell interior is narrower: for the open-cell form the trough is "
+            "roughly half the wavelength. Published sizes are of different things: Levy et al. (2009) describe cells about 10 m across with ridges "
+            "about 2 m wide; Pearson et al. (2024) quote 5–15 m cells and the draft 10 ± 2 m. A wavelength of 20 m and a cell interior of 10 m can describe the same ground."
+        ),
+        (
+            "* The windows hold more than one scale: by eye, classic fine brain coral reads 10–15 m, closed-cell mesas and coarse knobs 25–35 m, "
+            "often within one image. The spectrum reports the scale that stands out most in each 256 m window."
+        ),
+        (
+            f"* Illumination: the image is mostly shading, so ridges facing the sun stand out. The median angle between the wave vector and the sun's "
+            f"direction is {s['orientation_minus_sun_deg']['median_abs']}° (45° if unrelated). The anisotropy (median {s['anisotropy_median']}) is therefore partly lighting; "
+            "the wavelength is not, within the 8% of the shaded-relief test."
+        ),
+        "",
+        "## Not validated",
+        "",
+        "* No HiRISE DTM was used: the wavelength is of brightness, not of height. A DTM spectrum at the few sites with stereo would check it directly.",
+        (
+            "* The classifier mask chooses the windows. Its tiles include some non-brain-coral ground (two of the hand-checked windows showed no clear pattern; "
+            f"their peak ratios were {hc['no_pattern_ratio']}), so a few windows measure the surroundings."
+        ),
+        "* Open and closed cells were not separated, so the draft's prediction that rock concentration differs between them is not tested here.",
+        (
+            "* The hand check was done by the AI assistant (Claude) that wrote this analysis, counting ridges on rendered windows before looking at "
+            "the computed numbers; it is not a geologist's mapping. A check by a team member on the same windows (`cellsize/data/hand_check.csv`) is the next step."
+        ),
+        (
+            "* The ring test (at least twice the background, six times the expected scatter) passed in every complete window, including the two the hand "
+            "check found patternless. It shows that the spectrum has a peak, not that the window is brain coral."
+        ),
+        (
+            "* SWIM's ice consistency is a regional map (tens of km); its values here are few and repeated. Elevation, SWIM and region are correlated with "
+            "one another, so which of them matters cannot be separated with these images."
+        ),
+        "",
+        "## Reproduce",
+        "",
+        "```",
+        "pip install glymur pillow numpy pandas matplotlib",
+        "python cellsize/survey.py --workers 4      # about 15 minutes, 1.5 GB downloaded",
+        "python cellsize/analyze.py",
+        "pytest tests/test_cellsize.py tests/test_jp2_stream.py -v",
+        "```",
+        "",
+        "## References",
+        "",
+        '* Levy, J. S., Head, J. W., Marchant, D. R. (2009). Concentric crater fill in Utopia Planitia: history and interaction between glacial "brain terrain" and periglacial mantle processes. Icarus 202, 462–476. doi:10.1016/j.icarus.2009.02.018',
+        "* Mangold, N. (2003). Geomorphic analysis of lobate debris aprons on Mars at Mars Orbiter Camera scale: evidence for ice sublimation initiated by fractures. JGR 108(E4), 8021. doi:10.1029/2002JE001885",
+        "* McEwen, A. S., et al. (2007). Mars Reconnaissance Orbiter's High Resolution Imaging Science Experiment (HiRISE). JGR 112, E05S02. doi:10.1029/2005JE002605",
+        "* Morgan, G. A., et al. (2021). Availability of subsurface water-ice resources in the northern mid-latitudes of Mars. Nature Astronomy 5, 230–236. doi:10.1038/s41550-020-01290-z",
+        "* Pearson, K. A., et al. (2024). Mapping brain terrain on Mars with neural networks. arXiv:2311.12292",
+        "* Perron, J. T., Kirchner, J. W., Dietrich, W. E. (2008). Spectral signatures of characteristic spatial scales and nonfractal structure in landscapes. JGR 113, F04003. doi:10.1029/2007JF000866",
+        "* Kessler, M. A., Werner, B. T. (2003). Self-organization of sorted patterned ground. Science 299, 380–383. doi:10.1126/science.1077309",
+        "* Smith, D. E., et al. (2001). Mars Orbiter Laser Altimeter: experiment summary after the first year of global mapping of Mars. JGR 106(E10), 23689–23722. doi:10.1029/2000JE001364",
+        "",
+    ]
+    path.write_text("\n".join(lines))
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    ap.add_argument("--results", type=Path, default=HERE / "results")
+    args = ap.parse_args()
+    if not (args.results / "windows.csv").exists():
+        ap.error(
+            f"{args.results / 'windows.csv'} not found: run cellsize/survey.py first"
+        )
+    win, skipped, env = load(args.results)
+    img = per_image(win, env)
+    img.to_csv(args.results / "images.csv", index=False)
+    s = summarise(win, skipped, img)
+    s["binned_to_05m"] = binned_check(win, args.results / "thumbs")
+    (args.results / "summary.json").write_text(json.dumps(s, indent=1, default=float))
+    figures(img, win, s, HERE / "figures", args.results / "thumbs")
+    write_doc(s, ROOT / "docs" / "CELLSIZE.md")
+    print(
+        json.dumps(
+            {
+                k: s[k]
+                for k in (
+                    "images",
+                    "windows",
+                    "wavelength_images",
+                    "slope_per_degree_north",
+                )
+            },
+            indent=1,
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()

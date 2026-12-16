@@ -1,0 +1,445 @@
+{
+ "images": {
+  "confirmed": 137,
+  "with_windows": 123,
+  "skipped": {
+   "no 2x2 block of brain coral tiles in the mask": 2,
+   "no classifier mask": 12
+  },
+  "measured": 119,
+  "too_few_rings": 4
+ },
+ "windows": {
+  "total": 933,
+  "valid": 910,
+  "with_ring": 910,
+  "ring_fraction": 1.0
+ },
+ "wavelength_windows": {
+  "median": 20.11,
+  "p10": 12.67,
+  "p90": 26.7
+ },
+ "wavelength_images": {
+  "median": 20.03,
+  "lo": 19.34,
+  "hi": 21.21,
+  "n": 119,
+  "p10": 16.23,
+  "p90": 25.47
+ },
+ "share_images_5_15m": 0.076,
+ "share_images_8_12m": 0.05,
+ "between_image_share_of_variance": 0.349,
+ "anisotropy_median": 0.497,
+ "spearman": {
+  "lat": {
+   "label": "latitude (all measured)",
+   "rho": 0.139,
+   "p": 0.1316,
+   "n": 119
+  },
+  "elev_m": {
+   "label": "MOLA elevation",
+   "rho": 0.5,
+   "p": 0.0,
+   "n": 119
+  },
+  "ci_0_1": {
+   "label": "SWIM ice consistency 0\u20131 m",
+   "rho": -0.591,
+   "p": 0.0,
+   "n": 119
+  },
+  "ci_1_5": {
+   "label": "SWIM ice consistency 1\u20135 m",
+   "rho": -0.085,
+   "p": 0.3569,
+   "n": 119
+  },
+  "ci_5": {
+   "label": "SWIM ice consistency >5 m",
+   "rho": 0.308,
+   "p": 0.0005,
+   "n": 119
+  },
+  "slope_deg_2km": {
+   "label": "MOLA slope at 2 km",
+   "rho": 0.236,
+   "p": 0.0109,
+   "n": 119
+  },
+  "pixel_m": {
+   "label": "image pixel scale",
+   "rho": 0.396,
+   "p": 0.0,
+   "n": 119
+  },
+  "incidence_deg": {
+   "label": "solar incidence",
+   "rho": 0.118,
+   "p": 0.2,
+   "n": 119
+  },
+  "solar_longitude_deg": {
+   "label": "season (Ls)",
+   "rho": 0.12,
+   "p": 0.1946,
+   "n": 119
+  },
+  "lat_north_band": {
+   "label": "latitude, 30\u201350\u00b0N only",
+   "rho": 0.15,
+   "p": 0.1058,
+   "n": 117
+  },
+  "lat_mensae": {
+   "label": "latitude, Mensae only",
+   "rho": 0.093,
+   "p": 0.3635,
+   "n": 95
+  },
+  "elev_mensae": {
+   "label": "elevation, Mensae only",
+   "rho": 0.444,
+   "p": 0.0,
+   "n": 95
+  },
+  "ci_0_1_mensae": {
+   "label": "SWIM 0\u20131 m, Mensae only",
+   "rho": -0.603,
+   "p": 0.0,
+   "n": 95
+  }
+ },
+ "slope_per_degree_north": {
+  "slope": 0.208,
+  "lo": -0.078,
+  "hi": 0.5,
+  "n": 117
+ },
+ "regression_log_wavelength_north": {
+  "n": 117,
+  "note": "coefficients per standard deviation of each predictor, on ln(wavelength)",
+  "sd": {
+   "lat": 2.433,
+   "elev_m": 958.191,
+   "pixel_m": 0.098,
+   "incidence_deg": 10.283
+  },
+  "coef": {
+   "intercept": {
+    "coef": 2.9933,
+    "lo": 2.9574,
+    "hi": 3.0273
+   },
+   "lat": {
+    "coef": -0.009,
+    "lo": -0.0402,
+    "hi": 0.027
+   },
+   "elev_m": {
+    "coef": 0.0848,
+    "lo": 0.0438,
+    "hi": 0.1376
+   },
+   "pixel_m": {
+    "coef": 0.0659,
+    "lo": 0.0322,
+    "hi": 0.0976
+   },
+   "incidence_deg": {
+    "coef": 0.0222,
+    "lo": -0.0107,
+    "hi": 0.0555
+   }
+  }
+ },
+ "latitude_bins": [
+  {
+   "lat_lo": 30,
+   "lat_hi": 35,
+   "median": 26.58,
+   "lo": 25.41,
+   "hi": 27.75,
+   "n": 2
+  },
+  {
+   "lat_lo": 35,
+   "lat_hi": 38,
+   "median": 19.75,
+   "lo": 17.82,
+   "hi": 20.83,
+   "n": 17
+  },
+  {
+   "lat_lo": 38,
+   "lat_hi": 40,
+   "median": 19.19,
+   "lo": 17.16,
+   "hi": 20.34,
+   "n": 24
+  },
+  {
+   "lat_lo": 40,
+   "lat_hi": 42,
+   "median": 21.4,
+   "lo": 18.97,
+   "hi": 21.88,
+   "n": 45
+  },
+  {
+   "lat_lo": 42,
+   "lat_hi": 45,
+   "median": 20.85,
+   "lo": 18.98,
+   "hi": 23.21,
+   "n": 26
+  },
+  {
+   "lat_lo": 45,
+   "lat_hi": 50,
+   "median": 20.69,
+   "lo": 18.81,
+   "hi": 21.82,
+   "n": 3
+  }
+ ],
+ "regions": {
+  "Deuteronilus\u2013Protonilus\u2013Nilosyrtis Mensae": {
+   "median": 20.94,
+   "lo": 19.77,
+   "hi": 21.46,
+   "n": 95
+  },
+  "Utopia and Elysium (80\u2013160\u00b0E)": {
+   "median": 20.02,
+   "lo": 19.09,
+   "hi": 25.41,
+   "n": 3
+  },
+  "Arcadia (160\u2013240\u00b0E)": {
+   "median": 15.93,
+   "lo": 11.78,
+   "hi": 19.04,
+   "n": 17
+  },
+  "Other northern": {
+   "median": 19.98,
+   "lo": 18.14,
+   "hi": 21.82,
+   "n": 2
+  },
+  "Southern hemisphere": {
+   "median": 21.1,
+   "lo": 18.5,
+   "hi": 23.7,
+   "n": 2
+  }
+ },
+ "arcadia_vs_mensae": {
+  "diff_median": -5.01,
+  "p": 0.0,
+  "n_a": 17,
+  "n_b": 95
+ },
+ "scale_025_vs_05": {
+  "diff_median": -4.91,
+  "p": 0.0001,
+  "n_a": 97,
+  "n_b": 22
+ },
+ "orientation_minus_sun_deg": {
+  "median_abs": 13.7,
+  "share_within_30": 0.916,
+  "note": "0 = wave vector along the sun's direction; 45 expected with no relation"
+ },
+ "hand_check": {
+  "n_windows": 24,
+  "n_rated": 22,
+  "n_no_pattern": 2,
+  "wavelength_m": {
+   "median_ratio": 0.926,
+   "scatter_pct": 17.4,
+   "r_log": 0.855,
+   "within_25pct": 17
+  },
+  "excess_wavelength_m": {
+   "median_ratio": 1.243,
+   "scatter_pct": 22.2,
+   "r_log": 0.751,
+   "within_25pct": 11
+  },
+  "acf_wavelength_m": {
+   "median_ratio": 1.202,
+   "scatter_pct": 25.4,
+   "r_log": 0.672,
+   "within_25pct": 13
+  },
+  "no_pattern_ratio": [
+   20.3,
+   12.0
+  ],
+  "table": [
+   {
+    "id": "ESP_019385_2210",
+    "window": 1,
+    "hand_m": 20.0,
+    "wavelength_m": 24.84,
+    "excess_wavelength_m": 27.45
+   },
+   {
+    "id": "ESP_036884_2175",
+    "window": 3,
+    "hand_m": 17.0,
+    "wavelength_m": 18.5,
+    "excess_wavelength_m": 19.28
+   },
+   {
+    "id": "ESP_036615_2150",
+    "window": 6,
+    "hand_m": 33.0,
+    "wavelength_m": 26.64,
+    "excess_wavelength_m": 30.5
+   },
+   {
+    "id": "ESP_036884_2175",
+    "window": 7,
+    "hand_m": 16.0,
+    "wavelength_m": 15.28,
+    "excess_wavelength_m": 26.54
+   },
+   {
+    "id": "ESP_030541_2185",
+    "window": 5,
+    "hand_m": 20.0,
+    "wavelength_m": 16.38,
+    "excess_wavelength_m": 23.9
+   },
+   {
+    "id": "ESP_028287_2205",
+    "window": 2,
+    "hand_m": 23.0,
+    "wavelength_m": 19.96,
+    "excess_wavelength_m": 31.28
+   },
+   {
+    "id": "ESP_020052_2205",
+    "window": 6,
+    "hand_m": 11.0,
+    "wavelength_m": 9.88,
+    "excess_wavelength_m": 12.3
+   },
+   {
+    "id": "ESP_019358_2225",
+    "window": 1,
+    "hand_m": 35.0,
+    "wavelength_m": 26.47,
+    "excess_wavelength_m": 30.12
+   },
+   {
+    "id": "ESP_018857_2225",
+    "window": 5,
+    "hand_m": 32.0,
+    "wavelength_m": 23.13,
+    "excess_wavelength_m": 24.99
+   },
+   {
+    "id": "ESP_036615_2150",
+    "window": 4,
+    "hand_m": 25.0,
+    "wavelength_m": 29.64,
+    "excess_wavelength_m": 32.31
+   },
+   {
+    "id": "ESP_020052_2205",
+    "window": 1,
+    "hand_m": 15.0,
+    "wavelength_m": 12.81,
+    "excess_wavelength_m": 21.95
+   },
+   {
+    "id": "ESP_024380_1420",
+    "window": 7,
+    "hand_m": 14.0,
+    "wavelength_m": 16.81,
+    "excess_wavelength_m": 17.35
+   },
+   {
+    "id": "ESP_035697_2195",
+    "window": 3,
+    "hand_m": 17.0,
+    "wavelength_m": 21.6,
+    "excess_wavelength_m": 22.27
+   },
+   {
+    "id": "ESP_018725_2215",
+    "window": 6,
+    "hand_m": 28.0,
+    "wavelength_m": 25.39,
+    "excess_wavelength_m": 27.36
+   },
+   {
+    "id": "ESP_034694_2210",
+    "window": 7,
+    "hand_m": 26.0,
+    "wavelength_m": 18.32,
+    "excess_wavelength_m": 32.42
+   },
+   {
+    "id": "ESP_026071_2195",
+    "window": 6,
+    "hand_m": 11.0,
+    "wavelength_m": 11.3,
+    "excess_wavelength_m": 25.3
+   },
+   {
+    "id": "ESP_016180_2225",
+    "window": 3,
+    "hand_m": 30.0,
+    "wavelength_m": 28.11,
+    "excess_wavelength_m": 33.66
+   },
+   {
+    "id": "ESP_037247_2160",
+    "window": 4,
+    "hand_m": 16.0,
+    "wavelength_m": 20.21,
+    "excess_wavelength_m": 21.46
+   },
+   {
+    "id": "ESP_036475_2225",
+    "window": 7,
+    "hand_m": 20.0,
+    "wavelength_m": 18.32,
+    "excess_wavelength_m": 22.71
+   },
+   {
+    "id": "ESP_037556_2245",
+    "window": 0,
+    "hand_m": 20.0,
+    "wavelength_m": 18.25,
+    "excess_wavelength_m": 25.82
+   },
+   {
+    "id": "ESP_032743_2205",
+    "window": 7,
+    "hand_m": 14.0,
+    "wavelength_m": 14.32,
+    "excess_wavelength_m": 18.22
+   },
+   {
+    "id": "ESP_020769_2225",
+    "window": 6,
+    "hand_m": 26.0,
+    "wavelength_m": 24.56,
+    "excess_wavelength_m": 26.77
+   }
+  ]
+ },
+ "binned_to_05m": {
+  "n": 200,
+  "median_ratio": 1.004,
+  "within_10pct": 0.94
+ }
+}
