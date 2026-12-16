@@ -82,6 +82,7 @@ Multiple tests: thirteen correlations are listed; at p < 0.05 about one would pa
 | The same windows, peak of power minus background | hand count | 1.243 (scatter 22.2%): follows the coarser of two scales; not used |
 | The same windows, autocorrelation | hand count | 1.202 (scatter 25.4%): a cross-check only |
 | 200 windows at 0.25 m/px measured again after reducing them to 0.5 m/px | same wavelength | ratio 1.004, 94% within 10%: the pixel scale does not move the number |
+| All 741 windows of 101 images at 0.25 m/px, read again from the PDS and averaged into 2×2 and 4×4 pixels (`cellsize/resolution.py`) | same wavelength | ratio 1.002 at 0.5 m (1.000–1.011, 16th–84th percentile) and 1.012 at 1 m (1.005–1.063); no window lost its peak |
 | Images taken at 0.25 against 0.5 m/px | none if the scale does not matter | 0.25 m images -4.91 m shorter (p < 0.001, n = 97 and 22); since binning does not move the number, this is the ground the 0.5 m images saw |
 
 ## What it means for the story

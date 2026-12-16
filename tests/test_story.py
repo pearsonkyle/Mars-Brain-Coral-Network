@@ -298,7 +298,9 @@ def test_env_columns_follow_the_image_order_and_mark_gaps() -> None:
     assert out["columns"]["slope_deg_2km"] == [0.5, None, 1.23]
 
 
-def test_blind_labels_give_the_share_per_stratum_with_wilson_interval(tmp_path: Path) -> None:
+def test_blind_labels_give_the_share_per_stratum_with_wilson_interval(
+    tmp_path: Path,
+) -> None:
     (tmp_path / "a.csv").write_text(
         "id,label,stratum,labeler,date\n"
         "ESP_000001_2200,yes,S30-50/weak,kp,2026-12-16\n"
@@ -316,10 +318,79 @@ def test_blind_labels_give_the_share_per_stratum_with_wilson_interval(tmp_path: 
 
 
 def test_blind_labels_refuse_a_bad_label(tmp_path: Path) -> None:
-    (tmp_path / "a.csv").write_text("id,label,stratum,labeler,date\nESP_000001_2200,perhaps,x,kp,d\n")
+    (tmp_path / "a.csv").write_text(
+        "id,label,stratum,labeler,date\nESP_000001_2200,perhaps,x,kp,d\n"
+    )
     with pytest.raises(ValueError, match="label"):
         ms.blind_labels(tmp_path)
 
 
 def test_blind_labels_of_an_empty_folder() -> None:
-    assert ms.blind_labels(Path("/nonexistent-folder")) == {"files": 0, "labels": 0, "strata": {}}
+    assert ms.blind_labels(Path("/nonexistent-folder")) == {
+        "files": 0,
+        "labels": 0,
+        "strata": {},
+    }
+
+
+def test_last_time_at_or_above_uses_every_frame() -> None:
+    t = np.array([-300.0, -200.0, -100.0, 0.0])
+    o = np.array([30.0, 40.0, 33.0, 25.0])
+    assert ms.last_time_at_or_above(t, o, 32.5) == -100.0
+    assert ms.last_time_at_or_above(t, o, 50.0) is None
+
+
+def test_obliquity_for_ice_depth_interpolates_in_log_depth() -> None:
+    rows = [
+        {"obliquity": 30.0, "ice_table_m": None},
+        {"obliquity": 35.0, "ice_table_m": 0.4},
+        {"obliquity": 40.0, "ice_table_m": 0.1},
+    ]
+    # log(0.2) is halfway between log(0.4) and log(0.1).
+    assert ms.obliquity_for_ice_depth(rows, 0.2) == pytest.approx(37.5)
+    assert ms.obliquity_for_ice_depth(rows, 0.05) is None
+
+
+def test_polygon_scale_window_and_its_last_time() -> None:
+    rows = [
+        {"obliquity": 35.0, "ice_table_m": 0.4},
+        {"obliquity": 40.0, "ice_table_m": 0.1},
+    ]
+    t = np.arange(-1000.0, 1.0, 100.0)
+    o = np.where(t == -600.0, 38.0, 30.0)
+    out = ms.polygon_scale(rows, t, o, depth_m=(0.1, 0.2))
+    assert out["obliquity_range"] == pytest.approx([37.5, 40.0])
+    assert out["last_kyr"] == -600.0
+    assert out["share_20myr"] == pytest.approx(1 / 11)
+
+
+def test_training_transfer_compares_coverage_across_cell_size_and_region() -> None:
+    images = pd.DataFrame(
+        {"id": list("abcdef"), "coverage": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]}
+    )
+    cells = pd.DataFrame(
+        {
+            "id": list("abcdef"),
+            "measured": [True] * 6,
+            "wavelength_m": [30.0, 25.0, 20.0, 18.0, 15.0, 12.0],
+            "region": ["Mensae"] * 3 + ["Arcadia (160–240°E)"] * 3,
+        }
+    )
+    out = ms.training_transfer(images, cells)
+    assert out["n"] == 6
+    assert out["spearman_coverage_wavelength"] == pytest.approx(-1.0)
+    assert out["median_coverage"] == {"Arcadia": 5.0, "other": 2.0}
+    assert 0 < out["mann_whitney_p"] < 1
+
+
+def test_polygon_scale_with_a_model_depth_bias_reads_deeper_model_ice() -> None:
+    rows = [
+        {"obliquity": 35.0, "ice_table_m": 0.4},
+        {"obliquity": 40.0, "ice_table_m": 0.1},
+    ]
+    t = np.arange(-1000.0, 1.0, 100.0)
+    o = np.full_like(t, 30.0)
+    # A model whose ice sits twice too deep: real 10-20 cm is model 20-40 cm.
+    out = ms.polygon_scale(rows, t, o, depth_m=(0.1, 0.2), model_bias=2.0)
+    assert out["obliquity_range"] == pytest.approx([35.0, 37.5])
+    assert out["model_bias"] == 2.0

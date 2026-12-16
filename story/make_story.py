@@ -264,6 +264,62 @@ def activity_timeline(
     return out
 
 
+def last_time_at_or_above(
+    t: np.ndarray, obl: np.ndarray, threshold: float
+) -> float | None:
+    """Latest time (kyr, negative = ago) at which the obliquity reached the threshold, frame by frame."""
+    hit = np.asarray(obl) >= threshold
+    return float(np.asarray(t)[hit].max()) if hit.any() else None
+
+
+def obliquity_for_ice_depth(rows: list[dict[str, Any]], depth_m: float) -> float | None:
+    """Obliquity at which the model's 40N ice table sits at depth_m, interpolated in log depth."""
+    pts = sorted((r["ice_table_m"], r["obliquity"]) for r in rows if r["ice_table_m"])
+    z = np.log([p[0] for p in pts])
+    o = np.array([p[1] for p in pts])
+    x = math.log(depth_m)
+    if not (z.min() <= x <= z.max()):
+        return None
+    return float(np.interp(x, z, o))
+
+
+def polygon_scale(
+    rows: list[dict[str, Any]],
+    t: np.ndarray,
+    obl: np.ndarray,
+    depth_m: tuple[float, float] = (0.10, 0.20),
+    model_bias: float = 1.0,
+) -> dict[str, Any]:
+    """When the 40N ice table sat at the depth that gives ~20 m thermal contraction polygons.
+
+    Mellon et al. (2008, JGR 113, E00A23, their Fig. 13a): ~20 m polygons need an ice table slightly
+    deeper than 10 cm; below about 20 cm the stresses no longer crack the ground. The depths come
+    from that paper, not from a model of ours. ``model_bias`` is how many times too deep the model's
+    ice table is (about 8 at the Phoenix site), so the real depths are looked up at that multiple.
+    """
+    hi = obliquity_for_ice_depth(rows, depth_m[1] * model_bias)
+    lo = obliquity_for_ice_depth(rows, depth_m[0] * model_bias)
+    if hi is None and lo is not None:
+        # Deeper than any stable ice: the window opens where ice first becomes stable.
+        hi = min(r["obliquity"] for r in rows if r["ice_table_m"])
+    if hi is None or lo is None:
+        return {
+            "depth_m": list(depth_m),
+            "model_bias": model_bias,
+            "obliquity_range": None,
+            "last_kyr": None,
+            "share_20myr": None,
+        }
+    inside = (np.asarray(obl) >= hi) & (np.asarray(obl) <= lo)
+    return {
+        "depth_m": list(depth_m),
+        "model_bias": model_bias,
+        "obliquity_range": [round(hi, 2), round(lo, 2)],
+        "last_kyr": float(np.asarray(t)[inside].max()) if inside.any() else None,
+        "share_20myr": float(inside.mean()),
+    }
+
+
 def last_active(
     t: list[float], frac: list[float], threshold: float, bin_kyr: int
 ) -> int | None:
@@ -359,7 +415,9 @@ def blind_labels(folder: Path) -> dict[str, Any]:
             for row in csv.DictReader(fh):
                 label = row.get("label", "")
                 if label not in (*LABEL_VALUE, "skip"):
-                    raise ValueError(f"{f.name}: label {label!r} is not yes, maybe, no or skip")
+                    raise ValueError(
+                        f"{f.name}: label {label!r} is not yes, maybe, no or skip"
+                    )
                 count += 1
                 if label == "skip":
                     continue
@@ -400,6 +458,32 @@ def env_columns(images: pd.DataFrame, env: pd.DataFrame) -> dict[str, Any]:
             for v in vals
         ]
     return {"count": len(images), "columns": cols}
+
+
+def training_transfer(images: pd.DataFrame, cells: pd.DataFrame) -> dict[str, Any]:
+    """Does the segmentation, trained on Mensae images only, mark less of brain coral elsewhere?
+
+    For images people confirmed and whose cell size was measured: the rank correlation of the
+    segmented area with the wavelength, and the segmented area in Arcadia (16 m cells) against
+    everywhere else.
+    """
+    d = cells[cells["measured"]].merge(images[["id", "coverage"]], on="id")
+    ark = d["region"].str.startswith("Arcadia")
+    rho = d["coverage"].corr(d["wavelength_m"], method="spearman")
+    return {
+        "n": len(d),
+        "spearman_coverage_wavelength": round(float(rho), 3),
+        "median_coverage": {
+            "Arcadia": round(float(d.loc[ark, "coverage"].median()), 2),
+            "other": round(float(d.loc[~ark, "coverage"].median()), 2),
+        },
+        "mann_whitney_p": round(
+            mann_whitney_p(
+                d.loc[ark, "coverage"].to_numpy(), d.loc[~ark, "coverage"].to_numpy()
+            ),
+            3,
+        ),
+    }
 
 
 def load_images() -> pd.DataFrame:
@@ -565,11 +649,14 @@ def build(climate: Path) -> dict[str, Any]:
     }
     morgan = pd.read_csv(DATA / "morgan2025_table1.csv")
     fresh = morgan[(morgan["crater_types"] == "fresh")].to_dict(orient="records")
-    last_high = [
-        t
-        for t, o in zip(timeline["t_kyr"], timeline["obliquity"], strict=True)
-        if ice40_min_obliquity and o >= ice40_min_obliquity
-    ]
+    # Frame by frame (5 kyr): the 250 kyr means of the timeline flatten the obliquity peaks.
+    frame_t = np.array([f["t"] for f in hist["frames"]], dtype=float)
+    frame_obl = np.array([f["obl"] for f in hist["frames"]], dtype=float)
+    last_high = (
+        last_time_at_or_above(frame_t, frame_obl, ice40_min_obliquity)
+        if ice40_min_obliquity
+        else None
+    )
 
     return {
         "generated_by": "story/make_story.py",
@@ -582,6 +669,9 @@ def build(climate: Path) -> dict[str, Any]:
             "south_band_rate_calibrated": south_rate_calibrated,
             "setting": setting(joined, (35.0, 46.0), max_slope=3.0),
             "blind_labels": blind_labels(DATA / "labels"),
+            "training_transfer": training_transfer(
+                images, pd.read_csv(ROOT / "cellsize" / "results" / "images.csv")
+            ),
         },
         "climate_commit": git_head(climate),
         "counts": {
@@ -618,7 +708,12 @@ def build(climate: Path) -> dict[str, Any]:
             "smoothed": {h: [round(x, 4) for x in smooth[h]] for h in bands},
         },
         "model_end_of_thaw_kyr": end,
-        "last_obliquity_above_ice40_kyr": max(last_high) if last_high else None,
+        "last_obliquity_above_ice40_kyr": last_high,
+        "polygon_scale": polygon_scale(ice40, frame_t, frame_obl),
+        # The model's ice table is about 8 times too deep at the Phoenix site (climate VALIDATION.md).
+        "polygon_scale_phoenix_bias": polygon_scale(
+            ice40, frame_t, frame_obl, model_bias=8.0
+        ),
         "morgan2025_fresh": fresh,
         "thermal": thermal_summary(DATA / "vetted_sites_albedo_nightir.csv"),
         "model_albedo": float(grid["surface_albedo"][0]),

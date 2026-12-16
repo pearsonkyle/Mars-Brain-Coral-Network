@@ -70,6 +70,8 @@ export interface Story {
   timeline: { t_kyr: number[]; obliquity: number[]; N: number[]; S: number[]; smoothed: { N: number[]; S: number[] } };
   model_end_of_thaw_kyr: { N: number | null; S: number | null };
   last_obliquity_above_ice40_kyr: number | null;
+  polygon_scale: PolygonScale;
+  polygon_scale_phoenix_bias: PolygonScale;
   morgan2025_fresh: MorganRow[];
   thermal: { n_sites: number; tes_lambert_albedo: ThermalStat; themis_night_dn_contrast: ThermalStat };
   model_albedo: number;
@@ -91,11 +93,24 @@ export interface Setting {
   share_slope_le_max: number;
 }
 
+export interface PolygonScale {
+  depth_m: [number, number];
+  model_bias: number;
+  obliquity_range: [number, number] | null;
+  last_kyr: number | null;
+  share_20myr: number | null;
+}
+
+/** "38.5–40.8°" from an obliquity window, or a dash. */
+export const tiltRange = (p: PolygonScale): string =>
+  p.obliquity_range ? `${p.obliquity_range[0].toFixed(1)}–${p.obliquity_range[1].toFixed(1)}°` : "–";
+
 export interface Checks {
   calibration: { N: Calibration; S: Calibration };
   missed_by_segmentation: { yes: number; maybe: number; vetted_yes: number };
   south_band_rate_calibrated: number | null;
   setting: { brain_coral: Setting; searched_band: Setting };
+  training_transfer: { n: number; spearman_coverage_wavelength: number; median_coverage: { Arcadia: number; other: number }; mann_whitney_p: number };
 }
 
 export const pct = (x: number, digits = 1): string => `${(x * 100).toFixed(digits)}%`;

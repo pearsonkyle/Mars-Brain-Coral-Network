@@ -7,6 +7,7 @@ export const CLIMATE_SITE = "https://pearsonkyle.github.io/Mars-Liquid-Water-Cli
 export const ROCK_REPO = "https://github.com/pearsonkyle/Mars-Rock-Detector";
 export const CRATER_REPO = "https://github.com/pearsonkyle/Mars-Crater-Classifier";
 export const HEAVE_PR = `${REPO}/pull/3`;
+export const CRATER_SITE = "https://pearsonkyle.github.io/Mars-Crater-Classifier/";
 export const ROCK_PR = `${ROCK_REPO}/pull/2`;
 
 export interface Reference {
@@ -26,6 +27,9 @@ export const REFERENCES: Reference[] = [
   { key: "Sejourne2018", short: "Séjourné et al. 2019", text: "Séjourné, A., et al. (2019). Grid-mapping the northern plains of Mars: using morphotype and distribution of ice-related landforms to understand multiple ice-rich deposits in Utopia Planitia. J. Geophys. Res. Planets 124, 483–503.", url: "https://oro.open.ac.uk/56657/" },
   { key: "Mangold2003", short: "Mangold 2003", text: "Mangold, N. (2003). Geomorphic analysis of lobate debris aprons on Mars at Mars Orbiter Camera scale: evidence for ice sublimation initiated by fractures. J. Geophys. Res. 108(E4), 8021.", url: "https://doi.org/10.1029/2002JE001885" },
   { key: "NoeDobrea2007", short: "Noe Dobrea et al. 2007", text: "Noe Dobrea, E. Z., et al. (2007). Mid-latitude brain coral terrain on Mars: evidence for freeze–thaw? Seventh Int. Conf. on Mars, LPI Contrib. 1353, 3358." },
+  { key: "Mellon2008", short: "Mellon et al. 2008", text: "Mellon, M. T., et al. (2008). Periglacial landforms at the Phoenix landing site and the northern plains of Mars. J. Geophys. Res. 113, E00A23.", url: "https://doi.org/10.1029/2007JE003039" },
+  { key: "Ray1983", short: "Ray et al. 1983", text: "Ray, R. J., Krantz, W. B., Caine, T. N., & Gunn, R. D. (1983). A model for sorted patterned-ground regularity. J. Glaciol. 29(102), 317–337.", url: "https://doi.org/10.3189/S0022143000008376" },
+  { key: "Levy2008", short: "Levy et al. 2008", text: "Levy, J. S., Head, J. W., & Marchant, D. R. (2008). Identification of sublimation-type thermal contraction crack polygons at the proposed NASA Phoenix landing site. Geophys. Res. Lett. 35, L04202.", url: "https://doi.org/10.1029/2007GL032813" },
   { key: "Kessler2003", short: "Kessler & Werner 2003", text: "Kessler, M. A., & Werner, B. T. (2003). Self-organization of sorted patterned ground. Science 299, 380–383.", url: "https://doi.org/10.1126/science.1077309" },
   { key: "Laskar2004", short: "Laskar et al. 2004", text: "Laskar, J., et al. (2004). Long term evolution and chaotic diffusion of the insolation quantities of Mars. Icarus 170, 343–364.", url: "https://doi.org/10.1016/j.icarus.2004.04.005" },
   { key: "Head2003", short: "Head et al. 2003", text: "Head, J. W., Mustard, J. F., Kreslavsky, M. A., Milliken, R. E., & Marchant, D. R. (2003). Recent ice ages on Mars. Nature 426, 797–802.", url: "https://doi.org/10.1038/nature02114" },
@@ -138,6 +142,20 @@ export const VALIDATION: ValidationRow[] = [
     where: { label: "tests/test_story.py", url: `${REPO}/blob/main/tests/test_story.py` },
   },
   {
+    component: "Training transfer to Arcadia",
+    check: "Segmented share of confirmed images against their cell size, and Arcadia against everywhere else",
+    result: "Arcadia's 16 m brain coral is segmented as fully as the Mensae's 21 m (median 8% against 10% of the image, rank-sum p = 0.52; ρ with cell size −0.17). Confirmed images only: recall on unconfirmed ground is not measured.",
+    kind: "internal",
+    where: { label: "story/make_story.py, training_transfer", url: `${REPO}/blob/main/story/make_story.py` },
+  },
+  {
+    component: "Cell size from crack spacing",
+    check: "Thermal contraction polygon size against ice-table depth, read from Mellon et al. (2008), Fig. 13a",
+    result: "Not validated: we did not run a crack model; the 10–20 cm depth for about 20 m polygons is the paper's. The obliquity at which our model's 40°N ice sits there depends on the model's ice depth, 8 times too deep at the Phoenix site.",
+    kind: "none",
+    where: { label: "story/make_story.py, polygon_scale", url: `${REPO}/blob/main/story/make_story.py` },
+  },
+  {
     component: "Training positives",
     check: "Where the 20 brain coral training images lie",
     result: "All 20 are in the northern Mensae band (about 37–42°N). Recall elsewhere, and at other pixel scales, has not been measured; the Label images tool collects the labels to measure it.",
@@ -153,8 +171,8 @@ export const VALIDATION: ValidationRow[] = [
   },
   {
     component: "Cell spacing (2D Fourier)",
-    check: "Synthetic patterns; 24 windows counted by hand; binning to 0.5 m/px",
-    result: "Synthetic within 2–8%. Spectral ÷ hand 0.93 with 17% scatter (hand count by the AI assistant, to be repeated by a geologist). Unchanged at 0.5 m/px, but spacing still rises with pixel scale (ρ = 0.40).",
+    check: "Synthetic patterns; 24 windows counted by hand; all 741 windows of the 0.25 m images re-read from the PDS and binned 2×2 and 4×4",
+    result: "Synthetic within 2–8%. Spectral ÷ hand 0.93 with 17% scatter (hand count by the AI assistant, to be repeated by a geologist). Binned to 0.5 m (HiRISE's own bin-2 operation) the spacing moves 0.2%, to 1 m 1.2%: the rise of spacing with pixel scale across images (ρ = 0.40) is where the images were taken, not the measurement.",
     kind: "internal",
     where: { label: "docs/CELLSIZE.md", url: `${REPO}/blob/main/docs/CELLSIZE.md` },
   },

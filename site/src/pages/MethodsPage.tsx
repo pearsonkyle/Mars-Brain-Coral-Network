@@ -1,7 +1,7 @@
 // How every number on this site is made: each method names what it is used for, its code and how it was checked.
 import type { ReactNode } from "react";
 import { hrefFor, type MethodTab } from "../router";
-import { CLIMATE_REPO, CLIMATE_SITE, CRATER_REPO, HEAVE_PR, REFERENCES, REPO, ROCK_PR, ROCK_REPO, VALIDATION } from "../story/content";
+import { CLIMATE_REPO, CLIMATE_SITE, CRATER_REPO, CRATER_SITE, HEAVE_PR, REFERENCES, REPO, ROCK_PR, ROCK_REPO, VALIDATION } from "../story/content";
 
 const Code = ({ repo = REPO, path }: { repo?: string; path: string }) => (
   <a href={`${repo}/blob/main/${encodeURI(path)}`} target="_blank" rel="noreferrer">
@@ -104,14 +104,18 @@ function MethodsTab() {
         check="synthetic patterns (2–8%); 24 windows counted by hand (0.93, 17% scatter)">
         <p>
           933 windows of 256 m in 119 confirmed images, read at full resolution. The spacing is the peak of the
-          azimuth-averaged 2D power spectrum.
+          azimuth-averaged 2D power spectrum. Every 0.25 m window was read again and averaged into 0.5 and 1 m pixels
+          (<Code path="cellsize/resolution.py" />): the spacing moves 0.2% and 1.2%, so it does not depend on the pixel scale.
         </p>
       </Method>
       <Method id="craters" title="9. Crater ages" used="the timeline; Arcadia against Ismenius" code={<a href={CRATER_REPO} target="_blank" rel="noreferrer">Mars-Crater-Classifier</a>}
         check="all 22 ages of Morgan et al. (2025) Table 1 within 4%; craterstats to 1e-9">
         <p>
           Poisson ages (Michael et al. 2016) with the Hartmann & Daubar (2016) production function and Michael (2013)
-          chronology, from Morgan et al. (2025)'s hand counts. The automatic detector is being compared with those counts.
+          chronology, from Morgan et al. (2025)'s hand counts. The ages in the story are those hand counts. The automatic
+          detector (<a href={CRATER_SITE} target="_blank" rel="noreferrer">crater site</a>, with an age diagram tool for your own
+          images) is usable on CTX after a completeness correction but not yet on HiRISE brain coral, where cells look like
+          craters; it needs HiRISE labels first.
         </p>
       </Method>
     </>
@@ -147,7 +151,8 @@ function TrainingTab() {
           random split, so the test windows are neighbours of training windows. On new images the measure is people's
           vetting: 79% of strong, 63% of moderate and 45% of weak candidates are brain coral. All 20 brain coral training
           images lie in the northern Mensae band (about 37–42°N), so how well the network finds brain coral elsewhere, or
-          at other pixel scales, has not been measured.
+          at other pixel scales, has not been measured. One indirect check: among confirmed images the network marks as
+          much of Arcadia's 16 m brain coral as of the Mensae's 21 m (median 8% against 10% of the image, p = 0.52).
         </p>
         <p>
           <strong>What would fix it.</strong> Split by image, not by window; add brain coral from Arcadia, Utopia and the
@@ -170,7 +175,9 @@ function TrainingTab() {
           Template correlation with rendered craters under each image's sun, then a gradient-boosted classifier trained on
           the public multi-annotator CTX catalogue of Francis et al. (2020) (
           <a href={CRATER_REPO} target="_blank" rel="noreferrer">Mars-Crater-Classifier</a>). Matching the hand counts of
-          Morgan et al. (2025) on brain coral is the test it still has to pass.
+          Morgan et al. (2025) on brain coral is the test it still has to pass. On four expert-marked CTX tiles it matches the
+          expert as well as a typical one of six annotators on two tiles and worse on two; on a HiRISE brain coral crop
+          its first stage marks about 200 cells as craters where Table 1 predicts 0–2.
         </p>
       </section>
     </>
@@ -234,7 +241,7 @@ function ReproduceTab() {
     ["Sample SWIM and MOLA at every image", "python story/sample_env.py"],
     ["Rebuild the Story's numbers (and env.json)", "python story/make_story.py --climate ../Mars-Liquid-Water-Climatology"],
     ["Rebuild the publication figures", "python story/make_figures.py"],
-    ["Measure cell spacing", "python cellsize/survey.py --workers 4\npython cellsize/analyze.py"],
+    ["Measure cell spacing", "python cellsize/survey.py --workers 4\npython cellsize/resolution.py --workers 4\npython cellsize/analyze.py"],
     ["Run every test", "pytest tests/ -v\ncd site && npm test"],
     ["Build this site", "cd site && npm install && npm run build"],
   ];

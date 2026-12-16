@@ -757,6 +757,15 @@ def write_doc(s: dict, path: Path) -> None:  # type: ignore[type-arg]
         if s.get("binned_to_05m")
         else "| Pixel scale | binned re-measure | not run (no thumbnails) |",
         (
+            f"| All {s['resolution']['windows']} windows of {s['resolution']['images']} images at 0.25 m/px, read again from the PDS and averaged into 2×2 and 4×4 pixels "
+            f"(`cellsize/resolution.py`) | same wavelength | ratio {s['resolution']['binned_0.5m']['median_ratio']:.3f} at 0.5 m "
+            f"({s['resolution']['binned_0.5m']['p16']:.3f}–{s['resolution']['binned_0.5m']['p84']:.3f}, 16th–84th percentile) and "
+            f"{s['resolution']['binned_1m']['median_ratio']:.3f} at 1 m ({s['resolution']['binned_1m']['p16']:.3f}–{s['resolution']['binned_1m']['p84']:.3f}); "
+            f"no window lost its peak |"
+        )
+        if s.get("resolution")
+        else "| Pixel scale from source pixels | `cellsize/resolution.py` | not run |",
+        (
             f"| Images taken at 0.25 against 0.5 m/px | none if the scale does not matter | 0.25 m images {s['scale_025_vs_05']['diff_median']} m shorter "
             f"(p {fmt_p(s['scale_025_vs_05']['p'])}, n = {s['scale_025_vs_05']['n_a']} and {s['scale_025_vs_05']['n_b']}); since binning does not move the number, this is the ground the 0.5 m images saw |"
         ),
@@ -857,7 +866,15 @@ def main() -> None:
     img = per_image(win, env)
     img.to_csv(args.results / "images.csv", index=False)
     s = summarise(win, skipped, img)
-    s["binned_to_05m"] = binned_check(win, args.results / "thumbs")
+    # The thumbnails are not committed: without them keep the last run's thumbnail check.
+    old = args.results / "summary.json"
+    s["binned_to_05m"] = binned_check(win, args.results / "thumbs") or (
+        json.loads(old.read_text()).get("binned_to_05m") if old.exists() else None
+    )
+    res_json = args.results / "resolution.json"
+    # From cellsize/resolution.py, which reads the source pixels again.
+    if res_json.exists():
+        s["resolution"] = json.loads(res_json.read_text())
     (args.results / "summary.json").write_text(json.dumps(s, indent=1, default=float))
     figures(img, win, s, HERE / "figures", args.results / "thumbs")
     write_doc(s, ROOT / "docs" / "CELLSIZE.md")

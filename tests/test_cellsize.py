@@ -219,3 +219,43 @@ def test_excess_peak_on_labyrinth(lam: float) -> None:
         for s in range(3)
     ]
     assert np.median(vals) == pytest.approx(lam, rel=0.06)
+
+
+def test_bin_patch_averages_blocks() -> None:
+    a = np.arange(16, dtype=float).reshape(4, 4)
+    b = m.bin_patch(a, 2)
+    assert b.shape == (2, 2)
+    assert b[0, 0] == pytest.approx((0 + 1 + 4 + 5) / 4)
+    assert b.mean() == pytest.approx(a.mean())
+    assert m.bin_patch(a, 1) is a
+    with pytest.raises(ValueError, match="factor"):
+        m.bin_patch(a, 3)
+
+
+@pytest.mark.parametrize("factor", [2, 4])
+def test_binned_shaded_labyrinth_keeps_its_wavelength(factor: int) -> None:
+    # The resolution check bins 0.25 m windows to 0.5 and 1 m: on a pattern of known
+    # wavelength the measurement must not move with the pixel scale.
+    dx, lam, n = 0.25, 20.0, 1024
+    vals = []
+    for seed in range(3):
+        z = 0.8 * labyrinth(n, dx, lam, seed) + 1.5 * red_noise(n, dx, 3.0, seed + 10)
+        img = shade(z, dx, 60.0, 220.0) + np.random.default_rng(seed).normal(0, 0.02, (n, n))
+        vals.append(m.measure_wavelength(m.bin_patch(img, factor), dx * factor).wavelength_m)
+    assert np.median(vals) == pytest.approx(lam, rel=0.08)
+
+
+def test_resolution_summary_pairs_windows_significant_at_both_scales() -> None:
+    from cellsize import resolution as res
+
+    rows = [
+        {"id": "a", "wavelength_m_1": "20", "wavelength_m_2": "22", "wavelength_m_4": ""},
+        {"id": "a", "wavelength_m_1": "10", "wavelength_m_2": "10", "wavelength_m_4": "12"},
+        {"id": "b", "wavelength_m_1": "", "wavelength_m_2": "30", "wavelength_m_4": "30"},
+    ]
+    s = res.summarise(rows)
+    assert s["images"] == 2 and s["windows"] == 3
+    assert s["binned_0.5m"]["n"] == 2
+    assert s["binned_0.5m"]["median_ratio"] == pytest.approx(1.05)
+    assert s["binned_1m"] == {"n": 1, "median_ratio": 1.2, "p16": 1.2, "p84": 1.2}
+    assert s["lost_at_1m"] == 1

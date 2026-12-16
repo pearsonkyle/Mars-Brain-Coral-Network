@@ -86,6 +86,16 @@ def _check(img: np.ndarray, pixel_m: float) -> np.ndarray:
     return a
 
 
+def bin_patch(a: np.ndarray, factor: int) -> np.ndarray:
+    """Mean of each factor x factor block: the same ground at a coarser pixel scale."""
+    if factor == 1:
+        return a
+    if factor < 1 or a.shape[0] % factor or a.shape[1] % factor:
+        raise ValueError(f"factor {factor} must be 1 or more and divide the patch {a.shape}")
+    h, w = a.shape
+    return a.reshape(h // factor, factor, w // factor, factor).mean(axis=(1, 3))
+
+
 def _detrend(a: np.ndarray) -> np.ndarray:
     """Remove the best-fitting plane (illumination and albedo gradients across the patch)."""
     n = a.shape[0]

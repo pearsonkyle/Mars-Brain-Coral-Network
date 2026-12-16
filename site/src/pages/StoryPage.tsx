@@ -4,6 +4,7 @@ import {
   CLIMATE_REPO,
   CLIMATE_SITE,
   CRATER_REPO,
+  CRATER_SITE,
   HEAVE_PR,
   REF_SHORT,
   REFERENCES,
@@ -12,7 +13,7 @@ import {
   ROCKS,
   VALIDATION,
 } from "../story/content";
-import { bandLabel, ma, pct, type Story } from "../story/data";
+import { bandLabel, ma, pct, type Story, tiltRange } from "../story/data";
 
 /** An in-text citation that scrolls to its entry (hash links would change the page's route). */
 function Cite({ k }: { k: string | string[] }) {
@@ -117,6 +118,12 @@ export function StoryPage() {
             cannot make. Ice loss under the ridges' boulder cover is the leading candidate; whether that loss was wet,
             by freeze–thaw <Cite k="NoeDobrea2007" />, or dry, by sublimation along cracks <Cite k="Mangold2003" />, is
             still open.
+          </li>
+          <li>
+            <strong>Its size points to cracks over shallow ice.</strong> Cells 20 m apart match thermal contraction
+            cracking over an ice table 10–20 cm deep <Cite k="Mellon2008" />, which ice at 40°N reaches at high tilt in
+            our model (when exactly depends on a known bias in its ice depth). Frost sorting at that size
+            would need ground that thaws metres deep, which nothing in our model does. That favours the dry reading.
           </li>
         </ol>
       </section>
@@ -233,7 +240,8 @@ export function StoryPage() {
             The open-cell Arcadia apron (4.6 Ma) cannot be told apart from the closed-cell Ismenius surfaces (2.6–3.3 Ma)
             with six fresh craters: at the Ismenius LDA age, six or more would appear on its 794 km² by chance a
             quarter of the time (<a href={CRATER_REPO}>crater counting</a>; its ages reproduce all 22 of Morgan's
-            within 4%).
+            within 4%). These are hand counts: our automatic detector is not yet reliable on HiRISE brain coral, whose cells
+            look like small craters (<a href={CRATER_SITE}>crater site</a>).
           </li>
           <li>
             Before that, brain coral surfaces are 50–250 Myr old (all craters), the age of the glaciers themselves.
@@ -248,7 +256,22 @@ export function StoryPage() {
             <strong>Cells about 20 m apart.</strong> Ridge-to-ridge spacing from the 2D power spectrum of 933 windows in
             119 confirmed images has a median of 20 m (10th–90th percentile 16–25 m), with no trend in latitude. It is
             finer where the ground is lower and shallow ice more likely, and finer in Arcadia (16 m) than in the Mensae
-            (21 m) (<a href={`${REPO}/pull/5`}>cell size, in review</a>).
+            (21 m, compared at the same 0.25 m pixels) (<a href={`${REPO}/pull/5`}>cell size</a>). Measuring the same
+            windows again at coarser pixels gives the same spacing, so the differences are in the ground.
+          </li>
+          <li>
+            <strong>The spacing points to a shallow ice table.</strong> Thermal contraction cracks in ice-cemented ground
+            space themselves by the depth of the ice table: 3–6 m polygons over ice 2–6 cm down, about 20 m over ice
+            slightly deeper than 10 cm, and no cracking once the ice is deeper than about 20 cm <Cite k="Mellon2008" />. In
+            our climate model the ice table at 40°N sits 10–20 cm down at {tiltRange(s.polygon_scale)} obliquity,{" "}
+            {s.polygon_scale.share_20myr !== null ? pct(s.polygon_scale.share_20myr, 0) : "–"} of the last 20 Myr, and last did
+            so {ma(s.polygon_scale.last_kyr)}, inside the crater ages. That timing is not secure: the model puts ice 8 times too
+            deep at the Phoenix site, and with that correction the same depths come at {tiltRange(s.polygon_scale_phoenix_bias)}{" "}
+            and last {ma(s.polygon_scale_phoenix_bias.last_kyr)}. The size argument holds either way. Finer
+            cells where SWIM finds ice nearer the surface fit the same rule. Sublimation polygons in Antarctica's Beacon
+            Valley have the same size and relief, about 22 m across with troughs 1 m deep <Cite k="Levy2008" />. A
+            sorting layer would have to be metres thick: 5 m for 20 m cells by Rayleigh convection in the active layer{" "}
+            <Cite k="Ray1983" />, about 11 m in our frost heave model, where our model thaws only the top centimetres.
           </li>
           <li>
             <strong>Boulders on ridges.</strong> Inside brain coral, ridges hold more rocks than troughs in{" "}
@@ -361,6 +384,17 @@ export function StoryPage() {
                 <td>most, above about 4°</td>
                 <td>
                   <Verdict v="differs" />
+                </td>
+              </tr>
+              <tr>
+                <td>Cell spacing</td>
+                <td>20 m, finer where SWIM finds ice nearer the surface</td>
+                <td>
+                  about 20 m cracks over a 10–20 cm ice table <Cite k="Mellon2008" />; sorting needs 5–11 m of thaw, our
+                  model gives centimetres
+                </td>
+                <td>
+                  <Verdict v="agrees" /> with cracking; <Verdict v="differs" /> for sorting
                 </td>
               </tr>
               <tr>
@@ -490,22 +524,27 @@ export function StoryPage() {
         <p>Three gaps in our own work, largest first:</p>
         <ul>
           <li>
-            <strong>Scale.</strong> The frost heave model makes cells about 1.9 times the thickness of the layer that freezes and
-            thaws, so 20 m cells need a layer near 11 m. Our climate model thaws (250 K) only the top 3–6 cm at 40°N in the last
-            20 Myr, some 200 times too thin. Either the cells grew over many cycles in a way the model does not capture, the
-            ground was much warmer (an older, wetter climate), or the pattern is not frost heave at all. This is the weakest
-            joint in the sorted-circle reading.
+            <strong>Scale.</strong> Sorting needs a layer that freezes and thaws to 5–11 m for 20 m cells; our climate model
+            thaws (250 K) only the top 3–6 cm at 40°N in 20 Myr, some 100–200 times too thin. Cracking over a 10–20 cm ice
+            table gives the size without a thawed layer (section 4). So the cells are most simply cracks, and the
+            boulders on their ridges came later or another way: the frost sorting runs we can match are only a few
+            percent of a full run. This is the weakest joint in the sorted-circle reading, and the crack spacing itself
+            is read off Mellon et al.'s published model, not computed by us.
           </li>
           <li>
             <strong>Where the classifier learned.</strong> All 20 brain coral images it was trained on are at 37–42°N in the
             Mensae, and its precision was checked almost only at 30–50°N (197 of 212 checked, tiered images). Rates outside
             that band, south and near the equator included, rest on precision measured elsewhere. The{" "}
             <a href="#/analyze/label">labelling tool</a> draws a blind sample from every zone to measure it there, and also
-            looks for brain coral the classifier missed.
+            looks for brain coral the classifier missed. One check is already possible: among confirmed images, the
+            segmentation marks as much of Arcadia's finer brain coral as of the Mensae's (median {s.checks.training_transfer.median_coverage.Arcadia.toFixed(0)}%
+            against {s.checks.training_transfer.median_coverage.other.toFixed(0)}% of the image, p = {s.checks.training_transfer.mann_whitney_p.toFixed(2)}),
+            so it has not learned only the Mensae's cell size.
           </li>
           <li>
-            <strong>Cell size and image scale.</strong> Cells measure finer in images taken at finer scale (ρ = 0.40), so part
-            of the Arcadia–Mensae difference (16 against 21 m) may be resolution, not ground.
+            <strong>Cell size and image scale.</strong> Cells measure finer in images taken at finer pixels (ρ = 0.40). The
+            same windows binned to coarser pixels keep their spacing, so this is where each kind of image was taken, not the
+            measurement; Arcadia and the Mensae differ at the same pixel scale.
           </li>
         </ul>
         <p>And what new data would test:</p>
