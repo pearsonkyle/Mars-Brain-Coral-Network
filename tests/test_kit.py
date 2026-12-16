@@ -6,6 +6,7 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -109,3 +110,13 @@ def test_fresh_crater_ages_match_morgan_2025(tables) -> None:
     for r in rows:
         # The crater repository checks all 22 published ages within 4%; the hub must give the same.
         assert r["ours_ma"] == pytest.approx(r["age_ma"], rel=0.05), r
+
+
+def test_spearman_needs_no_scipy_and_matches_it() -> None:
+    from brainterrain.rates import spearman
+
+    stats = pytest.importorskip("scipy.stats")
+    rng = np.random.default_rng(3)
+    x = rng.normal(size=50)
+    y = np.round(x + rng.normal(size=50), 1)  # ties on purpose
+    assert spearman(x, y) == pytest.approx(stats.spearmanr(x, y).statistic, abs=1e-12)

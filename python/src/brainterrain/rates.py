@@ -14,6 +14,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from numpy.typing import ArrayLike
 
 STATUS = ["searched", "flagged", "vetted_no", "vetted_maybe", "vetted_yes"]
 
@@ -261,7 +262,7 @@ def training_transfer(images: pd.DataFrame, cells: pd.DataFrame) -> dict[str, An
     """
     d = cells[cells["measured"]].merge(images[["id", "coverage"]], on="id")
     ark = d["region"].str.startswith("Arcadia")
-    rho = d["coverage"].corr(d["wavelength_m"], method="spearman")
+    rho = spearman(d["coverage"], d["wavelength_m"])
     return {
         "n": len(d),
         "spearman_coverage_wavelength": round(float(rho), 3),
@@ -276,3 +277,10 @@ def training_transfer(images: pd.DataFrame, cells: pd.DataFrame) -> dict[str, An
             3,
         ),
     }
+
+
+def spearman(x: ArrayLike, y: ArrayLike) -> float:
+    """Spearman rank correlation (average ranks for ties), without scipy."""
+    rx = pd.Series(np.asarray(x, dtype=float)).rank().to_numpy()
+    ry = pd.Series(np.asarray(y, dtype=float)).rank().to_numpy()
+    return float(np.corrcoef(rx, ry)[0, 1])
