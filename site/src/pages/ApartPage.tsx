@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { CONTROL_LABEL, type Control, type ContrastFile, type ContrastRow, fmtP, LOCAL_ROWS, type MatchedSize, separation } from "../apart/contrast";
-import { CRATER_SITE, CRISM_PR, ICE_PR, DEFICIT_FITS, HEAVE_PR, ROCK_PR } from "../story/content";
+import { CRATER_SITE, CRISM_PR, ICE_PR, ROCK_CORRECTED, DEFICIT_FITS, HEAVE_PR, ROCK_PR } from "../story/content";
 
 const BASE = import.meta.env.BASE_URL;
 /** Wide: labels left of the axis. Narrow (phones): each label sits above its row. */
@@ -173,7 +173,20 @@ export function ApartPage() {
         return (
           <>
             <p>
-              Outside ground of the same slopes (100 m and local) stands in for brain coral's own: brain coral holds {m.geo_mean} of
+              <strong>
+                After correcting for detection, brain coral holds about {ROCK_CORRECTED.ratio} of the rocks of 1 m and more that
+                ground of the same slopes holds (95% {ROCK_CORRECTED.ci}; t-test on log ratios p {ROCK_CORRECTED.p}), lower at{" "}
+                {ROCK_CORRECTED.below} of {ROCK_CORRECTED.sites} sites
+              </strong>{" "}
+              ({ROCK_CORRECTED.vettedRatio}, {ROCK_CORRECTED.vettedCI}, p {ROCK_CORRECTED.vettedP} without the unvetted Amazonis site).
+              Synthetic rocks planted inside and outside brain coral show the detector finds {ROCK_CORRECTED.recovery}× as many 1–1.5 m
+              rocks inside (95% {ROCK_CORRECTED.recoveryCI}; from 0.53 to 1.42 by site), so part of the raw shortfall is the
+              detector. The corrected mean sits just below the range chance gives on scenes without brain coral (below), so this is
+              about 15–20% fewer rocks, weaker than it first looked (<a href={ROCK_CORRECTED.source}>injection test</a>). Rocks of 2 m
+              and more are not usable yet: the detector finds 10–30% of planted ones and measures them small.
+            </p>
+            <p className="muted">
+              As detected, before the correction: outside ground of the same slopes (100 m and local) stands in for brain coral's own: brain coral holds {m.geo_mean} of
               its rocks of 1 m and more (2 m and more: {m2.geo_mean}), lower at {m.below} of {m.below + m.above} sites (sign test p{" "}
               {m.p_sign.toFixed(3)}; sign flips of the log ratios p {m.p_flip.toFixed(3)}). On scenes without brain coral, the same
               measure averaged over as many fake sites stays within {m.null_geo_mean_range[0]}–{m.null_geo_mean_range[1]}.
@@ -181,10 +194,9 @@ export function ApartPage() {
                 const v = f.rocks_matched["ge_1.0m_vetted_only"]!;
                 return ` One site (Amazonis) was flagged but not vetted; without it, ${v.geo_mean} at ${v.below} of ${v.below + v.above} sites (sign test p ${v.p_sign.toFixed(3)}).`;
               })()}{" "}
-              This is the clearest local difference, and it holds outside the Mensae too.
             </p>
             <figure className="chart wide">
-              <figcaption>Each site with its 95% interval (1 km tiles resampled). Grey: the range chance gives for the mean.</figcaption>
+              <figcaption>As detected, before correcting for detection: each site with its 95% interval (1 km tiles resampled). Grey: the range chance gives for the mean.</figcaption>
               <SiteChart m={m} narrow={narrow} />
             </figure>
             <p className="muted">
@@ -318,7 +330,8 @@ export function ApartPage() {
       <h3>What could make the rock deficit</h3>
       <p>
         Each process run on the survey's rock sizes in our frost heave model, against the inside-to-outside ratio in seven size
-        bins (0.75–4 m). Lower misfit is better.
+        bins (0.75–4 m). Lower misfit is better. These fits use the ratios as detected; with the detection correction the deficit is
+        smaller and the bins above 2 m are not reliable, so they are to be refitted once the detector's large-rock window is fixed.
       </p>
       <div className="table-wrap">
         <table>
@@ -343,8 +356,10 @@ export function ApartPage() {
         Brain coral sits in particular regions: higher, a little steeper, and with SWIM's ice signal nearer the surface than other
         ground at its latitude. Within its own region none of those sets it apart, and against the look-alikes the scientists
         rejected only SWIM's top-metre ice signal still does, and SWIM partly counts brain coral itself. Thermal inertia and albedo do not set it apart at any control. What does is
-        local. It holds fewer rocks than ground of the same slopes around it: about three quarters, at 10 of 11 sites (9 of 10
-        vetted), including Arcadia and Mamers Valles, beyond what chance gives on scenes without brain coral. THEMIS inertia is
+        local. The most consistent difference is the pattern itself: brain coral is rougher than the rest of its image at all 11
+        DTM sites, most at 8 m. It holds about 15–20% fewer rocks than ground of the same slopes once the detector's lower
+        recovery inside brain coral is corrected (0.83, 95% 0.70–0.97, lower at 7 of 11 sites), a weaker deficit than the raw
+        counts suggested. THEMIS inertia is
         about 4% lower under it within the same image, but the classifier's tiles in rejected images are lower too, so part of
         that is where the classifier looks. CRISM finds its surface the same material as the ground beside it: no extra
         hydration, no mineral difference, at the top millimetre that CRISM sees. Whether rocks favour ridges differs by region.

@@ -115,11 +115,11 @@ export function StoryPage() {
             of its resurfacing to {Math.min(...youngAges)}–{Math.max(...youngAges)} Ma <Cite k="Morgan2025" />.
           </li>
           <li>
-            <strong>Its ground holds fewer rocks.</strong> Matched against ground of the same slopes around it, brain
-            coral keeps about three quarters of the rocks (0.74 for rocks of 1 m and more) at 10 of 11 sites, in the Mensae and in
-            Arcadia and Mamers Valles alike, beyond what chance gives on scenes without brain coral (9 of 10 counting only
-            vetted sites: the Amazonis site was flagged but not checked by people). About a third of
-            the raw shortfall (0.60) comes from its gentler slopes. Whether the shortfall grows with size is not settled, and
+            <strong>Its ground holds somewhat fewer rocks.</strong> Matched against ground of the same slopes around it, and
+            corrected for the rock detector finding fewer planted rocks inside brain coral (0.89×), brain coral keeps about 0.83 of
+            the rocks of 1 m and more (95% 0.70–0.97; 0.81 without the unvetted Amazonis site), lower at 7 of 11 sites: about
+            15–20% fewer, weaker than the raw counts (0.74) suggested. Rocks of 2 m and more are not measured reliably yet. About a third of
+            the raw shortfall (0.60) comes from its gentler slopes. Whether the shortfall grows with size cannot be told until large rocks are detected reliably, and
             the ridge preference of the Mensae does not hold in Arcadia or Amazonis. Its rocks are not half buried, so a
             cover burying them is not favoured: the ground itself differs. How it lost or never had its rocks, wet by freeze–thaw <Cite k="NoeDobrea2007" /> or dry by
             sublimation along cracks <Cite k="Mangold2003" />, is still open.
@@ -130,7 +130,8 @@ export function StoryPage() {
             regional thermal inertia does not either. Its northern band (35.0–44.4°N for 90% of images) ends at the
             low-latitude edge of ice exposed by new impacts (35.1°N), and radar, neutrons and icy craters place it in icy
             ground, but no icier than the rest of its region. Within its own images it is rougher, 1.7 times at 8 m (the
-            cells themselves), at all 11 DTM sites; its ground holds fewer rocks than ground of the same slopes at 10 of 11;
+            cells themselves), at all 11 DTM sites, the most consistent difference; after correcting for detection its ground holds
+            about 15–20% fewer rocks than ground of the same slopes;
             THEMIS inertia is about 4% lower and nights about 0.6 K colder under it. Part of the inertia drop is where the
             classifier looks, since its tiles in rejected images are lower too, and day images rule out an emissivity difference above
             0.24%. CRISM sees the same surface material inside and out (

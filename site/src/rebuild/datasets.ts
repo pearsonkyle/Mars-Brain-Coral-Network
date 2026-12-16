@@ -194,8 +194,9 @@ export const DATASETS: Dataset[] = [
     pitfalls: [
       "Slopes next to DTM gaps are wrong unless the gap is masked first (Mars-Rock-Detector pull 3).",
       "Brain coral is flatter than its surroundings, and flat ground holds fewer rocks: compare at the same slope.",
+      "The detector finds fewer rocks in brain coral's textured ground: plant synthetic rocks inside and outside and correct by the recovery.",
     ],
-    check: "Rocks ≥ 1 m at 0.74 of the surroundings, 10 of 11 sites, against 0.86–1.13 for random places (What sets it apart).",
+    check: "Planted synthetic rocks: the detector finds 0.89× as many inside brain coral, so rocks ≥ 1 m are 0.83 of the surroundings after correction (0.74 as detected), lower at 7 of 11 sites; rocks ≥ 2 m are found 10–30% of the time and are not used.",
     code: [{ label: "Rock survey", url: ROCK_PR }],
   },
   {

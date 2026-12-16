@@ -196,7 +196,7 @@ export const VALIDATION: ValidationRow[] = [
   {
     component: "Rock deficit by size",
     check: "Rocks per area inside over outside brain coral, by diameter and classifier score, ten HiRISE scenes",
-    result: "Medians 0.64 (0.75–1 m) to 0.44 (2–4 m); complete only from about 1.5 m, above which the ratio falls with size in 5 scenes and is flat in 5; 0.54 at scores of 0.95 and up; shadow height over width 1.03 times outside. Not validated: the classifier's detection rate on brain coral texture against hand counts.",
+    result: "Medians 0.64 (0.75–1 m) to 0.44 (2–4 m); complete only from about 1.5 m, above which the ratio falls with size in 5 scenes and is flat in 5; 0.54 at scores of 0.95 and up; shadow height over width 1.03 times outside. Detection checked by planting synthetic rocks: 0.89× as many 1–1.5 m rocks found inside brain coral, so ≥ 1 m slope-matched 0.83 (95% 0.70–0.97) after correction; planted rocks of 2 m and more are found 10–30% of the time and measured small, so the ratios above 2 m are not usable yet.",
     kind: "none",
     where: { label: "frost heave PR 3, rock_classifier.json", url: HEAVE_PR },
   },
@@ -249,6 +249,23 @@ export const THERMAL = {
 };
 
 /** Shape and rock results measured in the other repositories (numbers are quoted, with their source). */
+/** Detection-corrected rock deficit (Mars-Rock-Detector PR 2, benchmarks/results/injection_recovery.json): identical
+ * synthetic rocks planted inside and outside brain coral in 13 scenes; the detector finds 0.89x as many 1-1.5 m rocks inside. */
+export const ROCK_CORRECTED = {
+  recovery: 0.89,
+  recoveryCI: "0.73–1.09",
+  ratio: 0.83,
+  ci: "0.70–0.97",
+  p: 0.027,
+  below: 7,
+  sites: 11,
+  pSign: 0.55,
+  vettedRatio: 0.81,
+  vettedCI: "0.68–0.96",
+  vettedP: 0.022,
+  source: `${ROCK_REPO}/pull/2`,
+};
+
 export const ROCKS = {
   ridgeScenes: "8 of 10",
   densityPooled: 0.66,
