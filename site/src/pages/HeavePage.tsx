@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { boulderRidgeTrough, createBoulders, stepBoulders, type Boulders } from "../heave/boulders";
+import { binRatios, exponential, fragmented, thinned } from "../heave/deficit";
 import { edgeSummary, ends, type RockClassifier, type RockEdges, siteAt, surveySummary, type MarsInputs } from "../heave/mars";
 import { measure, ridgeTroughRatio, type PatternMetrics } from "../heave/metrics";
 import { KW2003, boxMean, createState, step, type HeaveParams, type HeaveState } from "../heave/model";
@@ -26,6 +27,16 @@ interface DtmSlopes {
   scenes: { has_mask: boolean }[];
 }
 
+interface DeficitRuns {
+  edges_m: number[];
+  target: number[];
+  d0_m: number;
+  scenes: number;
+  scenes_falling_above_complete: number;
+  complete_from_m: number;
+  shadow_ratio_survey: number;
+  processes: { name: string; rms: number; shadow_ratio: number }[];
+}
 interface SceneRuns {
   sizes: { grip_6_6_m: { share: number[] }; grip_1_5_m: { share: number[] } };
   edge: {
@@ -137,6 +148,9 @@ export function HeavePage() {
   const [rockEdges, setRockEdges] = useState<RockEdges | null>(null);
   const [sceneRuns, setSceneRuns] = useState<SceneRuns | null>(null);
   const [classifier, setClassifier] = useState<RockClassifier | null>(null);
+  const [deficit, setDeficit] = useState<DeficitRuns | null>(null);
+  const [kept, setKept] = useState(0.66);
+  const [split, setSplit] = useState(0.46);
   const [showRocks, setShowRocks] = useState(true);
   const [relief, setRelief] = useState<{ range: number; steepest: number } | null>(null);
   const surface = useRef<{ range: number; steepest: number } | null>(null);
@@ -166,7 +180,23 @@ export function HeavePage() {
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((d: RockClassifier) => setClassifier(d))
       .catch(() => setClassifier(null));
+    fetch(`${import.meta.env.BASE_URL}data/heave/deficit_runs.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d: DeficitRuns) => setDeficit(d))
+      .catch(() => setDeficit(null));
   }, []);
+
+  const tried = useMemo(() => {
+    if (!deficit) return null;
+    try {
+      const n = exponential(1, deficit.d0_m);
+      const ratios = binRatios(n, thinned(fragmented(n, split, 2), kept), deficit.edges_m);
+      const rms = Math.sqrt(ratios.reduce((s, r, k) => s + (r - deficit.target[k]) ** 2, 0) / ratios.length);
+      return { ratios, rms };
+    } catch {
+      return null;
+    }
+  }, [deficit, kept, split]);
 
   const detector = useMemo(() => {
     if (!classifier || !sceneRuns?.sizes) return null;
@@ -610,6 +640,62 @@ export function HeavePage() {
               Median of {detector.scenes} scenes, more than a mask cell from the edge. The missing rocks are not faint detections and
               are not half buried: confident detections are missing as often, shadows are as tall, and large rocks are missing more
               often than small ones.
+            </p>
+          </section>
+        )}
+        {deficit && tried && (
+          <section className="options">
+            <h2>Can the model make the deficit?</h2>
+            <table className="heave-table">
+              <thead>
+                <tr>
+                  <th>Process</th>
+                  <th>Misfit</th>
+                  <th>Shadows</th>
+                </tr>
+              </thead>
+              <tbody>
+                {deficit.processes.map((p) => (
+                  <tr key={p.name}>
+                    <td>{p.name}</td>
+                    <td className="num">{p.rms.toFixed(2)}</td>
+                    <td className="num">{p.shadow_ratio.toFixed(2)}</td>
+                  </tr>
+                ))}
+                <tr>
+                  <td>Survey</td>
+                  <td className="num">0</td>
+                  <td className="num">{deficit.shadow_ratio_survey.toFixed(2)}</td>
+                </tr>
+              </tbody>
+            </table>
+            <Slider label="Share of rocks the ground has" value={kept} min={0.2} max={1} step={0.01} show={kept.toFixed(2)} onChange={setKept} />
+            <Slider label="Share of rocks split in two by frost" value={split} min={0} max={1} step={0.01} show={split.toFixed(2)} onChange={setSplit} />
+            <table className="heave-table">
+              <thead>
+                <tr>
+                  <th>Rock size (m)</th>
+                  <th>Survey</th>
+                  <th>Sliders</th>
+                </tr>
+              </thead>
+              <tbody>
+                {deficit.target.map((t, k) => (
+                  <tr key={deficit.edges_m[k]}>
+                    <td>
+                      {deficit.edges_m[k]} to {deficit.edges_m[k + 1]}
+                    </td>
+                    <td className="num">{t.toFixed(2)}</td>
+                    <td className="num">{tried.ratios[k].toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="muted heave-note">
+              Inside ÷ outside rock density, median of {deficit.scenes} scenes; misfit is the root mean square difference (the sliders give{" "}
+              {tried.rms.toFixed(2)}). Sorting keeps every rock, so the model as built cannot make the deficit. Ground with fewer rocks to begin
+              with, plus cracking or a 6% smaller diameter, does. Only {deficit.scenes_falling_above_complete} scenes show the fall with size above{" "}
+              {deficit.complete_from_m} m, and 6% of a rock is under a pixel, so a measuring effect is not ruled out.
             </p>
           </section>
         )}

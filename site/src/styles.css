@@ -246,6 +246,9 @@ footer { margin-top: auto; color: var(--muted); font-size: 12px; border-top: 1px
 .heave-page .stats dd { font-size: 15px; }
 .heave-refs { margin: 0; padding-left: 16px; font-size: 12px; display: grid; gap: 4px; }
 .heave-refs a, .heave-note a { color: inherit; text-decoration: underline; }
+.heave-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.heave-table th, .heave-table td { text-align: left; padding: 3px 6px 3px 0; border-bottom: 1px solid var(--line); }
+.heave-table th { color: var(--muted); font-weight: 600; }
 .heave-word { text-transform: capitalize; }
 @media (max-width: 900px) {
   .heave-page { grid-template-columns: 1fr; grid-template-rows: auto 1fr; overflow-y: auto; }

@@ -31,6 +31,7 @@ import rock_edges
 OUT = Path(__file__).resolve().parents[1] / "public" / "data" / "heave" / "rock_classifier.json"
 SIZE_EDGES_M = [0.75, 1.0, 1.25, 1.5, 2.0, 4.0]
 SCORE_CUTS = [0.0, 0.5, 0.8, 0.9, 0.95]
+SPECTRUM_EDGES_M = [round(0.75 + 0.125 * k, 3) for k in range(27)]  # 0.75 to 4 m
 LOW_SCORE = 0.5
 COLUMNS = ["row", "col", "diameter_m", "height_m", "prob", "rel_elev_m"]
 
@@ -58,6 +59,7 @@ def scene_table(
     rel_elev: np.ndarray,
     size_edges: Sequence[float] = SIZE_EDGES_M,
     score_cuts: Sequence[float] = SCORE_CUTS,
+    spectrum_edges: Sequence[float] = SPECTRUM_EDGES_M,
 ) -> dict[str, Any]:
     """One scene's rocks inside against outside brain coral, more than a mask cell from the edge."""
     if len(size_edges) < 2 or np.any(np.diff(size_edges) <= 0) or size_edges[0] < 0:
@@ -85,6 +87,10 @@ def scene_table(
         "low_score_share": {k: round(float((score[s] < LOW_SCORE).mean()), 4) for k, s in side.items()},
         "height_over_diameter": {k: round(float(np.median(height[s] / diameter[s])), 4) for k, s in side.items()},
         "highs_by_size": {k: [_share_on_highs(rel_elev[s & b]) for b in bins] for k, s in side.items()},
+        "spectrum": {
+            k: [round(float(n) / area[k], 3) if area[k] > 0 else None for n in np.histogram(diameter[s], bins=list(spectrum_edges))[0]]
+            for k, s in side.items()
+        },
         "highs_gain": None if None in highs.values() else round(highs["inside"] - highs["outside"], 4),
     }
 
@@ -106,6 +112,16 @@ def _median_rows(rows: list[list[float | None]]) -> dict[str, list[float | None]
         return [round(float(np.percentile(c, q)), 4) if c.size else None for c in cols]
 
     return {"median": at(50), "low": at(25), "high": at(75)}
+
+
+def pooled_spectrum(tables: list[dict[str, Any]]) -> dict[str, list[float]]:
+    """Rocks per km2 in each size bin on each side, all scenes together (each weighted by its area)."""
+    out: dict[str, list[float]] = {}
+    for side in ("inside", "outside"):
+        area = sum(t["area_km2"][side] for t in tables)
+        counts = np.sum([np.array(t["spectrum"][side], dtype=float) * t["area_km2"][side] for t in tables], axis=0)
+        out[side] = [round(float(c) / area, 3) for c in counts]
+    return out
 
 
 def summarise(scenes: dict[str, dict[str, Any]]) -> dict[str, Any]:
@@ -165,6 +181,8 @@ def main() -> None:
         "note": "Inside against outside brain coral, more than one mask cell from the edge. Ratios are inside ÷ outside "
         "rock density. Scores are the classifier's at each shadow. Heights depend on the sun: compare within a scene.",
         "size_edges_m": SIZE_EDGES_M,
+        "spectrum_edges_m": SPECTRUM_EDGES_M,
+        "spectrum": pooled_spectrum(list(scenes.values())),
         "score_cuts": SCORE_CUTS,
         "summary": summarise(scenes),
         "scenes": scenes,

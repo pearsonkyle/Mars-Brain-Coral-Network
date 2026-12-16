@@ -58,6 +58,8 @@ by a few percent from the table in that repository's README).
 | The edge profile agrees with the survey's whole-area numbers | rocks inside ÷ outside beyond one mask cell | 0.54 here, 0.51 in the survey |
 | Inside ÷ outside by score, size, shadow height and position | synthetic rocks with a known ratio per size (0.5, 0.5, 0.25), low scores on one side only, shadows 0.8 as tall inside, 60% on highs inside | each recovered within 6%, 0.02 for shares |
 | Rank correlation | scipy's value for a five-point case | 0.8208 |
+| Processes on the size spectrum: thinning, shrinking, splitting, a cover | closed forms for an exponential spectrum; splitting also against 400,000 drawn rocks | exact; drawn rocks within 0.05 |
+| The fit finds the numbers that made a curve | a curve made with 0.7 kept and 0.3 split | 0.7 and 0.3, misfit 0 |
 
 ### Not validated
 
@@ -250,6 +252,39 @@ more than a mask cell from the edge, using each rock's classifier score, shadow 
 - Not validated: the classifier's detection rate inside against outside brain coral has not been measured on
   hand-counted rocks, so rocks it misses on both sides alike, or misses more on brain coral's texture at every score,
   are not ruled out. Shadow widths and heights of rocks near 3 px are coarse.
+
+### Can the model make the rock deficit?
+
+`npx tsx site/scripts/heave_deficit.mts` writes `public/data/heave/deficit_runs.json`; the processes are in
+`src/heave/deficit.ts`. The target is the inside ÷ outside rock density in seven size bins, median of ten scenes:
+0.64, 0.57, 0.51, 0.47, 0.47, 0.45, 0.35 for 0.75 to 1, 1 to 1.25, 1.25 to 1.5, 1.5 to 1.75, 1.75 to 2, 2 to 2.5
+and 2.5 to 4 m. Each process acts on the survey's own size spectrum (numbers falling as exp(−D / 0.22 m) above 1.5 m).
+
+| Process | Best numbers | Misfit (rms) | Shadow height, inside ÷ outside |
+| --- | --- | --- | --- |
+| Sorting only, the simulation as built | none | 0.51 | 1 |
+| A cover that hides low rocks | any thickness | 0.49 | 0.52 |
+| Fewer rocks of every size | 0.49 kept | 0.085 | 1 |
+| Every rock shrinks | 90% of its diameter | 0.061 | 1 |
+| Frost cracking, rocks split in two | 80% split | 0.15 | 1 |
+| Fewer rocks, and frost cracking | 0.66 kept, 46% split | 0.021 | 1 |
+| Fewer rocks, and every rock shrinks | 0.74 kept, 94% of diameter | 0.018 | 1 |
+| Survey | | | 1.03 |
+
+- **The simulation as built cannot.** Sorting conserves rocks. The one loss it could cause, rocks pushed so close
+  that their shadows count as one, hides under 1% of any size class after 10 iterations, and after 300 it hides
+  small rocks (16%) more than large ones (2%), the wrong way round.
+- **A cover cannot.** It removes only the smallest class and halves the shadows of the rest.
+- **What fits has two parts**: ground that holds about a third fewer rocks of every size, and a loss that grows with
+  size. Splitting 46% of rocks in two (frost cracking, which the same freeze-thaw cycles would drive) and a 6%
+  smaller diameter fit equally well; the scatter between scenes is far larger than the difference between them.
+  Neither changes shadow height ÷ width, and neither touches the sorting signal.
+- **How firm the size trend is.** The catalogue's counts peak at 1.25 to 1.4 m, so the three smallest bins are
+  below its completeness limit. Above 1.5 m the ratio falls with size in 5 scenes and is flat in 5; pooled over all
+  rocks it is flat at 0.6 to 0.7. A 6% smaller diameter is 0.08 m on a 1.35 m rock, a third of a pixel, so shadows
+  measured slightly narrower on brain coral's texture would give the same curve.
+- Not validated: no per-cycle cracking rate is computed; the share split is fitted. The spectrum's detection rate is
+  taken to depend on size alone, the same on both sides.
 
 ### References
 

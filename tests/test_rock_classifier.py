@@ -90,3 +90,20 @@ def test_summary_medians_and_counts() -> None:
     assert s["scenes_taller_inside"] == 2
     assert s["scenes_higher_score_inside"] == 0
     assert s["ratio_against_highs_gain_spearman"] == pytest.approx(1.0)
+
+
+def test_size_spectrum_counts_rocks_per_area() -> None:
+    f = field()
+    t = rc.scene_table(mask(), (4000, 4000), 1.0, **f, size_edges=[0.75, 1.0, 1.5, 3.0], score_cuts=[0.0], spectrum_edges=[0.8, 1.0, 1.2, 1.8])
+    out, ins = t["spectrum"]["outside"], t["spectrum"]["inside"]
+    # Three sizes in equal numbers outside; 60,000 rocks on the 8 km2 outside: 2,500 per km2 per size.
+    assert out == pytest.approx([2500.0, 2500.0, 2500.0], rel=0.06)
+    assert ins == pytest.approx([1250.0, 1250.0, 625.0], rel=0.08)
+
+
+def test_pooled_spectrum_weights_scenes_by_area() -> None:
+    a = {"spectrum": {"inside": [10.0], "outside": [100.0]}, "area_km2": {"inside": 1.0, "outside": 1.0}}
+    b = {"spectrum": {"inside": [40.0], "outside": [400.0]}, "area_km2": {"inside": 3.0, "outside": 1.0}}
+    pooled = rc.pooled_spectrum([a, b])
+    assert pooled["inside"] == [pytest.approx(32.5)]
+    assert pooled["outside"] == [pytest.approx(250.0)]
