@@ -562,15 +562,49 @@ def write_md(res: dict[str, Any]) -> str:
     lines += [
         "",
         "Perihelion at Ls 251 (as today); `ice.json` holds Ls 71 too.",
-        "",
-        "## See also",
-        "",
-        "* [ROUGHNESS.md](ROUGHNESS.md): HiRISE terrain-model roughness inside and outside brain coral.",
-        "* [FROST.md](FROST.md): which CTX and HiRISE images could show seasonal frost at the same sites.",
-        "",
-        "## Not validated",
-        "",
     ]
+    c = res.get("calibrated_edges")
+    if c:
+        lines += [
+            "",
+            "### With the inertia fitted to THEMIS nights",
+            "",
+            (
+                "The model runs about 10 K warm at night against THEMIS with the mosaic's inertia; matching the nights "
+                "needs about 0.63 of it (climate repository docs/SITES.md, audit of the THEMIS comparison). "
+                f"`story/run_edge_grid.py` reruns the grid at the fitted median beside the nominal surface (climate "
+                f"commit {c['climate_commit']})."
+            ),
+            "",
+            "| Surface (inertia) | Today, 1 m edge °N (Ls 251 / 71) | Obliquity at the band edge, 1 m (Ls 251 / 71) | Same, 0.5 m |",
+            "| --- | --- | --- | --- |",
+        ]
+
+        def deg(v: float | None) -> str:
+            # None: the edge never reaches the band within the grid's obliquities.
+            return f"{v}°" if v is not None else f"> {c['max_obliquity']:g}°"
+
+        for name, sd in c["surfaces"].items():
+            lines.append(
+                f"| {name} ({sd['inertia']:g}) | {sd['today_1m_ls251']:g} / {sd['today_1m_ls71']:g} | "
+                f"{deg(sd['obliquity_1m_ls251'])} / {deg(sd['obliquity_1m_ls71'])} | "
+                f"{deg(sd['obliquity_0.5m_ls251'])} / {deg(sd['obliquity_0.5m_ls71'])} |"
+            )
+        lines += [
+            "",
+            (
+                "Today's observed ice (new craters to 39°N, 35°N since 2021) is still equatorward of the fitted "
+                "surface's edge, so the fitted obliquities remain upper limits."
+            ),
+            "",
+            "## See also",
+            "",
+            "* [ROUGHNESS.md](ROUGHNESS.md): HiRISE terrain-model roughness inside and outside brain coral.",
+            "* [FROST.md](FROST.md): which CTX and HiRISE images could show seasonal frost at the same sites.",
+            "",
+            "## Not validated",
+            "",
+        ]
     lines += [f"* {x}" for x in res["not_validated"]]
     lines += [
         "",
@@ -849,6 +883,46 @@ def model_edges(climate: Path, d: pd.DataFrame) -> dict[str, Any]:
     }
 
 
+def calibrated_edges(edge: float) -> dict[str, Any] | None:
+    """Band-edge obliquity from ``story/data/ice_edge_grid.npz`` (``story/run_edge_grid.py``), per surface."""
+    path = DATA / "ice_edge_grid.npz"
+    if not path.exists():
+        return None
+    with np.load(path) as g:
+        lat, z = g["lat"], g["z_ice"]
+        obl, per = g["obliquity"], g["ls_perihelion"]
+        names, inertia = [str(x) for x in g["surfaces"]], g["surface_inertia"]
+        commit = str(g["climate_commit"])
+    out: dict[str, Any] = {
+        "climate_commit": commit[:7],
+        "max_obliquity": float(obl.max()),
+        "surfaces": {},
+    }
+    for k, name in enumerate(names):
+        sd: dict[str, Any] = {"inertia": float(inertia[k])}
+        for ip, lp in enumerate(per):
+            for depth in (0.5, 1.0):
+                edges = [
+                    equatorward_edge(lat, z[ip, io, k], depth, True)
+                    for io in range(len(obl))
+                ]
+                cross = None
+                for (o0, e0), (o1, e1) in itertools.pairwise(
+                    zip(obl, edges, strict=True)
+                ):
+                    if e0 > edge >= e1:
+                        cross = round(
+                            float(o0 + (o1 - o0) * (e0 - edge) / (e0 - e1)), 1
+                        )
+                        break
+                sd[f"today_{depth:g}m_ls{lp:g}"] = edges[
+                    int(np.argmin(np.abs(obl - 25.19)))
+                ]
+                sd[f"obliquity_{depth:g}m_ls{lp:g}"] = cross
+        out["surfaces"][name] = sd
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -876,6 +950,13 @@ def main() -> None:
         "exposures": exposures(d),
         "crater_depths": crater_depths(d),
         "model_edges": model_edges(args.climate, d),
+        "calibrated_edges": calibrated_edges(
+            float(
+                d.loc[(d["status"] == "vetted_yes") & (d["lat"] > 0), "lat"].quantile(
+                    0.05
+                )
+            )
+        ),
         "not_validated": NOT_VALIDATED,
     }
     OUT_JSON.write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n")

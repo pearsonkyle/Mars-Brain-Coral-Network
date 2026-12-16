@@ -116,6 +116,17 @@ Mars-Liquid-Water-Climatology's grid (thermal inertia 250, albedo 0.25): the lat
 
 Perihelion at Ls 251 (as today); `ice.json` holds Ls 71 too.
 
+### With the inertia fitted to THEMIS nights
+
+The model runs about 10 K warm at night against THEMIS with the mosaic's inertia; matching the nights needs about 0.63 of it (climate repository docs/SITES.md, audit of the THEMIS comparison). `story/run_edge_grid.py` reruns the grid at the fitted median beside the nominal surface (climate commit 5f400ac).
+
+| Surface (inertia) | Today, 1 m edge °N (Ls 251 / 71) | Obliquity at the band edge, 1 m (Ls 251 / 71) | Same, 0.5 m |
+| --- | --- | --- | --- |
+| nominal (250) | 55 / 52 | 35.6° / 34.6° | > 37.5° / > 37.5° |
+| nightfit (142) | 50 / 45 | 32.7° / 30.7° | 33.5° / 33.1° |
+
+Today's observed ice (new craters to 39°N, 35°N since 2021) is still equatorward of the fitted surface's edge, so the fitted obliquities remain upper limits.
+
 ## See also
 
 * [ROUGHNESS.md](ROUGHNESS.md): HiRISE terrain-model roughness inside and outside brain coral.

@@ -2643,6 +2643,34 @@
    "4_to_20myr": 35.9
   }
  },
+ "calibrated_edges": {
+  "climate_commit": "5f400ac",
+  "max_obliquity": 37.5,
+  "surfaces": {
+   "nominal": {
+    "inertia": 250.0,
+    "today_0.5m_ls251": 63.0,
+    "obliquity_0.5m_ls251": null,
+    "today_1m_ls251": 55.0,
+    "obliquity_1m_ls251": 35.6,
+    "today_0.5m_ls71": 65.0,
+    "obliquity_0.5m_ls71": null,
+    "today_1m_ls71": 52.0,
+    "obliquity_1m_ls71": 34.6
+   },
+   "nightfit": {
+    "inertia": 142.0,
+    "today_0.5m_ls251": 54.0,
+    "obliquity_0.5m_ls251": 33.5,
+    "today_1m_ls251": 50.0,
+    "obliquity_1m_ls251": 32.7,
+    "today_0.5m_ls71": 51.0,
+    "obliquity_0.5m_ls71": 33.1,
+    "today_1m_ls71": 45.0,
+    "obliquity_1m_ls71": 30.7
+   }
+  }
+ },
  "not_validated": [
   "Depth to ice from crater size assumes a crater reaches 0.1 of its diameter (0.2 as the generous case); real excavation depths of 1–50 m new craters were not measured here, and an ice-free crater can hide pore ice that does not show as bright material (Dundas et al. 2014 Table 3).",
   [
