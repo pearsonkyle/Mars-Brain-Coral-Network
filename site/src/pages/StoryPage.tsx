@@ -11,6 +11,8 @@ import {
   REPO,
   ROCK_PR,
   ROCKS,
+  SITES_PR,
+  THERMAL,
   VALIDATION,
 } from "../story/content";
 import { bandLabel, ma, pct, type Story, tiltRange } from "../story/data";
@@ -453,10 +455,16 @@ export function StoryPage() {
               </tr>
               <tr>
                 <td>Thermal inertia</td>
-                <td>Not measured: the numeric maps <Cite k="Putzig2007" /> are on a host this work could not reach</td>
-                <td>{s.model_inertia} J m⁻² K⁻¹ s⁻½ (assumed)</td>
                 <td>
-                  <Verdict v="untested" />
+                  median {THERMAL.medianTI} J m⁻² K⁻¹ s⁻½ at {THERMAL.sites} vetted images (TES <Cite k="Putzig2007" />,
+                  THEMIS 100 m); brain coral and its neighbours alike at matched latitude (p = {THERMAL.themisMatchedP})
+                </td>
+                <td>
+                  {s.model_inertia} assumed; with each site's own surface, ice comes nearer the surface at lower tilt and 2 cm
+                  ice reaches 250 K from {THERMAL.crossingsFrom} obliquity instead of 40° (<a href={SITES_PR}>site runs</a>)
+                </td>
+                <td>
+                  <Verdict v="agrees" /> in direction; does not pick out brain coral
                 </td>
               </tr>
               <tr>
@@ -531,8 +539,10 @@ export function StoryPage() {
           </table>
         </div>
         <p className="muted">
-          Missing: quantitative thermal inertia at each site (THEMIS and TES maps from ASU's map server, which the
-          environment used here blocks) and HiRISE-scale temperature from THEMIS daytime and night pairs.
+          Thermal inertia follows latitude, not brain coral: over 30–50° confirmed images sit on slightly higher TES night
+          inertia ({THERMAL.tesNightBand}, p = {THERMAL.tesNightBandP}), but rejected images lie further south, and at
+          matched latitude the difference is gone. A 100 m THEMIS pixel spans several ridges, so this does not rule out a
+          contrast between ridge and trough. Missing: HiRISE-scale temperature from THEMIS daytime and night pairs.
         </p>
       </section>
 
@@ -568,8 +578,9 @@ export function StoryPage() {
         <ul>
           <li>Vetting the southern candidates at full resolution: if few hold up, the southern band shrinks.</li>
           <li>
-            Thermal inertia of brain coral against the ground around it: higher values would point to ice-cemented or
-            rocky ridges and set how deep the ice is.
+            Temperature at the scale of single ridges and troughs (THEMIS day and night pairs, or a future
+            thermal imager): at 100 m to 3 km brain coral looks like its neighbours (section 6), so any ice-cemented or
+            rocky contrast must lie inside a cell.
           </li>
           <li>
             Brain coral poleward of 48°N where the mantle has been stripped, in scarps or fresh craters, would confirm

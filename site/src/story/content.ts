@@ -7,6 +7,7 @@ export const CLIMATE_SITE = "https://pearsonkyle.github.io/Mars-Liquid-Water-Cli
 export const ROCK_REPO = "https://github.com/pearsonkyle/Mars-Rock-Detector";
 export const CRATER_REPO = "https://github.com/pearsonkyle/Mars-Crater-Classifier";
 export const HEAVE_PR = `${REPO}/pull/3`;
+export const SITES_PR = `${CLIMATE_REPO}/pull/3`;
 export const CRATER_SITE = "https://pearsonkyle.github.io/Mars-Crater-Classifier/";
 export const ROCK_PR = `${ROCK_REPO}/pull/2`;
 
@@ -170,6 +171,13 @@ export const VALIDATION: ValidationRow[] = [
     where: { label: "site/src/assistant", url: `${REPO}/tree/main/site/src/assistant` },
   },
   {
+    component: "Thermal inertia at the sites",
+    check: "TES and THEMIS thermal inertia at 287 vetted images, confirmed against rejected, then at matched latitude (36–44°)",
+    result: "TES night 184 against 170 over 30–50° (p = 0.04), gone at matched latitude (THEMIS 214 against 234, p = 0.96). Not validated: one homogeneous layer stands for a dust-over-ice surface, and site temperatures are not compared with THEMIS or TES brightness temperatures.",
+    kind: "none",
+    where: { label: "climate PR 3, docs/SITES.md", url: SITES_PR },
+  },
+  {
     component: "Rock deficit by size",
     check: "Rocks per area inside over outside brain coral, by diameter and classifier score, ten HiRISE scenes",
     result: "0.64 (0.75–1 m) falling to 0.44 (2–4 m) in all ten scenes; 0.54 at scores of 0.95 and up; shadow height over width 1.03 times outside. Not validated: the classifier's detection rate on brain coral texture against hand counts.",
@@ -212,6 +220,17 @@ export const VALIDATION: ValidationRow[] = [
     where: { label: "docs/VALIDATION.md", url: `${CLIMATE_REPO}/blob/main/docs/VALIDATION.md` },
   },
 ];
+
+/** Thermal inertia at the vetted sites: Mars-Liquid-Water-Climatology PR 3 (commit 77b4931), docs/SITES.md. */
+export const THERMAL = {
+  sites: 287,
+  tesNightBand: "184 / 170", // confirmed / rejected, 30-50 deg
+  tesNightBandP: 0.035,
+  themisMatched: "214 / 234", // confirmed / rejected, 36-44 deg
+  themisMatchedP: 0.96,
+  medianTI: 198,
+  crossingsFrom: "35°", // 250 K at 2 cm, with each site's own surface (40 deg with TI 250)
+};
 
 /** Shape and rock results measured in the other repositories (numbers are quoted, with their source). */
 export const ROCKS = {
