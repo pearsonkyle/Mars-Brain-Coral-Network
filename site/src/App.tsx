@@ -1,63 +1,88 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Guide } from "./components/Guide";
-import { AboutPage } from "./pages/AboutPage";
-import { ClassifyPage } from "./pages/ClassifyPage";
 import { MapPage } from "./pages/MapPage";
-import { HeavePage } from "./pages/HeavePage";
-import { StoryPage } from "./pages/StoryPage";
-import { useRoute } from "./router";
+import { CLIMATE_SITE, REPO } from "./story/content";
+import { type AnalyzeTab, hrefFor, type MethodTab, type Page, useRoute } from "./router";
 
-const REPO = "https://github.com/pearsonkyle/Mars-Brain-Coral-Network";
-const GLOBE = `${import.meta.env.BASE_URL}globe/`;
+const StoryPage = lazy(() => import("./pages/StoryPage").then((m) => ({ default: m.StoryPage })));
+const ClassifyPage = lazy(() => import("./pages/ClassifyPage").then((m) => ({ default: m.ClassifyPage })));
+const HeavePage = lazy(() => import("./pages/HeavePage").then((m) => ({ default: m.HeavePage })));
+const EstimatePage = lazy(() => import("./pages/EstimatePage").then((m) => ({ default: m.EstimatePage })));
+const LabelPage = lazy(() => import("./pages/LabelPage").then((m) => ({ default: m.LabelPage })));
+const MethodsPage = lazy(() => import("./pages/MethodsPage").then((m) => ({ default: m.MethodsPage })));
 
-/** The ice-stability globe is a separate app, built into /globe/ when present. */
-function useGlobeAvailable(): boolean {
-  const [ok, setOk] = useState(false);
-  useEffect(() => {
-    fetch(`${GLOBE}index.html`, { method: "HEAD" })
-      .then((r) => setOk(r.ok && (r.headers.get("content-type") ?? "").includes("html")))
-      .catch(() => setOk(false));
-  }, []);
-  return ok;
+const ANALYZE_LABEL: Record<AnalyzeTab, string> = {
+  classify: "Classify an image",
+  estimate: "Your own estimate",
+  label: "Label images",
+  heave: "Frost heave model",
+};
+const METHOD_LABEL: Record<MethodTab, string> = {
+  methods: "Methods",
+  training: "Training",
+  data: "Data sources",
+  validation: "Validation",
+  reproduce: "Reproduce",
+  references: "References",
+  cite: "How to cite",
+};
+
+function SubNav<T extends string>({ page, tabs, labels, on }: { page: Page; tabs: readonly T[]; labels: Record<T, string>; on: string }) {
+  return (
+    <nav className="subnav" aria-label={`${page} sections`}>
+      {tabs.map((t) => (
+        <a key={t} href={hrefFor(page, t as AnalyzeTab | MethodTab)} className={on === t ? "on" : ""} aria-current={on === t ? "page" : undefined}>
+          {labels[t]}
+        </a>
+      ))}
+    </nav>
+  );
 }
 
 export function App() {
   const route = useRoute();
-  const globe = useGlobeAvailable();
   const [help, setHelp] = useState(0);
   const id = route.params.get("id") ?? undefined;
-  const tab = (page: string, label: string) => (
-    <a href={`#/${page}`} className={route.page === page ? "on" : ""} aria-current={route.page === page ? "page" : undefined}>
+  const guide = route.page === "explore" ? "map" : route.page === "analyze" && route.tab === "classify" ? "classify" : null;
+  const tab = (page: Page, label: string) => (
+    <a href={hrefFor(page)} className={route.page === page ? "on" : ""} aria-current={route.page === page ? "page" : undefined}>
       {label}
     </a>
   );
   return (
     <div className="shell">
-      <nav className="topbar">
-        <a className="brand" href="#/map">
+      <nav className="topbar" aria-label="Site">
+        <a className="brand" href={hrefFor("explore")}>
           <span className="planet" aria-hidden="true" />
           Mars Brain Coral
         </a>
         <div className="tabs">
-          {tab("map", "Map")}
-          {tab("story", "The story")}
-          {tab("classify", "Classify an image")}
-          {tab("heave", "Frost heave")}
-          {globe && <a href={GLOBE}>Ice globe</a>}
-          {tab("about", "About")}
+          {tab("explore", "Explore")}
+          {tab("story", "Story")}
+          {tab("analyze", "Analyze")}
+          {tab("methods", "Methods")}
         </div>
-        {(route.page === "map" || route.page === "classify") && (
+        {guide && (
           <button className="help" onClick={() => setHelp((n) => n + 1)} aria-label="Show the guide" title="Show the guide">?</button>
         )}
-        <a className="gh" href={REPO} target="_blank" rel="noreferrer">GitHub ↗</a>
+        <a className="gh climate-link" href={CLIMATE_SITE} target="_blank" rel="noreferrer">Ice and climate ↗</a>
+        <a className="gh" href={REPO} target="_blank" rel="noreferrer">Code ↗</a>
       </nav>
-      <div className="content">
-        {route.page === "map" && <MapPage key={id ?? "map"} initialId={id} />}
-        {route.page === "classify" && <ClassifyPage key={id ?? "classify"} initialId={id} />}
-        {route.page === "about" && <AboutPage />}
-        {route.page === "story" && <StoryPage />}
-        {route.page === "heave" && <HeavePage />}
-        {(route.page === "map" || route.page === "classify") && <Guide key={`guide-${route.page}`} page={route.page} reopen={help} />}
+      <div className={route.page === "analyze" || route.page === "methods" ? "content with-sub" : "content"}>
+        {route.page === "analyze" && <SubNav page="analyze" tabs={Object.keys(ANALYZE_LABEL) as AnalyzeTab[]} labels={ANALYZE_LABEL} on={route.tab} />}
+        {route.page === "methods" && <SubNav page="methods" tabs={Object.keys(METHOD_LABEL) as MethodTab[]} labels={METHOD_LABEL} on={route.tab} />}
+        <Suspense fallback={<p className="message">Loading…</p>}>
+          <div className="page">
+            {route.page === "explore" && <MapPage key={id ?? "map"} initialId={id} />}
+            {route.page === "story" && <StoryPage />}
+            {route.page === "analyze" && route.tab === "classify" && <ClassifyPage key={id ?? "classify"} initialId={id} />}
+            {route.page === "analyze" && route.tab === "estimate" && <EstimatePage />}
+            {route.page === "analyze" && route.tab === "label" && <LabelPage />}
+            {route.page === "analyze" && route.tab === "heave" && <HeavePage />}
+            {route.page === "methods" && <MethodsPage tab={route.tab as MethodTab} />}
+          </div>
+        </Suspense>
+        {guide && <Guide key={`guide-${guide}`} page={guide} reopen={help} />}
       </div>
     </div>
   );

@@ -78,7 +78,7 @@ function Detail({ results, i, onClose }: { results: Results; i: number; onClose:
         {results.comment[i] && <div className="wide"><dt>Reviewer note</dt><dd>{results.comment[i]}</dd></div>}
       </dl>
       <div className="actions">
-        <a className="button" href={`#/classify?id=${id}`}>Run the classifier on it</a>
+        <a className="button" href={`#/analyze/classify?id=${id}`}>Run the classifier on it</a>
         <a href={p.page} target="_blank" rel="noreferrer">HiRISE page ↗</a>
         <a href={p.jp2} rel="noreferrer">RED .JP2</a>
         <a href={p.lbl} rel="noreferrer">.LBL</a>
@@ -108,7 +108,7 @@ export function MapPage({ initialId }: { initialId?: string }) {
   const select = (i: number | null, fly = false) => {
     setSelected(i);
     if (i !== null && results) {
-      history.replaceState(null, "", `#/map?id=${results.id[i]}`);
+      history.replaceState(null, "", `#/explore?id=${results.id[i]}`);
       if (fly) setFocus({ lon: results.lon[i], lat: results.lat[i], token: Date.now() });
     }
   };

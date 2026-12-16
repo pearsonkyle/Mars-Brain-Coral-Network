@@ -11,10 +11,11 @@ const hirise = {
   rewrite: (p: string) => p.replace(/^\/hirise-pds/, ""),
 };
 
-// Cross-origin isolation lets ONNX Runtime use several WASM threads.
+// Cross-origin isolation lets ONNX Runtime use several WASM threads. "credentialless" keeps it while
+// still letting HiRISE browse images (sent without CORP headers) show in <img> tags.
 const isolation = {
   "Cross-Origin-Opener-Policy": "same-origin",
-  "Cross-Origin-Embedder-Policy": "require-corp",
+  "Cross-Origin-Embedder-Policy": "credentialless",
 };
 
 export default defineConfig({

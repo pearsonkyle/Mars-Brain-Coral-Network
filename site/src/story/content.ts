@@ -137,6 +137,41 @@ export const VALIDATION: ValidationRow[] = [
     kind: "internal",
     where: { label: "tests/test_story.py", url: `${REPO}/blob/main/tests/test_story.py` },
   },
+  {
+    component: "Training positives",
+    check: "Where the 20 brain coral training images lie",
+    result: "All 20 are in the northern Mensae band (about 37–42°N). Recall elsewhere, and at other pixel scales, has not been measured; the Label images tool collects the labels to measure it.",
+    kind: "none",
+    where: { label: "training/brain_coral", url: `${REPO}/tree/main/training/brain_coral` },
+  },
+  {
+    component: "Estimate tool in the browser",
+    check: "TypeScript port against story/make_story.py",
+    result: "Same tier precisions, latitude rates and 30–50° rates to 1e-10, same half-maximum bands to 0.1°.",
+    kind: "internal",
+    where: { label: "site/src/estimate/rates.test.ts", url: `${REPO}/blob/main/site/src/estimate/rates.test.ts` },
+  },
+  {
+    component: "Cell spacing (2D Fourier)",
+    check: "Synthetic patterns; 24 windows counted by hand; binning to 0.5 m/px",
+    result: "Synthetic within 2–8%. Spectral ÷ hand 0.93 with 17% scatter (hand count by the AI assistant, to be repeated by a geologist). Unchanged at 0.5 m/px, but spacing still rises with pixel scale (ρ = 0.40).",
+    kind: "internal",
+    where: { label: "docs/CELLSIZE.md", url: `${REPO}/blob/main/docs/CELLSIZE.md` },
+  },
+  {
+    component: "Crater model ages",
+    check: "Poisson ages against Morgan et al. (2025) Table 1 and craterstats",
+    result: "All 22 published ages within 4%; craterstats to 1e-9. Automatic counts are not yet compared with the hand counts.",
+    kind: "independent",
+    where: { label: "Mars-Crater-Classifier docs/VALIDATION.md", url: `${CRATER_REPO}/blob/main/docs/VALIDATION.md` },
+  },
+  {
+    component: "Surface melting at 40°N",
+    check: "Richardson & Mischna (2005) GCM trends",
+    result: "Today's low latitudes pass 273 K, and perihelion in northern summer warms 40–50°N by over 10 K, as in the paper. Its maps were not digitized.",
+    kind: "independent",
+    where: { label: "docs/VALIDATION.md", url: `${CLIMATE_REPO}/blob/main/docs/VALIDATION.md` },
+  },
 ];
 
 /** Shape and rock results measured in the other repositories (numbers are quoted, with their source). */
@@ -150,8 +185,13 @@ export const ROCKS = {
   modelAboveEarly: 0.59,
   ridgesDownslope: "17–24%",
   ridgesDownslopeChance: "33%",
-  // Table 2 of the paper draft, from 10 scenes (8 DTMs): Mars-Rock-Detector PR 2, commit 6e28f16.
-  troughRidgeBySize: "0.57–0.62",
+  // Table 2 of the paper draft, from 10 scenes (8 DTMs): Mars-Rock-Detector PR 2, commits 6e28f16 and 41a11e1
+  // (pooled densities for 0.75–1.25, 1.25–1.5 and 1.5–3 m rocks; 1.02–1.06 outside brain coral).
+  troughRidgeBySize: "0.59–0.63",
+  troughRidgeOutside: "1.02–1.06",
+  // Re-imaged pairs: share of 0.75–1 m rocks found again, so small-rock counts are lower limits.
+  smallRockRecovery: "36–49%",
+  deficitScenes: "9 of 10",
   flatShare30m: 0.65,
   flatShare30mOutside: 0.43,
   flatShare100m: 0.88,

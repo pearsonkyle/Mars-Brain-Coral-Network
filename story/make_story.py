@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import csv
 import itertools
 import json
 import math
@@ -334,6 +335,44 @@ def thermal_summary(path: Path) -> dict[str, Any]:
     return out
 
 
+LABEL_VALUE = {"yes": 1.0, "maybe": 0.5, "no": 0.0}
+
+
+def wilson(k: float, n: int, z: float = 1.0) -> tuple[float, float]:
+    """Wilson score interval of k successes in n (z = 1: the 1-sigma errors used elsewhere)."""
+    if n == 0:
+        return 0.0, 1.0
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return max(0.0, c - h), min(1.0, c + h)
+
+
+def blind_labels(folder: Path) -> dict[str, Any]:
+    """Share called brain coral per stratum from the site's blind labelling CSVs (skips left out)."""
+    files = sorted(folder.glob("*.csv")) if folder.is_dir() else []
+    sums: dict[str, list[float]] = {}
+    count = 0
+    for f in files:
+        with f.open(newline="") as fh:
+            for row in csv.DictReader(fh):
+                label = row.get("label", "")
+                if label not in (*LABEL_VALUE, "skip"):
+                    raise ValueError(f"{f.name}: label {label!r} is not yes, maybe, no or skip")
+                count += 1
+                if label == "skip":
+                    continue
+                s = sums.setdefault(row["stratum"], [0.0, 0.0])
+                s[0] += LABEL_VALUE[label]
+                s[1] += 1
+    strata = {}
+    for k, (hits, n) in sorted(sums.items()):
+        lo, hi = wilson(hits, int(n))
+        strata[k] = {"n": int(n), "value": hits / n, "lo": lo, "hi": hi}
+    return {"files": len(files), "labels": count, "strata": strata}
+
+
 def git_head(path: Path) -> str:
     try:
         return subprocess.run(
@@ -542,6 +581,7 @@ def build(climate: Path) -> dict[str, Any]:
             "missed_by_segmentation": missed_by_segmentation(images),
             "south_band_rate_calibrated": south_rate_calibrated,
             "setting": setting(joined, (35.0, 46.0), max_slope=3.0),
+            "blind_labels": blind_labels(DATA / "labels"),
         },
         "climate_commit": git_head(climate),
         "counts": {

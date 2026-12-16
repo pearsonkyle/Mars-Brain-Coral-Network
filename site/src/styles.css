@@ -289,3 +289,29 @@ footer { margin-top: auto; color: var(--muted); font-size: 12px; border-top: 1px
   .heave-page { grid-template-columns: 1fr; grid-template-rows: auto 1fr; overflow-y: auto; }
   .heave-frame { width: calc(100% - 32px); }
 }
+
+/* Explore, Story, Analyze, Methods: second row of tabs, as on the climate site */
+.content.with-sub { display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+.page { height: 100%; min-height: 0; position: relative; }
+.subnav { display: flex; gap: 4px; padding: 8px 20px; border-bottom: 1px solid var(--line); background: rgba(7, 9, 13, 0.9); overflow-x: auto; }
+.subnav a { color: var(--muted); padding: 5px 11px; border-radius: 999px; font-size: 13px; white-space: nowrap; }
+.subnav a:hover { color: var(--text); background: rgba(255,255,255,0.05); text-decoration: none; }
+.subnav a.on { color: var(--text); background: rgba(255,255,255,0.1); }
+@media (max-width: 900px) { .climate-link { display: none; } }
+
+/* Analyze: your own estimate, label images */
+.estimate-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 18px; align-items: end; margin: 18px 0; }
+.estimate-controls .options { grid-column: 1 / -1; }
+.estimate .stats { margin: 14px 0; }
+.label-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 10px; }
+.label-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.label-image { overflow: auto; border-radius: 8px; background: #000; max-height: 72vh; text-align: center; }
+.label-image img { width: 100%; max-width: 760px; cursor: zoom-in; display: inline-block; }
+.label-image img.zoomed { width: 2048px; max-width: none; cursor: zoom-out; }
+.label-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.label-buttons .button { min-height: 44px; }
+@media (max-width: 600px) { .label-buttons .button { flex: 1 1 45%; } }
+.table-wrap { overflow-x: auto; max-width: 100%; }
+.about pre { overflow-x: auto; max-width: 100%; white-space: pre; }
+.about code { overflow-wrap: anywhere; }
+.slider select, .slider input:not([type=range]) { width: 100%; min-width: 0; }

@@ -264,7 +264,9 @@ export function StoryPage() {
           <li>
             <strong>It gets the number wrong.</strong> Brain coral holds {ROCKS.densityEdgeMedian}–{ROCKS.densityPooled}{" "}
             of the rocks per area of the ground around it; sorting keeps the count ({ROCKS.modelEdgeRatio}). Something
-            else, such as burial or the loss of the icy matrix, removes boulders. Not modelled yet.
+            else, such as burial or the loss of the icy matrix, removes boulders. Not modelled yet. The deficit holds in{" "}
+            {ROCKS.deficitScenes} scenes at every size cut, though only {ROCKS.smallRockRecovery} of rocks 0.75–1 m across are found
+            again in a second image of the same ground, so counts of small rocks are lower limits.
           </li>
           <li>
             <strong>Ridges follow contours.</strong> On ground steeper than 5°, {ROCKS.ridgesDownslope} of ridges run
@@ -363,7 +365,7 @@ export function StoryPage() {
               </tr>
               <tr>
                 <td>Rocks in troughs per rock on ridges, by size (0.75–3 m)</td>
-                <td>{ROCKS.troughRidgeBySize} at every size (about 1 outside)</td>
+                <td>{ROCKS.troughRidgeBySize} at every size ({ROCKS.troughRidgeOutside} outside)</td>
                 <td>sorting moves the largest first; dust burial hides the smallest first</td>
                 <td>
                   <Verdict v="differs" /> neither size trend is seen
@@ -485,6 +487,28 @@ export function StoryPage() {
 
       <section>
         <h2>7. What would change this story</h2>
+        <p>Three gaps in our own work, largest first:</p>
+        <ul>
+          <li>
+            <strong>Scale.</strong> The frost heave model makes cells about 1.9 times the thickness of the layer that freezes and
+            thaws, so 20 m cells need a layer near 11 m. Our climate model thaws (250 K) only the top 3–6 cm at 40°N in the last
+            20 Myr, some 200 times too thin. Either the cells grew over many cycles in a way the model does not capture, the
+            ground was much warmer (an older, wetter climate), or the pattern is not frost heave at all. This is the weakest
+            joint in the sorted-circle reading.
+          </li>
+          <li>
+            <strong>Where the classifier learned.</strong> All 20 brain coral images it was trained on are at 37–42°N in the
+            Mensae, and its precision was checked almost only at 30–50°N (197 of 212 checked, tiered images). Rates outside
+            that band, south and near the equator included, rest on precision measured elsewhere. The{" "}
+            <a href="#/analyze/label">labelling tool</a> draws a blind sample from every zone to measure it there, and also
+            looks for brain coral the classifier missed.
+          </li>
+          <li>
+            <strong>Cell size and image scale.</strong> Cells measure finer in images taken at finer scale (ρ = 0.40), so part
+            of the Arcadia–Mensae difference (16 against 21 m) may be resolution, not ground.
+          </li>
+        </ul>
+        <p>And what new data would test:</p>
         <ul>
           <li>Vetting the southern candidates at full resolution: if few hold up, the southern band shrinks.</li>
           <li>
@@ -515,8 +539,8 @@ export function StoryPage() {
         <h2>8. Do it yourself</h2>
         <ul>
           <li>
-            <a href="#/classify">Classify an image</a>: run the brain coral network on any HiRISE image in your
-            browser. <a href="#/map">The map</a> shows every image searched and every vetting note.
+            <a href="#/analyze/classify">Classify an image</a>: run the brain coral network on any HiRISE image in your
+            browser. <a href="#/explore">The map</a> shows every image searched and every vetting note.
           </li>
           <li>
             <a href={`${CLIMATE_SITE}#/analyze`}>Ground temperature and ice</a>: the thermal and ice-table model

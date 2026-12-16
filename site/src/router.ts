@@ -1,15 +1,49 @@
 import { useEffect, useState } from "react";
 
+export type Page = "explore" | "story" | "analyze" | "methods";
+export const ANALYZE_TABS = ["classify", "estimate", "label", "heave"] as const;
+export type AnalyzeTab = (typeof ANALYZE_TABS)[number];
+export const METHOD_TABS = ["methods", "training", "data", "validation", "reproduce", "references", "cite"] as const;
+export type MethodTab = (typeof METHOD_TABS)[number];
+
 export interface Route {
-  page: "map" | "story" | "classify" | "heave" | "about";
+  page: Page;
+  /** Analyze or Methods tab; empty on Explore and Story. */
+  tab: AnalyzeTab | MethodTab | "";
   params: URLSearchParams;
 }
 
-/** Hash routes (#/map, #/classify?id=...) so the static site works from any folder. */
+/** Older links (#/map, #/classify, #/heave, #/about) keep working. */
+const ALIASES: Record<string, [Page, Route["tab"]]> = {
+  "": ["explore", ""],
+  map: ["explore", ""],
+  explore: ["explore", ""],
+  story: ["story", ""],
+  classify: ["analyze", "classify"],
+  heave: ["analyze", "heave"],
+  about: ["methods", "methods"],
+};
+
+/** Hash routes (#/explore, #/analyze/classify?id=...) so the static site works from any folder. */
 export function parseHash(hash: string): Route {
   const [path, query = ""] = hash.replace(/^#\/?/, "").split("?");
-  const page = path === "classify" || path === "about" || path === "story" || path === "heave" ? path : "map";
-  return { page, params: new URLSearchParams(query) };
+  const [head = "", sub = ""] = path.split("/").filter(Boolean);
+  const params = new URLSearchParams(query);
+  if (head === "analyze") {
+    const tab = (ANALYZE_TABS as readonly string[]).includes(sub) ? (sub as AnalyzeTab) : "classify";
+    return { page: "analyze", tab, params };
+  }
+  if (head === "methods") {
+    const tab = (METHOD_TABS as readonly string[]).includes(sub) ? (sub as MethodTab) : "methods";
+    return { page: "methods", tab, params };
+  }
+  const [page, tab] = ALIASES[head] ?? ["explore", ""];
+  return { page, tab, params };
+}
+
+export function hrefFor(page: Page, tab?: Route["tab"], query?: string): string {
+  const base = page === "analyze" || page === "methods" ? `#/${page}/${tab || (page === "analyze" ? "classify" : "methods")}` : `#/${page}`;
+  return query ? `${base}?${query}` : base;
 }
 
 export function useRoute(): Route {

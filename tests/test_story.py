@@ -296,3 +296,30 @@ def test_env_columns_follow_the_image_order_and_mark_gaps() -> None:
     assert out["columns"]["ci_0_1"] == [0.5, None, 0.123]
     assert out["columns"]["elev_m"] == [121, None, -3000]
     assert out["columns"]["slope_deg_2km"] == [0.5, None, 1.23]
+
+
+def test_blind_labels_give_the_share_per_stratum_with_wilson_interval(tmp_path: Path) -> None:
+    (tmp_path / "a.csv").write_text(
+        "id,label,stratum,labeler,date\n"
+        "ESP_000001_2200,yes,S30-50/weak,kp,2026-12-16\n"
+        "ESP_000002_2200,maybe,S30-50/weak,kp,2026-12-16\n"
+        "ESP_000003_2200,skip,S30-50/weak,kp,2026-12-16\n"
+        "ESP_000004_2200,no,recall,kp,2026-12-16\n"
+    )
+    out = ms.blind_labels(tmp_path)
+    weak = out["strata"]["S30-50/weak"]
+    assert weak["n"] == 2 and weak["value"] == pytest.approx(0.75)
+    # Wilson at z = 1 for 1.5 of 2, by hand: centre (0.75 + 0.25) / 1.5, half-width sqrt(0.75 * 0.25 / 2 + 1 / 16) / 1.5.
+    assert weak["lo"] == pytest.approx(2 / 3 - np.sqrt(0.09375 + 0.0625) / 1.5)
+    assert out["strata"]["recall"]["value"] == 0
+    assert out["files"] == 1 and out["labels"] == 4
+
+
+def test_blind_labels_refuse_a_bad_label(tmp_path: Path) -> None:
+    (tmp_path / "a.csv").write_text("id,label,stratum,labeler,date\nESP_000001_2200,perhaps,x,kp,d\n")
+    with pytest.raises(ValueError, match="label"):
+        ms.blind_labels(tmp_path)
+
+
+def test_blind_labels_of_an_empty_folder() -> None:
+    assert ms.blind_labels(Path("/nonexistent-folder")) == {"files": 0, "labels": 0, "strata": {}}
