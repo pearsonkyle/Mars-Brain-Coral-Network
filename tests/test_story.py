@@ -250,3 +250,49 @@ def test_scale_unvetted_keeps_vetting_and_caps_at_one() -> None:
     status = pd.Series(["vetted_yes", "flagged", "searched", "vetted_no"])
     out = ms.scale_unvetted(w, status, 1.5)
     assert out.tolist() == [1.0, 0.75, 1.0, 0.0]
+
+
+def test_weight_sigma_is_the_tier_precision_error_for_unvetted_images() -> None:
+    df = _images(
+        [(40.0, "vetted_yes", 3.0), (40.0, "flagged", 3.0), (40.0, "searched", 0.0)]
+    )
+    prec = {
+        "strong": {"n": 100, "precision": 0.8},
+        "moderate": {"n": 0, "precision": 0.0},
+        "weak": {"n": 0, "precision": 0.0},
+    }
+    tier, sigma = ms.weight_sigma(df, prec)
+    assert tier.tolist() == ["vetted", "strong", "none"]
+    assert sigma.tolist() == pytest.approx([0.0, np.sqrt(0.8 * 0.2 / 100), 0.0])
+
+
+def test_rate_error_adds_the_shared_precision_error_of_each_tier() -> None:
+    # Two unvetted strong images share one precision 0.8 +- 0.04: their errors add linearly.
+    lat = np.array([1.0, 1.5])
+    w = np.array([0.8, 0.8])
+    tier = np.array(["strong", "strong"])
+    sigma = np.array([0.04, 0.04])
+    row = ms.rate_by(lat, w, [0, 2], tier=tier, sigma=sigma)[0]
+    counting = 2 * 0.8 * 0.2
+    shared = (2 * 0.04) ** 2
+    assert row["err"] == pytest.approx(np.sqrt(counting + shared) / 2)
+    assert row["err_counting"] == pytest.approx(np.sqrt(counting) / 2)
+
+
+def test_env_columns_follow_the_image_order_and_mark_gaps() -> None:
+    images = pd.DataFrame({"id": ["A", "B", "C"]})
+    env = pd.DataFrame(
+        {
+            "id": ["C", "A"],
+            "ci_0_1": [0.12345, 0.5],
+            "ci_1_5": [0.2, 0.9],
+            "ci_5": [0.0, 0.1],
+            "elev_m": [-3000.4, 120.6],
+            "slope_deg_2km": [1.23456, 0.5],
+        }
+    )
+    out = ms.env_columns(images, env)
+    assert out["count"] == 3
+    assert out["columns"]["ci_0_1"] == [0.5, None, 0.123]
+    assert out["columns"]["elev_m"] == [121, None, -3000]
+    assert out["columns"]["slope_deg_2km"] == [0.5, None, 1.23]

@@ -128,13 +128,50 @@ def setting(
     return {"brain_coral": summary(yes), "searched_band": summary(searched)}
 
 
-def rate_by(x: np.ndarray, w: np.ndarray, edges: list[float]) -> list[dict[str, float]]:
-    """Share of images with brain coral per bin of ``x``, with its counting error."""
+def weight_sigma(
+    df: pd.DataFrame, prec: dict[str, dict[str, float]]
+) -> tuple[np.ndarray, np.ndarray]:
+    """Each image's tier ("vetted" when people looked) and the error of its weight.
+
+    An unvetted image's weight is its tier's precision, measured on n vetted images, so it
+    carries that estimate's error sqrt(p(1 - p) / n); every image of a tier shares it.
+    """
+    tiers = np.empty(len(df), dtype=object)
+    sigma = np.zeros(len(df))
+    for i, (status, cov) in enumerate(zip(df["status"], df["coverage"], strict=True)):
+        if status in VETTED_WEIGHT:
+            tiers[i] = "vetted"
+            continue
+        t = tier_of(float(cov))
+        tiers[i] = t
+        if t in prec and prec[t]["n"] > 0:
+            p = prec[t]["precision"]
+            sigma[i] = math.sqrt(p * (1 - p) / prec[t]["n"])
+    return tiers, sigma
+
+
+def rate_by(
+    x: np.ndarray,
+    w: np.ndarray,
+    edges: list[float],
+    tier: np.ndarray | None = None,
+    sigma: np.ndarray | None = None,
+) -> list[dict[str, float]]:
+    """Share of images with brain coral per bin of ``x``, with its error.
+
+    ``err_counting`` treats each image as a Bernoulli trial with p = w. With ``tier`` and
+    ``sigma`` the error also carries each tier's precision error, shared by all its images.
+    """
     rows = []
     for lo, hi in itertools.pairwise(edges):
         sel = (x >= lo) & (x < hi)
         n = int(sel.sum())
         ws = w[sel]
+        counting = float(np.sum(ws * (1 - ws)))
+        shared = 0.0
+        if tier is not None and sigma is not None and n:
+            for t in set(tier[sel]) - {"vetted", "none"}:
+                shared += float(np.sum(sigma[sel][tier[sel] == t])) ** 2
         rows.append(
             {
                 "lo": float(lo),
@@ -142,7 +179,8 @@ def rate_by(x: np.ndarray, w: np.ndarray, edges: list[float]) -> list[dict[str, 
                 "n": n,
                 "expected": float(ws.sum()),
                 "rate": float(ws.mean()) if n else 0.0,
-                "err": float(np.sqrt(np.sum(ws * (1 - ws))) / n) if n else 0.0,
+                "err": math.sqrt(counting + shared) / n if n else 0.0,
+                "err_counting": math.sqrt(counting) / n if n else 0.0,
             }
         )
     return rows
@@ -311,6 +349,20 @@ def git_head(path: Path) -> str:
 # ---------------------------------------------------------------- assemble
 
 
+def env_columns(images: pd.DataFrame, env: pd.DataFrame) -> dict[str, Any]:
+    """SWIM and MOLA values in the order of results.json, rounded, None where not sampled."""
+    j = images[["id"]].merge(env, on="id", how="left")
+    digits = {"ci_0_1": 3, "ci_1_5": 3, "ci_5": 3, "slope_deg_2km": 2, "elev_m": 0}
+    cols: dict[str, list[float | int | None]] = {}
+    for col, d in digits.items():
+        vals = j[col].to_numpy(dtype=float)
+        cols[col] = [
+            None if np.isnan(v) else (int(np.rint(v)) if d == 0 else round(float(v), d))
+            for v in vals
+        ]
+    return {"count": len(images), "columns": cols}
+
+
 def load_images() -> pd.DataFrame:
     with (ROOT / "site" / "public" / "data" / "results.json").open() as f:
         res = json.load(f)
@@ -329,6 +381,7 @@ def build(climate: Path) -> dict[str, Any]:
     statuses = images["status"].value_counts().to_dict()
     prec = tier_precision(images)
     images["w"] = image_weights(images, prec)
+    images["wtier"], images["wsigma"] = weight_sigma(images, prec)
     images["tier"] = images["coverage"].map(tier_of)
 
     env = pd.read_csv(DATA / "images_env.csv.gz")
@@ -336,7 +389,13 @@ def build(climate: Path) -> dict[str, Any]:
 
     # Latitude profile of the detections and of the model.
     edges = list(np.arange(-60, 61, 2.5))
-    lat_rows = rate_by(images["lat"].to_numpy(), images["w"].to_numpy(), edges)
+    lat_rows = rate_by(
+        images["lat"].to_numpy(),
+        images["w"].to_numpy(),
+        edges,
+        tier=images["wtier"].to_numpy(),
+        sigma=images["wsigma"].to_numpy(),
+    )
     centres = np.array([(r["lo"] + r["hi"]) / 2 for r in lat_rows])
     rate = np.array([r["rate"] for r in lat_rows])
     north = centres > 0
@@ -425,7 +484,13 @@ def build(climate: Path) -> dict[str, Any]:
         factors[hemi] = {
             col: {
                 "label": label,
-                "rows": rate_by(band[col].to_numpy(), band["w"].to_numpy(), e),
+                "rows": rate_by(
+                    band[col].to_numpy(),
+                    band["w"].to_numpy(),
+                    e,
+                    tier=band["wtier"].to_numpy(),
+                    sigma=band["wsigma"].to_numpy(),
+                ),
             }
             for col, (label, e) in specs.items()
         }
@@ -532,6 +597,12 @@ def main() -> None:
         help="path to a Mars-Liquid-Water-Climatology checkout",
     )
     ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument(
+        "--env-out",
+        type=Path,
+        default=OUT.parent / "env.json",
+        help="SWIM and MOLA values per image, for the site's estimate tool",
+    )
     args = ap.parse_args()
     if not (args.climate / "data" / "results" / "freeze_thaw_grid.npz").exists():
         raise SystemExit(
@@ -539,6 +610,9 @@ def main() -> None:
         )
     story = build(args.climate)
     args.out.write_text(json.dumps(story, separators=(",", ":")))
+    env = env_columns(load_images(), pd.read_csv(DATA / "images_env.csv.gz"))
+    args.env_out.write_text(json.dumps(env, separators=(",", ":")))
+    print(f"wrote {args.env_out} ({args.env_out.stat().st_size / 1024:.0f} KB)")
     print(f"wrote {args.out} ({args.out.stat().st_size / 1024:.0f} KB)")
     print(
         "observed band",
