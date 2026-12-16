@@ -1002,5 +1002,28 @@
     "value": 0.57
    }
   ]
+ },
+ "thermal_night": {
+  "source": "thermal thread, Mars-Liquid-Water-Climatology PR 3 (a6a8189), docs/SITES.md",
+  "confirmed": {
+   "n": 129,
+   "median_k": -0.61,
+   "share_colder": 0.791,
+   "p_sign": 1.881974752113246e-11
+  },
+  "rejected": {
+   "n": 35,
+   "median_k": -0.35,
+   "share_colder": 0.657,
+   "p_sign": 0.0895310789346695
+  },
+  "confirmed_vs_rejected": {
+   "auc": 0.506,
+   "p": 0.9608,
+   "n": [
+    129,
+    28
+   ]
+  }
  }
 }

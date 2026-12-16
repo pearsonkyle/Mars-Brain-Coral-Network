@@ -88,6 +88,12 @@ export interface ContrastFile {
     rejected: ThermalGroup;
     confirmed_vs_rejected: { auc: number; p: number; n: [number, number] };
   };
+  thermal_night?: {
+    source: string;
+    confirmed: { n: number; median_k: number; share_colder: number; p_sign: number };
+    rejected: { n: number; median_k: number; share_colder: number; p_sign: number };
+    confirmed_vs_rejected: { auc: number; p: number; n: [number, number] };
+  } | null;
   rocks_matched: {
     source: string;
     "ge_1.0m": MatchedSize;

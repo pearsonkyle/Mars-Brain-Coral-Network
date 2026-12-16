@@ -275,6 +275,29 @@ export function ApartPage() {
         );
       })()}
 
+      {f.thermal_night && (() => {
+        const t = f.thermal_night;
+        return (
+          <>
+            <h3>Night temperature inside the image</h3>
+            <p>
+              At night, THEMIS sees brain coral {Math.abs(t.confirmed.median_k)} K colder than the rest of its image (median over
+              each site's images), colder at {Math.round(100 * t.confirmed.share_colder)}% of {t.confirmed.n} confirmed sites (sign
+              test p {fmtP(t.confirmed.p_sign, 1e12)}). The classifier's tiles in rejected images are {Math.abs(t.rejected.median_k)} K
+              colder too ({Math.round(100 * t.rejected.share_colder)}% of {t.rejected.n}), and at matched latitude the two groups do
+              not differ (AUC {t.confirmed_vs_rejected.auc.toFixed(2)}, p {fmtP(t.confirmed_vs_rejected.p, 4000)}).
+            </p>
+            <p className="muted">
+              Reading, from the thermal thread's model fitted across seasons and times of night: a finer surface fits (χ² 6 for 4
+              degrees of freedom); ice 2–10 cm down under brain coral alone does not (χ² 99–164: after dusk at Ls 180–270 it would
+              make brain coral 0.4–0.7 K warmer, and it is 0.5 K colder). A finer surface over ice 15 cm or deeper is not
+              excluded. Because rejected images show a similar drop, part of it may be what the classifier picks rather than brain
+              coral itself. Source: {t.source}.
+            </p>
+          </>
+        );
+      })()}
+
       <h3>What could make the rock deficit</h3>
       <p>
         Each process run on the survey's rock sizes in our frost heave model, against the inside-to-outside ratio in seven size

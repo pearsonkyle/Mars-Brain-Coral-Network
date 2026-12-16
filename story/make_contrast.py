@@ -315,6 +315,42 @@ def thermal_local(path: Path) -> dict:
     }
 
 
+def thermal_night(path: Path) -> dict | None:
+    """THEMIS night brightness temperature, brain coral minus the rest of the image, median over a site's images (K)."""
+    d = pd.read_csv(path)
+    t = (
+        d[d["factor"] == "themis_night_dt"]
+        .dropna(subset=["inside"])
+        .reset_index(drop=True)
+    )
+    if t.empty:
+        return None
+    groups = {}
+    for v in ("yes", "no"):
+        g = t[t["vetting"] == v]["inside"]
+        colder, warmer = int((g < 0).sum()), int((g > 0).sum())
+        groups[v] = {
+            "n": len(g),
+            "median_k": round(float(g.median()), 2),
+            "share_colder": round(colder / max(1, colder + warmer), 3),
+            "p_sign": _sign_p(colder, warmer),
+        }
+    m = t[t["vetting"].isin(["yes", "no"])].reset_index(drop=True)
+    c = matched_contrast(
+        m["inside"], m["vetting"] == "yes", strata(m, 2.5), n_perm=N_PERM, seed=0
+    )
+    return {
+        "source": "thermal thread, Mars-Liquid-Water-Climatology PR 3 (a6a8189), docs/SITES.md",
+        "confirmed": groups["yes"],
+        "rejected": groups["no"],
+        "confirmed_vs_rejected": {
+            "auc": round(c.auc, 3),
+            "p": round(c.p, 4),
+            "n": [c.n_target, c.n_control],
+        },
+    }
+
+
 SITE_NAMES = {
     "035651": "Amazonis (flagged, not vetted)",
     "036884": "Mamers Valles",
@@ -437,6 +473,7 @@ def main(argv: list[str] | None = None) -> int:
         },
         "thermal_local": thermal_local(a.thermal_local),
         "rocks_matched": rocks_matched(a.rock_survey),
+        "thermal_night": thermal_night(a.thermal_local),
     }
     path = a.out or a.data / "contrast.json"
     with path.open("w") as f:
@@ -471,6 +508,7 @@ def main(argv: list[str] | None = None) -> int:
             },
         )
     print(out["rocks_matched"]["ridge_over_trough"])
+    print("thermal_night", out["thermal_night"])
     for r in out["local"]["null_rows"]:
         print(
             f"null      {r['label']:45s} below {r['below']} above {r['above']} of {r['scenes']}"

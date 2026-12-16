@@ -558,7 +558,10 @@ export function StoryPage() {
           matched latitude the difference is gone. A 100 m THEMIS pixel spans several ridges, so this does not rule out a
           contrast between ridge and trough. Within each image, though, inertia under the classifier's brain coral tiles is about
           4% lower than the rest of the image in 85% of confirmed images, more than in rejected ones (<a
-          href="#/analyze/apart">what sets it apart</a>): a finer surface or ice 5–10 cm down, not ice within 2 cm. Missing:
+          href="#/analyze/apart">what sets it apart</a>): a finer surface, not ice within 2 cm. Night temperatures through the year
+          narrow it further: brain coral is about 0.6 K colder at night, which a finer surface fits and ice 2–10 cm down does
+          not; ice 15 cm or deeper, the depth the crack spacing needs, is not excluded. Rejected images show a smaller drop of
+          the same sign, so part of it may come from where the classifier looks. Missing:
           HiRISE-scale temperature from THEMIS daytime and night pairs.
         </p>
       </section>
