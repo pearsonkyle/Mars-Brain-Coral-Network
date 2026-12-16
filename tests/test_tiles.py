@@ -52,3 +52,12 @@ def test_coverage_is_the_share_of_tiles() -> None:
 def test_classify_checks_its_input_before_loading_a_model(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError):
         classify.TileClassifier(tmp_path / "missing.onnx")
+
+
+def test_valid_tiles_need_image_data_over_most_of_the_tile() -> None:
+    img = np.full((8, 12), 100.0)
+    img[:, :5] = 0  # no-data strip: tile 0 empty, tile 1 has 1 of 4 columns empty
+    v = tiles.valid_tiles(img, 4, min_fraction=0.95)
+    assert v.shape == (2, 3)
+    assert not v[:, 0].any() and not v[:, 1].any() and v[:, 2].all()
+    assert tiles.valid_tiles(img, 4, min_fraction=0.7)[:, 1].all()

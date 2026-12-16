@@ -54,3 +54,18 @@ def coverage(mask: ArrayLike) -> float:
     """Share of tiles marked brain coral (the 'segmented share' of the results table is the U-Net's, in %)."""
     m = np.asarray(mask, dtype=bool)
     return float(m.mean()) if m.size else 0.0
+
+
+def valid_tiles(
+    image: ArrayLike, size: int, min_fraction: float = 0.95, threshold: float = 8
+) -> np.ndarray:
+    """Tiles that are mostly image data (values above ``threshold``), shape (ny, nx).
+
+    HiRISE RDRs are a tilted strip inside a rectangle of no-data; tiles off the strip must not count as
+    "the rest of the image" in an inside/outside comparison (the thermal thread's valid_tiles uses the same rule).
+    """
+    if not 0 < min_fraction <= 1:
+        raise ValueError("min_fraction must be in (0, 1]")
+    t = extract_tiles(image, size)
+    ny, nx = grid_shape(np.asarray(image).shape, size)
+    return ((t > threshold).mean(axis=(1, 2)) >= min_fraction).reshape(ny, nx)

@@ -39,6 +39,9 @@ def rdr_url(obs: str, ext: str) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("obs")
+    ap.add_argument(
+        "--save", type=Path, help="write the tile mask as .npy (for example 06)"
+    )
     a = ap.parse_args()
     import glymur
 
@@ -56,13 +59,20 @@ def main() -> None:
         j2k = Path(d) / f"{a.obs}.j2k"
         j2k.write_bytes(jp2_stream.build_reduced_codestream(layout, clf.rlevel, fetch))
         step = 2**clf.rlevel
-        image = glymur.Jp2k(str(j2k))[::step, ::step]  # glymur reads a reduction by slicing
+        image = glymur.Jp2k(str(j2k))[
+            ::step, ::step
+        ]  # glymur reads a reduction by slicing
 
-    mask = clf.mask(image)
+    valid = tiles.valid_tiles(image, clf.size)
+    mask = clf.mask(image) & valid  # no-data corners are never brain coral
+    if a.save:
+        np.savez(a.save, mask=mask, valid=valid)
     print(
         f"{a.obs}: {image.shape[1]} x {image.shape[0]} px at rlevel {clf.rlevel}, {mask.size} tiles"
     )
-    print(f"brain coral tiles: {mask.sum()} ({100 * tiles.coverage(mask):.1f}%)")
+    print(
+        f"brain coral tiles: {mask.sum()} of {valid.sum()} with image data ({100 * mask.sum() / valid.sum():.1f}%)"
+    )
     # tile centres on the ground: a tile is size * 2**rlevel full-resolution pixels
     step = clf.size * 2**clf.rlevel
     iy, ix = np.nonzero(mask)
