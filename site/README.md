@@ -247,8 +247,12 @@ more than a mask cell from the edge, using each rock's classifier score, shadow 
   fewer rocks, and fewer large ones: it is a different material, not the outside ground under a blanket.
 - **Sorting and the deficit are separate.** They do not go together from scene to scene. Sorting acts on every size
   class, as the model does when the freezing layer is thicker than the rocks.
-- Two pairs of scenes share an image shape and mask (ESP_035862 and ESP_035928; ESP_046707 and ESP_055146) and so
-  cover the same ground twice: their ratios are 0.55 and 0.62, and 0.48 and 0.44, which is the repeat scatter.
+- **Ten scenes are eight sites.** ESP_035862 with ESP_035928, and ESP_046707 with ESP_055146, are stereo pairs of
+  the same ground (ratios 0.55 and 0.62; 0.48 and 0.44: the repeat scatter). The medians in these sections are over
+  scenes, which counts those two sites twice. Averaging each pair first gives nearly the same numbers: inside ÷
+  outside 0.52 (0.52 to 0.55 across score cuts); by size 0.65, 0.57, 0.53, 0.48, 0.43, with large rocks rarer at
+  all 8 sites; shadow ratio 1.02, taller inside at 5 of 8; on high ground 59% to 56% inside and 48% outside.
+  Any test of significance should count 8.
 - Not validated: the classifier's detection rate inside against outside brain coral has not been measured on
   hand-counted rocks, so rocks it misses on both sides alike, or misses more on brain coral's texture at every score,
   are not ruled out. Shadow widths and heights of rocks near 3 px are coarse.
