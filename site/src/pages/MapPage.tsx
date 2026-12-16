@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { pdsPaths } from "../hirise";
 import { findImage, latitudeBins, loadResults, STATUS, STATUS_LABEL, type Results } from "../map/data";
 import { MarsMap, STATUS_STYLE } from "../map/MarsMap";
-import { ImageLayer, type LayerChoice, Measurements, NightLegend, RocksPanel, useSite } from "../components/SiteLayers";
+import { ImageLayer, InertiaLegend, type LayerChoice, Measurements, NightLegend, RocksPanel, useSite } from "../components/SiteLayers";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -65,6 +65,7 @@ function Detail({ results, i, onClose }: { results: Results; i: number; onClose:
         <div className="seg layer-seg" role="group" aria-label="Layer over the image">
           {([
             ["mask", "Brain coral", hasMask],
+            ["inertia", "Thermal inertia", !!layers?.layers.themis_ti],
             ["night", "Night temperature", !!layers?.layers.themis_night],
             ["valid", "No-data tiles", !!layers?.layers.valid],
             ["none", "Image only", true],
@@ -74,6 +75,7 @@ function Detail({ results, i, onClose }: { results: Results; i: number; onClose:
         </div>
       )}
       {choice === "mask" && hasMask && <p className="muted small">Classifier mask: each square is a 128 m tile.</p>}
+      {choice === "inertia" && layers && <InertiaLegend layers={layers} />}
       {choice === "night" && layers && <NightLegend layers={layers} />}
       {choice === "valid" && <p className="muted small">Red: tiles with image data over less than 95% of their area, left out of every inside-versus-outside comparison.</p>}
       <dl className="facts">

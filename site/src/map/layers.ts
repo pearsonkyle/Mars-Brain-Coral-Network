@@ -46,10 +46,36 @@ export interface RocksLayer extends EncodedGrid {
   mask: string;
 }
 
+export interface Bounds { south: number; north: number; west: number; east: number }
+
+export interface InertiaLayer {
+  src: string;
+  /** Lat/lon box of the map image, and of the HiRISE image it is drawn over. */
+  map: Bounds;
+  image: Bounds;
+  scale: [number, number];
+  label: string;
+  ti_brain: number | null;
+  ti_other: number | null;
+  ti_far_2_6km: number | null;
+}
+
 export interface SiteLayers {
   id: string;
   grid: [number, number] | null;
-  layers: { valid?: EncodedGrid; themis_night?: NightLayer; rocks?: RocksLayer };
+  layers: { valid?: EncodedGrid; themis_night?: NightLayer; rocks?: RocksLayer; themis_ti?: InertiaLayer };
+}
+
+/** Where a map with lat/lon box ``map`` sits over an image with box ``image``, in % of the image (equirectangular). */
+export function placeBox(map: Bounds, image: Bounds): { left: number; top: number; width: number; height: number } {
+  const w = image.east - image.west, h = image.north - image.south;
+  if (!(w > 0 && h > 0)) throw new Error("empty image bounds");
+  return {
+    left: (100 * (map.west - image.west)) / w,
+    top: (100 * (image.north - map.north)) / h,
+    width: (100 * (map.east - map.west)) / w,
+    height: (100 * (map.north - map.south)) / h,
+  };
 }
 
 export function b64bytes(s: string): Uint8Array {

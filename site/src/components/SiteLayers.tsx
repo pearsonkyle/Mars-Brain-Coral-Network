@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { decodeGrid, diverging, type Measurement, outsideRange, sequential, type SiteEntry, type SiteIndex, type SiteLayers } from "../map/layers";
+import { decodeGrid, diverging, placeBox, type Measurement, outsideRange, sequential, type SiteEntry, type SiteIndex, type SiteLayers } from "../map/layers";
 import { GridCanvas, useMaskGrid } from "./GridOverlay";
 
 const BASE = import.meta.env.BASE_URL;
@@ -39,7 +39,7 @@ export function useSite(id: string): { entry: SiteEntry | null; layers: SiteLaye
   return { entry, layers };
 }
 
-export type LayerChoice = "mask" | "night" | "valid" | "none";
+export type LayerChoice = "mask" | "inertia" | "night" | "valid" | "none";
 
 /** The chosen layer drawn over the browse image, on the classifier's tile grid. */
 export function ImageLayer({ id, choice, layers, hasMask }: { id: string; choice: LayerChoice; layers: SiteLayers | null; hasMask: boolean }) {
@@ -56,10 +56,39 @@ export function ImageLayer({ id, choice, layers, hasMask }: { id: string; choice
   const validColor = useCallback((i: number) => (valid && !valid[i] ? ([230, 80, 80] as [number, number, number]) : null), [valid]);
   const maskColor = useCallback((i: number) => (mask?.on[i] ? ([46, 230, 168] as [number, number, number]) : null), [mask]);
   if (choice === "none") return null;
+  const ti = layers?.layers.themis_ti;
+  if (choice === "inertia" && ti) {
+    const b = placeBox(ti.map, ti.image);
+    return (
+      <>
+        <img className="ti-overlay" src={`${BASE}data/sites/${ti.src}`} alt="" aria-hidden="true"
+          style={{ left: `${b.left}%`, top: `${b.top}%`, width: `${b.width}%`, height: `${b.height}%` }} />
+        {mask && <GridCanvas w={mask.w} h={mask.h} color={() => null} outline={mask.on} />}
+      </>
+    );
+  }
   if (choice === "mask" && mask) return <GridCanvas w={mask.w} h={mask.h} color={maskColor} alpha={170} />;
   if (choice === "night" && grid && night) return <GridCanvas w={grid[1]} h={grid[0]} color={nightColor} outline={outline} />;
   if (choice === "valid" && grid && valid) return <GridCanvas w={grid[1]} h={grid[0]} color={validColor} outline={outline} alpha={150} />;
   return null;
+}
+
+export function InertiaLegend({ layers }: { layers: SiteLayers }) {
+  const l = layers.layers.themis_ti;
+  if (!l) return null;
+  const pct = (v: number | null) => (v === null || !l.ti_other ? "–" : `${v.toFixed(0)} (${(100 * (v / l.ti_other - 1)).toFixed(1)}%)`);
+  return (
+    <div className="layer-legend">
+      <div className="ramp" style={{ background: "linear-gradient(90deg, rgb(40,90,220), rgb(245,245,245), rgb(220,50,40))" }} />
+      <div className="ramp-ticks"><span>{Math.round(l.scale[0] * 100)}%</span><span>image median</span><span>+{Math.round(l.scale[1] * 100)}%</span></div>
+      <p className="muted">
+        THEMIS thermal inertia (100 m) over the median of the image's other tiles. White line: brain coral. Brain coral{" "}
+        {pct(l.ti_brain)}, rest of the image {l.ti_other?.toFixed(0) ?? "–"}, ground 2–6 km out {pct(l.ti_far_2_6km)}: the
+        ground further away is not lower, so the low inertia belongs to the patches themselves. Map: thermal survey
+        (Mars-Liquid-Water-Climatology, site_overlays.py).
+      </p>
+    </div>
+  );
 }
 
 export function NightLegend({ layers }: { layers: SiteLayers }) {
