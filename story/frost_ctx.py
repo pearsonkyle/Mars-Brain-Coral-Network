@@ -621,7 +621,8 @@ def reading(data: dict[str, Any]) -> list[str]:
     darker = [x for x in sig if x["all_ground"]["cold_excess_median"] < 0]
     brighter = [x for x in sig if x["all_ground"]["cold_excess_median"] > 0]
     quiet = [x for x in tested if x not in sig]
-    above = sum(x["median_contrast_frost_free"] > 0.5 for x in data["sites"])
+    bc = [x for x in data["sites"] if x["kind"] == "brain_coral"]
+    above = sum(x["median_contrast_frost_free"] > 0.5 for x in bc)
 
     def names(xs: list[dict[str, Any]]) -> str:
         return (
@@ -634,8 +635,8 @@ def reading(data: dict[str, Any]) -> list[str]:
 
     out = [
         (
-            f"* In spring and summer brain coral tiles are brighter than matched ground around them at {above} of {len(data['sites'])} "
-            "sites (median contrast above 0.5). Brighter ground fits finer, dustier material, as the lower rock density and colder "
+            f"* In spring and summer brain coral tiles are brighter than matched ground around them at {above} of {len(bc)} "
+            "brain coral sites (median contrast above 0.5). Brighter ground fits finer, dustier material, as the lower rock density and colder "
             "nights do; CTX alone cannot tell dust from other bright material."
         ),
         (

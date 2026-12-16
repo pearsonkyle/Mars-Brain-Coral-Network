@@ -19,7 +19,7 @@ Autumn and winter images measured: 31, Ls 181-359. Ls of every cold image: 181, 
 
 ## Reading it
 
-* In spring and summer brain coral tiles are brighter than matched ground around them at 6 of 8 sites (median contrast above 0.5). Brighter ground fits finer, dustier material, as the lower rock density and colder nights do; CTX alone cannot tell dust from other bright material.
+* In spring and summer brain coral tiles are brighter than matched ground around them at 5 of 7 brain coral sites (median contrast above 0.5). Brighter ground fits finer, dustier material, as the lower rock density and colder nights do; CTX alone cannot tell dust from other bright material.
 * 4 sites have three or more autumn and winter images. Brain coral is brighter than the sun angle explains at: none. It is darker at: Protonilus 42.1N 18.5E (brain coral, excess -0.1046, p 0.0002), Deuteronilus 41.0N 34.6E (brain coral, excess -0.1059, p 0.001). No difference (p of 0.01 or more): Deuteronilus 40.0N 15.5E (brain coral, excess 0.0211, p 0.4721), Deuteronilus 40.4N 15.5E (brain coral, excess -0.0111, p 0.6537).
 * Where there is a seasonal signal, brain coral is darker, not brighter: in the cold season the ground around it brightens more. Frost that stays longer on the surroundings in these mid-afternoon images, or sublimates sooner from brain coral, would do this, and so would low-inertia ground warming faster by day. It is a candidate, not a detection: most cold images are at lower sun than any frost-free one, where shadows on rougher brain coral darken it too; the few cold images at frost-free sun angles are listed in the table.
 
