@@ -1,0 +1,25 @@
+control,factor,label,auc,distinguishes
+rejected,n_site,Neutron ice consistency,0.628,False
+rejected,grs_h2o_2deg,"GRS water, 2° bins",0.512,False
+rejected,grs_h2o_5deg_smooth,"GRS water, 10° smoothed",0.508,False
+rejected,rs_site,SHARAD surface power consistency,0.609,False
+rejected,rs_minus_ring,"SHARAD surface power consistency, image minus 10–30 km ring",0.536,False
+rejected,rd_near,Share of the 10–30 km ring over a SHARAD subsurface reflector,0.616,False
+rejected,g_ring_cover,Share of the 10–30 km ring with mapped ice landforms,0.495,False
+rejected,exposure_nearest_km,Distance to the nearest HiRISE ice-exposure site (titles; sparse proxy),0.493,False
+band,n_site,Neutron ice consistency,0.603,True
+band,grs_h2o_2deg,"GRS water, 2° bins",0.49,False
+band,grs_h2o_5deg_smooth,"GRS water, 10° smoothed",0.487,False
+band,rs_site,SHARAD surface power consistency,0.62,True
+band,rs_minus_ring,"SHARAD surface power consistency, image minus 10–30 km ring",0.513,False
+band,rd_near,Share of the 10–30 km ring over a SHARAD subsurface reflector,0.59,True
+band,g_ring_cover,Share of the 10–30 km ring with mapped ice landforms,0.58,True
+band,exposure_nearest_km,Distance to the nearest HiRISE ice-exposure site (titles; sparse proxy),0.493,False
+region,n_site,Neutron ice consistency,0.498,False
+region,grs_h2o_2deg,"GRS water, 2° bins",0.462,False
+region,grs_h2o_5deg_smooth,"GRS water, 10° smoothed",0.474,False
+region,rs_site,SHARAD surface power consistency,0.546,False
+region,rs_minus_ring,"SHARAD surface power consistency, image minus 10–30 km ring",0.526,False
+region,rd_near,Share of the 10–30 km ring over a SHARAD subsurface reflector,0.534,False
+region,g_ring_cover,Share of the 10–30 km ring with mapped ice landforms,0.509,False
+region,exposure_nearest_km,Distance to the nearest HiRISE ice-exposure site (titles; sparse proxy),0.46,False

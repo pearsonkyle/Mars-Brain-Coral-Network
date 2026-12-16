@@ -1,0 +1,178 @@
+"""Tests for brainterrain.ice: distances, ring sampling and catalogue matching for the ground-ice checks.
+
+References are analytic: arc lengths on a sphere, ring areas, and grids built so the answer is known.
+"""
+
+from __future__ import annotations
+
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python" / "src"))
+
+from brainterrain.ice import (
+    MARS_RADIUS_KM,
+    classify_exposure_title,
+    cluster_sites,
+    count_within,
+    disc_ring_sample,
+    great_circle_km,
+    grid_lookup,
+    nearest_km,
+    ring_offsets,
+)
+
+
+def test_great_circle_quarter_meridian_and_equator_degree() -> None:
+    d = great_circle_km(0.0, 0.0, 90.0, 0.0)
+    assert d == pytest.approx(math.pi / 2 * MARS_RADIUS_KM, rel=1e-12)
+    d = great_circle_km(0.0, 10.0, 0.0, 11.0)
+    assert d == pytest.approx(MARS_RADIUS_KM * math.pi / 180, rel=1e-12)
+    # longitude wraps: 359 and 1 are two degrees apart
+    d = great_circle_km(0.0, 359.0, 0.0, 1.0)
+    assert d == pytest.approx(2 * MARS_RADIUS_KM * math.pi / 180, rel=1e-9)
+
+
+def test_great_circle_shrinks_with_cos_latitude_for_short_arcs() -> None:
+    d = great_circle_km(60.0, 0.0, 60.0, 0.01)
+    assert d == pytest.approx(MARS_RADIUS_KM * math.radians(0.01) * 0.5, rel=1e-6)
+
+
+def test_nearest_km_finds_closest_target() -> None:
+    lat = np.array([40.0, -40.0])
+    lon = np.array([100.0, 200.0])
+    tlat = np.array([0.0, 41.0, -39.0, 80.0])
+    tlon = np.array([0.0, 100.0, 200.0, 10.0])
+    d, i = nearest_km(lat, lon, tlat, tlon)
+    assert list(i) == [1, 2]
+    assert d[0] == pytest.approx(MARS_RADIUS_KM * math.radians(1.0), rel=1e-9)
+
+
+def test_nearest_km_empty_targets() -> None:
+    d, i = nearest_km(np.array([1.0]), np.array([1.0]), np.array([]), np.array([]))
+    assert np.isnan(d[0]) and i[0] == -1
+
+
+def test_count_within() -> None:
+    tlat = np.array([40.0, 40.5, 42.0])
+    tlon = np.array([10.0, 10.0, 10.0])
+    one_deg = MARS_RADIUS_KM * math.radians(1.0)
+    n = count_within(np.array([40.0]), np.array([10.0]), tlat, tlon, 0.6 * one_deg)
+    assert list(n) == [2]
+
+
+def test_ring_offsets_area_matches_annulus() -> None:
+    px = 1.0  # km
+    dr, dc = ring_offsets(px, 0.0, 10.0, 30.0)
+    area = math.pi * (30.0**2 - 10.0**2)
+    assert len(dr) == pytest.approx(area, rel=0.02)
+    # at 60 deg a pixel spans half the distance east-west: twice the columns
+    dr60, dc60 = ring_offsets(px, 60.0, 10.0, 30.0)
+    assert np.abs(dc60).max() == pytest.approx(2 * np.abs(dc).max(), abs=2)
+    assert np.abs(dr60).max() == np.abs(dr).max()
+    # a disc
+    dr, dc = ring_offsets(px, 0.0, 0.0, 5.0)
+    assert len(dr) == pytest.approx(math.pi * 25, rel=0.1)
+    with pytest.raises(ValueError):
+        ring_offsets(px, 0.0, 5.0, 2.0)
+
+
+def test_disc_ring_sample_constant_ring_and_nodata() -> None:
+    arr = np.full((200, 400), 0.25)
+    arr[95:106, 195:206] = 1.0  # the site, 11 px across
+    arr[0:10, :] = -9.0  # nodata band far away
+    centre, ring, n_ring = disc_ring_sample(
+        arr,
+        np.array([100]),
+        np.array([200]),
+        np.array([0.0]),
+        pixel_km=1.0,
+        disc_km=3.0,
+        ring_km=(10.0, 30.0),
+        nodata=lambda a: a < -1,
+    )
+    assert centre[0] == pytest.approx(1.0)
+    assert ring[0] == pytest.approx(0.25)
+    assert n_ring[0] > 2000
+    # off the grid: nan, no crash; ring partly off the edge still counts what is on
+    c2, r2, _n2 = disc_ring_sample(
+        arr,
+        np.array([-50, 5]),
+        np.array([10, 2]),
+        np.array([0.0, 0.0]),
+        pixel_km=1.0,
+        disc_km=3.0,
+        ring_km=(10.0, 30.0),
+        nodata=lambda a: a < -1,
+    )
+    assert np.isnan(c2[0]) and np.isnan(r2[0])
+    assert np.isnan(c2[1])  # centre in the nodata band
+    assert r2[1] == pytest.approx(0.25)
+
+
+def test_grid_lookup_regular_table() -> None:
+    lats = np.arange(-89.0, 90.0, 2.0)
+    lons = np.arange(1.0, 360.0, 2.0)
+    LA, LO = np.meshgrid(lats, lons, indexing="ij")
+    vals = LA * 1000 + LO  # each bin has its own value
+    tab = pd.DataFrame({"lat": LA.ravel(), "lon": LO.ravel(), "value": vals.ravel()})
+    tab.loc[0, "value"] = np.nan
+    v = grid_lookup(
+        tab, 2.0, np.array([40.3, -0.5, -89.5]), np.array([100.9, 359.9, 0.5])
+    )
+    assert v[0] == 41 * 1000 + 101
+    assert v[1] == -1 * 1000 + 359
+    assert np.isnan(v[2])
+    # longitudes given as -180..180 map onto 0..360
+    v = grid_lookup(tab, 2.0, np.array([40.3]), np.array([-1.0]))
+    assert v[0] == 41 * 1000 + 359
+
+
+def test_classify_exposure_title() -> None:
+    assert classify_exposure_title("Monitor impact-exposed ice") == "impact"
+    assert classify_exposure_title("New impact site with fading ice") == "impact"
+    assert (
+        classify_exposure_title("Candidate new impact site with possible ice")
+        == "impact_possible"
+    )
+    assert classify_exposure_title("Icy scarp monitoring") == "scarp"
+    assert classify_exposure_title("Ice-exposing scarp") == "scarp"
+    assert (
+        classify_exposure_title("Possible icy scarp in northern plains crater")
+        == "scarp_possible"
+    )
+    assert classify_exposure_title("Polar crater with summer ice") is None
+    assert classify_exposure_title("Scarp monitoring") is None
+    assert classify_exposure_title("Ice-rich terrain near Milankovic Crater") is None
+    assert classify_exposure_title(None) is None
+
+
+def test_cluster_sites_merges_repeat_images() -> None:
+    one_km_deg = math.degrees(1.0 / MARS_RADIUS_KM)
+    lat = np.array([40.0, 40.0 + one_km_deg, 40.0 + 20 * one_km_deg, -45.0])
+    lon = np.array([10.0, 10.0, 10.0, 200.0])
+    lab = cluster_sites(lat, lon, radius_km=5.0)
+    assert lab[0] == lab[1]
+    assert len(set(lab)) == 3
+
+
+def test_disc_ring_sample_ring_mean_option() -> None:
+    arr = np.zeros((100, 100))
+    arr[::2, :] = 1.0  # half the ring is 1: the median sits on a class, the mean is 0.5
+    _, ring, _ = disc_ring_sample(
+        arr,
+        np.array([50]),
+        np.array([50]),
+        np.array([0.0]),
+        1.0,
+        2.0,
+        (10.0, 20.0),
+        nodata=lambda a: a < -1,
+        ring_stat=np.mean,
+    )
+    assert ring[0] == pytest.approx(0.5, abs=0.02)
