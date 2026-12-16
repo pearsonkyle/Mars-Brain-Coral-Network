@@ -59,3 +59,28 @@ def test_no_room_for_a_patch_is_reported() -> None:
     mask = np.ones((4, 4), dtype=bool)
     with pytest.raises(ValueError, match="no room"):
         rp.random_patch(mask, np.ones((4, 4), dtype=bool), np.random.default_rng(0), tries=50)
+
+
+def test_a_borrowed_mask_is_cut_or_padded_to_the_grid() -> None:
+    mask = np.zeros((6, 4), dtype=bool)
+    mask[1:5, 1:3] = True
+    wide = rp.fit_mask(mask, (8, 8))
+    assert wide.shape == (8, 8) and wide.sum() == mask.sum()
+    small = rp.fit_mask(mask, (3, 3))
+    assert small.shape == (3, 3) and small.sum() == 6  # the middle rows, columns from the left
+
+
+def test_a_stand_in_is_placed_on_imaged_ground() -> None:
+    mask, _, _ = cells()
+    valid = np.ones((30, 30), dtype=bool)
+    valid[:, :5] = False
+    stand_in = rp.random_patch(mask, valid, np.random.default_rng(3), avoid=np.zeros((30, 30), dtype=bool))
+    assert stand_in.sum() >= 0.5 * mask.sum()
+    assert not (stand_in & ~valid).any()
+
+
+def test_nearest_scene_by_image_area() -> None:
+    catalog = {"a": {"image_shape": [100, 100], "scale_m": 1.0}, "b": {"image_shape": [300, 100], "scale_m": 1.0}}
+    assert rp.nearest_by_area({"image_shape": [250, 100], "scale_m": 1.0}, catalog) == "b"
+    with pytest.raises(ValueError, match="no brain coral scene"):
+        rp.nearest_by_area({"image_shape": [1, 1], "scale_m": 1.0}, {})
