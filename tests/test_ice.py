@@ -235,3 +235,45 @@ def test_icy_share_within() -> None:
     )
     assert s[0] == pytest.approx(2 / 3)
     assert np.isnan(s[1])
+
+
+def test_parse_diameters() -> None:
+    from brainterrain.ice import parse_diameters
+
+    assert parse_diameters("12;11.5;8") == [12.0, 11.5, 8.0]
+    assert parse_diameters("x") == []
+    assert parse_diameters(" 6 ") == [6.0]
+    assert parse_diameters(float("nan")) == []
+    with pytest.raises(ValueError):
+        parse_diameters("6;big")
+
+
+def test_ice_depth_bounds() -> None:
+    from brainterrain.ice import ice_depth_bounds
+
+    # icy 6 m, ice-free 2.5 m: ice between 0.25 and 0.6 m at depth/diameter 0.1
+    lo, hi = ice_depth_bounds([6.0], [2.5], 0.1)
+    assert lo == pytest.approx(0.25) and hi == pytest.approx(0.6)
+    # an ice-free crater larger than the smallest icy one says the ice is patchy: it sets no lower bound
+    lo, hi = ice_depth_bounds([7.5, 12.0], [8.5, 5.0], 0.1)
+    assert lo == pytest.approx(0.5) and hi == pytest.approx(0.75)
+    # no ice seen: if ice is there, it is deeper than the largest crater reached
+    lo, hi = ice_depth_bounds([], [4.0, 9.0], 0.1)
+    assert lo == pytest.approx(0.9) and np.isnan(hi)
+    lo, hi = ice_depth_bounds([16.0], [], 0.1)
+    assert np.isnan(lo) and hi == pytest.approx(1.6)
+    with pytest.raises(ValueError):
+        ice_depth_bounds([1.0], [], 0.0)
+
+
+def test_equatorward_edge() -> None:
+    from brainterrain.ice import equatorward_edge
+
+    lat = np.arange(-89.0, 90.0, 1.0)
+    z = np.where(np.abs(lat) >= 50, 0.2, np.nan)
+    z[(lat >= 40) & (lat < 50)] = 0.8  # deeper ice between 40 and 50 N
+    z[lat == 30] = 0.1  # an isolated cell south of the edge does not count
+    assert equatorward_edge(lat, z, 1.0, north=True) == 40.0
+    assert equatorward_edge(lat, z, 0.5, north=True) == 50.0
+    assert equatorward_edge(lat, z, 1.0, north=False) == -50.0
+    assert np.isnan(equatorward_edge(lat, np.full_like(lat, np.nan), 1.0, north=True))

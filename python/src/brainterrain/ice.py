@@ -307,3 +307,50 @@ def icy_share_within(
         return np.where(
             n > 0, (near & icy[None, :]).sum(axis=1) / np.maximum(n, 1), np.nan
         )
+
+
+def parse_diameters(value: object) -> list[float]:
+    """Crater diameters of a Dundas et al. (2021) Table S4 cell: "12;8.5" -> [12.0, 8.5]; "x" or empty -> []."""
+    if not isinstance(value, str):
+        return []
+    v = value.strip()
+    if v in ("", "x", "."):
+        return []
+    try:
+        return [float(p) for p in v.split(";") if p.strip()]
+    except ValueError as err:
+        raise ValueError(f"cannot read crater diameters {value!r}") from err
+
+
+def ice_depth_bounds(d_icy: list[float], d_nonicy: list[float], depth_ratio: float = 0.1) -> tuple[float, float]:
+    """Depth to ice bracketed by the craters of one site: (lower, upper) in metres, nan where unbounded.
+
+    A crater reaches about ``depth_ratio`` of its diameter (excavation depth of a small simple crater, ~0.1).
+    The smallest icy crater caps the depth; the largest ice-free crater smaller than it sets a floor (a larger
+    ice-free crater beside icy ones means patchy ice and gives no floor). With no icy crater, ice, if present,
+    lies below the largest ice-free crater's reach.
+    """
+    if not 0 < depth_ratio < 1:
+        raise ValueError("depth_ratio must be between 0 and 1")
+    upper = depth_ratio * min(d_icy) if d_icy else float("nan")
+    floor = [d for d in d_nonicy if not d_icy or d <= min(d_icy)]
+    lower = depth_ratio * max(floor) if floor else float("nan")
+    return lower, upper
+
+
+def equatorward_edge(lat: ArrayLike, z_ice: ArrayLike, max_depth_m: float, north: bool = True) -> float:
+    """Latitude where ice within ``max_depth_m`` stops, walking from the pole toward the equator.
+
+    Only the run continuous from the pole counts, so an isolated cell farther equatorward does not move the edge.
+    nan when the cell nearest the pole already fails.
+    """
+    lat = np.asarray(lat, float)
+    z = np.asarray(z_ice, float)
+    m = lat > 0 if north else lat < 0
+    order = np.argsort(-np.abs(lat[m]))
+    la, zz = lat[m][order], z[m][order]
+    ok = np.isfinite(zz) & (zz <= max_depth_m)
+    if not ok.size or not ok[0]:
+        return float("nan")
+    stop = int(np.argmin(ok)) if not ok.all() else len(ok)
+    return float(la[stop - 1])
