@@ -127,3 +127,28 @@ export function edgeSummary(edges: RockEdges): EdgeSummary {
     highsInside: mean("share_on_highs", inside),
   };
 }
+
+/** Inside against outside brain coral from the rock classifier's own numbers (site/scripts/rock_classifier.py). */
+export interface RockClassifier {
+  size_edges_m: number[];
+  score_cuts: number[];
+  summary: {
+    scenes: number;
+    ratio_by_min_score: { median: (number | null)[] };
+    ratio_by_size: { median: (number | null)[] };
+    highs_by_size_inside: { median: (number | null)[] };
+    highs_by_size_outside: { median: (number | null)[] };
+    scenes_larger_rocks_rarer: number;
+    scenes_taller_inside: number;
+    height_ratio_median: number;
+    ratio_against_highs_gain_spearman: number | null;
+  };
+}
+
+/** First and last value of a list that may hold gaps; throws when either end is missing. */
+export function ends(values: (number | null)[]): [number, number] {
+  const first = values[0];
+  const last = values[values.length - 1];
+  if (values.length < 2 || first === null || last === null) throw new Error("the list needs a value at both ends");
+  return [first, last];
+}

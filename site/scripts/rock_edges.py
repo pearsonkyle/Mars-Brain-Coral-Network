@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -65,6 +66,44 @@ def valid_cells(counts: np.ndarray) -> np.ndarray:
     return valid
 
 
+@dataclass(frozen=True)
+class Geometry:
+    """A scene's mask grid: distance from the edge, the imaged cells, and each rock's cell."""
+
+    distance: np.ndarray
+    valid: np.ndarray
+    i: np.ndarray
+    j: np.ndarray
+    cell_m: float
+    cell_km2: float
+
+    @property
+    def rock_distance(self) -> np.ndarray:
+        """Distance from the edge at each rock, metres, positive inside."""
+        return self.distance[self.i, self.j]
+
+    @property
+    def rock_valid(self) -> np.ndarray:
+        """Whether each rock lies in a wholly imaged cell."""
+        return self.valid[self.i, self.j]
+
+    def area_km2(self, cells: np.ndarray) -> float:
+        """Imaged area of the cells chosen by a boolean grid."""
+        return float((cells & self.valid).sum() * self.cell_km2)
+
+
+def scene_geometry(mask: np.ndarray, image_shape: tuple[int, int], scale_m: float, rows: np.ndarray, cols: np.ndarray) -> Geometry:
+    """Place a scene's rocks on its mask grid."""
+    mask = np.asarray(mask, dtype=bool)
+    cell_rows = image_shape[0] / mask.shape[0] * scale_m
+    cell_cols = image_shape[1] / mask.shape[1] * scale_m
+    cell_m = float(np.sqrt(cell_rows * cell_cols))
+    i, j = cell_index(rows, cols, image_shape, mask.shape)
+    counts = np.zeros(mask.shape, dtype=int)
+    np.add.at(counts, (i, j), 1)
+    return Geometry(signed_distance(mask, cell_m), valid_cells(counts), i, j, cell_m, cell_rows * cell_cols / 1e6)
+
+
 def _or_none(value: float, digits: int) -> float | None:
     return round(float(value), digits) if np.isfinite(value) else None
 
@@ -81,16 +120,9 @@ def scene_profile(
     min_diameter_m: float = MIN_DIAMETER_M,
 ) -> dict[str, Any]:
     """One scene's rocks binned by distance from the brain coral edge (`edges_m`, metres, rising)."""
-    mask = np.asarray(mask, dtype=bool)
-    cell_rows = image_shape[0] / mask.shape[0] * scale_m
-    cell_cols = image_shape[1] / mask.shape[1] * scale_m
-    cell_m = float(np.sqrt(cell_rows * cell_cols))
-    distance = signed_distance(mask, cell_m)
-
-    i, j = cell_index(rows, cols, image_shape, mask.shape)
-    counts_all = np.zeros(mask.shape, dtype=int)
-    np.add.at(counts_all, (i, j), 1)
-    valid = valid_cells(counts_all)
+    g = scene_geometry(mask, image_shape, scale_m, rows, cols)
+    distance, valid, i, j, cell_m = g.distance, g.valid, g.i, g.j, g.cell_m
+    cell_rows = cell_cols = float(np.sqrt(g.cell_km2 * 1e6))
 
     keep = (np.asarray(diameter) >= min_diameter_m) & valid[i, j]
     rock_distance = distance[i[keep], j[keep]]

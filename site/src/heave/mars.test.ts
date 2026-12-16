@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { edgeSummary, median, nearest, siteAt, surveySummary, type MarsInputs, type RockEdges } from "./mars";
+import { ends, type RockClassifier, edgeSummary, median, nearest, siteAt, surveySummary, type MarsInputs, type RockEdges } from "./mars";
 
 const inputs = JSON.parse(readFileSync(new URL("../../public/data/heave/mars_inputs.json", import.meta.url), "utf8")) as MarsInputs;
 
@@ -65,5 +65,28 @@ describe("Mars inputs", () => {
     expect(e.densityInside).toBeLessThan(0.6);
     expect(e.densityOutside).toBeGreaterThan(0.9);
     expect(e.highsInside - e.highsOutside).toBeGreaterThan(0.08);
+  });
+
+  it("reads what the rock classifier's numbers say about the missing rocks", () => {
+    const rc = JSON.parse(readFileSync(new URL("../../public/data/heave/rock_classifier.json", import.meta.url), "utf8")) as RockClassifier;
+    const runs = JSON.parse(readFileSync(new URL("../../public/data/heave/scene_runs.json", import.meta.url), "utf8")) as {
+      sizes: { grip_6_6_m: { share: number[] }; grip_1_5_m: { share: number[] } };
+    };
+    expect(() => ends([null, 1])).toThrow(/both ends/);
+    // Raising the score cut from 0 to 0.95 moves the deficit by under 0.05: faint detections do not make it.
+    const [all, sure] = ends(rc.summary.ratio_by_min_score.median);
+    expect(Math.abs(sure - all)).toBeLessThan(0.05);
+    // Larger rocks are rarer inside, the opposite of a cover that hides small rocks first.
+    const [small, large] = ends(rc.summary.ratio_by_size.median);
+    expect(large).toBeLessThan(small - 0.1);
+    // Shadows are not shorter inside.
+    expect(rc.summary.height_ratio_median).toBeGreaterThan(0.97);
+    // Rocks of every size sit on high ground more often inside than outside.
+    rc.summary.highs_by_size_inside.median.forEach((v, k) => expect(v as number).toBeGreaterThan((rc.summary.highs_by_size_outside.median[k] as number) + 0.05));
+    // The model sorts every size alike when the whole layer grips the rocks, and the largest less when 1.5 m does.
+    const deep = runs.sizes.grip_6_6_m.share;
+    const shallow = runs.sizes.grip_1_5_m.share;
+    expect(Math.abs(deep[4] - deep[0])).toBeLessThan(0.06);
+    expect(shallow[4]).toBeLessThan(deep[4] - 0.03);
   });
 });

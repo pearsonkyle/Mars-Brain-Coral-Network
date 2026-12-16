@@ -1,0 +1,660 @@
+{
+ "note": "Inside against outside brain coral, more than one mask cell from the edge. Ratios are inside \u00f7 outside rock density. Scores are the classifier's at each shadow. Heights depend on the sun: compare within a scene.",
+ "size_edges_m": [
+  0.75,
+  1.0,
+  1.25,
+  1.5,
+  2.0,
+  4.0
+ ],
+ "score_cuts": [
+  0.0,
+  0.5,
+  0.8,
+  0.9,
+  0.95
+ ],
+ "summary": {
+  "scenes": 10,
+  "ratio_by_min_score": {
+   "median": [
+    0.5143,
+    0.515,
+    0.5212,
+    0.5334,
+    0.5418
+   ],
+   "low": [
+    0.438,
+    0.4383,
+    0.4336,
+    0.42,
+    0.4068
+   ],
+   "high": [
+    0.6366,
+    0.6382,
+    0.6529,
+    0.6764,
+    0.7208
+   ]
+  },
+  "ratio_by_size": {
+   "median": [
+    0.6364,
+    0.574,
+    0.5079,
+    0.473,
+    0.4394
+   ],
+   "low": [
+    0.5827,
+    0.5052,
+    0.4191,
+    0.396,
+    0.3358
+   ],
+   "high": [
+    0.7251,
+    0.7033,
+    0.6687,
+    0.595,
+    0.5729
+   ]
+  },
+  "highs_by_size_inside": {
+   "median": [
+    0.5868,
+    0.5811,
+    0.5667,
+    0.5551,
+    0.5554
+   ],
+   "low": [
+    0.5408,
+    0.5199,
+    0.5165,
+    0.5245,
+    0.5375
+   ],
+   "high": [
+    0.6206,
+    0.6139,
+    0.6065,
+    0.5973,
+    0.5973
+   ]
+  },
+  "highs_by_size_outside": {
+   "median": [
+    0.4846,
+    0.4802,
+    0.4805,
+    0.4795,
+    0.4726
+   ],
+   "low": [
+    0.4286,
+    0.4569,
+    0.4682,
+    0.4643,
+    0.4551
+   ],
+   "high": [
+    0.4917,
+    0.4898,
+    0.4853,
+    0.4865,
+    0.5106
+   ]
+  },
+  "scenes_larger_rocks_rarer": 10,
+  "scenes_taller_inside": 7,
+  "height_ratio_median": 1.0279,
+  "scenes_higher_score_inside": 5,
+  "ratio_against_highs_gain_spearman": -0.03
+ },
+ "scenes": {
+  "ESP_016287_2205": {
+   "rocks": {
+    "inside": 909181,
+    "outside": 492204
+   },
+   "area_km2": {
+    "inside": 39.907,
+    "outside": 15.179
+   },
+   "ratio": 0.7026,
+   "ratio_by_min_score": [
+    0.7026,
+    0.7064,
+    0.7624,
+    0.818,
+    0.8858
+   ],
+   "ratio_by_size": [
+    0.9237,
+    0.7792,
+    0.6716,
+    0.6051,
+    0.6021
+   ],
+   "median_score": {
+    "inside": 0.9923,
+    "outside": 0.9751
+   },
+   "low_score_share": {
+    "inside": 0.0038,
+    "outside": 0.0092
+   },
+   "height_over_diameter": {
+    "inside": 1.0185,
+    "outside": 0.954
+   },
+   "highs_by_size": {
+    "inside": [
+     0.6143,
+     0.6079,
+     0.6074,
+     0.6027,
+     0.6071
+    ],
+    "outside": [
+     0.4878,
+     0.4917,
+     0.4906,
+     0.495,
+     0.5019
+    ]
+   },
+   "highs_gain": 0.1146
+  },
+  "ESP_028531_2205": {
+   "rocks": {
+    "inside": 41316,
+    "outside": 511972
+   },
+   "area_km2": {
+    "inside": 8.813,
+    "outside": 24.521
+   },
+   "ratio": 0.2245,
+   "ratio_by_min_score": [
+    0.2245,
+    0.2244,
+    0.2062,
+    0.1933,
+    0.1793
+   ],
+   "ratio_by_size": [
+    0.2163,
+    0.2563,
+    0.2567,
+    0.2014,
+    0.1012
+   ],
+   "median_score": {
+    "inside": 0.9326,
+    "outside": 0.959
+   },
+   "low_score_share": {
+    "inside": 0.0068,
+    "outside": 0.006
+   },
+   "height_over_diameter": {
+    "inside": 0.6523,
+    "outside": 0.6228
+   },
+   "highs_by_size": {
+    "inside": [
+     0.5593,
+     0.5627,
+     0.5446,
+     0.538,
+     0.5455
+    ],
+    "outside": [
+     0.5153,
+     0.4916,
+     0.484,
+     0.4872,
+     0.5259
+    ]
+   },
+   "highs_gain": 0.0565
+  },
+  "ESP_033165_2195": {
+   "rocks": {
+    "inside": 227097,
+    "outside": 274502
+   },
+   "area_km2": {
+    "inside": 19.521,
+    "outside": 26.167
+   },
+   "ratio": 1.109,
+   "ratio_by_min_score": [
+    1.109,
+    1.1095,
+    1.1903,
+    1.2629,
+    1.3433
+   ],
+   "ratio_by_size": [
+    1.2753,
+    1.1196,
+    1.0724,
+    1.0196,
+    1.2632
+   ],
+   "median_score": {
+    "inside": 0.9901,
+    "outside": 0.9744
+   },
+   "low_score_share": {
+    "inside": 0.0009,
+    "outside": 0.0014
+   },
+   "height_over_diameter": {
+    "inside": 0.9666,
+    "outside": 0.9666
+   },
+   "highs_by_size": {
+    "inside": [
+     0.5483,
+     0.5177,
+     0.5309,
+     0.5288,
+     0.5139
+    ],
+    "outside": [
+     0.4531,
+     0.4577,
+     0.4682,
+     0.4796,
+     0.4764
+    ]
+   },
+   "highs_gain": 0.063
+  },
+  "ESP_033653_2225": {
+   "rocks": {
+    "inside": 282419,
+    "outside": 508988
+   },
+   "area_km2": {
+    "inside": 19.559,
+    "outside": 15.382
+   },
+   "ratio": 0.4364,
+   "ratio_by_min_score": [
+    0.4364,
+    0.4363,
+    0.4178,
+    0.4003,
+    0.3794
+   ],
+   "ratio_by_size": [
+    0.6767,
+    0.5052,
+    0.3593,
+    0.3516,
+    0.3286
+   ],
+   "median_score": {
+    "inside": 0.9832,
+    "outside": 0.9915
+   },
+   "low_score_share": {
+    "inside": 0.0011,
+    "outside": 0.0009
+   },
+   "height_over_diameter": {
+    "inside": 1.2319,
+    "outside": 1.2354
+   },
+   "highs_by_size": {
+    "inside": [
+     0.6218,
+     0.6159,
+     0.6039,
+     0.5893,
+     0.5973
+    ],
+    "outside": [
+     0.4194,
+     0.4567,
+     0.4857,
+     0.4753,
+     0.4522
+    ]
+   },
+   "highs_gain": 0.142
+  },
+  "ESP_035862_2195": {
+   "rocks": {
+    "inside": 37059,
+    "outside": 123906
+   },
+   "area_km2": {
+    "inside": 7.963,
+    "outside": 14.513
+   },
+   "ratio": 0.5451,
+   "ratio_by_min_score": [
+    0.5451,
+    0.5449,
+    0.5095,
+    0.4792,
+    0.45
+   ],
+   "ratio_by_size": [
+    0.5712,
+    0.6336,
+    0.5667,
+    0.5006,
+    0.3524
+   ],
+   "median_score": {
+    "inside": 0.9475,
+    "outside": 0.9691
+   },
+   "low_score_share": {
+    "inside": 0.0099,
+    "outside": 0.0095
+   },
+   "height_over_diameter": {
+    "inside": 0.9337,
+    "outside": 0.9064
+   },
+   "highs_by_size": {
+    "inside": [
+     0.4779,
+     0.4978,
+     0.5117,
+     0.523,
+     0.5469
+    ],
+    "outside": [
+     0.4844,
+     0.4862,
+     0.4807,
+     0.4844,
+     0.5171
+    ]
+   },
+   "highs_gain": 0.0248
+  },
+  "ESP_035928_2195": {
+   "rocks": {
+    "inside": 38600,
+    "outside": 119324
+   },
+   "area_km2": {
+    "inside": 7.68,
+    "outside": 14.629
+   },
+   "ratio": 0.6162,
+   "ratio_by_min_score": [
+    0.6162,
+    0.6164,
+    0.5811,
+    0.5522,
+    0.523
+   ],
+   "ratio_by_size": [
+    0.6172,
+    0.7258,
+    0.6745,
+    0.5649,
+    0.4704
+   ],
+   "median_score": {
+    "inside": 0.9433,
+    "outside": 0.9629
+   },
+   "low_score_share": {
+    "inside": 0.0125,
+    "outside": 0.0128
+   },
+   "height_over_diameter": {
+    "inside": 0.8526,
+    "outside": 0.8284
+   },
+   "highs_by_size": {
+    "inside": [
+     0.4982,
+     0.4849,
+     0.5001,
+     0.5178,
+     0.5348
+    ],
+    "outside": [
+     0.5073,
+     0.4879,
+     0.4803,
+     0.4905,
+     0.5135
+    ]
+   },
+   "highs_gain": 0.017
+  },
+  "ESP_046707_2220": {
+   "rocks": {
+    "inside": 35402,
+    "outside": 159331
+   },
+   "area_km2": {
+    "inside": 5.251,
+    "outside": 11.429
+   },
+   "ratio": 0.4836,
+   "ratio_by_min_score": [
+    0.4836,
+    0.485,
+    0.533,
+    0.583,
+    0.6468
+   ],
+   "ratio_by_size": [
+    0.7412,
+    0.5052,
+    0.4491,
+    0.4454,
+    0.4853
+   ],
+   "median_score": {
+    "inside": 0.9746,
+    "outside": 0.9411
+   },
+   "low_score_share": {
+    "inside": 0.0019,
+    "outside": 0.0048
+   },
+   "height_over_diameter": {
+    "inside": 0.5222,
+    "outside": 0.5021
+   },
+   "highs_by_size": {
+    "inside": [
+     0.6661,
+     0.656,
+     0.6602,
+     0.6343,
+     0.6446
+    ],
+    "outside": [
+     0.4196,
+     0.4215,
+     0.4224,
+     0.4262,
+     0.434
+    ]
+   },
+   "highs_gain": 0.229
+  },
+  "ESP_055146_2220": {
+   "rocks": {
+    "inside": 33744,
+    "outside": 162091
+   },
+   "area_km2": {
+    "inside": 5.334,
+    "outside": 11.346
+   },
+   "ratio": 0.4429,
+   "ratio_by_min_score": [
+    0.4429,
+    0.4442,
+    0.481,
+    0.5147,
+    0.5607
+   ],
+   "ratio_by_size": [
+    0.645,
+    0.5145,
+    0.4201,
+    0.3912,
+    0.4084
+   ],
+   "median_score": {
+    "inside": 0.9689,
+    "outside": 0.9418
+   },
+   "low_score_share": {
+    "inside": 0.0033,
+    "outside": 0.0062
+   },
+   "height_over_diameter": {
+    "inside": 0.5792,
+    "outside": 0.5642
+   },
+   "highs_by_size": {
+    "inside": [
+     0.6734,
+     0.6727,
+     0.6407,
+     0.6,
+     0.5972
+    ],
+    "outside": [
+     0.4205,
+     0.4264,
+     0.429,
+     0.4265,
+     0.4349
+    ]
+   },
+   "highs_gain": 0.2097
+  },
+  "ESP_062730_2210": {
+   "rocks": {
+    "inside": 80487,
+    "outside": 486554
+   },
+   "area_km2": {
+    "inside": 8.382,
+    "outside": 20.251
+   },
+   "ratio": 0.3997,
+   "ratio_by_min_score": [
+    0.3997,
+    0.3999,
+    0.3997,
+    0.3963,
+    0.3924
+   ],
+   "ratio_by_size": [
+    0.3636,
+    0.4054,
+    0.4187,
+    0.4103,
+    0.3303
+   ],
+   "median_score": {
+    "inside": 0.9764,
+    "outside": 0.9797
+   },
+   "low_score_share": {
+    "inside": 0.0032,
+    "outside": 0.0038
+   },
+   "height_over_diameter": {
+    "inside": 0.9592,
+    "outside": 0.9679
+   },
+   "highs_by_size": {
+    "inside": [
+     0.5383,
+     0.5263,
+     0.5075,
+     0.5049,
+     0.5031
+    ],
+    "outside": [
+     0.493,
+     0.4742,
+     0.4682,
+     0.4607,
+     0.4636
+    ]
+   },
+   "highs_gain": 0.0449
+  },
+  "PSP_001410_2210": {
+   "rocks": {
+    "inside": 241934,
+    "outside": 882627
+   },
+   "area_km2": {
+    "inside": 13.323,
+    "outside": 31.274
+   },
+   "ratio": 0.6434,
+   "ratio_by_min_score": [
+    0.6434,
+    0.6455,
+    0.6768,
+    0.7076,
+    0.7455
+   ],
+   "ratio_by_size": [
+    0.6279,
+    0.6356,
+    0.6601,
+    0.6439,
+    0.6191
+   ],
+   "median_score": {
+    "inside": 0.9944,
+    "outside": 0.987
+   },
+   "low_score_share": {
+    "inside": 0.0023,
+    "outside": 0.0054
+   },
+   "height_over_diameter": {
+    "inside": 0.7827,
+    "outside": 0.7711
+   },
+   "highs_by_size": {
+    "inside": [
+     0.617,
+     0.5995,
+     0.5889,
+     0.5722,
+     0.5638
+    ],
+    "outside": [
+     0.4847,
+     0.4904,
+     0.4867,
+     0.4794,
+     0.4688
+    ]
+   },
+   "highs_gain": 0.104
+  }
+ }
+}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { boulderRidgeTrough, createBoulders, stepBoulders, type Boulders } from "../heave/boulders";
-import { edgeSummary, type RockEdges, siteAt, surveySummary, type MarsInputs } from "../heave/mars";
+import { edgeSummary, ends, type RockClassifier, type RockEdges, siteAt, surveySummary, type MarsInputs } from "../heave/mars";
 import { measure, ridgeTroughRatio, type PatternMetrics } from "../heave/metrics";
 import { KW2003, boxMean, createState, step, type HeaveParams, type HeaveState } from "../heave/model";
 import { makeRng } from "../heave/rng";
@@ -27,6 +27,7 @@ interface DtmSlopes {
 }
 
 interface SceneRuns {
+  sizes: { grip_6_6_m: { share: number[] }; grip_1_5_m: { share: number[] } };
   edge: {
     boulder_density_active_over_inactive: number;
     share_on_highs: { early_iterations: number; early: { active: number; inactive: number } };
@@ -135,6 +136,7 @@ export function HeavePage() {
   const [slopes, setSlopes] = useState<DtmSlopes | null>(null);
   const [rockEdges, setRockEdges] = useState<RockEdges | null>(null);
   const [sceneRuns, setSceneRuns] = useState<SceneRuns | null>(null);
+  const [classifier, setClassifier] = useState<RockClassifier | null>(null);
   const [showRocks, setShowRocks] = useState(true);
   const [relief, setRelief] = useState<{ range: number; steepest: number } | null>(null);
   const surface = useRef<{ range: number; steepest: number } | null>(null);
@@ -160,7 +162,34 @@ export function HeavePage() {
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((d: SceneRuns) => setSceneRuns(d))
       .catch(() => setSceneRuns(null));
+    fetch(`${import.meta.env.BASE_URL}data/heave/rock_classifier.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d: RockClassifier) => setClassifier(d))
+      .catch(() => setClassifier(null));
   }, []);
+
+  const detector = useMemo(() => {
+    if (!classifier || !sceneRuns?.sizes) return null;
+    try {
+      const pct = (pair: [number, number]) => pair.map((v) => `${(v * 100).toFixed(0)}%`).join(", then ");
+      const two = (pair: [number, number]) => pair.map((v) => v.toFixed(2)).join(", then ");
+      const sizes = classifier.size_edges_m;
+      return {
+        byScore: two(ends(classifier.summary.ratio_by_min_score.median)),
+        topCut: classifier.score_cuts[classifier.score_cuts.length - 1],
+        bySize: two(ends(classifier.summary.ratio_by_size.median)),
+        smallest: `${sizes[0]} to ${sizes[1]} m`,
+        largest: `${sizes[sizes.length - 2]} to ${sizes[sizes.length - 1]} m`,
+        shadow: classifier.summary.height_ratio_median.toFixed(2),
+        highs: pct(ends(classifier.summary.highs_by_size_inside.median)),
+        highsDeep: pct(ends(sceneRuns.sizes.grip_6_6_m.share)),
+        highsShallow: pct(ends(sceneRuns.sizes.grip_1_5_m.share)),
+        scenes: classifier.summary.scenes,
+      };
+    } catch {
+      return null;
+    }
+  }, [classifier, sceneRuns]);
 
   const realEdge = useMemo(() => {
     try {
@@ -547,6 +576,40 @@ export function HeavePage() {
               Survey: rocks of 0.75 m and more in ten scenes, by distance from the brain coral edge. The edge is known to{" "}
               {realEdge.cellM} m. Model: the "Edge" setting after {sceneRuns.edge.share_on_highs.early_iterations} iterations. Sorting
               reproduces where the rocks sit, not how few there are.
+            </p>
+          </section>
+        )}
+        {detector && (
+          <section className="options">
+            <h2>Rock classifier</h2>
+            <dl className="facts">
+              <div>
+                <dt>Inside ÷ outside: all rocks, then score {detector.topCut} and up</dt>
+                <dd className="num">{detector.byScore}</dd>
+              </div>
+              <div>
+                <dt>Inside ÷ outside: rocks of {detector.smallest}, then {detector.largest}</dt>
+                <dd className="num">{detector.bySize}</dd>
+              </div>
+              <div>
+                <dt>Shadow height ÷ width, inside ÷ outside</dt>
+                <dd className="num">{detector.shadow}</dd>
+              </div>
+              <div>
+                <dt>On high ground: smallest rocks, then largest, survey</dt>
+                <dd className="num">{detector.highs}</dd>
+              </div>
+              <div className="wide">
+                <dt>On high ground: smallest rocks, then largest, model</dt>
+                <dd className="num">
+                  {detector.highsDeep} if the whole layer moves a rock, {detector.highsShallow} if only the top 1.5 m does
+                </dd>
+              </div>
+            </dl>
+            <p className="muted heave-note">
+              Median of {detector.scenes} scenes, more than a mask cell from the edge. The missing rocks are not faint detections and
+              are not half buried: confident detections are missing as often, shadows are as tall, and large rocks are missing more
+              often than small ones.
             </p>
           </section>
         )}

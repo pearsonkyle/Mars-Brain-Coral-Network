@@ -56,6 +56,8 @@ by a few percent from the table in that repository's README).
 | Classifier masks are placed correctly on the terrain models | brain coral area per scene against the survey's | ESP_016287: 53 km² here, 54.8 km² in the survey |
 | Rock counts against distance from an edge | synthetic rocks, half as dense inside a straight edge, 70% on highs inside | ratio 0.5 within 5%, density within 5%, share within 0.02 |
 | The edge profile agrees with the survey's whole-area numbers | rocks inside ÷ outside beyond one mask cell | 0.54 here, 0.51 in the survey |
+| Inside ÷ outside by score, size, shadow height and position | synthetic rocks with a known ratio per size (0.5, 0.5, 0.25), low scores on one side only, shadows 0.8 as tall inside, 60% on highs inside | each recovered within 6%, 0.02 for shares |
+| Rank correlation | scipy's value for a five-point case | 0.8208 |
 
 ### Not validated
 
@@ -220,6 +222,34 @@ and writes `public/data/heave/rock_edges.json`: density, median diameter and the
   half the rocks inside brain coral, such as burial under a younger ice-rich deposit. That is not modelled.
 - Not validated: the share on high ground uses each rock's height above a 100 m plane and assumes half the ground
   lies above it; the survey's tables do not hold the ground's own height distribution by distance.
+
+### What the rock classifier's own numbers add
+
+`python site/scripts/rock_classifier.py --survey <rock-survey folder>` compares rocks inside and outside brain coral,
+more than a mask cell from the edge, using each rock's classifier score, shadow width and shadow height, and writes
+`public/data/heave/rock_classifier.json`. `heave_scenes.mts` adds the model's sorting by rock size. Medians of ten scenes:
+
+| Test | Result | Reading |
+| --- | --- | --- |
+| Inside ÷ outside density, counting only rocks scored 0, 0.5, 0.8, 0.9, 0.95 and up | 0.51, 0.52, 0.52, 0.53, 0.54 | the deficit is not made by faint detections |
+| Median score inside and outside | higher inside in 5 scenes, lower in 5; under 1.3% of rocks score below 0.5 on either side | the classifier is as sure of rocks inside |
+| Inside ÷ outside by diameter: 0.75 to 1, 1 to 1.25, 1.25 to 1.5, 1.5 to 2, 2 to 4 m | 0.64, 0.57, 0.51, 0.47, 0.44 | large rocks are missing more often, in all ten scenes (by under a tenth in three) |
+| Shadow height ÷ width, inside ÷ outside | 1.03; taller inside in 7 scenes | rocks inside are not half buried |
+| Share on high ground inside, smallest to largest class | 59%, 58%, 57%, 56%, 56% (outside 48% in every class) | every size is sorted, large rocks slightly less |
+| Same, model after 10 iterations | 57% to 59% if the whole 6.6 m layer moves a rock; 57% to 53% if only the top 1.5 m does | the survey's gentle fall lies between the two |
+| Deficit against gain in rocks on high ground, scene by scene | rank correlation −0.03 | scenes with more sorting do not have fewer rocks |
+
+- **The deficit is real as far as the classifier can tell.** Confident detections show it as strongly as all detections.
+- **A thin cover does not explain it.** A deposit that hides rocks would hide small ones first and shorten the shadows
+  of the rest. The survey shows the opposite in size and no change in shadows. The ground inside brain coral holds
+  fewer rocks, and fewer large ones: it is a different material, not the outside ground under a blanket.
+- **Sorting and the deficit are separate.** They do not go together from scene to scene. Sorting acts on every size
+  class, as the model does when the freezing layer is thicker than the rocks.
+- Two pairs of scenes share an image shape and mask (ESP_035862 and ESP_035928; ESP_046707 and ESP_055146) and so
+  cover the same ground twice: their ratios are 0.55 and 0.62, and 0.48 and 0.44, which is the repeat scatter.
+- Not validated: the classifier's detection rate inside against outside brain coral has not been measured on
+  hand-counted rocks, so rocks it misses on both sides alike, or misses more on brain coral's texture at every score,
+  are not ruled out. Shadow widths and heights of rocks near 3 px are coarse.
 
 ### References
 
