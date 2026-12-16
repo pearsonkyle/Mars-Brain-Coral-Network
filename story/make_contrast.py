@@ -327,7 +327,8 @@ def thermal_night(path: Path) -> dict | None:
         return None
     groups = {}
     for v in ("yes", "no"):
-        g = t[t["vetting"] == v]["inside"]
+        rows = t[t["vetting"] == v]
+        g = rows["inside"]
         colder, warmer = int((g < 0).sum()), int((g > 0).sum())
         groups[v] = {
             "n": len(g),
@@ -335,12 +336,25 @@ def thermal_night(path: Path) -> dict | None:
             "share_colder": round(colder / max(1, colder + warmer), 3),
             "p_sign": _sign_p(colder, warmer),
         }
+        if {"random", "random_lo", "random_hi"} <= set(rows.columns) and rows[
+            "random"
+        ].notna().any():
+            r = rows.dropna(subset=["random", "random_lo", "random_hi"])
+            st = scene_test(r["inside"], r["random"], r["random_lo"], r["random_hi"])
+            groups[v] |= {
+                "median_random_k": round(float(r["random"].median()), 2),
+                "median_minus_random_k": round(
+                    float((r["inside"] - r["random"]).median()), 2
+                ),
+                "below_range": st.below,
+                "n_with_random": st.n,
+            }
     m = t[t["vetting"].isin(["yes", "no"])].reset_index(drop=True)
     c = matched_contrast(
         m["inside"], m["vetting"] == "yes", strata(m, 2.5), n_perm=N_PERM, seed=0
     )
     return {
-        "source": "thermal thread, Mars-Liquid-Water-Climatology PR 3 (a6a8189), docs/SITES.md",
+        "source": "thermal thread, Mars-Liquid-Water-Climatology PR 3 (cf362df), docs/SITES.md",
         "confirmed": groups["yes"],
         "rejected": groups["no"],
         "confirmed_vs_rejected": {

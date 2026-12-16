@@ -73,6 +73,16 @@ export interface MatchedSize {
   sites: MatchedSite[];
 }
 
+export interface NightGroup {
+  n: number;
+  median_k: number;
+  share_colder: number;
+  p_sign: number;
+  median_random_k?: number;
+  below_range?: number;
+  n_with_random?: number;
+}
+
 export interface ContrastFile {
   generated_by: string;
   n_perm: number;
@@ -90,8 +100,8 @@ export interface ContrastFile {
   };
   thermal_night?: {
     source: string;
-    confirmed: { n: number; median_k: number; share_colder: number; p_sign: number };
-    rejected: { n: number; median_k: number; share_colder: number; p_sign: number };
+    confirmed: NightGroup;
+    rejected: NightGroup;
     confirmed_vs_rejected: { auc: number; p: number; n: [number, number] };
   } | null;
   rocks_matched: {

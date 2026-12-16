@@ -561,7 +561,8 @@ export function StoryPage() {
           href="#/analyze/apart">what sets it apart</a>): a finer surface, not ice within 2 cm. Night temperatures through the year
           narrow it further: brain coral is about 0.6 K colder at night, which a finer surface fits and ice 2–10 cm down does
           not; ice 15 cm or deeper, the depth the crack spacing needs, is not excluded. Rejected images show a smaller drop of
-          the same sign, so part of it may come from where the classifier looks. Missing:
+          the same sign: the cold goes with the textured, low-inertia ground the classifier responds to, and is strongest where
+          brain coral was confirmed. Missing:
           HiRISE-scale temperature from THEMIS daytime and night pairs.
         </p>
       </section>
