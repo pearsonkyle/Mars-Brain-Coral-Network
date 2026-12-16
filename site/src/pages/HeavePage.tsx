@@ -1,0 +1,580 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { boulderRidgeTrough, createBoulders, stepBoulders, type Boulders } from "../heave/boulders";
+import { edgeSummary, type RockEdges, siteAt, surveySummary, type MarsInputs } from "../heave/mars";
+import { measure, ridgeTroughRatio, type PatternMetrics } from "../heave/metrics";
+import { KW2003, boxMean, createState, step, type HeaveParams, type HeaveState } from "../heave/model";
+import { makeRng } from "../heave/rng";
+import { RELIEF_PER_LAYER, armour, diffuse, reliefStats, shade, sortedRelief, sublimate } from "../heave/relief";
+import { paint } from "../heave/render";
+import { craterFloor, edgeActivity } from "../heave/scenes";
+import { BODIES, DLS_PER_ACTIVE, activeLayerForSpacing, clapeyronSlope, heaveNeeded, scales, skinDepth } from "../heave/scales";
+
+const GRID = 192;
+/** Ridge-to-ridge distance of brain terrain profiles (Meyer et al. 2022, LPSC 1737). */
+const BRAIN_SPACING_M = 12.3;
+/** The survey's rocks: 0.75 m and up, N(>D) falling as exp(-D / 0.32 m), about 13,000 per km². */
+const ROCKS = { dMin: 0.75, d0: 0.32, dMax: 3, perKm2: 13000 };
+
+interface SlopeStats {
+  tiles: number;
+  slope_median_deg?: number;
+  slope_p90_deg?: number;
+  share_above_5deg?: number;
+}
+interface DtmSlopes {
+  pooled: { brain_coral: SlopeStats; outside: SlopeStats };
+  scenes: { has_mask: boolean }[];
+}
+
+interface SceneRuns {
+  edge: {
+    boulder_density_active_over_inactive: number;
+    share_on_highs: { early_iterations: number; early: { active: number; inactive: number } };
+  };
+}
+
+/** What the model and its inputs rest on, in the order the page uses them. */
+const REFERENCES: { cite: string; use: string; url: string }[] = [
+  { cite: "Kessler & Werner 2003, Science 299, 380", use: "the sorting rules", url: "https://doi.org/10.1126/science.1077309" },
+  { cite: "Kessler, Murray, Werner & Hallet 2001, JGR 106, 13287", use: "relief of sorted ground", url: "https://doi.org/10.1029/2001JB000279" },
+  { cite: "Dash, Rempel & Wettlaufer 2006, Rev. Mod. Phys. 78, 695", use: "ice lens pressure", url: "https://doi.org/10.1103/RevModPhys.78.695" },
+  { cite: "Levy, Head & Marchant 2009, Icarus 202, 462", use: "brain terrain and its ice loss", url: "https://doi.org/10.1016/j.icarus.2009.02.018" },
+  { cite: "Noe Dobrea et al. 2007, 7th Int. Conf. on Mars, 3358", use: "brain coral as sorted ground", url: "https://www.lpi.usra.edu/meetings/7thmars2007/pdf/3358.pdf" },
+  { cite: "Meyer et al. 2022, LPSC 53, 1737", use: "12.3 m ridge spacing", url: "https://www.hou.usra.edu/meetings/lpsc2022/pdf/1737.pdf" },
+  { cite: "arXiv:2601.22606 (2026)", use: "a phase-field sorting model of brain terrain", url: "https://arxiv.org/abs/2601.22606" },
+  { cite: "Mapping “Brain Terrain” Regions on Mars Using Deep Learning, Planet. Sci. J. 5 (2024)", use: "the brain coral masks", url: "https://doi.org/10.3847/PSJ/ad5673" },
+  { cite: "Crater Retention Timescales of Brain Coral Terrain, Planet. Sci. J. (2025)", use: "surface ages", url: "https://doi.org/10.3847/PSJ/adf1aa" },
+  { cite: "HiRISE terrain models, University of Arizona", use: "slopes and ridge directions", url: "https://www.uahirise.org/dtm/" },
+];
+
+/** How many survey-sized boulders fit the view, or 0 when they are too large or too few to show. */
+export function boulderCount(cellM: number, grid: number): number {
+  const sideM = cellM * grid;
+  if (ROCKS.dMin / cellM > grid / 8) return 0;
+  const n = Math.round((ROCKS.perKm2 * sideM * sideM) / 1e6);
+  return n < 5 ? 0 : Math.min(600, n);
+}
+
+interface Controls {
+  body: string;
+  fill: number;
+  csq: number;
+  ksq: number;
+  hMax: number;
+  slopeDeg: number;
+  slopeDir: number;
+  activeLayerM: number;
+  heaveM: number;
+  lat: number;
+  obliquity: number;
+  seed: number;
+  /** Uniform ground, an edge of the ground that freezes and thaws, or a crater floor. */
+  scene: "uniform" | "edge" | "crater";
+  /** Shown as sorted stones or as the shaded surface. */
+  view: "stones" | "terrain";
+  /** Ice lost to sublimation where stones do not cover the ground, as a share of the freezing layer. */
+  iceLoss: number;
+  /** Wind and creep smoothing length, cells. */
+  wind: number;
+}
+
+const PRESETS: { name: string; hint: string; set: Partial<Controls> }[] = [
+  { name: "Stone islands", hint: "few stones, flat ground", set: { fill: 0.2, csq: 0, ksq: 2, hMax: 20, slopeDeg: 0 } },
+  { name: "Labyrinth", hint: "half stones", set: { fill: 0.5, csq: 0, ksq: 2, hMax: 20, slopeDeg: 0 } },
+  { name: "Sorted circles", hint: "mostly stones", set: { fill: 0.75, csq: 0, ksq: 2, hMax: 20, slopeDeg: 0 } },
+  { name: "Stripes", hint: "few stones, 20° slope", set: { fill: 0.1, csq: 0, ksq: 2, hMax: 20, slopeDeg: 20 } },
+  { name: "Polygon net", hint: "stones held in their domains", set: { fill: 0.2, csq: 1, ksq: 3, hMax: 10, slopeDeg: 0 } },
+];
+
+const START: Controls = { body: "mars", ...PRESETS[4].set, slopeDir: 0, activeLayerM: 6.6, heaveM: 1e-6, lat: 40, obliquity: 35, seed: 1, scene: "uniform", view: "stones", iceLoss: 0.4, wind: 2 } as Controls;
+
+function paramsOf(c: Controls): HeaveParams {
+  const g = Math.tan((c.slopeDeg * Math.PI) / 180);
+  const a = (c.slopeDir * Math.PI) / 180;
+  return { ...KW2003, nx: GRID, ny: GRID, fill: c.fill, csq: c.csq, ksq: c.ksq, hMax: c.hMax, slopeX: g * Math.cos(a), slopeY: g * Math.sin(a), seed: c.seed };
+}
+
+/** 12300 -> "12 km", 0.034 -> "3.4 cm". */
+export function formatLength(m: number): string {
+  if (!Number.isFinite(m)) return "none";
+  const a = Math.abs(m);
+  const sig = (v: number) => (v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2));
+  if (a >= 1000) return `${sig(m / 1000)} km`;
+  if (a >= 1) return `${sig(m)} m`;
+  if (a >= 0.01) return `${sig(m * 100)} cm`;
+  if (a >= 1e-3) return `${sig(m * 1e3)} mm`;
+  if (a >= 1e-6) return `${sig(m * 1e6)} µm`;
+  return `${sig(m * 1e9)} nm`;
+}
+
+export function formatCount(n: number): string {
+  if (!Number.isFinite(n)) return "none";
+  if (n >= 1e9) return `${(n / 1e9).toFixed(1)} billion`;
+  if (n >= 1e6) return `${(n / 1e6).toFixed(1)} million`;
+  if (n >= 1e4) return `${Math.round(n / 1e3)} thousand`;
+  return Math.round(n).toLocaleString("en-US");
+}
+
+function Slider(props: { label: string; value: number; min: number; max: number; step: number; show: string; onChange: (v: number) => void }) {
+  return (
+    <label className="slider">
+      <span>
+        {props.label} <b className="num">{props.show}</b>
+      </span>
+      <input type="range" min={props.min} max={props.max} step={props.step} value={props.value} onChange={(e) => props.onChange(Number(e.target.value))} />
+    </label>
+  );
+}
+
+export function HeavePage() {
+  const [c, setC] = useState<Controls>(START);
+  const [running, setRunning] = useState(true);
+  const [inputs, setInputs] = useState<MarsInputs | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [stats, setStats] = useState<{ m: PatternMetrics; cycle: number; ratio: number; visible0: number; rocks: { ratio: number; n: number } | null } | null>(null);
+  const [slopes, setSlopes] = useState<DtmSlopes | null>(null);
+  const [rockEdges, setRockEdges] = useState<RockEdges | null>(null);
+  const [sceneRuns, setSceneRuns] = useState<SceneRuns | null>(null);
+  const [showRocks, setShowRocks] = useState(true);
+  const [relief, setRelief] = useState<{ range: number; steepest: number } | null>(null);
+  const surface = useRef<{ range: number; steepest: number } | null>(null);
+  const live = useRef(c);
+  live.current = c;
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const sim = useRef<{ state: HeaveState; visible0: number; scratch: { z: Float32Array; tmp: Float32Array }; image: ImageData | null; rocks: Boulders | null } | null>(null);
+
+  useEffect(() => {
+    fetch(`${import.meta.env.BASE_URL}data/heave/mars_inputs.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d: MarsInputs) => setInputs(d))
+      .catch(() => setFailed(true));
+    fetch(`${import.meta.env.BASE_URL}data/heave/dtm_slopes.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d: DtmSlopes) => setSlopes(d))
+      .catch(() => setSlopes(null));
+    fetch(`${import.meta.env.BASE_URL}data/heave/rock_edges.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d: RockEdges) => setRockEdges(d))
+      .catch(() => setRockEdges(null));
+    fetch(`${import.meta.env.BASE_URL}data/heave/scene_runs.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d: SceneRuns) => setSceneRuns(d))
+      .catch(() => setSceneRuns(null));
+  }, []);
+
+  const realEdge = useMemo(() => {
+    try {
+      return rockEdges ? edgeSummary(rockEdges) : null;
+    } catch {
+      return null;
+    }
+  }, [rockEdges]);
+
+  const survey = useMemo(() => (inputs ? surveySummary(inputs.survey) : null), [inputs]);
+  const tail = survey?.tailShare ?? 0.1;
+
+  // A new run whenever something that shapes the pattern changes.
+  // Boulders are sized in metres, so the scale of the view starts a new run too.
+  const key = [c.fill, c.csq, c.ksq, c.hMax, c.slopeDeg, c.slopeDir, c.seed, c.activeLayerM.toPrecision(3), c.scene].join(",");
+  const reset = useCallback(() => {
+    const state = createState(paramsOf(c));
+    if (c.scene === "edge") state.activity = edgeActivity(GRID, GRID, GRID / 2, 8);
+    if (c.scene === "crater") {
+      const bowl = craterFloor(GRID, GRID, c.slopeDeg || 5);
+      state.slopeField = bowl.slope;
+      state.activity = bowl.activity;
+    }
+    const n = GRID * GRID;
+    const cellM = scales({ activeLayerM: c.activeLayerM, heaveM: 1 }).cellM;
+    const count = boulderCount(cellM, GRID);
+    const rocks = count
+      ? createBoulders(state, { count, dMin: ROCKS.dMin / cellM, d0: ROCKS.d0 / cellM, dMax: ROCKS.dMax / cellM, layer: KW2003.dls / DLS_PER_ACTIVE }, makeRng(c.seed + 7919))
+      : null;
+    sim.current = { state, visible0: measure(state).visible, scratch: { z: new Float32Array(n), tmp: new Float32Array(n) }, image: null, rocks };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  useEffect(reset, [reset]);
+
+  useEffect(() => {
+    let frame = 0;
+    let last = 0;
+    let lastDraw = 0;
+    const draw = () => {
+      const s = sim.current;
+      const cv = canvas.current;
+      if (!s || !cv) return;
+      const ctx = cv.getContext("2d");
+      if (!ctx) return;
+      if (!s.image) s.image = ctx.createImageData(GRID, GRID);
+      const now = live.current;
+      if (now.view === "terrain") {
+        // The surface: sorting's own relief, then ice lost where stones do not cover it, then wind.
+        const cellM = scales({ activeLayerM: now.activeLayerM, heaveM: 1 }).cellM;
+        const { hMax } = s.state.params;
+        const cover = armour(s.state.count, GRID, GRID, hMax);
+        const z = sortedRelief(s.state.count, GRID, GRID, hMax, RELIEF_PER_LAYER * now.activeLayerM);
+        if (s.state.activity) for (let k = 0; k < cover.length; k++) cover[k] = 1 - s.state.activity[k] * (1 - cover[k]);
+        sublimate(z, cover, now.iceLoss * now.activeLayerM);
+        diffuse(z, GRID, GRID, now.wind);
+        shade(z, GRID, GRID, cellM, s.image.data, 1.5);
+        const st = reliefStats(z, GRID, GRID, cellM);
+        surface.current = { range: st.range, steepest: st.maxSlopeDeg };
+      } else {
+        paint(s.state, s.image.data, s.scratch);
+        surface.current = null;
+      }
+      ctx.putImageData(s.image, 0, 0);
+      if (s.rocks && showRocks) {
+        ctx.fillStyle = "#1c1410";
+        ctx.strokeStyle = "rgba(255,255,255,0.55)";
+        ctx.lineWidth = 0.5;
+        for (let k = 0; k < s.rocks.x.length; k++) {
+          ctx.beginPath();
+          ctx.arc(s.rocks.x[k], s.rocks.y[k], Math.max(0.8, s.rocks.d[k] / 2), 0, 2 * Math.PI);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+    };
+    const tick = (now: number) => {
+      const s = sim.current;
+      if (s) {
+        if (running) {
+          const t0 = performance.now();
+          do {
+            step(s.state);
+            if (s.rocks) stepBoulders(s.rocks, s.state);
+          } while (performance.now() - t0 < 14);
+        }
+        // The shaded surface costs more than the stones: draw it a few times a second.
+        if (live.current.view === "stones" || now - lastDraw > 250) {
+          lastDraw = now;
+          draw();
+        }
+        if (now - last > 400) {
+          last = now;
+          setRelief(surface.current);
+          const { nx, ny } = s.state.params;
+          let rocks: { ratio: number; n: number } | null = null;
+          if (s.rocks && s.state.cycle > 0) {
+            boxMean(s.state.count, nx, ny, 2, s.scratch.tmp, s.scratch.z);
+            rocks = { ratio: boulderRidgeTrough(s.rocks, s.scratch.z, nx, ny, tail).ratio, n: s.rocks.x.length };
+          }
+          setStats({ m: measure(s.state), cycle: s.state.cycle, ratio: ridgeTroughRatio(s.state.count, nx, ny, 2, tail), visible0: s.visible0, rocks });
+        }
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [running, tail, showRocks]);
+
+  const body = BODIES[c.body];
+  const sc = scales({ activeLayerM: c.activeLayerM, heaveM: c.heaveM });
+  const mars = inputs && c.body === "mars" ? siteAt(inputs, c.lat, c.obliquity) : null;
+  const set = (patch: Partial<Controls>) => setC((old) => ({ ...old, ...patch }));
+  const spacingM = stats && Number.isFinite(stats.m.spacing) ? stats.m.spacing * sc.cellM : null;
+  const usedCycles = (stats?.cycle ?? 0) * sc.cyclesPerStep;
+  const sortedAt = 300;
+  const needLayer = stats && Number.isFinite(stats.m.spacing) ? activeLayerForSpacing(BRAIN_SPACING_M, stats.m.spacing) : null;
+
+  return (
+    <div className="classify-page heave-page">
+      <div className="viewer heave-view">
+        <div className="heave-frame">
+          <canvas ref={canvas} width={GRID} height={GRID} className={c.view === "terrain" ? "heave-canvas smooth" : "heave-canvas"} aria-label="Simulated ground seen from above: stones light, soil dark" />
+          <div className="heave-scale">
+            <span />
+            {formatLength(sc.cellM * GRID * 0.25)}
+          </div>
+        </div>
+      </div>
+      <aside className="panel">
+        <div>
+          <h1>Frost heave sorting</h1>
+          <p className="lede">
+            Stones and soil sorted by freeze-thaw cycles, after Kessler &amp; Werner (2003). Light is stone, brown is soil. The
+            whole view is {formatLength(sc.cellM * GRID)} across.
+          </p>
+        </div>
+
+        <div className="heave-buttons">
+          {PRESETS.map((p) => (
+            <button key={p.name} className="button secondary" title={p.hint} onClick={() => set({ ...p.set, seed: c.seed + 1 })}>
+              {p.name}
+            </button>
+          ))}
+        </div>
+        <div className="row">
+          <button onClick={() => setRunning((r) => !r)}>{running ? "Pause" : "Run"}</button>
+          <button className="button secondary" onClick={() => set({ seed: c.seed + 1 })}>
+            Start again
+          </button>
+          <label className="toggle">
+            <input type="checkbox" checked={showRocks} onChange={(e) => setShowRocks(e.target.checked)} /> Show boulders
+          </label>
+        </div>
+
+        <dl className="stats">
+          <div>
+            <dt>Pattern</dt>
+            <dd className="heave-word">{stats?.m.pattern ?? "…"}</dd>
+          </div>
+          <div>
+            <dt>Spacing</dt>
+            <dd>{spacingM === null ? "…" : formatLength(spacingM)}</dd>
+          </div>
+          <div>
+            <dt>Cycles so far</dt>
+            <dd>{formatCount(usedCycles)}</dd>
+          </div>
+        </dl>
+
+        <section className="options">
+          <h2>Setting and surface</h2>
+          <label className="slider">
+            <span>Setting</span>
+            <select value={c.scene} onChange={(e) => set({ scene: e.target.value as Controls["scene"] })}>
+              <option value="uniform">Uniform ground</option>
+              <option value="edge">Edge: ground ice on the left only</option>
+              <option value="crater">Crater floor (slope grows to the wall)</option>
+            </select>
+          </label>
+          {c.scene === "crater" && <p className="muted heave-note">The Slope slider sets the slope at the wall ({c.slopeDeg || 5}°).</p>}
+          <div className="row">
+            <button className={c.view === "stones" ? "" : "button secondary"} onClick={() => set({ view: "stones" })}>
+              Stones
+            </button>
+            <button className={c.view === "terrain" ? "" : "button secondary"} onClick={() => set({ view: "terrain" })}>
+              Eroded surface
+            </button>
+          </div>
+          {c.view === "terrain" && (
+            <>
+              <Slider label="Ice lost where no stones cover the ground" value={c.iceLoss} min={0} max={1} step={0.05} show={formatLength(c.iceLoss * c.activeLayerM)} onChange={(v) => set({ iceLoss: v })} />
+              <Slider label="Wind and creep smoothing, over" value={c.wind} min={0} max={8} step={0.5} show={formatLength(c.wind * sc.cellM)} onChange={(v) => set({ wind: v })} />
+              <dl className="facts">
+                <div>
+                  <dt>Relief (5% to 95%)</dt>
+                  <dd className="num">{relief ? formatLength(relief.range) : "…"}</dd>
+                </div>
+                <div>
+                  <dt>Steepest face</dt>
+                  <dd className="num">{relief ? `${relief.steepest.toFixed(0)}°` : "…"}</dd>
+                </div>
+              </dl>
+            </>
+          )}
+        </section>
+
+        <section className="options">
+          <h2>Ground</h2>
+          <Slider label="Stones, share of the layer" value={c.fill} min={0.05} max={0.85} step={0.05} show={`${Math.round(c.fill * 100)}%`} onChange={(v) => set({ fill: v })} />
+          <Slider label="Stones held in their domains" value={c.csq} min={0} max={1} step={0.1} show={c.csq.toFixed(1)} onChange={(v) => set({ csq: v })} />
+          <Slider label="Slope" value={c.slopeDeg} min={0} max={30} step={1} show={`${c.slopeDeg}°`} onChange={(v) => set({ slopeDeg: v })} />
+          <Slider label="Downhill direction" value={c.slopeDir} min={0} max={350} step={10} show={`${c.slopeDir}°`} onChange={(v) => set({ slopeDir: v })} />
+        </section>
+
+        <section className="options">
+          <h2>World</h2>
+          <label className="slider">
+            <span>Body</span>
+            <select value={c.body} onChange={(e) => set({ body: e.target.value, ...(e.target.value === "earth" ? { activeLayerM: 1, heaveM: 0.01 } : {}) })}>
+              {Object.values(BODIES).map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name}
+                  {b.status === "placeholder" ? " (placeholder)" : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className={body.status === "placeholder" ? "warn heave-note" : "muted heave-note"}>{body.note}</p>
+          <Slider
+            label="Layer that freezes and thaws"
+            value={Math.log10(c.activeLayerM)}
+            min={-2}
+            max={1.3}
+            step={0.01}
+            show={formatLength(c.activeLayerM)}
+            onChange={(v) => set({ activeLayerM: 10 ** v })}
+          />
+          <Slider label="Heave per cycle" value={Math.log10(c.heaveM)} min={-8} max={-1.3} step={0.05} show={formatLength(c.heaveM)} onChange={(v) => set({ heaveM: 10 ** v })} />
+          <dl className="facts">
+            <div>
+              <dt>Lens pressure</dt>
+              <dd className="num">{(clapeyronSlope(body.volatile) / 1e6).toFixed(2)} MPa per K ({body.volatile.name})</dd>
+            </div>
+            <div>
+              <dt>Yearly wave reaches</dt>
+              <dd className="num">{formatLength(skinDepth(body.diffusivity, body.yearS))}</dd>
+            </div>
+          </dl>
+        </section>
+
+        {c.body === "mars" && (
+          <section className="options">
+            <h2>Mars site</h2>
+            {failed && <p className="error">The climate and survey tables did not load.</p>}
+            <Slider label="Latitude" value={c.lat} min={-70} max={70} step={1} show={`${c.lat}°`} onChange={(v) => set({ lat: v })} />
+            <Slider label="Obliquity" value={c.obliquity} min={15} max={45} step={2.5} show={`${mars?.obliquity ?? c.obliquity}°`} onChange={(v) => set({ obliquity: v })} />
+            {mars && (
+              <>
+                <dl className="facts">
+                  <div>
+                    <dt>250 K reaches</dt>
+                    <dd className="num">{mars.thawDepthM === null ? "no data" : formatLength(mars.thawDepthM)}</dd>
+                  </div>
+                  <div>
+                    <dt>Ice table</dt>
+                    <dd className="num">{mars.iceTableM === null ? "no stable ice" : formatLength(mars.iceTableM)}</dd>
+                  </div>
+                  <div>
+                    <dt>Cycles, last 20 Myr</dt>
+                    <dd className="num">{formatCount(mars.cycles20Myr)}</dd>
+                  </div>
+                  <div>
+                    <dt>Cycles, last 5 Myr</dt>
+                    <dd className="num">{formatCount(mars.cycles5Myr)}</dd>
+                  </div>
+                </dl>
+                <div className="row">
+                  <button className="button secondary" disabled={mars.thawDepthM === null} onClick={() => mars.thawDepthM !== null && set({ activeLayerM: Math.max(0.01, mars.thawDepthM) })}>
+                    Use this thaw depth
+                  </button>
+                  <button className="button secondary" disabled={needLayer === null} onClick={() => needLayer !== null && set({ activeLayerM: Math.min(20, needLayer) })}>
+                    Fit {BRAIN_SPACING_M} m ridges
+                  </button>
+                </div>
+                <p className="muted heave-note">
+                  Sorting this pattern takes about {formatCount(sortedAt * sc.cyclesPerStep)} cycles at {formatLength(c.heaveM)} of heave.{" "}
+                  {mars.cycles20Myr > 0
+                    ? `To finish within the cycles of the last 20 Myr here, each cycle must heave ${formatLength(heaveNeeded(c.activeLayerM, sortedAt, mars.cycles20Myr))}.`
+                    : "The climate model gives no freeze-thaw of shallow ice at this latitude."}
+                </p>
+              </>
+            )}
+          </section>
+        )}
+
+        {survey && stats && (
+          <section className="options">
+            <h2>Against the rock survey</h2>
+            <dl className="facts">
+              <div>
+                <dt>Ridge ÷ trough, model</dt>
+                <dd className="num">{Number.isFinite(stats.ratio) ? stats.ratio.toFixed(2) : "troughs empty"}</dd>
+              </div>
+              <div>
+                <dt>Ridge ÷ trough, survey</dt>
+                <dd className="num">
+                  {survey.ridgeTroughBrainCoral.toFixed(2)} in brain coral, {survey.ridgeTroughOutside.toFixed(2)} outside
+                </dd>
+              </div>
+              <div className="wide">
+                <dt>Boulders ridge ÷ trough, model</dt>
+                <dd className="num">
+                  {stats.rocks === null
+                    ? "boulders of 0.75 m do not fit this view: make the layer 0.4 m or thicker"
+                    : `${Number.isFinite(stats.rocks.ratio) ? stats.rocks.ratio.toFixed(2) : "none left in troughs"} (${stats.rocks.n} boulders of 0.75 to 3 m)`}
+                </dd>
+              </div>
+              <div>
+                <dt>Stones in view, model</dt>
+                <dd className="num">{(stats.m.visible / stats.visible0).toFixed(2)} of the unsorted start</dd>
+              </div>
+              <div>
+                <dt>Rocks, survey</dt>
+                <dd className="num">{survey.densityRatio.toFixed(2)} of the ground outside</dd>
+              </div>
+            </dl>
+            <p className="muted heave-note">
+              Survey: median of {survey.scenes} HiRISE scenes, rocks of 0.75 m and more. The model's ridge and trough are the
+              highest and lowest {Math.round(tail * 100)}% of the ground, the share the survey's ±0.9 m takes.
+            </p>
+          </section>
+        )}
+        {slopes && slopes.pooled.brain_coral.tiles > 0 && (
+          <section className="options">
+            <h2>Real slopes</h2>
+            <dl className="facts">
+              <div>
+                <dt>Brain coral ground</dt>
+                <dd className="num">
+                  median {slopes.pooled.brain_coral.slope_median_deg}°, {((slopes.pooled.brain_coral.share_above_5deg ?? 0) * 100).toFixed(0)}% steeper than 5°
+                </dd>
+              </div>
+              <div>
+                <dt>Ground outside</dt>
+                <dd className="num">
+                  median {slopes.pooled.outside.slope_median_deg}°, {((slopes.pooled.outside.share_above_5deg ?? 0) * 100).toFixed(0)}% steeper than 5°
+                </dd>
+              </div>
+            </dl>
+            <p className="muted heave-note">
+              From {formatCount(slopes.pooled.brain_coral.tiles + slopes.pooled.outside.tiles)} tiles of 128 m in the HiRISE terrain models of{" "}
+              {slopes.scenes.filter((s) => s.has_mask).length} surveyed scenes. Set the slope slider to these values to see what the model does there.
+            </p>
+          </section>
+        )}
+        {realEdge && sceneRuns && (
+          <section className="options">
+            <h2>Real edges</h2>
+            <dl className="facts">
+              <div>
+                <dt>Rocks inside ÷ outside, survey</dt>
+                <dd className="num">
+                  {(realEdge.densityInside / realEdge.densityOutside).toFixed(2)} ({(realEdge.densityFirstCell / realEdge.densityOutside).toFixed(2)} in the first {realEdge.cellM} m)
+                </dd>
+              </div>
+              <div>
+                <dt>Rocks inside ÷ outside, model</dt>
+                <dd className="num">{sceneRuns.edge.boulder_density_active_over_inactive.toFixed(2)}</dd>
+              </div>
+              <div>
+                <dt>Rocks on high ground, survey</dt>
+                <dd className="num">
+                  {(realEdge.highsInside * 100).toFixed(0)}% inside, {(realEdge.highsOutside * 100).toFixed(0)}% outside
+                </dd>
+              </div>
+              <div>
+                <dt>Rocks on high ground, model</dt>
+                <dd className="num">
+                  {(sceneRuns.edge.share_on_highs.early.active * 100).toFixed(0)}% inside, {(sceneRuns.edge.share_on_highs.early.inactive * 100).toFixed(0)}% outside
+                </dd>
+              </div>
+            </dl>
+            <p className="muted heave-note">
+              Survey: rocks of 0.75 m and more in ten scenes, by distance from the brain coral edge. The edge is known to{" "}
+              {realEdge.cellM} m. Model: the "Edge" setting after {sceneRuns.edge.share_on_highs.early_iterations} iterations. Sorting
+              reproduces where the rocks sit, not how few there are.
+            </p>
+          </section>
+        )}
+        <section className="options">
+          <h2>References</h2>
+          <ul className="heave-refs">
+            {REFERENCES.map((r) => (
+              <li key={r.url}>
+                <a href={r.url} target="_blank" rel="noreferrer">
+                  {r.cite}
+                </a>
+                : {r.use}
+              </li>
+            ))}
+          </ul>
+          <p className="muted heave-note">
+            Every part of the model has a check against a published value or an exact limit, listed with what is not validated in{" "}
+            <a href="https://github.com/pearsonkyle/Mars-Brain-Coral-Network/blob/main/site/README.md" target="_blank" rel="noreferrer">
+              the site's README
+            </a>
+            .
+          </p>
+        </section>
+        <footer>
+          Model and checks: <code>site/src/heave/</code>. Thaw depths and cycle counts: Mars-Liquid-Water-Climatology. Rock
+          counts: Mars-Rock-Detector.
+        </footer>
+      </aside>
+    </div>
+  );
+}

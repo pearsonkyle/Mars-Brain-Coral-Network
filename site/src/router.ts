@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 
 export interface Route {
-  page: "map" | "story" | "classify" | "about";
+  page: "map" | "story" | "classify" | "heave" | "about";
   params: URLSearchParams;
 }
 
 /** Hash routes (#/map, #/classify?id=...) so the static site works from any folder. */
 export function parseHash(hash: string): Route {
   const [path, query = ""] = hash.replace(/^#\/?/, "").split("?");
-  const page = path === "classify" || path === "about" || path === "story" ? path : "map";
+  const page = path === "classify" || path === "about" || path === "story" || path === "heave" ? path : "map";
   return { page, params: new URLSearchParams(query) };
 }
 

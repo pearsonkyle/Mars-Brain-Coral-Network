@@ -3,6 +3,7 @@ import { Guide } from "./components/Guide";
 import { AboutPage } from "./pages/AboutPage";
 import { ClassifyPage } from "./pages/ClassifyPage";
 import { MapPage } from "./pages/MapPage";
+import { HeavePage } from "./pages/HeavePage";
 import { StoryPage } from "./pages/StoryPage";
 import { useRoute } from "./router";
 
@@ -41,10 +42,11 @@ export function App() {
           {tab("map", "Map")}
           {tab("story", "The story")}
           {tab("classify", "Classify an image")}
+          {tab("heave", "Frost heave")}
           {globe && <a href={GLOBE}>Ice globe</a>}
           {tab("about", "About")}
         </div>
-        {route.page !== "about" && route.page !== "story" && (
+        {(route.page === "map" || route.page === "classify") && (
           <button className="help" onClick={() => setHelp((n) => n + 1)} aria-label="Show the guide" title="Show the guide">?</button>
         )}
         <a className="gh" href={REPO} target="_blank" rel="noreferrer">GitHub ↗</a>
@@ -54,7 +56,8 @@ export function App() {
         {route.page === "classify" && <ClassifyPage key={id ?? "classify"} initialId={id} />}
         {route.page === "about" && <AboutPage />}
         {route.page === "story" && <StoryPage />}
-        {route.page !== "about" && route.page !== "story" && <Guide key={`guide-${route.page}`} page={route.page} reopen={help} />}
+        {route.page === "heave" && <HeavePage />}
+        {(route.page === "map" || route.page === "classify") && <Guide key={`guide-${route.page}`} page={route.page} reopen={help} />}
       </div>
     </div>
   );
