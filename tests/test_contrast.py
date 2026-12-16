@@ -181,3 +181,23 @@ def test_sign_p_against_hand_values() -> None:
     assert _sign_p(9, 1) == pytest.approx(2 * 11 / 1024)
     assert _sign_p(5, 5) == pytest.approx(1.0)
     assert _sign_p(0, 0) == 1.0
+
+
+def test_stereo_pairs_count_once() -> None:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "story"))
+    from make_contrast import by_site
+
+    d = pd.DataFrame(
+        {
+            "scene": ["ESP_035862_2195", "ESP_035928_2195", "ESP_016287_2205"],
+            "factor": ["f", "f", "f"],
+            "inside": [1.0, 3.0, 5.0],
+            "outside": [1.0, 1.0, 1.0],
+            "random": [1.0, 1.0, 1.0],
+            "random_lo": [0.0, 0.0, 0.0],
+            "random_hi": [2.0, 2.0, 2.0],
+        }
+    )
+    s = by_site(d)
+    assert len(s) == 2
+    assert s.set_index("site").loc["ESP_035862", "inside"] == pytest.approx(2.0)

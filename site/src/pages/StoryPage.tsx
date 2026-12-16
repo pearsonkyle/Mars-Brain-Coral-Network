@@ -116,8 +116,9 @@ export function StoryPage() {
           </li>
           <li>
             <strong>Its ground holds fewer rocks.</strong> Boulders sit on the ridges, as frost sorting predicts, but
-            brain coral holds about half the rocks of the ground around it, in 9 of 10 scenes below what random patches of
-            the same scene hold. Whether the shortfall grows with size is not settled. Its rocks are not half buried, so a
+            brain coral holds about half the rocks of the ground around it, below what random patches of the same scene hold
+            at 7 of 8 sites; about a third of that comes from its gentler slopes, and matched for slope it keeps about 0.70 (an
+            interim result, with more sites coming). Whether the shortfall grows with size is not settled. Its rocks are not half buried, so a
             cover burying them is not favoured: the ground itself differs. How it lost or never had its rocks, wet by freeze–thaw <Cite k="NoeDobrea2007" /> or dry by
             sublimation along cracks <Cite k="Mangold2003" />, is still open.
           </li>
@@ -125,8 +126,8 @@ export function StoryPage() {
             <strong>What sets it apart is local.</strong> Against other ground at its latitude it sits higher, a little
             steeper and where SWIM finds ice nearer the surface, but within its own region none of these sets it apart, and
             regional thermal inertia does not either. Within its own images, THEMIS inertia is about 4% lower under it and its
-            relief at 30–100 m is flatter, and its rock count probably does: fewer rocks than
-            random patches of the same scene in 9 of 10 scenes (<a href="#/analyze/apart">what sets it apart</a>).
+            relief at 30–100 m is flatter; its rock count may too: fewer rocks than random
+            patches of the same scene at 7 of 8 sites, not yet significant (<a href="#/analyze/apart">what sets it apart</a>).
           </li>
           <li>
             <strong>Its size points to cracks over shallow ice.</strong> Cells 20 m apart match thermal contraction

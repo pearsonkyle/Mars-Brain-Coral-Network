@@ -182,8 +182,21 @@ def thermal_contrasts(path: Path) -> list[dict]:
     return _finish(rows)
 
 
+# Stereo pairs share one DTM and one site: they count once (rock classifier thread, 2026-12-16).
+SAME_SITE = {"ESP_035928": "ESP_035862", "ESP_055146": "ESP_046707"}
+
+
+def by_site(d: pd.DataFrame) -> pd.DataFrame:
+    """One row per site and factor: the scenes of a stereo pair averaged."""
+    d = d.copy()
+    scene = d["scene"].str.slice(0, 10)
+    d["site"] = scene.map(lambda x: SAME_SITE.get(x, x))
+    cols = ["inside", "outside", "random", "random_lo", "random_hi"]
+    return d.groupby(["site", "factor"], as_index=False)[cols].mean()
+
+
 def rock_contrasts(path: Path) -> list[dict]:
-    """Per scene: brain coral against random patches of the same scene (frost heave thread, rock_patches.py)."""
+    """Per site: brain coral against random patches of the same scene (frost heave thread, rock_patches.py)."""
     d = pd.read_csv(path)
     missing = {
         "scene",
@@ -196,6 +209,7 @@ def rock_contrasts(path: Path) -> list[dict]:
     } - set(d.columns)
     if missing:
         raise ValueError(f"{path}: missing columns {sorted(missing)}")
+    d = by_site(d)
     rows = []
     for col, (label, unit) in ROCK_FACTORS.items():
         g = d[d["factor"] == col]
@@ -341,8 +355,8 @@ def main(argv: list[str] | None = None) -> int:
         "tests": env,
         "local": {
             "control": "random patches the shape of the brain coral mask, elsewhere in the same scene (500 draws; "
-            "a scene counts when brain coral falls outside their 2.5–97.5% range; the scene is the unit: a sign test "
-            "across scenes, Holm-corrected, and outside the range in more than half of them)",
+            "stereo pairs averaged into one site; a site counts when brain coral falls outside their 2.5–97.5% range; the scene is the unit: a sign test "
+            "across sites, Holm-corrected, and outside the range in more than half of them)",
             "source": "frost heave thread, site/scripts/rock_patches.py (Brain-Coral-Network PR 3)",
             "rows": rock_contrasts(a.rocks),
         },

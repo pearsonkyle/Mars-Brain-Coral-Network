@@ -115,14 +115,14 @@ export function ApartPage() {
       <h2>Inside its own images</h2>
       <p>
         Measured inside the brain coral outline against random patches of the same shape elsewhere in the same HiRISE scene, so
-        latitude, region and lighting are the same. Each scene counts once: a factor sets brain coral apart when it falls on the
-        same side of the random patches in nearly every scene (sign test, corrected for the seven factors) and outside their
-        range in most.
+        latitude, region and lighting are the same. Each site counts once (two stereo pairs share a site, so ten scenes are eight
+        sites): a factor sets brain coral apart when it falls on the same side of the random patches at nearly every site (sign
+        test, corrected for the seven factors) and outside their range at most.
       </p>
       <div className="table-wrap">
         <table>
           <thead>
-            <tr><th>Factor</th><th>Brain coral ÷ random patches (median)</th><th>Scenes below / above their range</th><th>p (corrected)</th><th>Sets it apart</th></tr>
+            <tr><th>Factor</th><th>Brain coral ÷ random patches (median)</th><th>Sites below / above their range</th><th>p (corrected)</th><th>Sets it apart</th></tr>
           </thead>
           <tbody>
             {f.local.rows.map((l) => (
@@ -220,8 +220,9 @@ export function ApartPage() {
         ground at its latitude. Within its own region none of those sets it apart, and against the look-alikes the scientists
         rejected only SWIM's top-metre ice signal does, and SWIM partly counts brain coral itself. Thermal inertia and albedo do not set it apart at any control. What does is
         local: THEMIS inertia drops by about 4% under its tiles within the same image (less so in rejected images), its rocks lie
-        on flatter ground in all ten scenes, and it holds fewer rocks than random patches of the same scene in
-        9 of 10 (likely, not yet past the correction with ten scenes). More scenes would settle the rock counts.
+        on flatter ground at all eight sites, and it holds fewer rocks than random patches of the same scene at 7 of 8 (not yet
+        significant with eight sites). Part of that shortfall is slope: matched for slope, brain coral keeps about 0.70 of the
+        rocks of the ground around it (rock classifier thread, interim). More sites are being measured.
       </p>
       <p className="muted">
         Not validated: the "found nothing" images were chosen by HiRISE's targeting, not at random, and some may hold brain coral the
