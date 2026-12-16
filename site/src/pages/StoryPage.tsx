@@ -122,6 +122,12 @@ export function StoryPage() {
             sublimation along cracks <Cite k="Mangold2003" />, is still open.
           </li>
           <li>
+            <strong>What sets it apart is local.</strong> Against other ground at its latitude it sits higher, a little
+            steeper and where SWIM finds ice nearer the surface, but within its own region none of these sets it apart, and
+            thermal inertia never does. Its rocks and its relief at 30–100 m do (<a href="#/analyze/apart">what sets it
+            apart</a>).
+          </li>
+          <li>
             <strong>Its size points to cracks over shallow ice.</strong> Cells 20 m apart match thermal contraction
             cracking over an ice table 10–20 cm deep <Cite k="Mellon2008" />, which ice at 40°N reaches at high tilt in
             our model (when exactly depends on a known bias in its ice depth). Frost sorting at that size

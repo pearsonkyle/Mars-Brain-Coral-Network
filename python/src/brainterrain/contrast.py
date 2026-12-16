@@ -1,0 +1,114 @@
+"""Brain coral against matched control ground: is a factor different from chance?
+
+Images are matched by stratum (hemisphere and latitude bin, optionally a longitude box for the
+surrounding ground), so a factor that only follows latitude, such as an ice proxy, is not read as a
+property of brain coral. Within each stratum every brain coral image is compared with every control
+image; the pooled share of pairs where brain coral is higher is the AUC (0.5: no difference,
+1 or 0: the factor separates the two). The p-value permutes the labels within strata.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+import pandas as pd
+from numpy.typing import ArrayLike
+
+
+@dataclass(frozen=True)
+class Contrast:
+    """A factor at brain coral against its matched controls."""
+
+    auc: float
+    p: float
+    median_target: float
+    median_control: float
+    n_target: int
+    n_control: int
+    n_strata: int
+
+
+def strata(
+    df: pd.DataFrame, lat_bin: float = 2.5, lon_bin: float | None = None
+) -> np.ndarray:
+    """Integer stratum per row: latitude bins (signed, so hemispheres differ), plus longitude boxes."""
+    if lat_bin <= 0 or (lon_bin is not None and lon_bin <= 0):
+        raise ValueError("bin widths must be positive")
+    lat = np.floor(df["lat"].to_numpy(float) / lat_bin).astype(np.int64)
+    if lon_bin is None:
+        return lat
+    lon = np.floor(np.mod(df["lon"].to_numpy(float), 360.0) / lon_bin).astype(np.int64)
+    return lat * 10_000 + lon
+
+
+def _weighted_median(x: np.ndarray, w: np.ndarray) -> float:
+    o = np.argsort(x)
+    c = np.cumsum(w[o])
+    return float(x[o][np.searchsorted(c, 0.5 * c[-1])])
+
+
+def _rank(x: np.ndarray) -> np.ndarray:
+    return pd.Series(x).rank().to_numpy()
+
+
+def matched_contrast(
+    values: ArrayLike,
+    target: ArrayLike,
+    stratum: ArrayLike,
+    n_perm: int = 2000,
+    seed: int = 0,
+) -> Contrast:
+    """Stratified AUC of ``values`` for ``target`` rows against the rest, with a permutation p-value.
+
+    Rows with a missing value, and strata without both kinds of row, are left out.
+    """
+    x = np.asarray(values, dtype=float)
+    t = np.asarray(target, dtype=bool)
+    k = np.asarray(stratum)
+    if not (len(x) == len(t) == len(k)):
+        raise ValueError("values, target and stratum must have the same length")
+    if n_perm < 1:
+        raise ValueError("n_perm must be at least 1")
+    ok = np.isfinite(x)
+    x, t, k = x[ok], t[ok], k[ok]
+
+    rng = np.random.default_rng(seed)
+    pairs = 0.0
+    u_obs = 0.0
+    u_perm = np.zeros(n_perm)
+    med_x: list[np.ndarray] = []
+    med_w: list[np.ndarray] = []
+    targets: list[np.ndarray] = []
+    n_t = n_c = n_s = 0
+    for s in np.unique(k):
+        m = k == s
+        ts = t[m]
+        nt, nc = int(ts.sum()), int((~ts).sum())
+        if nt == 0 or nc == 0:
+            continue
+        r = _rank(x[m])
+        base = nt * (nt + 1) / 2
+        u_obs += r[ts].sum() - base
+        # the same count of targets drawn at random from the stratum, n_perm times
+        draws = np.argsort(rng.random((n_perm, nt + nc)), axis=1)[:, :nt]
+        u_perm += r[draws].sum(axis=1) - base
+        pairs += nt * nc
+        targets.append(x[m][ts])
+        med_x.append(x[m][~ts])
+        med_w.append(np.full(nc, nt / nc))
+        n_t, n_c, n_s = n_t + nt, n_c + nc, n_s + 1
+    if pairs == 0:
+        raise ValueError("no stratum holds both target and control rows")
+    auc = u_obs / pairs
+    dev = np.abs(u_perm / pairs - 0.5)
+    p = (1 + np.sum(dev >= abs(auc - 0.5) - 1e-12)) / (n_perm + 1)
+    return Contrast(
+        auc=float(auc),
+        p=float(p),
+        median_target=float(np.median(np.concatenate(targets))),
+        median_control=_weighted_median(np.concatenate(med_x), np.concatenate(med_w)),
+        n_target=n_t,
+        n_control=n_c,
+        n_strata=n_s,
+    )

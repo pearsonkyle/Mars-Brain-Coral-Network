@@ -11,11 +11,13 @@ const EstimatePage = lazy(() => import("./pages/EstimatePage").then((m) => ({ de
 const LabelPage = lazy(() => import("./pages/LabelPage").then((m) => ({ default: m.LabelPage })));
 const AssistantPanel = lazy(() => import("./assistant/AssistantPanel").then((m) => ({ default: m.AssistantPanel })));
 const RebuildPage = lazy(() => import("./pages/RebuildPage").then((m) => ({ default: m.RebuildPage })));
+const ApartPage = lazy(() => import("./pages/ApartPage").then((m) => ({ default: m.ApartPage })));
 const TimePage = lazy(() => import("./pages/TimePage").then((m) => ({ default: m.TimePage })));
 const MethodsPage = lazy(() => import("./pages/MethodsPage").then((m) => ({ default: m.MethodsPage })));
 
 const ANALYZE_LABEL: Record<AnalyzeTab, string> = {
   rebuild: "Rebuild it",
+  apart: "What sets it apart",
   classify: "Classify an image",
   estimate: "Your own estimate",
   label: "Label images",
@@ -88,6 +90,7 @@ export function App() {
             {route.page === "analyze" && route.tab === "heave" && <HeavePage />}
             {route.page === "analyze" && route.tab === "rebuild" && <RebuildPage />}
             {route.page === "analyze" && route.tab === "time" && <TimePage />}
+            {route.page === "analyze" && route.tab === "apart" && <ApartPage />}
             {route.page === "methods" && <MethodsPage tab={route.tab as MethodTab} />}
           </div>
         </Suspense>

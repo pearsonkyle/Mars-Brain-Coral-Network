@@ -15,6 +15,7 @@ brainterrain estimate --maybe 0.3 --unvetted hemisphere
 | `estimate` | The latitude profile under your choices (maybe weight, unvetted images, bin width, SWIM/slope/elevation filters) | defaults equal `story.json` (`tests/test_kit.py`) |
 | `cells` | Ridge spacing of an image patch from its 2D power spectrum; `bin_patch` for coarser pixels | synthetic labyrinths, hexagons, shaded relief; 24 hand counts (`tests/test_cellsize.py`) |
 | `timeline` | When the bands thawed (climate model history) and when the 40°N ice table sat at the depth for ~20 m cracks (Mellon et al. 2008) | hand cases (`tests/test_story.py`) |
+| `contrast` | Brain coral against latitude-matched control ground: stratified AUC, permutation p (`story/make_contrast.py` runs every factor) | equals Mann–Whitney with one stratum; latitude alone is not read as a difference (`tests/test_contrast.py`) |
 | `ages` | Poisson crater ages through the crater component | the 5 fresh-crater ages of Morgan et al. (2025) within 5% |
 | `data` | `results.json`, `env.json`, `story.json` from a checkout or GitHub (the only module that uses the network) | |
 | `components` | The component repositories, pinned by commit, with install hints | |

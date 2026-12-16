@@ -348,3 +348,7 @@ footer { margin-top: auto; color: var(--muted); font-size: 12px; border-top: 1px
 .rebuild-actions .button { min-height: 40px; display: inline-flex; align-items: center; }
 .rebuild .options { margin-top: 8px; }
 .rebuild pre { background: rgba(255,255,255,0.04); border-radius: 8px; padding: 10px; font-size: 12.5px; }
+
+/* What sets it apart */
+.seg { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+.seg .button { min-height: 40px; }

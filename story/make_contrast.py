@@ -1,0 +1,215 @@
+"""What sets brain coral apart: each factor at confirmed brain coral against matched control ground.
+
+Writes site/public/data/contrast.json. Controls:
+  band       HiRISE images at the same latitude (2.5 deg bins, each hemisphere) where the classifier found nothing
+  region     the same, inside the same 10 deg longitude box (the surrounding region)
+  rejected   images the scientists looked at and rejected, same latitude bins (thermal inertia: the only sites sampled)
+Each test is repeated with 1 deg latitude bins; a factor counts as distinguishing only if it passes with both
+bin widths after a Holm correction over all tests of its control.
+
+    python story/make_contrast.py [--data site/public/data] [--thermal path/to/vetted_sites_thermal_inertia.csv]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "python" / "src"))
+
+from brainterrain import data
+from brainterrain.contrast import matched_contrast, strata
+
+N_PERM = 4000
+ALPHA = 0.05
+ENV_FACTORS = {
+    "elev_m": ("Elevation", "m", "MOLA, image centre", "about a kilometre"),
+    "slope_deg_2km": ("Regional slope", "°", "MOLA", "about 2 km"),
+    "ci_0_1": (
+        "SWIM ice consistency, top 1 m",
+        "",
+        "SWIM (Morgan et al. 2021)",
+        "tens of km",
+    ),
+    "ci_1_5": (
+        "SWIM ice consistency, 1–5 m",
+        "",
+        "SWIM (Morgan et al. 2021)",
+        "tens of km",
+    ),
+    "ci_5": (
+        "SWIM ice consistency, below 5 m",
+        "",
+        "SWIM (Morgan et al. 2021)",
+        "tens of km",
+    ),
+}
+THERMAL_FACTORS = {
+    "albedo": ("Albedo", "", "TES (Christensen et al. 2001)", "7 km"),
+    "tes_ti_night": (
+        "Thermal inertia, TES night",
+        "J m⁻² K⁻¹ s⁻½",
+        "Putzig & Mellon 2007",
+        "3 km",
+    ),
+    "tes_ti_day": (
+        "Thermal inertia, TES day",
+        "J m⁻² K⁻¹ s⁻½",
+        "Putzig & Mellon 2007",
+        "3 km",
+    ),
+    "themis_ti_centre5km": (
+        "Thermal inertia, THEMIS",
+        "J m⁻² K⁻¹ s⁻½",
+        "THEMIS 100 m mosaic, median within 2.5 km",
+        "100 m",
+    ),
+    "themis_ring": (
+        "THEMIS inertia, site minus its 5–9 km ring",
+        "J m⁻² K⁻¹ s⁻½",
+        "THEMIS 100 m mosaic",
+        "100 m",
+    ),
+}
+
+
+def holm(p: list[float]) -> list[float]:
+    """Holm–Bonferroni adjusted p-values, in the input order."""
+    order = np.argsort(p)
+    m = len(p)
+    adj = np.empty(m)
+    run = 0.0
+    for i, j in enumerate(order):
+        run = max(run, min(1.0, (m - i) * p[j]))
+        adj[j] = run
+    return adj.tolist()
+
+
+def _test(
+    frame: pd.DataFrame, col: str, target: pd.Series, lon_bin: float | None
+) -> dict:
+    out = {}
+    for name, lat_bin in (("main", 2.5), ("fine", 1.0)):
+        c = matched_contrast(
+            frame[col], target, strata(frame, lat_bin, lon_bin), n_perm=N_PERM, seed=0
+        )
+        out[name] = c
+    m, f = out["main"], out["fine"]
+    return {
+        "auc": round(m.auc, 3),
+        "p": round(m.p, 4),
+        "p_fine": round(f.p, 4),
+        "auc_fine": round(f.auc, 3),
+        "median_brain_coral": round(m.median_target, 3),
+        "median_control": round(m.median_control, 3),
+        "n_brain_coral": m.n_target,
+        "n_control": m.n_control,
+        "n_strata": m.n_strata,
+    }
+
+
+def _finish(rows: list[dict]) -> list[dict]:
+    a = holm([r["p"] for r in rows])
+    b = holm([r["p_fine"] for r in rows])
+    for r, pa, pb in zip(rows, a, b, strict=True):
+        r["p_holm"] = round(pa, 4)
+        r["p_fine_holm"] = round(pb, 4)
+        r["distinguishes"] = bool(pa < ALPHA and pb < ALPHA)
+    return rows
+
+
+def env_contrasts(source: Path) -> dict[str, list[dict]]:
+    d = pd.concat([data.load_results(source), data.load_env(source)], axis=1)
+    yes = d["status"] == "vetted_yes"
+    out: dict[str, list[dict]] = {}
+    for control, pool, lon_bin in (
+        ("band", d["status"] == "searched", None),
+        ("region", d["status"] == "searched", 10.0),
+        ("rejected", d["status"] == "vetted_no", None),
+    ):
+        m = yes | pool
+        f = d[m]
+        rows = []
+        for col, (label, unit, src, scale) in ENV_FACTORS.items():
+            rows.append(
+                {
+                    "factor": col,
+                    "label": label,
+                    "unit": unit,
+                    "source": src,
+                    "scale": scale,
+                }
+                | _test(f, col, yes[m], lon_bin)
+            )
+        out[control] = _finish(rows)
+    return out
+
+
+def thermal_contrasts(path: Path) -> list[dict]:
+    t = pd.read_csv(path)
+    bad = set(t["vetting"]) - {"yes", "no", "maybe"}
+    if bad:
+        raise ValueError(f"{path}: unexpected vetting values {sorted(bad)}")
+    t["themis_ring"] = t["themis_ti_centre5km"] - t["themis_ti_annulus_5_9km"]
+    d = t[t["vetting"].isin(["yes", "no"])].reset_index(drop=True)
+    yes = d["vetting"] == "yes"
+    rows = [
+        {"factor": col, "label": label, "unit": unit, "source": src, "scale": scale}
+        | _test(d, col, yes, None)
+        for col, (label, unit, src, scale) in THERMAL_FACTORS.items()
+    ]
+    return _finish(rows)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--data", type=Path, default=ROOT / "site" / "public" / "data")
+    ap.add_argument(
+        "--thermal",
+        type=Path,
+        default=ROOT / "story" / "data" / "vetted_sites_thermal_inertia.csv",
+    )
+    ap.add_argument("--out", type=Path, default=None)
+    a = ap.parse_args(argv)
+    for p in (a.data / "results.json", a.data / "env.json", a.thermal):
+        if not p.exists():
+            ap.error(f"{p} not found")
+    env = env_contrasts(a.data)
+    env["rejected"] += thermal_contrasts(a.thermal)
+    env["rejected"] = _finish(
+        [
+            {k: v for k, v in r.items() if not k.startswith(("p_holm", "p_fine_holm"))}
+            for r in env["rejected"]
+        ]
+    )
+    out = {
+        "generated_by": "story/make_contrast.py",
+        "n_perm": N_PERM,
+        "alpha": ALPHA,
+        "controls": {
+            "band": "HiRISE images at the same latitude (2.5° bins) where the classifier found nothing",
+            "region": "HiRISE images where the classifier found nothing, in the same 2.5° latitude bin and 10° longitude box",
+            "rejected": "images the scientists looked at and rejected, same latitude bins",
+        },
+        "tests": env,
+    }
+    path = a.out or a.data / "contrast.json"
+    with path.open("w") as f:
+        json.dump(out, f, indent=1, ensure_ascii=False)
+    for c, rows in env.items():
+        for r in rows:
+            print(
+                f"{c:9s} {r['label']:45s} AUC {r['auc']:.2f} p {r['p_holm']:.3f}/{r['p_fine_holm']:.3f} "
+                f"{'DISTINGUISHES' if r['distinguishes'] else ''}"
+            )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

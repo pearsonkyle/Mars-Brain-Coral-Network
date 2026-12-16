@@ -123,6 +123,17 @@ export const STEPS: Step[] = [
     code: { label: "Mars-Crater-Classifier", url: CRATER_REPO },
   },
   {
+    id: "apart",
+    title: "Test what sets it apart against chance",
+    question: "Which measured factors differ at brain coral from ground chosen at the same latitude?",
+    answer: "Region-scale factors (higher, steeper, shallower SWIM ice) separate it from other ground at its latitude but not from its own region; the local ones (fewer and smaller rocks, rocks on ridges, flatter at 30–100 m) set it apart.",
+    browser: { label: "What sets it apart", href: "#/analyze/apart" },
+    python: "from brainterrain import data\nfrom brainterrain.contrast import matched_contrast, strata\nimport pandas as pd\nd = pd.concat([data.load_results(), data.load_env()], axis=1)\nm = d.status.isin(['vetted_yes', 'searched'])\nprint(matched_contrast(d[m].elev_m, d[m].status == 'vetted_yes', strata(d[m], 2.5)))",
+    reproduce: "python story/make_contrast.py",
+    check: "Stratified AUC equals Mann–Whitney's with one bin (tests/test_contrast.py); latitude alone is not read as a difference; must hold with 2.5° and 1° bins after Holm.",
+    code: { label: "brainterrain/contrast.py", url: `${REPO}/blob/main/python/src/brainterrain/contrast.py` },
+  },
+  {
     id: "story",
     title: "Put it together",
     question: "What made brain coral, where, and when?",

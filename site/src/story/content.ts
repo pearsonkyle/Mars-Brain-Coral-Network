@@ -171,6 +171,13 @@ export const VALIDATION: ValidationRow[] = [
     where: { label: "site/src/assistant", url: `${REPO}/tree/main/site/src/assistant` },
   },
   {
+    component: "What sets it apart",
+    check: "Each factor at confirmed images against latitude-matched controls (other ground, its own region, rejected look-alikes): stratified AUC with a permutation p, Holm-corrected, repeated with 1° bins",
+    result: "Equals Mann–Whitney with one bin; latitude alone is not read as a difference (tests/test_contrast.py). Not validated: the controls were chosen by HiRISE targeting, not at random, and some may hold brain coral the classifier missed.",
+    kind: "internal",
+    where: { label: "story/make_contrast.py, tests/test_contrast.py", url: `${REPO}/blob/main/story/make_contrast.py` },
+  },
+  {
     component: "Thermal inertia at the sites",
     check: "TES and THEMIS thermal inertia at 287 vetted images, confirmed against rejected, then at matched latitude (36–44°)",
     result: "TES night 184 against 170 over 30–50° (p = 0.04), gone at matched latitude (THEMIS 214 against 234, p = 0.96). Not validated: one homogeneous layer stands for a dust-over-ice surface, and site temperatures are not compared with THEMIS or TES brightness temperatures.",
