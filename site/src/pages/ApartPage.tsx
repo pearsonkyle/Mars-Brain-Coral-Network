@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { CONTROL_LABEL, type Control, type ContrastFile, type ContrastRow, fmtP, LOCAL_ROWS, type MatchedSize, separation } from "../apart/contrast";
-import { CRATER_SITE, CRISM_PR, FROST_PR, ICE_PR, ROCK_CORRECTED, DEFICIT_FITS, HEAVE_PR, ROCK_PR } from "../story/content";
+import { CRATER_SITE, CRISM_PR, FROST_PR, ICE_PR, ROCK_CORRECTED, DEFICIT_FITS, HEAVE_PR, ROCK_PR, SITES_PR } from "../story/content";
 
 const BASE = import.meta.env.BASE_URL;
 /** Wide: labels left of the axis. Narrow (phones): each label sits above its row. */
@@ -286,6 +286,14 @@ export function ApartPage() {
             <p className="muted">
               Reading, from the thermal thread's two-layer model: ice within 2 cm would raise inertia by 54–216, so it is not there; a
               finer surface, or ice 5–10 cm down (−10 to −24), fits the drop, and one map cannot tell them apart. Source: {t.source}.
+            </p>
+            <p>
+              <strong>North and south.</strong> Across 915 unvetted candidates at 25–60° latitude, the classifier's patches are less
+              inert than the rest of their image in both hemispheres and at every detection strength: strong candidates −5.7% in the
+              north (407 images) and −3.5% in the south (72), not different from each other (Mann–Whitney p 0.53), against −4.6% for
+              confirmed and about −1% for rejected images. The southern surroundings are more inert (median 282 against 207). The south
+              is unvetted, so this says the classifier's southern picks show the same low-inertia signature, not that they are brain
+              coral (<a href={SITES_PR}>thermal survey, candidates</a>).
             </p>
           </>
         );
