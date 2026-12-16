@@ -113,11 +113,11 @@ export function StoryPage() {
             of its resurfacing to {Math.min(...youngAges)}–{Math.max(...youngAges)} Ma <Cite k="Morgan2025" />.
           </li>
           <li>
-            <strong>Its boulders need more than sorting.</strong> Boulders sit on the ridges, as frost sorting
-            predicts, but brain coral holds a third to a half fewer boulders than the ground around it, which sorting
-            cannot make. Ice loss under the ridges' boulder cover is the leading candidate; whether that loss was wet,
-            by freeze–thaw <Cite k="NoeDobrea2007" />, or dry, by sublimation along cracks <Cite k="Mangold2003" />, is
-            still open.
+            <strong>Its ground holds fewer and smaller rocks.</strong> Boulders sit on the ridges, as frost sorting
+            predicts, but brain coral holds about half the rocks of the ground around it, and the shortfall grows with
+            rock size. Its rocks are not half buried, so a cover burying them is not favoured: the material itself
+            differs. How it lost or never had its larger rocks, wet by freeze–thaw <Cite k="NoeDobrea2007" /> or dry by
+            sublimation along cracks <Cite k="Mangold2003" />, is still open.
           </li>
           <li>
             <strong>Its size points to cracks over shallow ice.</strong> Cells 20 m apart match thermal contraction
@@ -285,11 +285,17 @@ export function StoryPage() {
             run (<a href={HEAVE_PR}>frost heave model</a>).
           </li>
           <li>
-            <strong>It gets the number wrong.</strong> Brain coral holds {ROCKS.densityEdgeMedian}–{ROCKS.densityPooled}{" "}
-            of the rocks per area of the ground around it; sorting keeps the count ({ROCKS.modelEdgeRatio}). Something
-            else, such as burial or the loss of the icy matrix, removes boulders. Not modelled yet. The deficit holds in{" "}
-            {ROCKS.deficitScenes} scenes at every size cut, though only {ROCKS.smallRockRecovery} of rocks 0.75–1 m across are found
-            again in a second image of the same ground, so counts of small rocks are lower limits.
+            <strong>It gets the number wrong.</strong> Brain coral holds {ROCKS.densityAll} of the rocks per area of the
+            ground around it ({ROCKS.densityConfident} counting only detections the classifier scores 0.95 or more, so
+            faint detections do not make the deficit); sorting keeps the count ({ROCKS.modelEdgeRatio}). The deficit
+            grows with size, from {ROCKS.densitySmall} for rocks 0.75–1 m across to {ROCKS.densityLarge} for 2–4 m, in all
+            ten scenes (<a href={HEAVE_PR}>rock classifier</a>, medians of ten scenes). Burial would hide the smallest
+            first, and rock shadows inside are as tall for their width as outside ({ROCKS.shadowAspectRatio} times), so
+            the rocks are not half buried. Scene by scene, the deficit and the share of rocks on high ground are unrelated
+            (ρ = {ROCKS.deficitVsHighGroundRho}): fewer rocks is a property of the ground, not of the sorting. Only{" "}
+            {ROCKS.smallRockRecovery} of rocks 0.75–1 m across are found again in a second image of the same ground, so
+            counts of small rocks are lower limits; the classifier's detection rate on brain coral texture against hand
+            counts is not validated.
           </li>
           <li>
             <strong>Ridges follow contours.</strong> On ground steeper than 5°, {ROCKS.ridgesDownslope} of ridges run
@@ -403,6 +409,17 @@ export function StoryPage() {
                 <td>sorting moves the largest first; dust burial hides the smallest first</td>
                 <td>
                   <Verdict v="differs" /> neither size trend is seen
+                </td>
+              </tr>
+              <tr>
+                <td>Rocks inside per rock outside, by size (0.75–4 m)</td>
+                <td>
+                  {ROCKS.densitySmall} for 0.75–1 m to {ROCKS.densityLarge} for 2–4 m; shadows as tall for their width as
+                  outside
+                </td>
+                <td>sorting keeps the count ({ROCKS.modelEdgeRatio}); burial hides the smallest first</td>
+                <td>
+                  <Verdict v="differs" /> neither: the ground holds fewer large rocks
                 </td>
               </tr>
               <tr>

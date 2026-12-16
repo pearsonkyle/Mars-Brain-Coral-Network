@@ -170,6 +170,13 @@ export const VALIDATION: ValidationRow[] = [
     where: { label: "site/src/assistant", url: `${REPO}/tree/main/site/src/assistant` },
   },
   {
+    component: "Rock deficit by size",
+    check: "Rocks per area inside over outside brain coral, by diameter and classifier score, ten HiRISE scenes",
+    result: "0.64 (0.75–1 m) falling to 0.44 (2–4 m) in all ten scenes; 0.54 at scores of 0.95 and up; shadow height over width 1.03 times outside. Not validated: the classifier's detection rate on brain coral texture against hand counts.",
+    kind: "none",
+    where: { label: "frost heave PR 3, rock_classifier.json", url: HEAVE_PR },
+  },
+  {
     component: "Training positives",
     check: "Where the 20 brain coral training images lie",
     result: "All 20 are in the northern Mensae band (about 37–42°N). Recall elsewhere, and at other pixel scales, has not been measured; the Label images tool collects the labels to measure it.",
@@ -229,4 +236,16 @@ export const ROCKS = {
   flatShare100m: 0.88,
   flatShare100mOutside: 0.51,
   ridgeExcessHeight: "0.6–2.3 m",
+  // Frost heave thread, PR 3 (commit 09ace0f): site/scripts/rock_classifier.py, public/data/heave/rock_classifier.json.
+  // Medians of ten scenes, rocks more than a mask cell from the brain coral edge.
+  densityAll: 0.51,
+  densityConfident: 0.54, // classifier score >= 0.95
+  densitySmall: 0.64, // 0.75-1 m
+  densityLarge: 0.44, // 2-4 m
+  shadowAspectRatio: 1.03, // shadow height over width, inside over outside
+  aboveInsideSmall: 0.59,
+  aboveInsideLarge: 0.56,
+  aboveOutsideEvery: 0.48,
+  modelAboveWholeLayer: "57–59%",
+  deficitVsHighGroundRho: -0.03,
 };

@@ -96,7 +96,7 @@ export const STEPS: Step[] = [
     id: "rocks",
     title: "The boulders: on ridges, and too few",
     question: "Where are the rocks, and are they sorted by size?",
-    answer: "More rocks on ridges in 8 of 10 scenes, 0.54–0.66 of the density outside, no size sorting.",
+    answer: "More rocks on ridges in 8 of 10 scenes; about half the density outside, falling from 0.64 (0.75–1 m) to 0.44 (2–4 m); not half buried.",
     reproduce: "see Mars-Rock-Detector README (ten-scene survey)",
     check: "Re-imaged pairs find 36–49% of 0.75–1 m rocks again: small-rock counts are lower limits.",
     code: { label: "Mars-Rock-Detector", url: ROCK_REPO },
