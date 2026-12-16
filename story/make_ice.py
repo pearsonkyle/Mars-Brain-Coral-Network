@@ -34,7 +34,11 @@ sys.path.insert(0, str(ROOT / "python" / "src"))
 
 from brainterrain import data
 from brainterrain.contrast import matched_contrast, strata
-from brainterrain.ice import nearest_km
+from brainterrain.ice import (
+    exposure_catalogue,
+    icy_share_within,
+    nearest_km,
+)
 
 DATA = ROOT / "story" / "data"
 OUT_JSON = ROOT / "site" / "public" / "data" / "ice.json"
@@ -96,10 +100,17 @@ FACTORS: dict[str, tuple[str, str, str, str, bool]] = {
         "CTX units",
         False,
     ),
-    "exposure_nearest_km": (
-        "Distance to the nearest HiRISE ice-exposure site (titles; sparse proxy)",
+    "icy_km": (
+        "Distance to the nearest ice exposure (icy new crater or scarp)",
         "km",
-        "HiRISE titles",
+        "Dundas et al. 2021 data release; Dundas et al. 2023",
+        "point",
+        True,
+    ),
+    "icy_share_300km": (
+        "Share of new craters within 300 km that expose ice",
+        "",
+        "Dundas et al. 2021 Table S4",
         "point",
         True,
     ),
@@ -114,7 +125,8 @@ SHORT = {
     "rs_minus_ring": "SHARAD power, image − ring",
     "rd_near": "SHARAD reflector in ring",
     "g_ring_cover": "Ice landforms in ring",
-    "exposure_nearest_km": "Nearest HiRISE ice exposure",
+    "icy_km": "Nearest ice exposure",
+    "icy_share_300km": "Icy share of new craters, 300 km",
 }
 
 
@@ -130,13 +142,35 @@ def holm(p: list[float]) -> list[float]:
     return adj.tolist()
 
 
+SHARE_RADIUS_KM = 300.0
+
+
+def catalogue() -> pd.DataFrame:
+    """Dundas et al. (2021) scarps and new craters, plus the later finds of ``ice_exposures_literature.csv``."""
+    d21 = DATA / "dundas2021"
+    s1 = pd.read_csv(d21 / "TableS1_final.csv")
+    s4 = pd.read_csv(d21 / "TableS4_final.csv")
+    return exposure_catalogue(
+        s1, s4, pd.read_csv(DATA / "ice_exposures_literature.csv")
+    )
+
+
 def load() -> pd.DataFrame:
     r = data.load_results(ROOT / "site" / "public" / "data")
     ice = pd.read_csv(DATA / "ice_by_image.csv.gz")
     d = r.merge(ice, on="id", how="inner")
-    lit = pd.read_csv(DATA / "ice_exposures_literature.csv")
-    icy = lit[lit["icy"] == "yes"]
-    d["lit_icy_km"], _ = nearest_km(d["lat"], d["lon"], icy["lat"], icy["lon"])
+    cat = catalogue()
+    icy = cat[cat["icy"] == "yes"]
+    d["icy_km"], _ = nearest_km(d["lat"], d["lon"], icy["lat"], icy["lon"])
+    craters = cat[(cat["kind"] == "impact") & cat["icy"].isin(["yes", "no"])]
+    d["icy_share_300km"] = icy_share_within(
+        d["lat"],
+        d["lon"],
+        craters["lat"],
+        craters["lon"],
+        craters["icy"] == "yes",
+        SHARE_RADIUS_KM,
+    )
     d["rs_minus_ring"] = d["rs_site"] - d["rs_ring"]
     # a reflector under the ring: its share of the ring (0 where none was mapped)
     d["rd_near"] = d["rd_ring_cover"].fillna(0.0)
@@ -275,41 +309,65 @@ def inside_vs_ring(d: pd.DataFrame) -> list[dict[str, Any]]:
 
 
 def exposures(d: pd.DataFrame) -> dict[str, Any]:
-    lit = pd.read_csv(DATA / "ice_exposures_literature.csv")
+    cat = catalogue()
     hi = pd.read_csv(DATA / "ice_exposures_hirise.csv")
     yes = d[d["status"] == "vetted_yes"]
     north = yes[yes["lat"] > 0]["lat"]
-    firm_n = hi[(hi["kind"].isin(["impact", "scarp"])) & (hi["lat"] > 0)]
-    icy_n = lit[(lit["icy"] == "yes") & (lit["lat"] > 0)]
+    cn = cat[(cat["lat"] > 0) & (cat["kind"] == "impact")]
+    icy_n = cn[cn["icy"] == "yes"]
+    lo, hi_lat = float(north.quantile(0.05)), float(north.quantile(0.95))
+    band = cn[cn["lat"].between(lo, hi_lat)]
+    scarps = cat[(cat["kind"] == "scarp") & (cat["icy"] == "yes")]
+    near = yes["icy_km"] <= SHARE_RADIUS_KM
     return {
         "brain_coral_north_lat": {
-            "p5": round(float(north.quantile(0.05)), 2),
+            "p5": round(lo, 2),
             "median": round(float(north.median()), 2),
-            "p95": round(float(north.quantile(0.95)), 2),
+            "p95": round(hi_lat, 2),
             "n": len(north),
         },
         "lowest_icy_impact_north_lat": round(float(icy_n["lat"].min()), 2),
         "lowest_icy_impact_north_source": icy_n.loc[icy_n["lat"].idxmin(), "source"],
-        "lowest_hirise_title_exposure_north_lat": round(float(firm_n["lat"].min()), 2),
-        "hirise_title_sites": hi["kind"].value_counts().to_dict(),
-        "brain_coral_within_300km_of_icy_crater": int((yes["lit_icy_km"] <= 300).sum()),
+        "lowest_icy_impact_north_2021_release_lat": round(
+            float(
+                icy_n.loc[
+                    icy_n["source"].str.startswith("Dundas et al. 2021"), "lat"
+                ].min()
+            ),
+            2,
+        ),
+        "lowest_nonicy_impact_north_lat": round(
+            float(cn.loc[cn["icy"] == "no", "lat"].min()), 2
+        ),
+        "new_craters_in_band": {
+            k: int(v) for k, v in band["icy"].value_counts().items()
+        },
+        "catalogue_counts": {
+            f"{k}_{i}": int(v)
+            for (k, i), v in cat.groupby(["kind", "icy"]).size().items()
+        },
+        "scarps_abs_lat": [
+            round(float(scarps["lat"].abs().min()), 1),
+            round(float(scarps["lat"].abs().max()), 1),
+        ],
+        "brain_coral_within_300km_of_ice_exposure": int(near.sum()),
         "brain_coral_n": len(yes),
-        "nearest_icy_crater_km_median": round(float(yes["lit_icy_km"].median()), 0),
-        "scarps_lat_range": "50–61° N and S (Dundas et al. 2021)",
+        "nearest_ice_exposure_km_median": round(float(yes["icy_km"].median()), 0),
+        "hirise_title_sites": hi["kind"].value_counts().to_dict(),
     }
 
 
 NOT_VALIDATED = [
     (
-        "The complete catalogue of ice-exposing craters and scarps (Dundas et al. 2021, USGS data release "
-        "doi:10.5066/P9Y8FR1R) could not be downloaded here (sciencebase.gov is outside this environment's network). "
-        "The literature table holds the six lowest-latitude icy craters of Dundas et al. 2014 Table 1, the 35°N crater "
-        "of Dundas et al. 2023 and the eleven non-icy new craters of Dundas et al. 2014 Table 3; the HiRISE title list "
-        "is a proxy that misses exposures whose titles do not say so."
-    ),
-    (
-        "SWIM values were checked against the SWIM browse images only by eye; the neutron layer is SWIM's rescaling of "
-        "Pathare et al. (2018) lower-layer hydrogen (≥25% → 1, <5% → −1), not the hydrogen itself."
+        (
+            "The exposure catalogue is the Dundas et al. (2021) data release (new craters poleward of 35° and scarps found "
+            "up to 2020) plus the 35°N crater of 2021; craters found since are not in it. New craters are found where "
+            "CTX happened to look twice, so a region with no catalogued crater is unsampled, not ice-free."
+        ),
+        (
+            "SWIM values were checked against the SWIM browse images only by eye; the neutron layer is SWIM's rescaling of "
+            "Pathare et al. (2018) lower-layer hydrogen (≥25% → 1, <5% → −1), not the hydrogen itself."
+        ),
     ),
     (
         "Neutron and GRS footprints (~500 km) are wider than the distance between brain coral and its controls in the "
@@ -382,13 +440,28 @@ def write_md(res: dict[str, Any]) -> str:
         f"* Brain coral in the north: 5th–95th percentile {b['p5']}–{b['p95']}°N (median {b['median']}°N, n = {b['n']}).",
         (
             f"* Lowest-latitude ice exposed by a new impact: {e['lowest_icy_impact_north_lat']}°N "
-            f"({e['lowest_icy_impact_north_source']}). Lowest firm HiRISE-title exposure: "
-            f"{e['lowest_hirise_title_exposure_north_lat']}°N."
+            f"({e['lowest_icy_impact_north_source']}); in the 2021 release "
+            f"{e['lowest_icy_impact_north_2021_release_lat']}°N. Non-icy new craters reach down to "
+            f"{e['lowest_nonicy_impact_north_lat']}°N (the release starts at 35°)."
         ),
-        f"* Ice-exposing scarps: {e['scarps_lat_range']}, poleward of every brain coral image.",
         (
-            f"* {e['brain_coral_within_300km_of_icy_crater']} of {e['brain_coral_n']} brain coral images lie within 300 km "
-            f"of a published icy crater (median distance {e['nearest_icy_crater_km_median']:.0f} km)."
+            f"* New craters inside the brain coral band ({b['p5']}–{b['p95']}°N): "
+            f"{e['new_craters_in_band'].get('yes', 0)} icy, {e['new_craters_in_band'].get('possible', 0)} possibly "
+            f"icy, {e['new_craters_in_band'].get('no', 0)} without visible ice."
+        ),
+        (
+            f"* Confirmed ice scarps: {e['scarps_abs_lat'][0]}–{e['scarps_abs_lat'][1]}° N and S "
+            "(Dundas et al. 2021), poleward of every brain coral image."
+        ),
+        (
+            f"* {e['brain_coral_within_300km_of_ice_exposure']} of {e['brain_coral_n']} brain coral images lie "
+            f"within 300 km of an ice exposure (median distance {e['nearest_ice_exposure_km_median']:.0f} km)."
+        ),
+        (
+            f"* Catalogue: {e['catalogue_counts']['impact_yes']} icy, {e['catalogue_counts']['impact_possible']} "
+            f"possible and {e['catalogue_counts']['impact_no']} non-icy new craters; {e['catalogue_counts']['scarp_yes']} "
+            f"confirmed and {e['catalogue_counts']['scarp_possible']} candidate scarps. HiRISE titles alone name "
+            f"{sum(e['hirise_title_sites'].values())} exposure sites (`ice_exposures_hirise.csv`, a cross-check)."
         ),
         "",
         "## See also",
@@ -413,8 +486,12 @@ def write_md(res: dict[str, Any]) -> str:
             "JGR Planets 119, 109–127."
         ),
         (
-            "* Dundas, C. M., et al. (2021), Widespread exposures of extensive clean shallow ice in the midlatitudes of "
-            "Mars, JGR Planets 126, e2020JE006617."
+            "* Dundas, C. M., et al. (2021), Locations and properties of ice-exposing scarps and new impact "
+            "craters in the mid-latitudes of Mars, USGS data release, doi:10.5066/P9Y8FR1R."
+        ),
+        (
+            "* Dundas, C. M., et al. (2021), Widespread exposures of extensive clean shallow ice in the "
+            "midlatitudes of Mars, JGR Planets 126, e2020JE006617."
         ),
         (
             "* Dundas, C. M., et al. (2023), A large new crater exposes the limits of water ice on Mars, GRL 50, "
@@ -468,24 +545,28 @@ def figure(d: pd.DataFrame, res: dict[str, Any]) -> None:
         lw=1.0,
         label=f"Rejected (n={len(no)})",
     )
-    lit = pd.read_csv(DATA / "ice_exposures_literature.csv")
+    cat = catalogue()
     top = a.get_ylim()[1] * 1.02
     a.set_ylim(0, top * 1.12)
-    for icy, mk, col, lab in (
-        ("yes", "v", orange, "Icy new crater"),
-        ("no", "x", ink2, "New crater, no ice seen"),
+    rows_y = {"icy": top * 1.08, "no": top * 1.02}
+    for kind, icy, mk, col, lab, y in (
+        ("impact", "yes", "v", orange, "Icy new crater", rows_y["icy"]),
+        ("scarp", "yes", "s", orange, "Ice scarp", rows_y["icy"]),
+        ("impact", "no", "x", ink2, "New crater, no ice", rows_y["no"]),
     ):
-        s = lit[(lit["icy"] == icy) & (lit["lat"] > 0)]
+        s = cat[
+            (cat["kind"] == kind) & (cat["icy"] == icy) & (cat["lat"].between(20, 62))
+        ]
         a.scatter(
             s["lat"],
-            np.full(len(s), top * 1.05),
+            np.full(len(s), y),
             marker=mk,
             color=col,
-            s=16,
+            s=12,
+            lw=0.8,
             label=lab,
             zorder=3,
         )
-    a.axvspan(50, 61, color=grid, zorder=0, label="Ice scarps (50–61°)")
     a.set_xlabel("Latitude (°N)")
     a.set_ylabel("Images per 1° bin")
     a.set_xlim(20, 62)

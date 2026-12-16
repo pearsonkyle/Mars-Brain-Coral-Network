@@ -176,3 +176,62 @@ def test_disc_ring_sample_ring_mean_option() -> None:
         ring_stat=np.mean,
     )
     assert ring[0] == pytest.approx(0.5, abs=0.02)
+
+
+def test_exposure_catalogue_merges_scarps_craters_and_extra() -> None:
+    from brainterrain.ice import exposure_catalogue
+
+    s1 = pd.DataFrame(
+        {
+            "Site ID": ["A", "B", "C"],
+            "Latitude": [-56.6, 54.1, 55.2],
+            "Longitude": [114.0, 212.1, -147.2],
+            "Status": ["C", "CM", "P"],
+        }
+    )
+    s4 = pd.DataFrame(
+        {
+            "Site ID": ["N1", "N2", "N3", "N4", "N5"],
+            "Latitude": [39.11, 40.1, 50.67, 45.0, 60.0],
+            "Longitude": [190.25, -202.07, 10.0, 20.0, 30.0],
+            "Ice exposure?": ["Yes", "No", "Yes (CTX)", "Possible", "Probable"],
+        }
+    )
+    extra = pd.DataFrame(
+        {
+            "lat": [35.1],
+            "lon": [189.82],
+            "kind": ["impact"],
+            "icy": ["yes"],
+            "source": ["D23"],
+        }
+    )
+    c = exposure_catalogue(s1, s4, extra)
+    assert len(c) == 3 + 5 + 1
+    assert list(c.loc[c.kind == "scarp", "icy"]) == ["yes", "yes", "possible"]
+    imp = c[c.kind == "impact"].set_index("site")
+    assert imp.loc["N1", "icy"] == "yes" and imp.loc["N2", "icy"] == "no"
+    assert (
+        imp.loc["N3", "icy"] == "yes"
+        and imp.loc["N4", "icy"] == "possible"
+        and imp.loc["N5", "icy"] == "possible"
+    )
+    # longitudes onto 0..360
+    assert (c["lon"] >= 0).all() and (c["lon"] < 360).all()
+    assert imp.loc["N2", "lon"] == pytest.approx(157.93)
+    with pytest.raises(ValueError):
+        exposure_catalogue(s1, s4.assign(**{"Ice exposure?": "Maybe"}), extra)
+
+
+def test_icy_share_within() -> None:
+    from brainterrain.ice import icy_share_within
+
+    one_deg = MARS_RADIUS_KM * math.radians(1.0)
+    clat = np.array([40.0, 40.5, 41.0, 60.0])
+    clon = np.array([10.0, 10.0, 10.0, 10.0])
+    icy = np.array([True, False, True, True])
+    s = icy_share_within(
+        np.array([40.0, -40.0]), np.array([10.0, 10.0]), clat, clon, icy, 1.2 * one_deg
+    )
+    assert s[0] == pytest.approx(2 / 3)
+    assert np.isnan(s[1])

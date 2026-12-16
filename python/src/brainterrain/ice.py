@@ -226,3 +226,84 @@ def cluster_sites(lat: ArrayLike, lon: ArrayLike, radius_km: float = 5.0) -> np.
     roots = np.array([find(i) for i in range(n)], dtype=np.int64)
     _, labels = np.unique(roots, return_inverse=True)
     return labels
+
+
+_ICY = {
+    "Yes": "yes",
+    "Yes (CTX)": "yes",
+    "Probable": "possible",
+    "Possible": "possible",
+    "No": "no",
+}
+_SCARP_STATUS = {"C": "yes", "CM": "yes", "P": "possible", "L": "possible"}
+
+
+def exposure_catalogue(
+    s1: pd.DataFrame, s4: pd.DataFrame, extra: pd.DataFrame | None = None
+) -> pd.DataFrame:
+    """Ice exposures of the Dundas et al. (2021) data release as one table: site, lat, lon, kind, icy, source.
+
+    ``s1``: scarp sites (Status C, CM confirmed; P, L candidates). ``s4``: new craters poleward of 35° with their
+    icy status (Yes and Yes (CTX) icy; Probable and Possible "possible"; No). ``extra`` adds later finds with
+    columns lat, lon, kind, icy, source. Longitudes come back in 0..360.
+    """
+    bad = set(s4["Ice exposure?"]) - set(_ICY)
+    if bad:
+        raise ValueError(f"unexpected 'Ice exposure?' values {sorted(bad)}")
+    bad = set(s1["Status"]) - set(_SCARP_STATUS)
+    if bad:
+        raise ValueError(f"unexpected scarp Status values {sorted(bad)}")
+    scarps = pd.DataFrame(
+        {
+            "site": s1["Site ID"].str.strip(),
+            "lat": s1["Latitude"].astype(float),
+            "lon": s1["Longitude"].astype(float),
+            "kind": "scarp",
+            "icy": s1["Status"].map(_SCARP_STATUS),
+            "source": "Dundas et al. 2021 Table S1",
+        }
+    )
+    craters = pd.DataFrame(
+        {
+            "site": s4["Site ID"].str.strip(),
+            "lat": s4["Latitude"].astype(float),
+            "lon": s4["Longitude"].astype(float),
+            "kind": "impact",
+            "icy": s4["Ice exposure?"].map(_ICY),
+            "source": "Dundas et al. 2021 Table S4",
+        }
+    )
+    parts = [scarps, craters]
+    if extra is not None and len(extra):
+        parts.append(
+            extra.assign(site=extra.get("site", extra["source"]))[
+                ["site", "lat", "lon", "kind", "icy", "source"]
+            ]
+        )
+    out = pd.concat(parts, ignore_index=True)
+    out["lon"] = np.mod(out["lon"].astype(float), 360.0).round(4)
+    return out
+
+
+def icy_share_within(
+    lat: ArrayLike,
+    lon: ArrayLike,
+    clat: ArrayLike,
+    clon: ArrayLike,
+    icy: ArrayLike,
+    radius_km: float,
+) -> np.ndarray:
+    """Share of the craters within ``radius_km`` of each point that expose ice (nan where there are none)."""
+    if radius_km <= 0:
+        raise ValueError("radius_km must be positive")
+    lat, lon = np.asarray(lat, float), np.asarray(lon, float)
+    icy = np.asarray(icy, bool)
+    near = (
+        _pairwise_km(lat, lon, np.asarray(clat, float), np.asarray(clon, float))
+        <= radius_km
+    )
+    n = near.sum(axis=1)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return np.where(
+            n > 0, (near & icy[None, :]).sum(axis=1) / np.maximum(n, 1), np.nan
+        )
