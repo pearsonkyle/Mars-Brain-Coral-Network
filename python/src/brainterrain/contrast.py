@@ -165,3 +165,22 @@ def scene_test(
     return SceneTest(
         n=n, below=below, above=above, higher=higher, p_outside=p_out, p_sign=p_sign
     )
+
+
+def sign_flip_p(x: ArrayLike, max_exact: int = 16, n_draws: int = 100_000, seed: int = 0) -> float:
+    """Two-sided p that the mean of ``x`` is zero, from flipping signs (exact up to ``max_exact`` values).
+
+    Each value (a site's log ratio) is as likely positive as negative under the null; no normal shape is assumed.
+    """
+    v = np.asarray(x, dtype=float)
+    v = v[np.isfinite(v)]
+    n = len(v)
+    if n == 0:
+        raise ValueError("no values")
+    obs = abs(v.sum())
+    if n <= max_exact:
+        signs = 1 - 2 * ((np.arange(2**n)[:, None] >> np.arange(n)) & 1)
+    else:
+        signs = np.random.default_rng(seed).choice([-1, 1], size=(n_draws, n))
+    s = np.abs(signs @ v)
+    return float(np.mean(s >= obs - 1e-12))

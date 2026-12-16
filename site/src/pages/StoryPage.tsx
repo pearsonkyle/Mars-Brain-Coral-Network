@@ -115,10 +115,11 @@ export function StoryPage() {
             of its resurfacing to {Math.min(...youngAges)}–{Math.max(...youngAges)} Ma <Cite k="Morgan2025" />.
           </li>
           <li>
-            <strong>Its ground holds fewer rocks.</strong> Boulders sit on the ridges, as frost sorting predicts, but
-            brain coral holds about half the rocks of the ground around it, below what random patches of the same scene hold
-            at 7 of 8 sites; about a third of that comes from its gentler slopes, and matched for slope it keeps about 0.70 (an
-            interim result, with more sites coming). Whether the shortfall grows with size is not settled. Its rocks are not half buried, so a
+            <strong>Its ground holds fewer rocks.</strong> Matched against ground of the same slopes around it, brain
+            coral keeps about three quarters of the rocks (0.74 for rocks of 1 m and more) at 10 of 11 sites, in the Mensae and in
+            Arcadia, Amazonis and Mamers Valles alike, beyond what chance gives on scenes without brain coral. About a third of
+            the raw shortfall (0.60) comes from its gentler slopes. Whether the shortfall grows with size is not settled, and
+            the ridge preference of the Mensae does not hold in Arcadia or Amazonis. Its rocks are not half buried, so a
             cover burying them is not favoured: the ground itself differs. How it lost or never had its rocks, wet by freeze–thaw <Cite k="NoeDobrea2007" /> or dry by
             sublimation along cracks <Cite k="Mangold2003" />, is still open.
           </li>
@@ -126,8 +127,8 @@ export function StoryPage() {
             <strong>What sets it apart is local.</strong> Against other ground at its latitude it sits higher, a little
             steeper and where SWIM finds ice nearer the surface, but within its own region none of these sets it apart, and
             regional thermal inertia does not either. Within its own images, THEMIS inertia is about 4% lower under it and its
-            relief at 30–100 m is flatter; its rock count may too: fewer rocks than random
-            patches of the same scene at 7 of 8 sites, not yet significant (<a href="#/analyze/apart">what sets it apart</a>).
+            ground holds fewer rocks than ground of the same slopes at 10 of 11 sites (<a
+            href="#/analyze/apart">what sets it apart</a>).
           </li>
           <li>
             <strong>Its size points to cracks over shallow ice.</strong> Cells 20 m apart match thermal contraction
@@ -284,8 +285,9 @@ export function StoryPage() {
             <Cite k="Ray1983" />, about 11 m in our frost heave model, where our model thaws only the top centimetres.
           </li>
           <li>
-            <strong>Boulders on ridges.</strong> Inside brain coral, ridges hold more rocks than troughs in{" "}
-            {ROCKS.ridgeScenes} HiRISE scenes, and {pct(ROCKS.aboveInside, 0)} of rocks sit above the local surface
+            <strong>Boulders on ridges, in the Mensae.</strong> Inside brain coral, ridges hold more rocks than troughs
+            in {ROCKS.ridgeScenes} Mensae scenes, but fewer in Arcadia and Amazonis (ridge ÷ trough 0.57 and 0.63), so this
+            is regional; and {pct(ROCKS.aboveInside, 0)} of rocks sit above the local surface
             against {pct(ROCKS.aboveOutside, 0)} outside (<a href={ROCK_PR}>rock survey</a>, 9.3 M rocks ≥ 0.75 m).
           </li>
           <li>

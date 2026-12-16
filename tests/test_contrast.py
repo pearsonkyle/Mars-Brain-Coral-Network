@@ -201,3 +201,21 @@ def test_stereo_pairs_count_once() -> None:
     s = by_site(d)
     assert len(s) == 2
     assert s.set_index("site").loc["ESP_035862", "inside"] == pytest.approx(2.0)
+
+
+def test_sign_flip_is_exact_for_small_samples() -> None:
+    from brainterrain.contrast import sign_flip_p
+
+    # all three below zero: only the all-negative and all-positive flips are as extreme -> 2/8
+    assert sign_flip_p([-1.0, -2.0, -3.0]) == pytest.approx(2 / 8)
+    # symmetric data: every flip is at least as extreme as a zero mean
+    assert sign_flip_p([-1.0, 1.0]) == pytest.approx(1.0)
+
+
+def test_sign_flip_close_to_t_test_for_normal_data() -> None:
+    stats = pytest.importorskip("scipy.stats")
+    from brainterrain.contrast import sign_flip_p
+
+    rng = np.random.default_rng(4)
+    x = rng.normal(-0.3, 0.3, 12)
+    assert sign_flip_p(x) == pytest.approx(stats.ttest_1samp(x, 0).pvalue, abs=0.02)

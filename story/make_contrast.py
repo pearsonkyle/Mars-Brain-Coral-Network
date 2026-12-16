@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python" / "src"))
 
 from brainterrain import data
-from brainterrain.contrast import matched_contrast, scene_test, strata
+from brainterrain.contrast import matched_contrast, scene_test, sign_flip_p, strata
 
 N_PERM = 4000
 ALPHA = 0.05
@@ -308,6 +308,70 @@ def thermal_local(path: Path) -> dict:
     }
 
 
+SITE_NAMES = {
+    "035651": "Amazonis (flagged, not vetted)",
+    "036884": "Mamers Valles",
+    "061075": "Arcadia",
+}
+
+
+def rocks_matched(folder: Path) -> dict:
+    """Rock density inside brain coral over outside, matched on slope, per site (rock classifier thread)."""
+    m = pd.read_csv(folder / "matched_ratios.csv")
+    meta = json.loads((folder / "region_metrics.json").read_text())
+    regions = pd.read_csv(folder / "region_metrics.csv")
+    out: dict = {
+        "source": "rock classifier thread, Mars-Rock-Detector survey; files in story/data/rock_survey"
+    }
+    for size in ("1.0", "2.0"):
+        g = m[
+            (m["level"] == "site") & (m["comparison"] == f"vs_outside_ge_{size}m")
+        ].reset_index(drop=True)
+        if g.empty:
+            raise ValueError(f"no site rows for rocks >= {size} m")
+        logr = np.log(g["ratio"].to_numpy(float))
+        below, above = int((logr < 0).sum()), int((logr > 0).sum())
+        null = meta["null"]["pooled"]["strip"][f"ge_{size}m"]
+        sites = []
+        for _, r in g.iterrows():
+            key = next((k for k in SITE_NAMES if k in r["site"]), None)
+            scenes = sorted(k for k, v in meta["sites"].items() if v == r["site"])
+            sites.append(
+                {
+                    "site": r["site"],
+                    "scene": scenes[0] if scenes else r["site"],
+                    "name": SITE_NAMES.get(key, "") if key else "",
+                    "ratio": round(float(r["ratio"]), 3),
+                    "ci": [round(float(r["ci_low"]), 3), round(float(r["ci_high"]), 3)],
+                }
+            )
+        out[f"ge_{size}m"] = {
+            "geo_mean": round(float(np.exp(logr.mean())), 3),
+            "below": below,
+            "above": above,
+            "p_sign": _sign_p(below, above),
+            "p_flip": sign_flip_p(logr),
+            "null_geo_mean_range": [
+                round(null["geo_mean_p2.5"], 3),
+                round(null["geo_mean_p97.5"], 3),
+            ],
+            "null_single_range": [round(null["p2.5"], 3), round(null["p97.5"], 3)],
+            "null_p": null["geo_mean_p"],
+            "sites": sites,
+        }
+    inside = regions[
+        (regions["scene_kind"] == "brain_coral_scene")
+        & (regions["region"] == "brain_coral")
+        & regions["trough_over_ridge"].notna()
+    ]
+    # rocks on ridges per rock in troughs, inside brain coral, per scene
+    out["ridge_over_trough"] = [
+        {"scene": r["scene"], "value": round(1 / float(r["trough_over_ridge"]), 2)}
+        for _, r in inside.iterrows()
+    ]
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--data", type=Path, default=ROOT / "site" / "public" / "data")
@@ -323,6 +387,9 @@ def main(argv: list[str] | None = None) -> int:
         "--thermal-local",
         type=Path,
         default=ROOT / "story" / "data" / "thermal_by_site.csv",
+    )
+    ap.add_argument(
+        "--rock-survey", type=Path, default=ROOT / "story" / "data" / "rock_survey"
     )
     ap.add_argument("--out", type=Path, default=None)
     a = ap.parse_args(argv)
@@ -361,6 +428,7 @@ def main(argv: list[str] | None = None) -> int:
             "rows": rock_contrasts(a.rocks),
         },
         "thermal_local": thermal_local(a.thermal_local),
+        "rocks_matched": rocks_matched(a.rock_survey),
     }
     path = a.out or a.data / "contrast.json"
     with path.open("w") as f:
@@ -377,6 +445,24 @@ def main(argv: list[str] | None = None) -> int:
         json.dumps(out["thermal_local"]["rejected"]),
         out["thermal_local"]["confirmed_vs_rejected"],
     )
+    for k in ("ge_1.0m", "ge_2.0m"):
+        r = out["rocks_matched"][k]
+        print(
+            "rocks_matched",
+            k,
+            {
+                x: r[x]
+                for x in (
+                    "geo_mean",
+                    "below",
+                    "above",
+                    "p_sign",
+                    "p_flip",
+                    "null_geo_mean_range",
+                )
+            },
+        )
+    print(out["rocks_matched"]["ridge_over_trough"])
     for r in out["local"]["rows"]:
         print(
             f"local     {r['label']:45s} below {r['below']} above {r['above']} higher {r['higher']} "

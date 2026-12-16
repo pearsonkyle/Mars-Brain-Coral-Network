@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CONTROL_LABEL, type Control, type ContrastFile, type ContrastRow, fmtP, LOCAL_ROWS, separation } from "../apart/contrast";
+import { CONTROL_LABEL, type Control, type ContrastFile, type ContrastRow, fmtP, LOCAL_ROWS, type MatchedSize, separation } from "../apart/contrast";
 import { CRATER_SITE, DEFICIT_FITS, HEAVE_PR, ROCK_PR } from "../story/content";
 
 const BASE = import.meta.env.BASE_URL;
@@ -50,6 +50,57 @@ function AucChart({ rows, nPerm, pick, on, narrow }: { rows: ContrastRow[]; nPer
           </g>
         );
       })}
+    </svg>
+  );
+}
+
+/** Each site's rock density inside over outside brain coral (matched for slope), log scale, with the null band. */
+function SiteChart({ m, narrow }: { m: MatchedSize; narrow: boolean }) {
+  const W = narrow ? 360 : 720;
+  const L = narrow ? 14 : 200;
+  const ROW = narrow ? 36 : 24;
+  const T = 30;
+  const R = 16;
+  const sites = [...m.sites].sort((a, b) => a.ratio - b.ratio);
+  const H = T + sites.length * ROW + 40;
+  const lo = Math.log(0.35);
+  const hi = Math.log(2);
+  const x = (v: number) => L + ((Math.log(v) - lo) / (hi - lo)) * (W - L - R);
+  const [n0, n1] = m.null_geo_mean_range;
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Rock density inside brain coral over outside, matched for slope, per site, with the range chance gives">
+      <rect x={x(n0)} width={x(n1) - x(n0)} y={T - 8} height={sites.length * ROW + 8} fill="rgba(255,255,255,0.07)">
+        <title>{`Chance: the average of 11 fake sites on scenes without brain coral stays within ${n0}–${n1}`}</title>
+      </rect>
+      {[0.4, 0.5, 0.7, 1, 1.4, 2].map((v) => (
+        <g key={v}>
+          <line x1={x(v)} x2={x(v)} y1={T - 8} y2={H - 40} stroke={v === 1 ? "rgba(255,255,255,0.45)" : "rgba(255,255,255,0.08)"} />
+          <text x={x(v)} y={H - 26} fontSize={10} fill="#98a2ae" textAnchor="middle">{v}</text>
+        </g>
+      ))}
+      <line x1={x(m.geo_mean)} x2={x(m.geo_mean)} y1={T - 8} y2={H - 40} stroke="#e0703a" strokeDasharray="4 3" />
+      <text x={x(m.geo_mean) - 4} y={T - 14} fontSize={10} fill="#e0703a" textAnchor="end">{`mean ${m.geo_mean}`}</text>
+      <text x={x((n0 + n1) / 2)} y={T - 14} fontSize={10} fill="#98a2ae" textAnchor="middle" dx={narrow ? 22 : 18}>chance</text>
+      {sites.map((st, i) => {
+        const y = T + i * ROW + (narrow ? ROW - 10 : ROW / 2);
+        const label = st.name ? `${st.scene.slice(0, 10)}, ${st.name}` : st.scene.slice(0, 10);
+        return (
+          <g key={st.site}>
+            {narrow ? (
+              <text x={L} y={y - 9} fontSize={11} fill="#eceae6">{label}</text>
+            ) : (
+              <text x={L - 10} y={y + 4} fontSize={11.5} fill="#eceae6" textAnchor="end">{label}</text>
+            )}
+            <line x1={x(st.ci[0])} x2={x(st.ci[1])} y1={y} y2={y} stroke="#2ee6a8" strokeWidth={2} />
+            <circle cx={x(st.ratio)} cy={y} r={5} fill="#2ee6a8" stroke="#11151a" strokeWidth={2}>
+              <title>{`${label}: ${st.ratio} (95% CI ${st.ci[0]}–${st.ci[1]})`}</title>
+            </circle>
+          </g>
+        );
+      })}
+      <text x={(L + W - R) / 2} y={H - 6} fontSize={10} fill="#98a2ae" textAnchor="middle">
+        {narrow ? "Rocks inside ÷ outside (log; 1: same)" : "Rocks per area inside ÷ outside, matched for slope (log scale; 1: no difference)"}
+      </text>
     </svg>
   );
 }
@@ -113,6 +164,33 @@ export function ApartPage() {
       </p>
 
       <h2>Inside its own images</h2>
+      <h3>Rock density, matched for slope</h3>
+      {(() => {
+        const m = f.rocks_matched["ge_1.0m"];
+        const m2 = f.rocks_matched["ge_2.0m"];
+        const ridge = f.rocks_matched.ridge_over_trough;
+        const ridgeMore = ridge.filter((r) => r.value > 1).length;
+        return (
+          <>
+            <p>
+              Outside ground of the same slopes (100 m and local) stands in for brain coral's own: brain coral holds {m.geo_mean} of
+              its rocks of 1 m and more (2 m and more: {m2.geo_mean}), lower at {m.below} of {m.below + m.above} sites (sign test p{" "}
+              {m.p_sign.toFixed(3)}; sign flips of the log ratios p {m.p_flip.toFixed(3)}). On scenes without brain coral, the same
+              measure averaged over as many fake sites stays within {m.null_geo_mean_range[0]}–{m.null_geo_mean_range[1]}. This is
+              the clearest local difference, and it holds outside the Mensae too.
+            </p>
+            <figure className="chart wide">
+              <figcaption>Each site with its 95% interval (1 km tiles resampled). Grey: the range chance gives for the mean.</figcaption>
+              <SiteChart m={m} narrow={narrow} />
+            </figure>
+            <p className="muted">
+              Where the rocks sit does not generalise: inside brain coral, ridges hold more rocks than troughs in {ridgeMore} of{" "}
+              {ridge.length} scenes, but fewer in Arcadia and Amazonis. Source: {f.rocks_matched.source}.
+            </p>
+          </>
+        );
+      })()}
+      <h3>More factors against random patches</h3>
       <p>
         Measured inside the brain coral outline against random patches of the same shape elsewhere in the same HiRISE scene, so
         latitude, region and lighting are the same. Each site counts once (two stereo pairs share a site, so ten scenes are eight
@@ -219,10 +297,10 @@ export function ApartPage() {
         Brain coral sits in particular regions: higher, a little steeper, and with SWIM's ice signal nearer the surface than other
         ground at its latitude. Within its own region none of those sets it apart, and against the look-alikes the scientists
         rejected only SWIM's top-metre ice signal does, and SWIM partly counts brain coral itself. Thermal inertia and albedo do not set it apart at any control. What does is
-        local: THEMIS inertia drops by about 4% under its tiles within the same image (less so in rejected images), its rocks lie
-        on flatter ground at all eight sites, and it holds fewer rocks than random patches of the same scene at 7 of 8 (not yet
-        significant with eight sites). Part of that shortfall is slope: matched for slope, brain coral keeps about 0.70 of the
-        rocks of the ground around it (rock classifier thread, interim). More sites are being measured.
+        local. It holds fewer rocks than ground of the same slopes around it: about three quarters, at 10 of 11 sites, including
+        Arcadia, Amazonis and Mamers Valles, beyond what chance gives on scenes without brain coral. THEMIS inertia is about 4%
+        lower under it within the same image, more than under the classifier's tiles in rejected images. Whether rocks favour
+        ridges differs by region.
       </p>
       <p className="muted">
         Not validated: the "found nothing" images were chosen by HiRISE's targeting, not at random, and some may hold brain coral the

@@ -53,6 +53,26 @@ export interface ThermalGroup {
   p_outside?: number;
 }
 
+export interface MatchedSite {
+  site: string;
+  scene: string;
+  name: string;
+  ratio: number;
+  ci: [number, number];
+}
+
+export interface MatchedSize {
+  geo_mean: number;
+  below: number;
+  above: number;
+  p_sign: number;
+  p_flip: number;
+  null_geo_mean_range: [number, number];
+  null_single_range: [number, number];
+  null_p: number;
+  sites: MatchedSite[];
+}
+
 export interface ContrastFile {
   generated_by: string;
   n_perm: number;
@@ -67,6 +87,12 @@ export interface ContrastFile {
     confirmed: ThermalGroup;
     rejected: ThermalGroup;
     confirmed_vs_rejected: { auc: number; p: number; n: [number, number] };
+  };
+  rocks_matched: {
+    source: string;
+    "ge_1.0m": MatchedSize;
+    "ge_2.0m": MatchedSize;
+    ridge_over_trough: { scene: string; value: number }[];
   };
 }
 
