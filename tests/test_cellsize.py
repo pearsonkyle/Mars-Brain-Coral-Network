@@ -240,8 +240,12 @@ def test_binned_shaded_labyrinth_keeps_its_wavelength(factor: int) -> None:
     vals = []
     for seed in range(3):
         z = 0.8 * labyrinth(n, dx, lam, seed) + 1.5 * red_noise(n, dx, 3.0, seed + 10)
-        img = shade(z, dx, 60.0, 220.0) + np.random.default_rng(seed).normal(0, 0.02, (n, n))
-        vals.append(m.measure_wavelength(m.bin_patch(img, factor), dx * factor).wavelength_m)
+        img = shade(z, dx, 60.0, 220.0) + np.random.default_rng(seed).normal(
+            0, 0.02, (n, n)
+        )
+        vals.append(
+            m.measure_wavelength(m.bin_patch(img, factor), dx * factor).wavelength_m
+        )
     assert np.median(vals) == pytest.approx(lam, rel=0.08)
 
 
@@ -249,9 +253,24 @@ def test_resolution_summary_pairs_windows_significant_at_both_scales() -> None:
     from cellsize import resolution as res
 
     rows = [
-        {"id": "a", "wavelength_m_1": "20", "wavelength_m_2": "22", "wavelength_m_4": ""},
-        {"id": "a", "wavelength_m_1": "10", "wavelength_m_2": "10", "wavelength_m_4": "12"},
-        {"id": "b", "wavelength_m_1": "", "wavelength_m_2": "30", "wavelength_m_4": "30"},
+        {
+            "id": "a",
+            "wavelength_m_1": "20",
+            "wavelength_m_2": "22",
+            "wavelength_m_4": "",
+        },
+        {
+            "id": "a",
+            "wavelength_m_1": "10",
+            "wavelength_m_2": "10",
+            "wavelength_m_4": "12",
+        },
+        {
+            "id": "b",
+            "wavelength_m_1": "",
+            "wavelength_m_2": "30",
+            "wavelength_m_4": "30",
+        },
     ]
     s = res.summarise(rows)
     assert s["images"] == 2 and s["windows"] == 3

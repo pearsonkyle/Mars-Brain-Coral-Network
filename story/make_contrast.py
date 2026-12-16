@@ -402,6 +402,17 @@ def rocks_matched(folder: Path) -> dict:
                     "ci": [round(float(r["ci_low"]), 3), round(float(r["ci_high"]), 3)],
                 }
             )
+        vetted = np.array(
+            ["035651" not in x for x in g["site"]]
+        )  # Amazonis: flagged, not vetted
+        lv = logr[vetted]
+        out[f"ge_{size}m_vetted_only"] = {
+            "geo_mean": round(float(np.exp(lv.mean())), 3),
+            "below": int((lv < 0).sum()),
+            "above": int((lv > 0).sum()),
+            "p_sign": _sign_p(int((lv < 0).sum()), int((lv > 0).sum())),
+            "p_flip": sign_flip_p(lv),
+        }
         out[f"ge_{size}m"] = {
             "geo_mean": round(float(np.exp(logr.mean())), 3),
             "below": below,

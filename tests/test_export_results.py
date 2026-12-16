@@ -37,7 +37,15 @@ def test_east_lon_wraps() -> None:
 
 def test_build_table_orders_and_merges() -> None:
     sv = {
-        "empty": {"ESP_000001_1000_RED": {"lat": 1.0, "lon": 10.0, "scale": 0.5, "mask_sum": 0, "title": "a"}},
+        "empty": {
+            "ESP_000001_1000_RED": {
+                "lat": 1.0,
+                "lon": 10.0,
+                "scale": 0.5,
+                "mask_sum": 0,
+                "title": "a",
+            }
+        },
         "data": {
             "ESP_000002_2000_RED": {
                 "lat": 40.0,
@@ -48,10 +56,18 @@ def test_build_table_orders_and_merges() -> None:
                 "acq_date": "2016-01-24T08:16:05",
                 "title": "b",
             },
-            "ESP_000003_2000_RED": {"lat": 41.0, "lon": 20.0, "scale": 0.25, "mask_sum": 7, "title": "c"},
+            "ESP_000003_2000_RED": {
+                "lat": 41.0,
+                "lon": 20.0,
+                "scale": 0.25,
+                "mask_sum": 7,
+                "title": "c",
+            },
         },
     }
-    vet = {"ESP_000002_2000": {"comment": "Yes", "commenter": "K", "status": er.VETTED_YES}}
+    vet = {
+        "ESP_000002_2000": {"comment": "Yes", "commenter": "K", "status": er.VETTED_YES}
+    }
     t = er.build_table(sv, vet, masks={"ESP_000002_2000"})
     cols = t["columns"]
     assert t["count"] == 3

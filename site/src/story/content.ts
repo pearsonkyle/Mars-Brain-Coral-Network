@@ -8,6 +8,7 @@ export const ROCK_REPO = "https://github.com/pearsonkyle/Mars-Rock-Detector";
 export const CRATER_REPO = "https://github.com/pearsonkyle/Mars-Crater-Classifier";
 export const HEAVE_PR = `${REPO}/pull/3`;
 export const SITES_PR = `${CLIMATE_REPO}/pull/3`;
+export const CRISM_PR = `${CLIMATE_REPO}/pull/8`;
 export const CRATER_SITE = "https://pearsonkyle.github.io/Mars-Crater-Classifier/";
 export const ROCK_PR = `${ROCK_REPO}/pull/2`;
 
@@ -183,6 +184,13 @@ export const VALIDATION: ValidationRow[] = [
     result: "TES night 184 against 170 over 30–50° (p = 0.04), gone at matched latitude (THEMIS 214 against 234, p = 0.96). Not validated: one homogeneous layer stands for a dust-over-ice surface, and site temperatures are not compared with THEMIS or TES brightness temperatures.",
     kind: "none",
     where: { label: "climate PR 3, docs/SITES.md", url: SITES_PR },
+  },
+  {
+    component: "Composition (CRISM)",
+    check: "Summary parameters and our own 1.9 µm band under brain coral against the rest of the image and moved outlines, 9 independent places",
+    result: "No hydration or mineral difference (1.9 µm band −0.0002, moved outlines ±0.0008; nothing survives correction for 14 parameters). CRISM sees the top millimetre only; it cannot test buried ice.",
+    kind: "internal",
+    where: { label: "climate PR 8, docs/SITES.md", url: CRISM_PR },
   },
   {
     component: "Rock deficit by size",

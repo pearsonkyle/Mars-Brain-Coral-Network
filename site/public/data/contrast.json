@@ -692,6 +692,13 @@
  },
  "rocks_matched": {
   "source": "rock classifier thread, Mars-Rock-Detector survey; files in story/data/rock_survey",
+  "ge_1.0m_vetted_only": {
+   "geo_mean": 0.721,
+   "below": 9,
+   "above": 1,
+   "p_sign": 0.021484375,
+   "p_flip": 0.0078125
+  },
   "ge_1.0m": {
    "geo_mean": 0.738,
    "below": 10,
@@ -819,6 +826,13 @@
      ]
     }
    ]
+  },
+  "ge_2.0m_vetted_only": {
+   "geo_mean": 0.672,
+   "below": 9,
+   "above": 1,
+   "p_sign": 0.021484375,
+   "p_flip": 0.01171875
   },
   "ge_2.0m": {
    "geo_mean": 0.689,

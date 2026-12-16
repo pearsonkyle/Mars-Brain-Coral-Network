@@ -27,7 +27,13 @@ RECORD_BYTES              = 28740
 """
 
 
-def surface(slope_deg: float, downhill_deg: float, ridge_axis_deg: float, n: int = 256, scale: float = 1.0) -> np.ndarray:
+def surface(
+    slope_deg: float,
+    downhill_deg: float,
+    ridge_axis_deg: float,
+    n: int = 256,
+    scale: float = 1.0,
+) -> np.ndarray:
     """A plane falling towards `downhill_deg` with 12 m ridges running along `ridge_axis_deg` (angles from +x, y down)."""
     y, x = np.mgrid[0:n, 0:n] * scale
     a = np.radians(downhill_deg)
@@ -58,15 +64,28 @@ def test_pixel_mapping_between_two_projections() -> None:
     assert (s, line) == (pytest.approx(100.0), pytest.approx(200.0))
     # A grid four times finer, centred 1 degree of longitude further east:
     # one degree is R cos(40 deg) pi/180 metres.
-    fine = ds.Meta(**{**dtm.__dict__, "scale": dtm.scale / 4, "center_lon": dtm.center_lon + 1.0, "line_offset": dtm.line_offset * 4, "sample_offset": 0.0})
+    fine = ds.Meta(
+        **{
+            **dtm.__dict__,
+            "scale": dtm.scale / 4,
+            "center_lon": dtm.center_lon + 1.0,
+            "line_offset": dtm.line_offset * 4,
+            "sample_offset": 0.0,
+        }
+    )
     s2, l2 = ds.map_pixel(dtm.sample_offset, 200.0, dtm, fine)
     metres_per_degree = dtm.radius_m * np.cos(np.radians(40.0)) * np.pi / 180.0
     assert s2 == pytest.approx(-metres_per_degree / fine.scale)
     assert l2 == pytest.approx(800.0)
 
 
-@pytest.mark.parametrize(("slope", "downhill", "ridges"), [(5.0, 0.0, 0.0), (8.0, 90.0, 30.0), (3.0, 200.0, 110.0), (12.0, 315.0, 60.0)])
-def test_slope_and_ridge_direction_are_recovered(slope: float, downhill: float, ridges: float) -> None:
+@pytest.mark.parametrize(
+    ("slope", "downhill", "ridges"),
+    [(5.0, 0.0, 0.0), (8.0, 90.0, 30.0), (3.0, 200.0, 110.0), (12.0, 315.0, 60.0)],
+)
+def test_slope_and_ridge_direction_are_recovered(
+    slope: float, downhill: float, ridges: float
+) -> None:
     got = ds.tile_stats(surface(slope, downhill, ridges), scale=1.0)
     assert got["slope_deg"] == pytest.approx(slope, abs=0.1)
     assert ds.angle_between(got["downhill_deg"], downhill, period=360.0) < 1.0
@@ -99,11 +118,36 @@ def test_tiles_with_gaps_are_skipped() -> None:
 
 def test_summary_counts_alignment_by_slope_bin() -> None:
     tiles = [
-        {"slope_deg": 1.0, "ridge_to_downhill_deg": 80.0, "coherence": 0.5, "relief_m": 0.3},
-        {"slope_deg": 1.5, "ridge_to_downhill_deg": 10.0, "coherence": 0.5, "relief_m": 0.3},
-        {"slope_deg": 7.0, "ridge_to_downhill_deg": 5.0, "coherence": 0.5, "relief_m": 0.3},
-        {"slope_deg": 7.0, "ridge_to_downhill_deg": 20.0, "coherence": 0.5, "relief_m": 0.3},
-        {"slope_deg": 7.0, "ridge_to_downhill_deg": 20.0, "coherence": 0.05, "relief_m": 0.3},
+        {
+            "slope_deg": 1.0,
+            "ridge_to_downhill_deg": 80.0,
+            "coherence": 0.5,
+            "relief_m": 0.3,
+        },
+        {
+            "slope_deg": 1.5,
+            "ridge_to_downhill_deg": 10.0,
+            "coherence": 0.5,
+            "relief_m": 0.3,
+        },
+        {
+            "slope_deg": 7.0,
+            "ridge_to_downhill_deg": 5.0,
+            "coherence": 0.5,
+            "relief_m": 0.3,
+        },
+        {
+            "slope_deg": 7.0,
+            "ridge_to_downhill_deg": 20.0,
+            "coherence": 0.5,
+            "relief_m": 0.3,
+        },
+        {
+            "slope_deg": 7.0,
+            "ridge_to_downhill_deg": 20.0,
+            "coherence": 0.05,
+            "relief_m": 0.3,
+        },
     ]
     got = ds.summarise(tiles, min_coherence=0.2)
     assert got["tiles"] == 5

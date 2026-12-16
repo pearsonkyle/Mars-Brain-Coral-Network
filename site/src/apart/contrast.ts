@@ -108,6 +108,7 @@ export interface ContrastFile {
     source: string;
     "ge_1.0m": MatchedSize;
     "ge_2.0m": MatchedSize;
+    "ge_1.0m_vetted_only"?: { geo_mean: number; below: number; above: number; p_sign: number; p_flip: number };
     ridge_over_trough: { scene: string; value: number }[];
   };
 }
@@ -140,7 +141,7 @@ export interface LocalRow {
   outside: string;
   test: string;
   distinguishes: boolean | null;
-  source: "rocks" | "heave" | "craters";
+  source: "rocks" | "heave" | "craters" | "crism";
 }
 
 /** Measured inside the brain coral mask against the rest of the same scene, without a random-patch test (quoted). */
@@ -160,6 +161,22 @@ export const LOCAL_ROWS: LocalRow[] = [
     test: "HiRISE DTMs, share of area",
     distinguishes: true,
     source: "heave",
+  },
+  {
+    label: "CRISM 1.9 µm bound water (hydration)",
+    inside: "−0.0002 band depth against the rest of the image",
+    outside: "moved outlines vary ±0.0008",
+    test: "9 places: none above the moved outlines' range; an excess of 0.001–0.002 would have shown",
+    distinguishes: false,
+    source: "crism",
+  },
+  {
+    label: "CRISM minerals (Fe/Mg-OH, Al-OH, sulfates, olivine, pyroxenes; 14 parameters)",
+    inside: "same as around",
+    outside: "same",
+    test: "nothing survives the correction for 14 parameters; the near-infrared sees only the top millimetre",
+    distinguishes: false,
+    source: "crism",
   },
   {
     label: "Crater density and age",

@@ -117,7 +117,8 @@ export function StoryPage() {
           <li>
             <strong>Its ground holds fewer rocks.</strong> Matched against ground of the same slopes around it, brain
             coral keeps about three quarters of the rocks (0.74 for rocks of 1 m and more) at 10 of 11 sites, in the Mensae and in
-            Arcadia, Amazonis and Mamers Valles alike, beyond what chance gives on scenes without brain coral. About a third of
+            Arcadia and Mamers Valles alike, beyond what chance gives on scenes without brain coral (9 of 10 counting only
+            vetted sites: the Amazonis site was flagged but not checked by people). About a third of
             the raw shortfall (0.60) comes from its gentler slopes. Whether the shortfall grows with size is not settled, and
             the ridge preference of the Mensae does not hold in Arcadia or Amazonis. Its rocks are not half buried, so a
             cover burying them is not favoured: the ground itself differs. How it lost or never had its rocks, wet by freeze–thaw <Cite k="NoeDobrea2007" /> or dry by
@@ -127,8 +128,9 @@ export function StoryPage() {
             <strong>What sets it apart is local.</strong> Against other ground at its latitude it sits higher, a little
             steeper and where SWIM finds ice nearer the surface, but within its own region none of these sets it apart, and
             regional thermal inertia does not either. Within its own images, THEMIS inertia is about 4% lower under it and its
-            ground holds fewer rocks than ground of the same slopes at 10 of 11 sites (<a
-            href="#/analyze/apart">what sets it apart</a>).
+            ground holds fewer rocks than ground of the same slopes at 10 of 11 sites; part of the inertia drop is where the
+            classifier looks, since its tiles in rejected images are lower too. CRISM sees the same surface material inside and
+            out (<a href="#/analyze/apart">what sets it apart</a>).
           </li>
           <li>
             <strong>Its size points to cracks over shallow ice.</strong> Cells 20 m apart match thermal contraction

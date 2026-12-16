@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { CONTROL_LABEL, type Control, type ContrastFile, type ContrastRow, fmtP, LOCAL_ROWS, type MatchedSize, separation } from "../apart/contrast";
-import { CRATER_SITE, DEFICIT_FITS, HEAVE_PR, ROCK_PR } from "../story/content";
+import { CRATER_SITE, CRISM_PR, DEFICIT_FITS, HEAVE_PR, ROCK_PR } from "../story/content";
 
 const BASE = import.meta.env.BASE_URL;
 /** Wide: labels left of the axis. Narrow (phones): each label sits above its row. */
 const WIDE = { W: 720, ROW: 30, M: { l: 250, r: 20, t: 26, b: 34 }, label: "left" as const };
 const NARROW = { W: 360, ROW: 44, M: { l: 14, r: 14, t: 26, b: 44 }, label: "above" as const };
 const CONTROLS: Control[] = ["band", "region", "rejected"];
-const SOURCE_URL = { rocks: ROCK_PR, heave: HEAVE_PR, craters: CRATER_SITE };
+const SOURCE_URL = { rocks: ROCK_PR, heave: HEAVE_PR, craters: CRATER_SITE, crism: CRISM_PR };
 
 function fmtValue(v: number, unit: string): string {
   const a = Math.abs(v);
@@ -176,8 +176,12 @@ export function ApartPage() {
               Outside ground of the same slopes (100 m and local) stands in for brain coral's own: brain coral holds {m.geo_mean} of
               its rocks of 1 m and more (2 m and more: {m2.geo_mean}), lower at {m.below} of {m.below + m.above} sites (sign test p{" "}
               {m.p_sign.toFixed(3)}; sign flips of the log ratios p {m.p_flip.toFixed(3)}). On scenes without brain coral, the same
-              measure averaged over as many fake sites stays within {m.null_geo_mean_range[0]}–{m.null_geo_mean_range[1]}. This is
-              the clearest local difference, and it holds outside the Mensae too.
+              measure averaged over as many fake sites stays within {m.null_geo_mean_range[0]}–{m.null_geo_mean_range[1]}.
+              {f.rocks_matched["ge_1.0m_vetted_only"] && (() => {
+                const v = f.rocks_matched["ge_1.0m_vetted_only"]!;
+                return ` One site (Amazonis) was flagged but not vetted; without it, ${v.geo_mean} at ${v.below} of ${v.below + v.above} sites (sign test p ${v.p_sign.toFixed(3)}).`;
+              })()}{" "}
+              This is the clearest local difference, and it holds outside the Mensae too.
             </p>
             <figure className="chart wide">
               <figcaption>Each site with its 95% interval (1 km tiles resampled). Grey: the range chance gives for the mean.</figcaption>
@@ -228,7 +232,7 @@ export function ApartPage() {
       <div className="table-wrap">
         <table>
           <thead>
-            <tr><th>Also measured</th><th>Brain coral</th><th>Around it</th><th>Test</th><th>Sets it apart</th></tr>
+            <tr><th>Also measured, inside against around</th><th>Brain coral</th><th>Around it</th><th>Test</th><th>Sets it apart</th></tr>
           </thead>
           <tbody>
             {LOCAL_ROWS.map((l) => (
@@ -334,11 +338,12 @@ export function ApartPage() {
       <p>
         Brain coral sits in particular regions: higher, a little steeper, and with SWIM's ice signal nearer the surface than other
         ground at its latitude. Within its own region none of those sets it apart, and against the look-alikes the scientists
-        rejected only SWIM's top-metre ice signal does, and SWIM partly counts brain coral itself. Thermal inertia and albedo do not set it apart at any control. What does is
-        local. It holds fewer rocks than ground of the same slopes around it: about three quarters, at 10 of 11 sites, including
-        Arcadia, Amazonis and Mamers Valles, beyond what chance gives on scenes without brain coral. THEMIS inertia is about 4%
-        lower under it within the same image, more than under the classifier's tiles in rejected images. Whether rocks favour
-        ridges differs by region.
+        rejected only SWIM's top-metre ice signal still does, and SWIM partly counts brain coral itself. Thermal inertia and albedo do not set it apart at any control. What does is
+        local. It holds fewer rocks than ground of the same slopes around it: about three quarters, at 10 of 11 sites (9 of 10
+        vetted), including Arcadia and Mamers Valles, beyond what chance gives on scenes without brain coral. THEMIS inertia is
+        about 4% lower under it within the same image, but the classifier's tiles in rejected images are lower too, so part of
+        that is where the classifier looks. CRISM finds its surface the same material as the ground beside it: no extra
+        hydration, no mineral difference, at the top millimetre that CRISM sees. Whether rocks favour ridges differs by region.
       </p>
       <p className="muted">
         Not validated: the "found nothing" images were chosen by HiRISE's targeting, not at random, and some may hold brain coral the
