@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { pdsPaths } from "../hirise";
 import { findImage, latitudeBins, loadResults, STATUS, STATUS_LABEL, type Results } from "../map/data";
 import { MarsMap, STATUS_STYLE } from "../map/MarsMap";
-import { CRISM_DEFAULT, CrismControls, CrismLayer, ImageLayer, InertiaLegend, type LayerChoice, useCrism, Measurements, NightLegend, RocksPanel, useSite } from "../components/SiteLayers";
+import { CRISM_DEFAULT, CrismControls, CrismLayer, ImageLayer, InertiaLegend, type LayerChoice, Measurements, NightLegend, RockCropPanel, RocksPanel, useCrism, useSite } from "../components/SiteLayers";
+import { SITE_NOTES } from "../map/layers";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -93,6 +94,8 @@ function Detail({ results, i, onClose }: { results: Results; i: number; onClose:
         {results.comment[i] && <div className="wide"><dt>Reviewer note</dt><dd>{results.comment[i]}</dd></div>}
       </dl>
       {entry && <Measurements rows={entry.rows} />}
+      {SITE_NOTES[id] && <p className="note">{SITE_NOTES[id]}</p>}
+      {layers?.layers.rock_crop && <RockCropPanel layers={layers} />}
       {layers?.layers.rocks && <RocksPanel layers={layers} />}
       <div className="actions">
         <a className="button" href={`#/analyze/classify?id=${id}`}>Run the classifier on it</a>
