@@ -6,7 +6,8 @@
 
 Modules: ``rates`` (tiers, precision, rates by latitude), ``estimate`` (the site's "Your own estimate"),
 ``cells`` (cell spacing from a 2D spectrum), ``timeline`` (thaw history, ice-table depth and crack scale),
-``data`` (published tables), ``components`` (the crater and climate packages this hub builds on).
+``data`` (published tables), ``components`` (the crater and climate packages this hub builds on),
+``ice`` (distances, map rings and ice exposures), ``roughness`` (terrain-model roughness against lag).
 """
 
 __version__ = "0.2.0"
