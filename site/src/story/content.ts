@@ -218,7 +218,7 @@ export const VALIDATION: ValidationRow[] = [
   {
     component: "Cell spacing (2D Fourier)",
     check: "Synthetic patterns; 24 windows counted by hand; all 741 windows of the 0.25 m images re-read from the PDS and binned 2×2 and 4×4",
-    result: "Synthetic within 2–8%. Spectral ÷ hand 0.93 with 17% scatter (hand count by the AI assistant, to be repeated by a geologist). Binned to 0.5 m (HiRISE's own bin-2 operation) the spacing moves 0.2%, to 1 m 1.2%: the rise of spacing with pixel scale across images (ρ = 0.40) is where the images were taken, not the measurement.",
+    result: "Synthetic within 2–8%. Spectral ÷ hand 0.93 with 17% scatter (hand count by the AI assistant, to be repeated by a geologist). Binned to 0.5 m (HiRISE's own bin-2 operation) the spacing moves 0.2%, to 1 m 1.2%: the rise of spacing with pixel scale across images (ρ = 0.40) is where the images were taken, not the measurement. In 11 HiRISE DTMs the wavelength is 0.95× the image's binned to 1 m (27% scatter); DTMs read cells under about 13 m long. The browser's estimator equals Python's to 1e-6 on three test windows.",
     kind: "internal",
     where: { label: "docs/CELLSIZE.md", url: `${REPO}/blob/main/docs/CELLSIZE.md` },
   },

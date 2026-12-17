@@ -15,7 +15,7 @@ The draft's Table 2 lists "mean cell size vs. latitude" as a test between the fo
 
 * **Within the Mensae alone** (one region, so Arcadia's low, fine-scaled ground does not drive it): latitude ρ = 0.093 (p = 0.363), elevation ρ = 0.444 (p < 0.001), SWIM 0–1 m ρ = -0.603 (p < 0.001).
 
-Multiple tests: thirteen correlations are listed; at p < 0.05 about one would pass by chance. Read a single p near 0.05 accordingly.
+Multiple tests: thirteen correlations are listed. After a Holm correction those below 0.05 are MOLA elevation, SWIM ice consistency 0–1 m, image pixel scale, elevation, Mensae only, SWIM 0–1 m, Mensae only, SWIM ice consistency >5 m; latitude stays far from significant either way.
 
 ![Wavelength against latitude, elevation and SWIM ice (0–1 m)](../cellsize/figures/fig_cellsize_latitude.png)
 
@@ -68,6 +68,57 @@ Multiple tests: thirteen correlations are listed; at p < 0.05 about one would pa
 4. **Spectrum.** Each window: best plane removed, Hann window, 2D FFT, power averaged in rings one fundamental wide. The background is a power law plus a white floor, fitted with every octave weighted the same and the bins above it left out (Perron et al. 2008). The wavelength is where the power stands highest above the background, between 2 and 40 m, refined with a parabola in log k. A ring counts when it is at least twice the background and six times the scatter expected in that bin.
 5. **Image value.** The median over windows with a ring; images with fewer than 3 such windows are left out (4). 910 of 910 complete windows had a ring (100%).
 
+## Controls: is the 20 m specific to brain coral?
+
+The same survey run on clear ground within 1 km of brain coral in the confirmed images (`--where outside`), and on the classifier's tiles in images people rejected (`--status vetted_no`).
+
+| Windows | Images | Complete windows | With a ring | Median peak ratio | Window wavelength, median (p10–p90), m | Image median, m |
+|---|---|---|---|---|---|---|
+| Brain coral (confirmed images, in the mask) | 123 | 910 | 100% | 61.4 | 20.11 (12.67–26.7) | 20.03 (n = 119) |
+| Clear ground beside it (same images) | 125 | 409 | 98% | 17.4 | 10.41 (6.41–23.07) | 10.29 (n = 92) |
+| Look-alikes (rejected images, in the mask) | 28 | 177 | 99% | 43.6 | 19.69 (12.97–28.02) | 20.27 (n = 24) |
+
+* In the 122 images with both, the wavelength inside is 1.842× the wavelength beside it (longer inside in 111). The ground beside brain coral has a weaker, finer texture (mantle polygons, small pits): the 20 m scale belongs to brain coral.
+* Look-alikes the classifier flagged and people rejected have the same scale and contrast. People rejected them on form (aeolian, ejecta, deflation, the comments in the vetting table), which a spectrum does not see: the wavelength describes the texture, and the identification rests on the vetting.
+
+## Heights from HiRISE terrain models
+
+`cellsize/dtm.py`: 167 windows of 256 m fully inside brain coral at the 11 HiRISE DTM sites (1 m posts), and 160 on clear ground beside it.
+
+* **Wavelength from heights:** median 19.91 m (p10–p90 14.65–24.62). The co-registered ORTHO image averaged to the same 1 m gives 0.949× that per window (scatter 27.4%). Site by site the two agree within 15% at 7 of 11 sites; at the others the image reads finer (10–15 m against 15–20 m). By eye those sites have fine cells near the image's value (ESP_035862_2195: about 10 m), so there the DTM, which smooths below about 3 m, leans to the coarser relief and its wavelength is an upper bound. At the ORTHO's own 0.25 m the ratio is 0.75: a finer texture of 7–11 m on the ridges also stands out.
+* **Ridge relief** (crest to trough at that wavelength, 2√2 × RMS of the band within a factor of two): median 1.36 m (p10–p90 0.803–2.094; site medians 0.825–2.311 m).
+* **Relief ÷ wavelength:** 0.067 (p10–p90 0.047–0.1015); relief grows with wavelength (ρ = 0.618 over windows).
+* **Against the ground beside it** at the same wavelength: relief 2.268× higher inside (geometric mean), higher at 11 of 11 sites.
+* **Anisotropy of the heights:** median 0.244 (p10–p90 0.07–0.439), against 0.497 on the images: oblique light about doubles it. A 256 m window holds about 13 wavelengths, so an isotropic labyrinth also reads above 0 (0.29 for the synthetic one in site/src/cells/fixtures.json).
+
+| Site | Windows in / out | Wavelength, DTM (m) | Wavelength, image at 1 m (m) | Relief (m) | Relief beside (m) | Relief ÷ wavelength |
+|---|---|---|---|---|---|---|
+| ESP_016287_2205 | 15 / 14 | 19.43 | 19.91 | 1.575 | 1.161 | 0.0873 |
+| ESP_028531_2205 | 16 / 15 | 18.88 | 15.3 | 1.699 | 0.563 | 0.0843 |
+| ESP_033165_2195 | 15 / 16 | 20.93 | 20.71 | 1.332 | 0.615 | 0.0658 |
+| ESP_033653_2225 | 14 / 15 | 20.73 | 19.48 | 1.308 | 0.753 | 0.0648 |
+| ESP_035651_2210 | 16 / 16 | 19.6 | 12.27 | 1.372 | 0.448 | 0.0542 |
+| ESP_035862_2195 | 16 / 13 | 15.42 | 10.64 | 0.825 | 0.399 | 0.0518 |
+| ESP_036884_2175 | 12 / 15 | 17.38 | 17.24 | 1.052 | 0.673 | 0.0568 |
+| ESP_046707_2220 | 15 / 13 | 22.12 | 20.99 | 2.311 | 0.449 | 0.0962 |
+| ESP_061075_2195 | 16 / 14 | 18.87 | 12.75 | 0.978 | 0.684 | 0.0539 |
+| ESP_062730_2210 | 16 / 15 | 22.73 | 20.81 | 1.836 | 0.721 | 0.0765 |
+| PSP_001410_2210 | 16 / 14 | 18.38 | 16.96 | 1.419 | 0.496 | 0.0728 |
+
+## Against the frost heave model
+
+The frost heave thread measured its model's stone fields with this estimator (10 level-ground cases after 600 iterations; site/public/data/heave/observables.json (frost heave thread, PR 3)). The model's wavelength is 1.337–1.865 times the freezing layer, so 20 m cells need a layer of 11.57 m (p10–p90 of the images: 9.38–14.72 m). Rayleigh convection in the active layer needs about 5 m (Ray et al. 1983). Our climate model thaws (250 K) the top 3–6 cm at 40°N in 20 Myr; cracking over ice needs the ice table 10–20 cm down (Mellon et al. 2008).
+
+| Quantity | Model | Measured | |
+|---|---|---|---|
+| Spread between images, p90 ÷ p10 of wavelength | 1.0–1.395 | 1.57 | close: one layer thickness gives up to 1.4, the images 1.6 |
+| Ring width (half width ÷ peak wavenumber) | 0.189–0.398 | 0.362 | agrees |
+| Anisotropy on level ground | 0.018–0.174 | 0.244 | heights more directional than the model; images more still (light) |
+| Relief ÷ wavelength | 0.161–0.224 | 0.067 | differs: brain coral is 2.5–3× flatter than sorted relief |
+| Relief (m) for the layer that gives 20 m | 3.47 | 1.36 | differs |
+
+**The correlations.** In the model the wavelength follows the layer's thickness and little else (fill and squeezing move it by up to 1.395× at one thickness, ten times more sorting by 24%). If an ice table caps the layer, cells are finer where ice is shallower, which is what the images show (finer where SWIM maps ice within a metre, ρ = -0.591). Thermal contraction cracks predict the same sign: their spacing also grows with the depth of the ice table (Mellon et al. 2008). So the correlation fits both readings and does not choose between them; what does is the scale (a metres-thick freezing layer against centimetres of thaw) and the shape (relief ÷ wavelength 0.067 against the model's 0.161–0.224). The model's relief is not simulated: it is Kessler et al.'s (2001) 0.3 m of sorted relief per metre of layer, while ours is the DTM band within a factor of two of the wavelength. Over every scale in the window (plane removed) the relief is 3.65× larger, a ratio of 0.247, but that adds swells of 50–250 m that are not the cells. The verdict holds if Kessler's number is the relief of the pattern itself, as their sorted circles' is.
+
 ## Checks
 
 | Check | Reference | Result |
@@ -99,11 +150,11 @@ Multiple tests: thirteen correlations are listed; at p < 0.05 about one would pa
 
 ## Not validated
 
-* No HiRISE DTM was used: the wavelength is of brightness, not of height. A DTM spectrum at the few sites with stereo would check it directly.
+* Heights were measured at the 11 HiRISE DTM sites only, at 1 m posts; the DTM smooths below about 3 m, so on fine cells it reads the wavelength long and the relief low.
 * The classifier mask chooses the windows. Its tiles include some non-brain-coral ground (two of the hand-checked windows showed no clear pattern; their peak ratios were [20.3, 12.0]), so a few windows measure the surroundings.
 * Open and closed cells were not separated, so the draft's prediction that rock concentration differs between them is not tested here.
 * The hand check was done by the AI assistant (Claude) that wrote this analysis, counting ridges on rendered windows before looking at the computed numbers; it is not a geologist's mapping. A check by a team member on the same windows (`cellsize/data/hand_check.csv`) is the next step.
-* The ring test (at least twice the background, six times the expected scatter) passed in every complete window, including the two the hand check found patternless. It shows that the spectrum has a peak, not that the window is brain coral.
+* The ring test (at least twice the background, six times the expected scatter) passes in almost every window, on brain coral and beside it. It shows that the spectrum has a peak, not that the window is brain coral; the controls above show what is specific (the 20 m scale and a stronger peak), and rejected look-alikes share both, so the number measures the texture, not the identification.
 * SWIM's ice consistency is a regional map (tens of km); its values here are few and repeated. Elevation, SWIM and region are correlated with one another, so which of them matters cannot be separated with these images.
 
 ## Reproduce

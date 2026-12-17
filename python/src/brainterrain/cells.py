@@ -358,3 +358,42 @@ def autocorrelation_wavelength(
     else:
         r = float(i)
     return float(r * pixel_m * 2 * math.pi / J0_FIRST_MAX)
+
+
+@dataclass(frozen=True)
+class ReliefResult:
+    """Height of the pattern at one wavelength, from a terrain model."""
+
+    rms_m: float  # RMS height of the band within a factor of two of the wavelength
+    relief_m: float  # 2 sqrt(2) rms: crest to trough of a sinusoid with that RMS
+    p95_p5_m: float  # spread of the band-passed heights (5th to 95th percentile)
+
+
+def ring_relief(z: np.ndarray, pixel_m: float, wavelength_m: float) -> ReliefResult:
+    """Relief of the pattern at ``wavelength_m`` in a square height patch ``z`` (metres).
+
+    The heights, plane removed, are band-passed with a smooth window in log wavenumber that is 1
+    at the wavelength and 0 beyond a factor of two either side; the RMS is taken over the central
+    half of the patch, away from the wrap-around of the FFT. For a sinusoid ``relief_m`` is its
+    crest-to-trough height.
+    """
+    a = _detrend(_check(z, pixel_m))
+    n = a.shape[0]
+    if not (math.isfinite(wavelength_m) and 4 * pixel_m <= wavelength_m <= n * pixel_m / 3):
+        raise ValueError(
+            f"wavelength {wavelength_m!r} m must lie between 4 pixels and a third of the patch"
+        )
+    k = np.fft.fftfreq(n, pixel_m)
+    ky, kx = np.meshgrid(k, k, indexing="ij")
+    kr = np.hypot(kx, ky)
+    u = np.full(kr.shape, 2.0)
+    pos = kr > 0
+    u[pos] = np.abs(np.log2(kr[pos] * wavelength_m))
+    # Flat within a factor sqrt(2) of the wavelength, cosine taper to zero at a factor 2.
+    gain = np.where(u < 0.5, 1.0, np.where(u < 1, np.cos(np.pi * (u - 0.5)) ** 2, 0.0))
+    band = np.fft.ifft2(np.fft.fft2(a) * gain).real
+    q = n // 4
+    c = band[q : n - q, q : n - q]
+    rms = float(np.sqrt(np.mean(c**2)))
+    lo, hi = np.percentile(c, [5, 95])
+    return ReliefResult(rms_m=rms, relief_m=2 * math.sqrt(2) * rms, p95_p5_m=float(hi - lo))
