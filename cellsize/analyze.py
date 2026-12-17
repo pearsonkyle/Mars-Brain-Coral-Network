@@ -277,6 +277,66 @@ def binned_check(
     }
 
 
+def controls(results: Path) -> dict[str, object] | None:
+    """The same measurement on clear ground within 1 km of brain coral and in rejected look-alike images."""
+    base = results / "controls"
+    out: dict[str, object] = {}
+    sets = {
+        "inside": results / "windows.csv",
+        "outside": base / "outside_windows.csv",
+        "rejected": base / "rejected_windows.csv",
+    }
+    if not all(p.exists() for p in sets.values()):
+        return None
+    for name, path in sets.items():
+        w = pd.read_csv(path)
+        w["significant"] = w["significant"].astype(str) == "True"
+        v = w[w["valid_frac"] >= 0.99]
+        g = v[v["significant"]]
+        per = g.groupby("id")["wavelength_m"].median()
+        n = g.groupby("id").size()
+        per = per[n >= MIN_WINDOWS]
+        out[name] = {
+            "images": int(w["id"].nunique()),
+            "windows": len(v),
+            "ring_fraction": round(float(v["significant"].mean()), 3),
+            "peak_ratio_median": round(float(v["peak_ratio"].median()), 1),
+            "window_wavelength_median": round(float(g["wavelength_m"].median()), 2),
+            "window_wavelength_p10": round(float(g["wavelength_m"].quantile(0.1)), 2),
+            "window_wavelength_p90": round(float(g["wavelength_m"].quantile(0.9)), 2),
+            "image_median": median_ci(per.to_numpy()),
+        }
+    ins = pd.read_csv(sets["inside"])
+    outs = pd.read_csv(sets["outside"])
+    for f in (ins, outs):
+        f["significant"] = f["significant"].astype(str) == "True"
+    a = ins[ins["significant"]].groupby("id")["wavelength_m"].median()
+    b = (
+        outs[outs["significant"] & (outs["valid_frac"] >= 0.99)]
+        .groupby("id")["wavelength_m"]
+        .median()
+    )
+    both = a.index.intersection(b.index)
+    d = np.log(a[both] / b[both])
+    out["paired_inside_over_outside"] = {
+        "images": len(both),
+        "median_ratio": round(float(np.exp(np.median(d))), 3),
+        "longer_inside": int((d > 0).sum()),
+    }
+    return out
+
+
+def holm(pvals: dict[str, float]) -> dict[str, float]:
+    """Holm–Bonferroni adjusted p-values."""
+    items = sorted(pvals.items(), key=lambda kv: kv[1])
+    m = len(items)
+    adj, run = {}, 0.0
+    for i, (k, p) in enumerate(items):
+        run = max(run, min(1.0, (m - i) * p))
+        adj[k] = round(run, 4)
+    return adj
+
+
 def summarise(
     win: pd.DataFrame, skipped: pd.DataFrame, img: pd.DataFrame
 ) -> dict[str, object]:
@@ -403,6 +463,7 @@ def summarise(
         "note": "0 = wave vector along the sun's direction; 45 expected with no relation",
     }
     s["hand_check"] = hand_check(win)
+    s["holm"] = holm({k: v["p"] for k, v in s["spearman"].items()})
     return s
 
 
@@ -611,6 +672,99 @@ def fmt_p(p: float) -> str:
     return "< 0.001" if p < 0.001 else f"= {p:.3f}"
 
 
+def controls_section(s: dict) -> list[str]:  # type: ignore[type-arg]
+    c = s.get("controls")
+    if not c:
+        return []
+    row = lambda name, label: (
+        f"| {label} | {c[name]['images']} | {c[name]['windows']} | {100 * c[name]['ring_fraction']:.0f}% | {c[name]['peak_ratio_median']} | "
+        f"{c[name]['window_wavelength_median']} ({c[name]['window_wavelength_p10']}–{c[name]['window_wavelength_p90']}) | "
+        f"{c[name]['image_median']['median']} (n = {c[name]['image_median']['n']}) |"
+    )
+    pr = c["paired_inside_over_outside"]
+    return [
+        "## Controls: is the 20 m specific to brain coral?",
+        "",
+        (
+            "The same survey run on clear ground within 1 km of brain coral in the confirmed images (`--where outside`), and on the "
+            "classifier's tiles in images people rejected (`--status vetted_no`)."
+        ),
+        "",
+        "| Windows | Images | Complete windows | With a ring | Median peak ratio | Window wavelength, median (p10–p90), m | Image median, m |",
+        "|---|---|---|---|---|---|---|",
+        row("inside", "Brain coral (confirmed images, in the mask)"),
+        row("outside", "Clear ground beside it (same images)"),
+        row("rejected", "Look-alikes (rejected images, in the mask)"),
+        "",
+        (
+            f"* In the {pr['images']} images with both, the wavelength inside is {pr['median_ratio']}× the wavelength beside it "
+            f"(longer inside in {pr['longer_inside']}). The ground beside brain coral has a weaker, finer texture (mantle polygons, small pits): "
+            "the 20 m scale belongs to brain coral."
+        ),
+        (
+            "* Look-alikes the classifier flagged and people rejected have the same scale and contrast. People rejected them on form "
+            "(aeolian, ejecta, deflation, the comments in the vetting table), which a spectrum does not see: the wavelength describes the texture, "
+            "and the identification rests on the vetting."
+        ),
+        "",
+    ]
+
+
+def dtm_section(s: dict) -> list[str]:  # type: ignore[type-arg]
+    d = s.get("dtm")
+    if not d:
+        return []
+    a, b = d["image_1m_over_dtm_wavelength"], d["image_over_dtm_wavelength"]
+    agree = sum(
+        1
+        for p in d["per_site"]
+        if p.get("image_wavelength_1m_m")
+        and abs(math.log(p["image_wavelength_1m_m"] / p["dtm_wavelength_m"]))
+        <= math.log(1.15)
+    )
+    r, asp, io = (
+        d["relief_m"],
+        d["aspect_relief_over_wavelength"],
+        d["relief_inside_over_outside"],
+    )
+    lines = [
+        "## Heights from HiRISE terrain models",
+        "",
+        (
+            f"`cellsize/dtm.py`: {d['windows_inside']} windows of 256 m fully inside brain coral at the {d['sites']} HiRISE DTM sites (1 m posts), "
+            f"and {d['windows_outside']} on clear ground beside it."
+        ),
+        "",
+        (
+            f"* **Wavelength from heights:** median {d['dtm_wavelength_m']['median']} m (p10–p90 {d['dtm_wavelength_m']['p10']}–{d['dtm_wavelength_m']['p90']}). "
+            f"The co-registered ORTHO image averaged to the same 1 m gives {a['median_ratio']}× that per window (scatter {a['scatter_pct']}%). "
+            f"Site by site the two agree within 15% at {agree} of {d['sites']} sites; at the others the image reads finer (10–15 m against 15–20 m). "
+            "By eye those sites have fine cells near the image's value (ESP_035862_2195: about 10 m), so there the DTM, which smooths below about 3 m, "
+            f"leans to the coarser relief and its wavelength is an upper bound. At the ORTHO's own 0.25 m the ratio is {b['median_ratio']}: a finer texture of 7–11 m "
+            "on the ridges also stands out."
+        ),
+        (
+            f"* **Ridge relief** (crest to trough at that wavelength, 2√2 × RMS of the band within a factor of two): median {r['median']} m "
+            f"(p10–p90 {r['p10']}–{r['p90']}; site medians {r['site_min']}–{r['site_max']} m)."
+        ),
+        (
+            f"* **Relief ÷ wavelength:** {asp['median']} (p10–p90 {asp['p10']}–{asp['p90']}); relief grows with wavelength "
+            f"(ρ = {d['relief_vs_wavelength_spearman_windows']} over windows)."
+        ),
+        f"* **Against the ground beside it** at the same wavelength: relief {io['geo_mean']}× higher inside (geometric mean), higher at {io['higher_inside']} of {io['sites']} sites.",
+        "",
+        "| Site | Windows in / out | Wavelength, DTM (m) | Wavelength, image at 1 m (m) | Relief (m) | Relief beside (m) | Relief ÷ wavelength |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for p in d["per_site"]:
+        lines.append(
+            f"| {p['site']} | {p['n_inside']} / {p['n_outside']} | {p['dtm_wavelength_m']} | {p.get('image_wavelength_1m_m')} | {p['relief_m']} | "
+            f"{p['relief_outside_m']} | {p['aspect']} |"
+        )
+    lines.append("")
+    return lines
+
+
 def write_doc(s: dict, path: Path) -> None:  # type: ignore[type-arg]
     w = s["wavelength_images"]
     hc = s["hand_check"]
@@ -666,7 +820,15 @@ def write_doc(s: dict, path: Path) -> None:  # type: ignore[type-arg]
             f"SWIM 0–1 m ρ = {sp['ci_0_1_mensae']['rho']} (p {fmt_p(sp['ci_0_1_mensae']['p'])})."
         ),
         "",
-        "Multiple tests: thirteen correlations are listed; at p < 0.05 about one would pass by chance. Read a single p near 0.05 accordingly.",
+        (
+            "Multiple tests: thirteen correlations are listed. After a Holm correction those below 0.05 are "
+            + ", ".join(
+                sp[k]["label"]
+                for k, v in sorted(s["holm"].items(), key=lambda kv: kv[1])
+                if v < 0.05
+            )
+            + "; latitude stays far from significant either way."
+        ),
         "",
         "![Wavelength against latitude, elevation and SWIM ice (0–1 m)](../cellsize/figures/fig_cellsize_latitude.png)",
         "",
@@ -733,6 +895,8 @@ def write_doc(s: dict, path: Path) -> None:  # type: ignore[type-arg]
             f"({im['too_few_rings']}). {wn['with_ring']} of {wn['valid']} complete windows had a ring ({100 * wn['ring_fraction']:.0f}%)."
         ),
         "",
+        *controls_section(s),
+        *dtm_section(s),
         "## Checks",
         "",
         "| Check | Reference | Result |",
@@ -809,7 +973,10 @@ def write_doc(s: dict, path: Path) -> None:  # type: ignore[type-arg]
         "",
         "## Not validated",
         "",
-        "* No HiRISE DTM was used: the wavelength is of brightness, not of height. A DTM spectrum at the few sites with stereo would check it directly.",
+        (
+            "* Heights were measured at the 11 HiRISE DTM sites only, at 1 m posts; the DTM smooths below about 3 m, so on fine cells it reads the "
+            "wavelength long and the relief low."
+        ),
         (
             "* The classifier mask chooses the windows. Its tiles include some non-brain-coral ground (two of the hand-checked windows showed no clear pattern; "
             f"their peak ratios were {hc['no_pattern_ratio']}), so a few windows measure the surroundings."
@@ -820,8 +987,9 @@ def write_doc(s: dict, path: Path) -> None:  # type: ignore[type-arg]
             "the computed numbers; it is not a geologist's mapping. A check by a team member on the same windows (`cellsize/data/hand_check.csv`) is the next step."
         ),
         (
-            "* The ring test (at least twice the background, six times the expected scatter) passed in every complete window, including the two the hand "
-            "check found patternless. It shows that the spectrum has a peak, not that the window is brain coral."
+            "* The ring test (at least twice the background, six times the expected scatter) passes in almost every window, on brain coral and beside it. "
+            "It shows that the spectrum has a peak, not that the window is brain coral; the controls above show what is specific (the 20 m scale and a "
+            "stronger peak), and rejected look-alikes share both, so the number measures the texture, not the identification."
         ),
         (
             "* SWIM's ice consistency is a regional map (tens of km); its values here are few and repeated. Elevation, SWIM and region are correlated with "
@@ -866,6 +1034,9 @@ def main() -> None:
     img = per_image(win, env)
     img.to_csv(args.results / "images.csv", index=False)
     s = summarise(win, skipped, img)
+    s["controls"] = controls(args.results)
+    dtm = args.results / "dtm_summary.json"
+    s["dtm"] = json.loads(dtm.read_text()) if dtm.exists() else None
     # The thumbnails are not committed: without them keep the last run's thumbnail check.
     old = args.results / "summary.json"
     s["binned_to_05m"] = binned_check(win, args.results / "thumbs") or (

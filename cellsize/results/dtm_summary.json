@@ -1,0 +1,186 @@
+{
+ "sites": 11,
+ "windows_inside": 167,
+ "windows_inside_total": 167,
+ "windows_outside": 160,
+ "image_over_dtm_wavelength": {
+  "n": 165,
+  "median_ratio": 0.75,
+  "scatter_pct": 37.3,
+  "within_20pct": 0.424
+ },
+ "image_1m_over_dtm_wavelength": {
+  "n": 165,
+  "median_ratio": 0.949,
+  "scatter_pct": 27.4,
+  "within_20pct": 0.636
+ },
+ "dtm_wavelength_m": {
+  "median": 19.91,
+  "p10": 14.65,
+  "p90": 24.62
+ },
+ "relief_m": {
+  "median": 1.36,
+  "p10": 0.803,
+  "p90": 2.094,
+  "site_min": 0.825,
+  "site_max": 2.311
+ },
+ "aspect_relief_over_wavelength": {
+  "median": 0.067,
+  "p10": 0.047,
+  "p90": 0.1015
+ },
+ "relief_vs_wavelength_spearman_windows": 0.618,
+ "relief_inside_over_outside": {
+  "sites": 11,
+  "higher_inside": 11,
+  "geo_mean": 2.268
+ },
+ "per_site": [
+  {
+   "site": "ESP_016287_2205",
+   "lat": 40.0465,
+   "lon": 15.5224,
+   "n_inside": 15,
+   "n_outside": 14,
+   "dtm_wavelength_m": 19.43,
+   "image_wavelength_m": 17.49,
+   "image_wavelength_1m_m": 19.91,
+   "relief_m": 1.575,
+   "relief_outside_m": 1.161,
+   "aspect": 0.0873
+  },
+  {
+   "site": "ESP_028531_2205",
+   "lat": 40.0704,
+   "lon": 182.3561,
+   "n_inside": 16,
+   "n_outside": 15,
+   "dtm_wavelength_m": 18.88,
+   "image_wavelength_m": 9.67,
+   "image_wavelength_1m_m": 15.3,
+   "relief_m": 1.699,
+   "relief_outside_m": 0.563,
+   "aspect": 0.0843
+  },
+  {
+   "site": "ESP_033165_2195",
+   "lat": 39.3465,
+   "lon": 24.7166,
+   "n_inside": 15,
+   "n_outside": 16,
+   "dtm_wavelength_m": 20.93,
+   "image_wavelength_m": 19.69,
+   "image_wavelength_1m_m": 20.71,
+   "relief_m": 1.332,
+   "relief_outside_m": 0.615,
+   "aspect": 0.0658
+  },
+  {
+   "site": "ESP_033653_2225",
+   "lat": 42.0915,
+   "lon": 18.5081,
+   "n_inside": 14,
+   "n_outside": 15,
+   "dtm_wavelength_m": 20.73,
+   "image_wavelength_m": 17.49,
+   "image_wavelength_1m_m": 19.48,
+   "relief_m": 1.308,
+   "relief_outside_m": 0.753,
+   "aspect": 0.0648
+  },
+  {
+   "site": "ESP_035651_2210",
+   "lat": 40.5191,
+   "lon": 193.3625,
+   "n_inside": 16,
+   "n_outside": 16,
+   "dtm_wavelength_m": 19.6,
+   "image_wavelength_m": 8.98,
+   "image_wavelength_1m_m": 12.27,
+   "relief_m": 1.372,
+   "relief_outside_m": 0.448,
+   "aspect": 0.0542
+  },
+  {
+   "site": "ESP_035862_2195",
+   "lat": 39.0882,
+   "lon": 192.9031,
+   "n_inside": 16,
+   "n_outside": 13,
+   "dtm_wavelength_m": 15.42,
+   "image_wavelength_m": 8.52,
+   "image_wavelength_1m_m": 10.64,
+   "relief_m": 0.825,
+   "relief_outside_m": 0.399,
+   "aspect": 0.0518
+  },
+  {
+   "site": "ESP_036884_2175",
+   "lat": 37.1383,
+   "lon": 15.145,
+   "n_inside": 12,
+   "n_outside": 15,
+   "dtm_wavelength_m": 17.38,
+   "image_wavelength_m": 15.67,
+   "image_wavelength_1m_m": 17.24,
+   "relief_m": 1.052,
+   "relief_outside_m": 0.673,
+   "aspect": 0.0568
+  },
+  {
+   "site": "ESP_046707_2220",
+   "lat": 41.4396,
+   "lon": 48.7673,
+   "n_inside": 15,
+   "n_outside": 13,
+   "dtm_wavelength_m": 22.12,
+   "image_wavelength_m": 20.77,
+   "image_wavelength_1m_m": 20.99,
+   "relief_m": 2.311,
+   "relief_outside_m": 0.449,
+   "aspect": 0.0962
+  },
+  {
+   "site": "ESP_061075_2195",
+   "lat": 39.1774,
+   "lon": 195.6111,
+   "n_inside": 16,
+   "n_outside": 14,
+   "dtm_wavelength_m": 18.87,
+   "image_wavelength_m": 11.0,
+   "image_wavelength_1m_m": 12.75,
+   "relief_m": 0.978,
+   "relief_outside_m": 0.684,
+   "aspect": 0.0539
+  },
+  {
+   "site": "ESP_062730_2210",
+   "lat": 40.4248,
+   "lon": 15.4729,
+   "n_inside": 16,
+   "n_outside": 15,
+   "dtm_wavelength_m": 22.73,
+   "image_wavelength_m": 18.48,
+   "image_wavelength_1m_m": 20.81,
+   "relief_m": 1.836,
+   "relief_outside_m": 0.721,
+   "aspect": 0.0765
+  },
+  {
+   "site": "PSP_001410_2210",
+   "lat": 40.8047,
+   "lon": 99.4963,
+   "n_inside": 16,
+   "n_outside": 14,
+   "dtm_wavelength_m": 18.38,
+   "image_wavelength_m": 16.52,
+   "image_wavelength_1m_m": 16.96,
+   "relief_m": 1.419,
+   "relief_outside_m": 0.496,
+   "aspect": 0.0728
+  }
+ ]
+}

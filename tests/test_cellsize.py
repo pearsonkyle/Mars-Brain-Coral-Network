@@ -278,3 +278,51 @@ def test_resolution_summary_pairs_windows_significant_at_both_scales() -> None:
     assert s["binned_0.5m"]["median_ratio"] == pytest.approx(1.05)
     assert s["binned_1m"] == {"n": 1, "median_ratio": 1.2, "p16": 1.2, "p84": 1.2}
     assert s["lost_at_1m"] == 1
+
+
+def test_outside_blocks_are_clear_of_brain_coral_and_near_it() -> None:
+    mask = np.zeros((30, 30), dtype=np.uint8)
+    mask[10:14, 10:14] = 255
+    got = wn.outside_blocks(mask, 2, max_dist=4)
+    assert len(got)
+    for r, c in got:
+        assert not mask[r : r + 2, c : c + 2].any()
+        # Within 4 tiles of a brain coral tile (Chebyshev distance between blocks and tiles).
+        rr, cc = np.nonzero(mask)
+        d = np.maximum(np.abs(rr[:, None] - np.arange(r, r + 2)[None]).min(1), np.abs(cc[:, None] - np.arange(c, c + 2)[None]).min(1))
+        assert d.min() <= 4
+    far = {(r, c) for r, c in got if r > 20 or c > 20}
+    assert not far
+    assert len(wn.outside_blocks(np.zeros((5, 5)), 2, max_dist=4)) == 0
+
+
+# --- Relief of the pattern from a terrain model ---
+
+
+@pytest.mark.parametrize("lam", [12.0, 20.0, 30.0])
+def test_ring_relief_of_a_plane_wave(lam: float) -> None:
+    amp = 0.7  # metres: crest to trough 1.4 m
+    z = amp * plane_wave(256, 1.0, lam, 25.0) + 0.02 * np.arange(256)[None, :]  # plus a regional tilt
+    r = m.ring_relief(z, 1.0, lam)
+    assert r.relief_m == pytest.approx(2 * amp, rel=0.05)
+    assert r.rms_m == pytest.approx(amp / math.sqrt(2), rel=0.05)
+
+
+def test_ring_relief_ignores_other_scales() -> None:
+    lam, amp = 20.0, 0.5
+    rough = red_noise(256, 1.0, 3.0, 4)
+    rough = rough / rough.std() * 0.05  # 5 cm of fine and broad roughness
+    long = 3.0 * plane_wave(256, 1.0, 180.0, 70.0)  # a 3 m swell 180 m long
+    r = m.ring_relief(amp * plane_wave(256, 1.0, lam, 10.0) + rough + long, 1.0, lam)
+    assert r.relief_m == pytest.approx(2 * amp, rel=0.1)
+
+
+def test_ring_relief_of_a_labyrinth_matches_its_band() -> None:
+    lam = 18.0
+    z = 0.4 * labyrinth(256, 1.0, lam, 3)
+    r = m.ring_relief(z, 1.0, lam)
+    # Most of a labyrinth's variance lies within a factor of two of its wavelength.
+    c = z[64:192, 64:192]
+    assert r.rms_m == pytest.approx(float(c.std()), rel=0.15)
+    with pytest.raises(ValueError, match="wavelength"):
+        m.ring_relief(z, 1.0, 0.5)
