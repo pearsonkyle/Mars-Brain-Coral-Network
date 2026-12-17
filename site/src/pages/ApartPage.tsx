@@ -288,6 +288,12 @@ export function ApartPage() {
               finer surface, or ice 5–10 cm down (−10 to −24), fits the drop, and one map cannot tell them apart. Source: {t.source}.
             </p>
             <p>
+              <strong>Further away.</strong> Searched HiRISE images with nothing found, 5–30 km from 63 confirmed sites (131 images),
+              have the same inertia as brain coral (median 240; +1%, p 0.41), while the rest of the brain coral image is about 5% more
+              inert (p 0.01). Brain coral is a less inert patch inside more inert immediate surroundings, not a regionally low-inertia
+              unit. HiRISE targets features, so these neighbours are not random ground (<a href={SITES_PR}>thermal survey, audit</a>).
+            </p>
+            <p>
               <strong>North and south.</strong> Across 915 unvetted candidates at 25–60° latitude, the classifier's patches are less
               inert than the rest of their image in both hemispheres and at every detection strength: strong candidates −5.7% in the
               north (407 images) and −3.5% in the south (72), not different from each other (Mann–Whitney p 0.53), against −4.6% for
