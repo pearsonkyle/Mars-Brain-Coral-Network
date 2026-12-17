@@ -11,3 +11,4 @@ __pycache__/
 # small JPEG 2000 test fixtures
 !site/src/jp2/fixtures/*.jp2
 cellsize/results/thumbs/
+print.prt
