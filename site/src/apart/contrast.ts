@@ -206,7 +206,7 @@ export const LOCAL_ROWS: LocalRow[] = [
     label: "CRISM minerals (Fe/Mg-OH, Al-OH, sulfates, olivine, pyroxenes; 14 parameters)",
     inside: "same as around",
     outside: "same",
-    test: "nothing survives the correction for 14 parameters; the near-infrared sees only the top millimetre",
+    test: "nothing survives the correction for 14 parameters (CRISM registered to HiRISE); OMEGA at 143 places against the ground 60–180 km around: no ferric or pyroxene difference; the near-infrared sees only the dusty top millimetre",
     distinguishes: false,
     source: "crism",
   },
