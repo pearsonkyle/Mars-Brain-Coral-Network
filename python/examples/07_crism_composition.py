@@ -10,10 +10,13 @@ Every step of the reduction, on one image, with what it reads printed as it goes
   4. The 1.9 um water band is also computed here from 20 channels of the I/F cube, as a check on what the
      archive's parameter is: the archive's BD1900_2 band turns out to be the 1930 nm term alone
      (brainterrain.crism.bd1930, equal to 1e-6); the published two-term formula (crism.bd1900_2) is reported too.
-  5. Each parameter is averaged over every classifier tile (128 m: about 50 CRISM pixels at 18 m). Tiles with
+  5. The scene is registered to the HiRISE image: CRISM's 0.77 um brightness is correlated with the HiRISE
+     browse image at every displacement up to 800 m. The archive's scenes lie about 300 m west of HiRISE
+     (two to three tiles), so without this the outline is read in the wrong place.
+  6. Each parameter is averaged over every classifier tile (128 m: about 50 CRISM pixels at 18 m). Tiles with
      under 40% of their pixels, or off the HiRISE strip, are dropped.
-  6. BD1900R2 has its linear trend with brightness (R770) across the image's tiles removed.
-  7. Median over brain coral tiles minus median over the other tiles, against the same outline moved to 200
+  7. BD1900R2 has its linear trend with brightness (R770) across the image's tiles removed.
+  8. Median over brain coral tiles minus median over the other tiles, against the same outline moved to 200
      other places in the image.
 
 The survey over every vetted image (Mars-Liquid-Water-Climatology scripts/terrain_crism.py, pull 8) found no
@@ -47,6 +50,9 @@ ODE = "https://oderest.rsl.wustl.edu/live2/?query=product&results=m&output=JSON&
 HIRISE = "https://hirise-pds.lpl.arizona.edu/PDS"
 MIN_SHARE = 0.10  # of the HiRISE footprint under the CRISM scene
 MIN_COVER = 0.4  # of a tile's expected CRISM pixels
+REG_SUB = 4  # registration grid: each tile split 4 x 4 (32 m at 25 cm a pixel)
+REG_REACH_M = 800.0  # search this far for the scene's displacement
+REG_MIN_R, REG_MARGIN = 0.15, 0.02  # a peak this high, and this far above any other, is taken
 OWN = "BD1900_2_if"  # the 1.9 um band computed here from the I/F cube, published formula (two terms)
 ARCHIVE = "BD1930_if"  # its 1930 nm term alone, which is what the archive's BD1900_2 band holds
 RESID = "BD1900R2_resid"  # BD1900R2 with its albedo trend removed
@@ -205,13 +211,42 @@ def repo_mask(obs: str, cache: Path | None) -> tuple[np.ndarray, np.ndarray, np.
     if not f.exists():
         raise SystemExit(f"{obs}: no mask in this checkout; make one with example 05 and pass --mask")
     brain = np.array(Image.open(f)) > 0
-    url = f"{HIRISE}/EXTRAS/RDR/{hirise_dir(obs)}/{obs}_RED.thumb.jpg"
-    thumb = np.array(Image.open(io.BytesIO(cached(url, cache and cache / f"{obs}_RED.thumb.jpg"))).convert("L"))
+    thumb = hirise_thumb(obs, cache)
     return brain, valid_from_thumbnail(thumb.astype(float), brain.shape), thumb
 
 
-def reduce(geo: pds.HiriseGeometry, brain: np.ndarray, valid: np.ndarray, lab: dict,
-           params: dict[str, np.ndarray]) -> tuple[dict[str, np.ndarray], np.ndarray, list[dict]]:
+def hirise_thumb(obs: str, cache: Path | None) -> np.ndarray:
+    """The RDR's browse image (the whole strip, grey), which the registration compares CRISM with."""
+    from PIL import Image
+
+    url = f"{HIRISE}/EXTRAS/RDR/{hirise_dir(obs)}/{obs}_RED.thumb.jpg"
+    return np.array(Image.open(io.BytesIO(cached(url, cache and cache / f"{obs}_RED.thumb.jpg"))).convert("L"))
+
+
+def register_scene(geo: pds.HiriseGeometry, shape: tuple[int, int], thumb: np.ndarray, lab: dict,
+                   r770: np.ndarray) -> dict:
+    """Where the CRISM scene lies against the HiRISE image: CRISM's 0.77 um brightness against the browse image.
+
+    Returns the shift to add to CRISM positions, in HiRISE pixels (``shift_px``) and metres (``north_m``,
+    ``east_m``), with the correlation at the peak, with no shift and at the best other place. ``used`` is False
+    when the peak is too weak to trust; the shift is then zero.
+    """
+    from PIL import Image
+
+    grid = crism.resample_to_grid(r770, crism.geometry(lab), geo, shape, REG_SUB)
+    ref = np.array(Image.fromarray(thumb).resize(grid.shape[::-1], Image.BILINEAR)).astype(float)
+    cell_px = crism.TILE_PX / REG_SUB
+    cell_m = cell_px * geo.label["MAP_SCALE"]
+    got = crism.register(ref, ref > 8, grid, np.isfinite(grid), max_shift=max(4, round(REG_REACH_M / cell_m)))
+    used = bool(got["r"] >= REG_MIN_R and got["r"] >= got["r_elsewhere"] + REG_MARGIN and not got["at_edge"])
+    dy, dx = (got["dy"], got["dx"]) if used else (0.0, 0.0)
+    return {"used": used, "shift_px": (dy * cell_px, dx * cell_px), "north_m": -dy * cell_m, "east_m": dx * cell_m,
+            "found_north_m": -got["dy"] * cell_m, "found_east_m": got["dx"] * cell_m,
+            "r": got["r"], "r_zero": got["r_zero"], "r_elsewhere": got["r_elsewhere"]}
+
+
+def reduce(geo: pds.HiriseGeometry, brain: np.ndarray, valid: np.ndarray, lab: dict, params: dict[str, np.ndarray],
+           shift_px: tuple[float, float] = (0.0, 0.0)) -> tuple[dict[str, np.ndarray], np.ndarray, list[dict]]:
     """Steps 5-7: tile means, the valid tiles, and one row of statistics per parameter."""
     cg = crism.geometry(lab)
     r, c = np.mgrid[0 : lab["LINES"], 0 : lab["LINE_SAMPLES"]]
@@ -219,7 +254,7 @@ def reduce(geo: pds.HiriseGeometry, brain: np.ndarray, valid: np.ndarray, lab: d
     tiles: dict[str, np.ndarray] = {}
     count = None
     for p, a in params.items():
-        tiles[p], n = crism.tile_means(geo, brain.shape, lat, lon, a.ravel())
+        tiles[p], n = crism.tile_means(geo, brain.shape, lat, lon, a.ravel(), shift_px=shift_px)
         count = n if count is None else np.minimum(count, n)
     use = valid & (count >= MIN_COVER * crism.expected_pixels(geo, lab))
     tiles[RESID] = crism.albedo_residual(tiles["BD1900R2"], tiles["R770"], use)
@@ -275,16 +310,17 @@ def main() -> None:
     ap.add_argument("obs")
     ap.add_argument("--mask", type=Path, help="tile mask from example 05 (--save); default: this checkout's mask")
     ap.add_argument("--cache", type=Path, help="folder to keep downloaded bands in")
+    ap.add_argument("--no-register", action="store_true", help="skip the correction of the scene's displacement")
     ap.add_argument("--figure", type=Path, help="save a quick-look PNG (needs matplotlib)")
     a = ap.parse_args()
     check_obs(a.obs)
     print(f"1. HiRISE label of {a.obs}")
     label = cached(f"{HIRISE}/RDR/{hirise_dir(a.obs)}/{a.obs}_RED.LBL", a.cache and a.cache / f"{a.obs}_RED.LBL")
     geo = pds.HiriseGeometry.from_label(label.decode("latin-1"))
-    thumb = None
     if a.mask:
         z = np.load(a.mask)
         brain, valid = z["mask"].astype(bool), z["valid"].astype(bool)
+        thumb = hirise_thumb(a.obs, a.cache)
     else:
         brain, valid, thumb = repo_mask(a.obs, a.cache)
     print(f"  {brain.shape[0]} x {brain.shape[1]} tiles of {crism.TILE_PX * geo.label['MAP_SCALE']:.0f} m; "
@@ -298,8 +334,16 @@ def main() -> None:
     prod = found[0]
     print(f"3-4. Reading {prod['product']}")
     lab, params = load_scene(prod["label_url"], a.cache)
-    print("5-7. Tiles, albedo trend, brain coral against the rest and against the outline moved elsewhere")
-    tiles, use, rows = reduce(geo, brain, valid, lab, params)
+    print("5. Where the scene lies against the HiRISE image (CRISM brightness against the browse image)")
+    reg = register_scene(geo, brain.shape, thumb, lab, params["R770"])
+    print(f"  CRISM lies {-reg['found_east_m']:.0f} m east and {-reg['found_north_m']:.0f} m north of where its label "
+          f"puts it: correlation {reg['r']:.2f} there, {reg['r_zero']:.2f} unmoved, {reg['r_elsewhere']:.2f} at the "
+          f"best other place; {'corrected' if reg['used'] else 'too weak to use, left unmoved'}")
+    if a.no_register:
+        reg["shift_px"] = (0.0, 0.0)
+        print("  --no-register: left unmoved")
+    print("6-8. Tiles, albedo trend, brain coral against the rest and against the outline moved elsewhere")
+    tiles, use, rows = reduce(geo, brain, valid, lab, params, reg["shift_px"])
     if not rows:
         raise SystemExit("  too few tiles under the scene on one side of the outline")
     print(f"  {rows[0]['brain_tiles']} brain coral and {rows[0]['other_tiles']} other tiles under the scene")

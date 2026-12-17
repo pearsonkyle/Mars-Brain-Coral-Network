@@ -437,6 +437,360 @@
    }
   ]
  },
+ "holm": {
+  "elev_m": 0.0,
+  "ci_0_1": 0.0,
+  "pixel_m": 0.0,
+  "elev_mensae": 0.0,
+  "ci_0_1_mensae": 0.0,
+  "ci_5": 0.004,
+  "slope_deg_2km": 0.0763,
+  "lat_north_band": 0.6348,
+  "lat": 0.658,
+  "solar_longitude_deg": 0.7784,
+  "incidence_deg": 0.7784,
+  "ci_1_5": 0.7784,
+  "lat_mensae": 0.7784
+ },
+ "controls": {
+  "inside": {
+   "images": 123,
+   "windows": 910,
+   "ring_fraction": 1.0,
+   "peak_ratio_median": 61.4,
+   "window_wavelength_median": 20.11,
+   "window_wavelength_p10": 12.67,
+   "window_wavelength_p90": 26.7,
+   "image_median": {
+    "median": 20.03,
+    "lo": 19.31,
+    "hi": 21.21,
+    "n": 119
+   }
+  },
+  "outside": {
+   "images": 125,
+   "windows": 409,
+   "ring_fraction": 0.98,
+   "peak_ratio_median": 17.4,
+   "window_wavelength_median": 10.41,
+   "window_wavelength_p10": 6.41,
+   "window_wavelength_p90": 23.07,
+   "image_median": {
+    "median": 10.29,
+    "lo": 9.64,
+    "hi": 11.51,
+    "n": 92
+   }
+  },
+  "rejected": {
+   "images": 28,
+   "windows": 177,
+   "ring_fraction": 0.989,
+   "peak_ratio_median": 43.6,
+   "window_wavelength_median": 19.69,
+   "window_wavelength_p10": 12.97,
+   "window_wavelength_p90": 28.02,
+   "image_median": {
+    "median": 20.27,
+    "lo": 18.79,
+    "hi": 21.39,
+    "n": 24
+   }
+  },
+  "paired_inside_over_outside": {
+   "images": 122,
+   "median_ratio": 1.842,
+   "longer_inside": 111
+  }
+ },
+ "dtm": {
+  "sites": 11,
+  "windows_inside": 167,
+  "windows_inside_total": 167,
+  "windows_outside": 160,
+  "image_over_dtm_wavelength": {
+   "n": 165,
+   "median_ratio": 0.75,
+   "scatter_pct": 37.3,
+   "within_20pct": 0.424
+  },
+  "image_1m_over_dtm_wavelength": {
+   "n": 165,
+   "median_ratio": 0.949,
+   "scatter_pct": 27.4,
+   "within_20pct": 0.636
+  },
+  "dtm_wavelength_m": {
+   "median": 19.91,
+   "p10": 14.65,
+   "p90": 24.62
+  },
+  "relief_m": {
+   "median": 1.36,
+   "p10": 0.803,
+   "p90": 2.094,
+   "site_min": 0.825,
+   "site_max": 2.311
+  },
+  "aspect_relief_over_wavelength": {
+   "median": 0.067,
+   "p10": 0.047,
+   "p90": 0.1015
+  },
+  "dtm_anisotropy": {
+   "median": 0.244,
+   "p10": 0.07,
+   "p90": 0.439
+  },
+  "whole_window_over_band": 3.65,
+  "whole_window_aspect": 0.247,
+  "relief_vs_wavelength_spearman_windows": 0.618,
+  "relief_inside_over_outside": {
+   "sites": 11,
+   "higher_inside": 11,
+   "geo_mean": 2.268
+  },
+  "per_site": [
+   {
+    "site": "ESP_016287_2205",
+    "lat": 40.0465,
+    "lon": 15.5224,
+    "n_inside": 15,
+    "n_outside": 14,
+    "dtm_wavelength_m": 19.43,
+    "image_wavelength_m": 17.49,
+    "image_wavelength_1m_m": 19.91,
+    "relief_m": 1.575,
+    "relief_outside_m": 1.161,
+    "aspect": 0.0873,
+    "anisotropy": 0.264,
+    "relief_inside_over_outside": 1.357
+   },
+   {
+    "site": "ESP_028531_2205",
+    "lat": 40.0704,
+    "lon": 182.3561,
+    "n_inside": 16,
+    "n_outside": 15,
+    "dtm_wavelength_m": 18.88,
+    "image_wavelength_m": 9.67,
+    "image_wavelength_1m_m": 15.3,
+    "relief_m": 1.699,
+    "relief_outside_m": 0.563,
+    "aspect": 0.0843,
+    "anisotropy": 0.274,
+    "relief_inside_over_outside": 3.018
+   },
+   {
+    "site": "ESP_033165_2195",
+    "lat": 39.3465,
+    "lon": 24.7166,
+    "n_inside": 15,
+    "n_outside": 16,
+    "dtm_wavelength_m": 20.93,
+    "image_wavelength_m": 19.69,
+    "image_wavelength_1m_m": 20.71,
+    "relief_m": 1.332,
+    "relief_outside_m": 0.615,
+    "aspect": 0.0658,
+    "anisotropy": 0.389,
+    "relief_inside_over_outside": 2.166
+   },
+   {
+    "site": "ESP_033653_2225",
+    "lat": 42.0915,
+    "lon": 18.5081,
+    "n_inside": 14,
+    "n_outside": 15,
+    "dtm_wavelength_m": 20.73,
+    "image_wavelength_m": 17.49,
+    "image_wavelength_1m_m": 19.48,
+    "relief_m": 1.308,
+    "relief_outside_m": 0.753,
+    "aspect": 0.0648,
+    "anisotropy": 0.289,
+    "relief_inside_over_outside": 1.738
+   },
+   {
+    "site": "ESP_035651_2210",
+    "lat": 40.5191,
+    "lon": 193.3625,
+    "n_inside": 16,
+    "n_outside": 16,
+    "dtm_wavelength_m": 19.6,
+    "image_wavelength_m": 8.98,
+    "image_wavelength_1m_m": 12.27,
+    "relief_m": 1.372,
+    "relief_outside_m": 0.448,
+    "aspect": 0.0542,
+    "anisotropy": 0.276,
+    "relief_inside_over_outside": 3.066
+   },
+   {
+    "site": "ESP_035862_2195",
+    "lat": 39.0882,
+    "lon": 192.9031,
+    "n_inside": 16,
+    "n_outside": 13,
+    "dtm_wavelength_m": 15.42,
+    "image_wavelength_m": 8.52,
+    "image_wavelength_1m_m": 10.64,
+    "relief_m": 0.825,
+    "relief_outside_m": 0.399,
+    "aspect": 0.0518,
+    "anisotropy": 0.155,
+    "relief_inside_over_outside": 2.066
+   },
+   {
+    "site": "ESP_036884_2175",
+    "lat": 37.1383,
+    "lon": 15.145,
+    "n_inside": 12,
+    "n_outside": 15,
+    "dtm_wavelength_m": 17.38,
+    "image_wavelength_m": 15.67,
+    "image_wavelength_1m_m": 17.24,
+    "relief_m": 1.052,
+    "relief_outside_m": 0.673,
+    "aspect": 0.0568,
+    "anisotropy": 0.179,
+    "relief_inside_over_outside": 1.563
+   },
+   {
+    "site": "ESP_046707_2220",
+    "lat": 41.4396,
+    "lon": 48.7673,
+    "n_inside": 15,
+    "n_outside": 13,
+    "dtm_wavelength_m": 22.12,
+    "image_wavelength_m": 20.77,
+    "image_wavelength_1m_m": 20.99,
+    "relief_m": 2.311,
+    "relief_outside_m": 0.449,
+    "aspect": 0.0962,
+    "anisotropy": 0.256,
+    "relief_inside_over_outside": 5.147
+   },
+   {
+    "site": "ESP_061075_2195",
+    "lat": 39.1774,
+    "lon": 195.6111,
+    "n_inside": 16,
+    "n_outside": 14,
+    "dtm_wavelength_m": 18.87,
+    "image_wavelength_m": 11.0,
+    "image_wavelength_1m_m": 12.75,
+    "relief_m": 0.978,
+    "relief_outside_m": 0.684,
+    "aspect": 0.0539,
+    "anisotropy": 0.077,
+    "relief_inside_over_outside": 1.431
+   },
+   {
+    "site": "ESP_062730_2210",
+    "lat": 40.4248,
+    "lon": 15.4729,
+    "n_inside": 16,
+    "n_outside": 15,
+    "dtm_wavelength_m": 22.73,
+    "image_wavelength_m": 18.48,
+    "image_wavelength_1m_m": 20.81,
+    "relief_m": 1.836,
+    "relief_outside_m": 0.721,
+    "aspect": 0.0765,
+    "anisotropy": 0.248,
+    "relief_inside_over_outside": 2.546
+   },
+   {
+    "site": "PSP_001410_2210",
+    "lat": 40.8047,
+    "lon": 99.4963,
+    "n_inside": 16,
+    "n_outside": 14,
+    "dtm_wavelength_m": 18.38,
+    "image_wavelength_m": 16.52,
+    "image_wavelength_1m_m": 16.96,
+    "relief_m": 1.419,
+    "relief_outside_m": 0.496,
+    "aspect": 0.0728,
+    "anisotropy": 0.235,
+    "relief_inside_over_outside": 2.862
+   }
+  ]
+ },
+ "heave": {
+  "source": "site/public/data/heave/observables.json (frost heave thread, PR 3)",
+  "iterations": 600,
+  "cases": 10,
+  "layer_m_for_measured": {
+   "median": 11.57,
+   "p10": 9.38,
+   "p90": 14.72
+  },
+  "wavelength_over_layer": [
+   1.337,
+   1.865
+  ],
+  "sorted_relief_m": 3.47,
+  "gain_per_tenfold_sorting_pct": 24,
+  "climate_thaw_m": [
+   0.03,
+   0.06
+  ],
+  "rayleigh_layer_m": 5.0,
+  "crack_ice_table_m": [
+   0.1,
+   0.2
+  ],
+  "rows": [
+   {
+    "quantity": "Spread between images, p90 \u00f7 p10 of wavelength",
+    "model": [
+     1.0,
+     1.395
+    ],
+    "measured": 1.57,
+    "verdict": "close: one layer thickness gives up to 1.4, the images 1.6"
+   },
+   {
+    "quantity": "Ring width (half width \u00f7 peak wavenumber)",
+    "model": [
+     0.189,
+     0.398
+    ],
+    "measured": 0.362,
+    "verdict": "agrees"
+   },
+   {
+    "quantity": "Anisotropy on level ground",
+    "model": [
+     0.018,
+     0.174
+    ],
+    "measured": 0.244,
+    "verdict": "heights more directional than the model; images more still (light)"
+   },
+   {
+    "quantity": "Relief \u00f7 wavelength",
+    "model": [
+     0.161,
+     0.224
+    ],
+    "measured": 0.067,
+    "verdict": "differs: brain coral is 2.5\u20133\u00d7 flatter than sorted relief"
+   },
+   {
+    "quantity": "Relief (m) for the layer that gives 20 m",
+    "model": [
+     3.47,
+     3.47
+    ],
+    "measured": 1.36,
+    "verdict": "differs"
+   }
+  ]
+ },
  "binned_to_05m": {
   "n": 200,
   "median_ratio": 1.004,

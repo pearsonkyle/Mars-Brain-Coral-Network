@@ -32,6 +32,31 @@ def candidate_blocks(mask: np.ndarray, block: int = 2) -> np.ndarray:
     return np.argwhere(ok)
 
 
+def outside_blocks(mask: np.ndarray, block: int = 2, max_dist: int = 8) -> np.ndarray:
+    """Blocks with no brain coral tile, within ``max_dist`` tiles of one: the ground beside it."""
+    m = np.asarray(mask) > 0
+    clear = candidate_blocks(~m, block)
+    if not len(clear) or not m.any():
+        return np.empty((0, 2), dtype=int)
+    # Chebyshev distance from every tile to the nearest brain coral tile (grow the mask one ring at a time).
+    near = m.copy()
+    dist = np.where(m, 0, max_dist + 1)
+    for d in range(1, max_dist + 1):
+        grown = near.copy()
+        grown[1:, :] |= near[:-1, :]
+        grown[:-1, :] |= near[1:, :]
+        grown[:, 1:] |= near[:, :-1]
+        grown[:, :-1] |= near[:, 1:]
+        grown[1:, 1:] |= near[:-1, :-1]
+        grown[1:, :-1] |= near[:-1, 1:]
+        grown[:-1, 1:] |= near[1:, :-1]
+        grown[:-1, :-1] |= near[1:, 1:]
+        dist[grown & ~near] = d
+        near = grown
+    keep = [dist[r : r + block, c : c + block].min() <= max_dist for r, c in clear]
+    return clear[np.array(keep, dtype=bool)]
+
+
 def spread(
     points: np.ndarray, count: int, block: int, seed: int = 0
 ) -> list[tuple[int, int]]:

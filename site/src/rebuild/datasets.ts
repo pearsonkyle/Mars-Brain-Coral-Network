@@ -122,13 +122,17 @@ export const DATASETS: Dataset[] = [
       "What an observation is. Each MTRDR has an I/F cube (489 channels, about 1.5 GB), a wavelength table (WV), and two cubes of 60 summary parameters: SU from the I/F as it is, SR (\"refined\") after the team's noise remediation. All are band-sequential 32-bit floats, equirectangular, with 65535 for no data; the label's MAP_SCALE is in kilometres.",
       "Read only what is needed. One band of a cube is one contiguous block, so an HTTP range request fetches a parameter in about 3 MB. Seventeen parameters come from the SR cube: brightness (R770, R1330), water (BD1900R2, BD1900_2), ices (BD1500_2, BD1435), clays and sulfates (D2300, BD2290, BD2210_2, SINDEX2, BD2100_2), olivine and pyroxene (OLINDEX3, LCPINDEX2, HCPINDEX2), dust and grain size (RBR, BD530_2, ISLOPE1).",
       "Check the archive's numbers. The 1.9 µm band is computed again from 20 channels of the I/F cube: medians of 5 channels at 1850, 1930, 1985 and 2067 nm, band depth 1 − R/RC with RC the straight line between the two outer kernels.",
+      "Register to HiRISE. The archive's scenes do not lie where HiRISE does: CRISM's 0.77 µm brightness is correlated with the HiRISE browse image at every displacement up to 800 m, and all 18 scenes come out about 300 m west and 70 m north of their label position (median 307 m and 67 m; correlation 0.2 to 0.6 at the peak against about 0 unmoved). That is two to three mask tiles, so every CRISM position is moved by the measured amount before anything is averaged.",
       "Onto the classifier's tiles. Every CRISM pixel centre goes through the CRISM label to latitude and longitude and through the HiRISE label to a 128 m tile (512 full-resolution pixels). A tile holds about 50 pixels at 18 m and 13 at 36 m; tiles with under 40% of that number, or without HiRISE data over 95% of their area, are dropped.",
       "Albedo. Dust carries adsorbed water, so BD1900R2 follows brightness. Its straight-line trend against R770 across the image's tiles is removed and the residual tested as well.",
       "The test. Median over brain coral tiles minus median over the image's other tiles; the null is the same outline moved to 200 other positions in the image (95% range); the control is the same test on images a person rejected. Repeat images of one place under one CRISM scene count once: 9 confirmed places, 5 rejected.",
+      "Whole spectra against references. For five images the I/F cube is read from 1.0 to 2.65 µm; per channel, brain coral tiles are divided by the other tiles. That ratio spectrum is the same kind of quantity as the CRISM team's 31 type spectra (a mineral's type location over bland ground nearby), so each reference's band pattern is fitted to it, with the same fit on the moved outline as the null.",
       "For the site. Eight parameters are resampled onto the tile grid split 4 × 4 (32 m) and written as 8-bit images with their value ranges in an index, for the overlays on each image.",
     ],
     pitfalls: [
       "The archive's band named BD1900_2 is not the published two-term formula. It equals the 1930 nm term alone, to 9e-6 on all 14 scenes; adding the 1985 nm term of the paper lowers it by about 0.005. We report both. BD1900R2 does not depend on this.",
+      "Before registration the outline was read about 300 m off on every scene. Correcting it changed no conclusion (the median water-band difference went from −0.0002 to −0.0001), but any map overlay was visibly displaced.",
+      "Differences do not follow the sun's incidence angle or the season (rank correlations within ±0.15 for the water and ice bands over 17 places). The water band's difference does follow the brightness difference (ρ = −0.66): brighter, dustier patches read slightly drier, which is why the albedo trend is removed.",
       "A fixed minimum of pixels per tile silently dropped every 36 m scene. The limit is now a share of the pixels a tile should hold.",
       "The moved outline's range is wide where the image has few tiles; a difference inside it is no detection, and one parameter in 20 falls outside by chance. Seventeen parameters are tested: correct for that (Holm) before believing one.",
       "CO2 or water frost changes every band: check BD1435 and BD1500_2 and the season (Ls) before reading a difference as mineral.",
@@ -156,14 +160,55 @@ export const DATASETS: Dataset[] = [
       {
         src: "data/crism/fig_crism_sites.png",
         alt: "The ten confirmed images: HiRISE with the brain coral outline, CRISM brightness and the 1.9 µm water band under the same outline.",
-        caption: "The confirmed images: HiRISE, CRISM brightness, and the 1.9 µm bound water band, with the classifier's outline. The outline shows in neither CRISM map.",
+        caption: "The confirmed images after registration: HiRISE, CRISM brightness, and the 1.9 µm bound water band, with the classifier's outline. The outline shows in neither CRISM map.",
+      },
+      {
+        src: "data/crism/fig_crism_spectra.png",
+        alt: "Ratio spectra of brain coral over its surroundings for five images, and the fitted share of each of 31 reference spectra.",
+        caption: "Brain coral over its surroundings from 1.0 to 2.65 µm, continuum removed, and each reference fitted to it. The spectra are flat to about 0.2%; the type locations have bands of 10 to 60%. One of 155 fits falls outside the moved outline's range, fewer than chance gives. Water ice is limited to about 1% of the polar type location's bands.",
       },
     ],
-    check: "Our 1930 nm band depth from the I/F cube equals the archive's BD1900_2 to 9e-6 on 14 scenes (story/data/crism/inside_outside.csv, archive_check). Example 07 and story/make_crism.py reproduce the survey of Mars-Liquid-Water-Climatology: 9 confirmed places, median BD1900R2 difference −0.0002 against a sensitivity of 0.001 to 0.002; no parameter differs after correction.",
+    check: "Our 1930 nm band depth from the I/F cube equals the archive's BD1900_2 to 9e-6 on 14 scenes (story/data/crism/inside_outside.csv, archive_check). Example 07 and story/make_crism.py reproduce the survey of Mars-Liquid-Water-Climatology: 9 confirmed places, median BD1900R2 difference −0.0002 against a sensitivity of 0.001 to 0.002; no parameter differs after correction. Registration recovers a planted displacement to 0.3 cells and reference fitting a planted 3% band (tests/test_crism.py).",
     code: [
       { label: "brainterrain/crism.py", url: `${KIT}/crism.py` },
       { label: "make_crism.py (all images)", url: `${REPO}/blob/main/story/make_crism.py` },
+      { label: "make_crism_spectra.py (references)", url: `${REPO}/blob/main/story/make_crism_spectra.py` },
       { label: "terrain_crism.py (survey)", url: `${CRISM_PR}/files` },
+    ],
+  },
+  {
+    id: "omega",
+    title: "OMEGA regional maps",
+    what: "Mars Express OMEGA (ESA) global maps of Ody et al. (2012): albedo at 1.08 µm, the 0.53 µm ferric band, nanophase ferric oxide (dust) and the 2 µm pyroxene band, 40 pixels a degree (about 1.5 km).",
+    source: { label: "PDS Geosciences Node (ESA's OMEGA global maps)", url: "https://pds-geosciences.wustl.edu/missions/mars_express/omega.htm" },
+    steps: [
+      "Each map is one 207 MB file of 16-bit integers; value = OFFSET + integer × SCALING_FACTOR from its label, −32768 is no data.",
+      "At 1.5 km a pixel OMEGA cannot separate the inside of a HiRISE image from its outside, so the comparison is regional: the median within 15 km of each of the 287 vetted images minus the median of the ring 60 to 180 km around it.",
+      "Controls: the same number for images a person rejected; for ten places at each image's latitude and random longitudes; and the maps' medians by latitude band, where the polar cap shows what ice does (albedo 0.45 against 0.35, ferric band 0.12 against 0.20).",
+      "Hydrous minerals: distance from each image to the nearest of the 1,855 detections of Carter et al. (2013).",
+    ],
+    pitfalls: [
+      "Brain coral latitudes are among the dustiest on the maps (ferric band 0.20, nanophase index above 1): the spectrometers see dust there, whatever lies below.",
+      "Rejected images are slightly brighter and dustier than their region; confirmed ones are not. That is a selection effect of where the search found look-alikes, not a property of brain coral.",
+      "Hydrous detections cluster in a few regions and were searched for unevenly; the nearest one is 280 km from the median confirmed image, so distance says little.",
+    ],
+    python:
+      "from brainterrain.omega import MapGrid, disc_median, parse_map_label, ring_median, scale\n" +
+      "lab = parse_map_label(open(\"ferric_bd530_equ_map.lbl\").read())\n" +
+      "values = scale(raw.reshape(lab[\"LINES\"], lab[\"LINE_SAMPLES\"]), lab)   # raw: numpy.fromfile(..., \"<i2\")\n" +
+      "grid = MapGrid(lab[\"LINES\"], lab[\"LINE_SAMPLES\"], lab[\"MAP_RESOLUTION\"])\n" +
+      "print(disc_median(values, grid, 40.1, 182.4, 0.25) - ring_median(values, grid, 40.1, 182.4, 1.0, 3.0))",
+    figures: [
+      {
+        src: "data/crism/fig_omega_regions.png",
+        alt: "Median difference between each vetted image and its surrounding region in four OMEGA maps, by vetting group and for random places.",
+        caption: "Each group's median difference from its own region, with the 95% range of the median. Confirmed brain coral images are indistinguishable from their regions in all four maps.",
+      },
+    ],
+    check: "A planted patch across the date line is read from both sides and the ring excludes it; scaling and the label's limits against the archive's own label (tests/test_omega.py). 143 confirmed images: albedo +0.3% (95% range −0.1 to +0.5), ferric band 0.00%, pyroxene band −0.01%.",
+    code: [
+      { label: "brainterrain/omega.py", url: `${KIT}/omega.py` },
+      { label: "make_omega.py", url: `${REPO}/blob/main/story/make_omega.py` },
     ],
   },
   {

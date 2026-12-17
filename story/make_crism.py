@@ -140,7 +140,7 @@ def overlay_range(values: list[np.ndarray]) -> tuple[float, float]:
 # ---------------------------------------------------------------- the run
 
 
-def run(cache: Path) -> tuple[pd.DataFrame, dict[str, dict]]:
+def run(cache: Path, register: bool = True) -> tuple[pd.DataFrame, dict[str, dict]]:
     ex = example()
     scenes: dict[str, dict] = {}
     rows = []
@@ -154,19 +154,27 @@ def run(cache: Path) -> tuple[pd.DataFrame, dict[str, dict]]:
         geo = pds.HiriseGeometry.from_label(label.decode("latin-1"))
         brain, valid, thumb = ex.repo_mask(obs, cache)
         lab, params = ex.load_scene(c["label_url"], cache, log=lambda *_: None)
-        tiles, use, stats = ex.reduce(geo, brain, valid, lab, params)
+        reg = ex.register_scene(geo, brain.shape, thumb, lab, params["R770"])
+        if not register:
+            reg["shift_px"] = (0.0, 0.0)
+        tiles, use, stats = ex.reduce(geo, brain, valid, lab, params, reg["shift_px"])
         print(f"{obs} {c['vetting']} {c['product']}: {'measured' if stats else 'too few tiles'}", flush=True)
         if not stats:
             continue
         for s in stats:
             rows.append({"name": obs, "lat": c["lat"], "lon": c["lon"], "vetting": c["vetting"],
                          "product": c["product"], "ls": c["ls"], "incidence": c["incidence"],
-                         "share_of_hirise": c["share_of_hirise"], "archive_check": lab["archive_check"], **s})
+                         "share_of_hirise": c["share_of_hirise"], "archive_check": lab["archive_check"],
+                         "registered": bool(reg["used"] and register), "shift_east_m": reg["found_east_m"],
+                         "shift_north_m": reg["found_north_m"], "reg_r": reg["r"], "reg_r_zero": reg["r_zero"],
+                         "reg_r_elsewhere": reg["r_elsewhere"], **s})
         cg = crism.geometry(lab)
         scenes[obs] = {
             "cov": c, "brain": brain, "use": use, "thumb": thumb, "tiles": tiles, "stats": stats,
             "pixel_m": crism.pixel_size_m(lab),
-            "grids": {p: crism.resample_to_grid(params[p], cg, geo, brain.shape, SUB) for p in OVERLAYS},
+            "reg": reg, "lab": lab, "geo": geo, "valid": valid,
+            "grids": {p: crism.resample_to_grid(params[p], cg, geo, brain.shape, SUB, shift_px=reg["shift_px"])
+                      for p in OVERLAYS},
         }
     return pd.DataFrame(rows), scenes
 
@@ -335,9 +343,10 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--cache", type=Path, required=True)
     ap.add_argument("--no-figures", action="store_true")
+    ap.add_argument("--no-register", action="store_true", help="leave each scene where its label puts it")
     a = ap.parse_args()
     a.cache.mkdir(parents=True, exist_ok=True)
-    table, scenes = run(a.cache)
+    table, scenes = run(a.cache, not a.no_register)
     if table.empty:
         raise SystemExit("nothing measured")
     TABLE.parent.mkdir(parents=True, exist_ok=True)

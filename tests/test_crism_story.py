@@ -90,3 +90,14 @@ def test_published_table_matches_the_archive_and_shows_no_difference() -> None:
     yes = pl[(pl["vetting"] == "yes") & (pl["factor"] == "BD1900R2")]
     assert len(yes) == 9 and abs(yes["difference"].median()) < 0.001
     assert not ((yes["inside"] > yes["random_hi"]).any())
+
+
+def test_site_composition_file_is_the_tables() -> None:
+    """The file the site's assistant reads is rebuilt from the committed tables and equals what is published."""
+    import make_composition as comp
+
+    built = json.loads(json.dumps(comp.build()))
+    published = json.loads(comp.OUT.read_text())
+    assert built == published
+    assert len(built["crism"]["images"]) == 18
+    assert built["crism"]["archive_check_max"] < 2e-5
