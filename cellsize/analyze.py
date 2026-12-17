@@ -1020,6 +1020,62 @@ def write_doc(s: dict, path: Path) -> None:  # type: ignore[type-arg]
     path.write_text("\n".join(lines))
 
 
+WEB_KEYS = ("lat", "elev_m", "ci_0_1", "slope_deg_2km", "pixel_m", "incidence_deg")
+
+
+def web_export(img: pd.DataFrame, win: pd.DataFrame, s: dict, path: Path) -> None:  # type: ignore[type-arg]
+    """The site's Cell size page (#/analyze/cells): per-image values and the summary, nothing new."""
+    m = img[img["measured"]]
+
+    def num(v: object, nd: int = 3) -> float | None:
+        x = float(v)  # type: ignore[arg-type]
+        return round(x, nd) if math.isfinite(x) else None
+
+    images = [
+        {
+            "id": r.id,
+            "lat": num(r.lat),
+            "lon": num(r.lon360),
+            "region": r.region,
+            "wavelength_m": num(r.wavelength_m, 2),
+            "q25": num(r.wavelength_q25, 2),
+            "q75": num(r.wavelength_q75, 2),
+            "windows": int(r.n_ring),
+            "elev_m": num(r.elev_m, 0),
+            "ci_0_1": num(r.ci_0_1),
+            "slope_deg_2km": num(r.slope_deg_2km, 2),
+            "pixel_m": num(r.pixel_m, 2),
+            "incidence_deg": num(r.incidence_deg, 1),
+        }
+        for r in m.itertuples()
+    ]
+    good = win[win["significant"]]
+    out = {
+        "source": "cellsize/analyze.py (docs/CELLSIZE.md)",
+        "images": images,
+        "window_wavelengths": [round(float(v), 2) for v in good["wavelength_m"]],
+        "summary": {
+            k: s.get(k)
+            for k in (
+                "images",
+                "windows",
+                "wavelength_images",
+                "spearman",
+                "holm",
+                "regions",
+                "arcadia_vs_mensae",
+                "hand_check",
+                "controls",
+                "dtm",
+                "binned_to_05m",
+                "anisotropy_median",
+            )
+        },
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(out, separators=(",", ":"), default=float))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -1049,6 +1105,7 @@ def main() -> None:
     (args.results / "summary.json").write_text(json.dumps(s, indent=1, default=float))
     figures(img, win, s, HERE / "figures", args.results / "thumbs")
     write_doc(s, ROOT / "docs" / "CELLSIZE.md")
+    web_export(img, win, s, ROOT / "site" / "public" / "data" / "cellsize.json")
     print(
         json.dumps(
             {

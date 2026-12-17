@@ -14,6 +14,7 @@ const RebuildPage = lazy(() => import("./pages/RebuildPage").then((m) => ({ defa
 const DataPage = lazy(() => import("./pages/DataPage").then((m) => ({ default: m.DataPage })));
 const ApartPage = lazy(() => import("./pages/ApartPage").then((m) => ({ default: m.ApartPage })));
 const TimePage = lazy(() => import("./pages/TimePage").then((m) => ({ default: m.TimePage })));
+const CellsPage = lazy(() => import("./pages/CellsPage").then((m) => ({ default: m.CellsPage })));
 const MethodsPage = lazy(() => import("./pages/MethodsPage").then((m) => ({ default: m.MethodsPage })));
 
 const ANALYZE_LABEL: Record<AnalyzeTab, string> = {
@@ -25,6 +26,7 @@ const ANALYZE_LABEL: Record<AnalyzeTab, string> = {
   label: "Label images",
   time: "Through time",
   heave: "Frost heave model",
+  cells: "Cell size",
 };
 const METHOD_LABEL: Record<MethodTab, string> = {
   methods: "Methods",
@@ -94,6 +96,7 @@ export function App() {
             {route.page === "analyze" && route.tab === "process" && <DataPage />}
             {route.page === "analyze" && route.tab === "time" && <TimePage />}
             {route.page === "analyze" && route.tab === "apart" && <ApartPage />}
+            {route.page === "analyze" && route.tab === "cells" && <CellsPage />}
             {route.page === "methods" && <MethodsPage tab={route.tab as MethodTab} />}
           </div>
         </Suspense>
