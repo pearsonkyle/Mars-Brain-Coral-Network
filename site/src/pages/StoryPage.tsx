@@ -115,13 +115,14 @@ export function StoryPage() {
             of its resurfacing to {Math.min(...youngAges)}–{Math.max(...youngAges)} Ma <Cite k="Morgan2025" />.
           </li>
           <li>
-            <strong>Its ground holds fewer rocks.</strong> Matched against ground of the same slopes around it, brain
-            coral keeps about three quarters of the rocks (0.74 for rocks of 1 m and more) at 10 of 11 sites, in the Mensae and in
-            Arcadia and Mamers Valles alike, beyond what chance gives on scenes without brain coral (9 of 10 counting only
-            vetted sites: the Amazonis site was flagged but not checked by people). About a third of
-            the raw shortfall (0.60) comes from its gentler slopes. Whether the shortfall grows with size is not settled, and
+            <strong>Fewer rocks are seen on it, but that may be the seeing.</strong> Matched against ground of the same slopes
+            around it, 26% fewer rocks of 1 m and more are detected on brain coral (0.74, 95% 0.64–0.87, lower at 10 of 11
+            sites). Planted synthetic rocks are found only 0.82× as often there (less for bigger rocks), and corrected for that
+            brain coral holds 0.90× the rocks (95% 0.77–1.06): most or all of the deficit can be explained by rocks being harder
+            to see on its rough surface, and a deficit beyond detection is not established. About a third of
+            the raw shortfall (0.60) comes from its gentler slopes. Whether the shortfall grows with size cannot be told until large rocks are detected reliably, and
             the ridge preference of the Mensae does not hold in Arcadia or Amazonis. Its rocks are not half buried, so a
-            cover burying them is not favoured: the ground itself differs. How it lost or never had its rocks, wet by freeze–thaw <Cite k="NoeDobrea2007" /> or dry by
+            cover burying them is not favoured. If it does hold fewer rocks, how it lost or never had them, wet by freeze–thaw <Cite k="NoeDobrea2007" /> or dry by
             sublimation along cracks <Cite k="Mangold2003" />, is still open.
           </li>
           <li>
@@ -130,10 +131,13 @@ export function StoryPage() {
             regional thermal inertia does not either. Its northern band (35.0–44.4°N for 90% of images) ends at the
             low-latitude edge of ice exposed by new impacts (35.1°N), and radar, neutrons and icy craters place it in icy
             ground, but no icier than the rest of its region. Within its own images it is rougher, 1.7 times at 8 m (the
-            cells themselves), at all 11 DTM sites; its ground holds fewer rocks than ground of the same slopes at 10 of 11;
+            cells themselves), at all 11 DTM sites, the most consistent difference, and 1.4 times rougher than textured
+            look-alike ground; fewer rocks are detected on it, but after correcting for detection a
+            rock deficit is not established;
             THEMIS inertia is about 4% lower and nights about 0.6 K colder under it. Part of the inertia drop is where the
             classifier looks, since its tiles in rejected images are lower too, and day images rule out an emissivity difference above
-            0.24%. CRISM sees the same surface material inside and out (
+            0.24%. Repeat CTX images hint that it darkens more than the ground beside it in the cold season at 2 of 4
+            sites, a candidate frost signal, not a detection. CRISM sees the same surface material inside and out (
             <a href="#/analyze/apart">what sets it apart</a>; click any image on the <a href="#/explore">map</a> for its
             layers).
           </li>
@@ -250,6 +254,12 @@ export function StoryPage() {
             (any latitude, or half the band, at 1 kyr steps). Every rule falls inside the crater ages.
           </li>
           <li>
+            <strong>Caveat on these absolute numbers.</strong> Against THEMIS, the climate model reads about 10 K warm at night
+            with the mapped thermal inertia. Calibrated to THEMIS (inertia × 0.63), shallow ice is stable over much more of the
+            band, so the thaw shares and the date thaw ended may move; the ice thread is re-running the band edge. Contrasts
+            within one image (inertia, night temperature) do not depend on this (<a href={SITES_PR}>thermal audit</a>).
+          </li>
+          <li>
             Fresh craters on brain coral record the end of resurfacing at{" "}
             {young.map((r) => `${r.age_ma} ± ${r.age_err_ma} Ma (${r.landform}, ${r.region})`).join("; ")}. Their older
             fits (22–33 Ma) mark when deflation of about 10 m began <Cite k="Morgan2025" />.
@@ -311,7 +321,9 @@ export function StoryPage() {
             href={HEAVE_PR}>rock classifier</a>, medians of ten scenes), but the catalogue is complete only from about
             1.5 m, and above that the ratio falls with size in 5 scenes and is flat in 5. Burial would hide the smallest
             first, and rock shadows inside are as tall for their width as outside ({ROCKS.shadowAspectRatio} times), so
-            the rocks are not half buried. Scene by scene, the deficit and the share of rocks on high ground are unrelated
+            the rocks are not half buried. These are counts as detected: planted rocks are found less often inside brain
+            coral (0.82× at 1–1.5 m, 0.55× at 3 m), and corrected for that the deficit is 0.90 (0.77–1.06), not established, so
+            what follows describes what the detected counts would need. Scene by scene, the deficit and the share of rocks on high ground are unrelated
             (ρ = {ROCKS.deficitVsHighGroundRho}): fewer rocks is a property of the ground, not of the sorting. Our frost heave model cannot make the
             deficit by sorting alone; the median scene fits with about a third fewer rocks to start with and a loss that
             grows with size, either frost cracking (46% of rocks split) or every rock 6% smaller, which could
@@ -442,7 +454,7 @@ export function StoryPage() {
                 </td>
                 <td>sorting keeps the count ({ROCKS.modelEdgeRatio}); burial hides the smallest first</td>
                 <td>
-                  <Verdict v="differs" /> neither: the ground holds fewer rocks
+                  <Verdict v="differs" /> neither, as detected; corrected for detection, no deficit is established
                 </td>
               </tr>
               <tr>

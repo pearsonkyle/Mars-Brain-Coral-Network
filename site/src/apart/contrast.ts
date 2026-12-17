@@ -140,8 +140,8 @@ export interface LocalRow {
   inside: string;
   outside: string;
   test: string;
-  distinguishes: boolean | null;
-  source: "rocks" | "heave" | "craters" | "crism" | "ice";
+  distinguishes: boolean | null | "candidate";
+  source: "rocks" | "heave" | "craters" | "crism" | "ice" | "frost";
 }
 
 /** Measured inside the brain coral mask against the rest of the same scene, without a random-patch test (quoted). */
@@ -169,6 +169,22 @@ export const LOCAL_ROWS: LocalRow[] = [
     test: "HiRISE DTMs, 11 sites: rougher at all 11 (sign test p 0.001), above the null at 9; peaks at 8 m, the cells themselves",
     distinguishes: true,
     source: "ice",
+  },
+  {
+    label: "Roughness against look-alike ground (textured patches the classifier did not take)",
+    inside: "1.42 × the look-alikes",
+    outside: "look-alikes are 0.79 × as rough as their own scenes",
+    test: "HiRISE DTMs: brain coral's roughness is not just any textured ground",
+    distinguishes: true,
+    source: "frost",
+  },
+  {
+    label: "Seasonal frost (repeat CTX brightness, brain coral against matched ground)",
+    inside: "darker in the cold season at 2 of 4 sites (Protonilus 42.1°N, Deuteronilus 41.0°N); brighter in spring and summer at 5 of 7",
+    outside: "matched ground in the same images",
+    test: "a candidate, not a detection: low-sun extrapolation, shading by roughness, no mid-winter images",
+    distinguishes: "candidate",
+    source: "frost",
   },
   {
     label: "Radar and exposed ice (SHARAD, neutrons, icy new craters)",

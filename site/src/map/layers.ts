@@ -46,10 +46,54 @@ export interface RocksLayer extends EncodedGrid {
   mask: string;
 }
 
+export interface Bounds { south: number; north: number; west: number; east: number }
+
+export interface InertiaLayer {
+  src: string;
+  /** Lat/lon box of the map image, and of the HiRISE image it is drawn over. */
+  map: Bounds;
+  image: Bounds;
+  scale: [number, number];
+  label: string;
+  ti_brain: number | null;
+  ti_other: number | null;
+  ti_far_2_6km: number | null;
+}
+
+export interface RockCrop {
+  src: string;
+  size_m: number;
+  image_px: number;
+  brain_coral_share: number;
+  density_inside_per_km2: number;
+  density_outside_per_km2: number;
+  rocks_inside: number;
+  rocks_outside: number;
+}
+
+/** Notes from the surveys about single sites, shown in that image's popup. */
+export const SITE_NOTES: Record<string, string> = {
+  ESP_061075_2195:
+    "Rock survey: the ground on both sides of the mask edge here looks like brain coral, so this site's deficit may partly reflect where the classifier drew its boundary.",
+  ESP_035651_2210: "Flagged by the classifier but not checked by people; the vetted-only results leave it out.",
+};
+
 export interface SiteLayers {
   id: string;
   grid: [number, number] | null;
-  layers: { valid?: EncodedGrid; themis_night?: NightLayer; rocks?: RocksLayer };
+  layers: { valid?: EncodedGrid; themis_night?: NightLayer; rocks?: RocksLayer; themis_ti?: InertiaLayer; rock_crop?: RockCrop };
+}
+
+/** Where a map with lat/lon box ``map`` sits over an image with box ``image``, in % of the image (equirectangular). */
+export function placeBox(map: Bounds, image: Bounds): { left: number; top: number; width: number; height: number } {
+  const w = image.east - image.west, h = image.north - image.south;
+  if (!(w > 0 && h > 0)) throw new Error("empty image bounds");
+  return {
+    left: (100 * (map.west - image.west)) / w,
+    top: (100 * (image.north - map.north)) / h,
+    width: (100 * (map.east - map.west)) / w,
+    height: (100 * (map.north - map.south)) / h,
+  };
 }
 
 export function b64bytes(s: string): Uint8Array {

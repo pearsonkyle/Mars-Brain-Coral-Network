@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decodeGrid, diverging, outsideRange, sequential } from "./layers";
+import { decodeGrid, diverging, outsideRange, placeBox, sequential } from "./layers";
 
 const b64 = (a: ArrayLike<number>, T: typeof Uint8Array | typeof Int8Array | typeof Uint16Array) =>
   Buffer.from(new T(Array.from(a)).buffer).toString("base64");
@@ -29,5 +29,22 @@ describe("site layers", () => {
     expect(outsideRange({ ...m, inside: -0.5 })).toBe("below");
     expect(outsideRange({ ...m, inside: 0.1 })).toBe(null);
     expect(outsideRange({ ...m, inside: null })).toBe(null);
+  });
+  it("places a lat/lon map over an image", () => {
+    const img = { south: 40, north: 41, west: 10, east: 10.5 };
+    expect(placeBox(img, img)).toEqual({ left: 0, top: 0, width: 100, height: 100 });
+    const p = placeBox({ south: 39.5, north: 41.5, west: 9.75, east: 10.75 }, img);
+    expect(p).toEqual({ left: -50, top: -50, width: 200, height: 200 });
+  });
+});
+
+import { byteStretch } from "../components/SiteLayers";
+describe("CRISM stretch", () => {
+  it("ignores no-data bytes and spans the 2-98% range", () => {
+    const v = new Uint8Array(1000).map((_, i) => (i < 100 ? 255 : 10 + ((i * 7) % 90)));
+    const [lo, hi] = byteStretch(v)!;
+    expect(lo).toBeGreaterThanOrEqual(10);
+    expect(hi).toBeLessThanOrEqual(99);
+    expect(byteStretch(new Uint8Array([255, 255]))).toBe(null);
   });
 });
