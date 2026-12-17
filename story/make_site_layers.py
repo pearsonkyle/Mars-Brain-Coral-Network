@@ -119,7 +119,7 @@ def measurements() -> dict[str, dict[str, Any]]:
     ].iterrows():
         site(r.scene)["rows"].append(
             {
-                "label": "Rocks ≥ 1 m, brain coral ÷ outside at the same slope, as detected (the detector finds 0.89× as many inside: corrected about 0.83 across sites)",
+                "label": "Rocks ≥ 1 m, brain coral ÷ outside at the same slope, as detected (detector v1.3 finds 0.82× as many inside: corrected 0.90 across sites, not established)",
                 "unit": "ratio",
                 "source": "Rock survey (DTM orthoimage)",
                 "inside": float(r.ratio),

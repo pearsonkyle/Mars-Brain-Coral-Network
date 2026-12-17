@@ -200,7 +200,7 @@ export const DATASETS: Dataset[] = [
       "Brain coral is flatter than its surroundings, and flat ground holds fewer rocks: compare at the same slope.",
       "The detector finds fewer rocks in brain coral's textured ground: plant synthetic rocks inside and outside and correct by the recovery.",
     ],
-    check: "Planted synthetic rocks: the detector finds 0.89× as many inside brain coral, so rocks ≥ 1 m are 0.83 of the surroundings after correction (0.74 as detected), lower at 7 of 11 sites; rocks ≥ 2 m are found 10–30% of the time and are not used.",
+    check: "Planted synthetic rocks (detector v1.3): 0.82× as many found inside brain coral (0.55× at 3 m), so the 0.74 detected at matched slope becomes 0.90 (0.77–1.06) after correction: no deficit beyond detection is established.",
     code: [{ label: "Rock survey", url: ROCK_PR }],
   },
   {

@@ -174,16 +174,16 @@ export function ApartPage() {
           <>
             <p>
               <strong>
-                After correcting for detection, brain coral holds about {ROCK_CORRECTED.ratio} of the rocks of 1 m and more that
-                ground of the same slopes holds (95% {ROCK_CORRECTED.ci}; t-test on log ratios p {ROCK_CORRECTED.p}), lower at{" "}
-                {ROCK_CORRECTED.below} of {ROCK_CORRECTED.sites} sites
+                As detected, brain coral holds {ROCK_CORRECTED.raw} of the rocks of 1 m and more that ground of the same slopes
+                holds ({ROCK_CORRECTED.rawCI}), a 26% deficit, but most or all of it can be explained by rocks being harder to see on
+                its rough surface.
               </strong>{" "}
-              ({ROCK_CORRECTED.vettedRatio}, {ROCK_CORRECTED.vettedCI}, p {ROCK_CORRECTED.vettedP} without the unvetted Amazonis site).
-              Synthetic rocks planted inside and outside brain coral show the detector finds {ROCK_CORRECTED.recovery}× as many 1–1.5 m
-              rocks inside (95% {ROCK_CORRECTED.recoveryCI}; from 0.53 to 1.42 by site), so part of the raw shortfall is the
-              detector. The corrected mean sits just below the range chance gives on scenes without brain coral (below), so this is
-              about 15–20% fewer rocks, weaker than it first looked (<a href={ROCK_CORRECTED.source}>injection test</a>). Rocks of 2 m
-              and more are not usable yet: the detector finds 10–30% of planted ones and measures them small.
+              Synthetic rocks planted inside and outside brain coral are found {ROCK_CORRECTED.recovery}× as often inside (1–1.5 m;
+              95% {ROCK_CORRECTED.recoveryCI}), {ROCK_CORRECTED.recovery2m}× at 2 m and {ROCK_CORRECTED.recovery3m}× at 3 m. Corrected,
+              brain coral holds {ROCK_CORRECTED.ratio}× the rocks (95% {ROCK_CORRECTED.ci}; t-test p {ROCK_CORRECTED.p}; lower at{" "}
+              {ROCK_CORRECTED.below} of {ROCK_CORRECTED.sites} sites; {ROCK_CORRECTED.vettedRatio}× without the unvetted Amazonis
+              site): a deficit beyond detection is not established, and the larger deficit of big rocks is mostly detection too (
+              <a href={ROCK_CORRECTED.source}>detector {ROCK_CORRECTED.detector}, injection test</a>).
             </p>
             <p className="muted">
               As detected, before the correction: outside ground of the same slopes (100 m and local) stands in for brain coral's own: brain coral holds {m.geo_mean} of
@@ -344,8 +344,8 @@ export function ApartPage() {
       <h3>What could make the rock deficit</h3>
       <p>
         Each process run on the survey's rock sizes in our frost heave model, against the inside-to-outside ratio in seven size
-        bins (0.75–4 m). Lower misfit is better. These fits use the ratios as detected; with the detection correction the deficit is
-        smaller and the bins above 2 m are not reliable, so they are to be refitted once the detector's large-rock window is fixed.
+        bins (0.75–4 m). Lower misfit is better. These fits use the ratios as detected; corrected for detection there may be no deficit to
+        explain, so they show what each process would need, not what the ground did.
       </p>
       <div className="table-wrap">
         <table>
@@ -371,9 +371,8 @@ export function ApartPage() {
         ground at its latitude. Within its own region none of those sets it apart, and against the look-alikes the scientists
         rejected only SWIM's top-metre ice signal still does, and SWIM partly counts brain coral itself. Thermal inertia and albedo do not set it apart at any control. What does is
         local. The most consistent difference is the pattern itself: brain coral is rougher than the rest of its image at all 11
-        DTM sites, most at 8 m. It holds about 15–20% fewer rocks than ground of the same slopes once the detector's lower
-        recovery inside brain coral is corrected (0.83, 95% 0.70–0.97, lower at 7 of 11 sites), a weaker deficit than the raw
-        counts suggested. THEMIS inertia is
+        DTM sites, most at 8 m. Fewer rocks are detected on it than on ground of the same slopes (0.74), but planted rocks are
+        also harder to find there, and after correcting for that the deficit is not established (0.90, 95% 0.77–1.06). THEMIS inertia is
         about 4% lower under it within the same image, but the classifier's tiles in rejected images are lower too, so part of
         that is where the classifier looks. CRISM finds its surface the same material as the ground beside it: no extra
         hydration, no mineral difference, at the top millimetre that CRISM sees. Whether rocks favour ridges differs by region.
