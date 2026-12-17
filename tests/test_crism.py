@@ -204,3 +204,108 @@ def test_overlay_bytes_round_trip() -> None:
     assert back[0, 1] == pytest.approx(0.0, abs=0.04 / 254) and back[0, 2] == pytest.approx(0.01, abs=0.04 / 254)
     with pytest.raises(ValueError):
         crism.to_bytes(v, 1.0, 1.0)
+
+
+def _texture(shape: tuple[int, int], seed: int = 3) -> np.ndarray:
+    """Smooth random terrain: white noise averaged over 5 x 5, so neighbouring cells correlate."""
+    rng = np.random.default_rng(seed)
+    a = rng.normal(size=(shape[0] + 4, shape[1] + 4))
+    return sum(a[i : i + shape[0], j : j + shape[1]] for i in range(5) for j in range(5)) / 25.0
+
+
+def test_register_recovers_a_planted_shift_with_gaps_and_a_brightness_trend() -> None:
+    """A copy moved 3 cells south and 7 east, rescaled, on a ramp, with a hole: register returns the way back."""
+    ref = _texture((120, 90))
+    moved = np.full(ref.shape, np.nan)
+    moved[3:, 7:] = ref[:-3, :-7]
+    jj = np.arange(ref.shape[1])[None, :]
+    image = 0.2 + 0.05 * moved + 0.002 * jj  # another gain, offset and a ramp across the scene
+    image[40:60, 30:50] = np.nan
+    ref_ok = np.ones(ref.shape, bool)
+    ref_ok[:, :5] = False  # the HiRISE strip's empty edge
+    got = crism.register(ref, ref_ok, image, np.isfinite(image), max_shift=10)
+    assert (round(got["dy"]), round(got["dx"])) == (-3, -7)
+    assert abs(got["dy"] + 3) < 0.3 and abs(got["dx"] + 7) < 0.3
+    assert got["r"] > 0.9 and got["r"] > got["r_zero"] + 0.5 and got["r"] > got["r_elsewhere"] + 0.3
+
+
+def test_register_reports_low_correlation_on_unrelated_images() -> None:
+    a, b = _texture((80, 80), 1), _texture((80, 80), 2)
+    ok = np.ones(a.shape, bool)
+    got = crism.register(a, ok, b, ok, max_shift=6)
+    assert got["r"] < 0.35
+    with pytest.raises(ValueError):
+        crism.register(a, ok, b[:, :40], ok[:, :40])
+    with pytest.raises(ValueError):
+        crism.register(a, ok, b, ok, max_shift=0)
+
+
+def test_shift_moves_tile_means_and_the_resampled_grid_together() -> None:
+    """A CRISM scene displaced one tile east of where HiRISE has it: shift_px brings both products back."""
+    lab = crism.parse_mtrdr_label(LABEL)
+    cg = crism.geometry(lab)
+    lat0, lon0 = cg.pixel_to_latlon(300.0, 300.0)
+    res = 1.0 / (0.25 / 1000 / lab["MAP_SCALE"] / lab["MAP_RESOLUTION"])  # HiRISE at 25 cm: pixels per degree
+    hi = pds.HiriseGeometry({"MAP_RESOLUTION": res, "CENTER_LATITUDE": lab["CENTER_LATITUDE"], "CENTER_LONGITUDE": 180.0,
+                             "LINE_PROJECTION_OFFSET": float(lat0) * res,
+                             "SAMPLE_PROJECTION_OFFSET": -((float(lon0) - 180.0) * res * np.cos(np.radians(40.0))),
+                             "LINES": 5120, "LINE_SAMPLES": 5120, "MAP_SCALE": 0.25})
+    shape = (10, 10)
+    r, c = np.mgrid[0 : lab["LINES"], 0 : lab["LINE_SAMPLES"]]
+    lat, lon = cg.pixel_to_latlon(r.ravel() + 0.5, c.ravel() + 0.5)
+    _, sample = hi.latlon_to_pixel(lat, lon)
+    truth = np.floor(sample / 512.0)  # a field equal to the HiRISE tile column it lies in
+    wrong, _ = crism.tile_means(hi, shape, lat, lon + 512.0 / (res * np.cos(np.radians(40.0))), truth)
+    assert np.nanmedian(wrong[:, 5]) == pytest.approx(4.0)  # read one tile off
+    right, n = crism.tile_means(hi, shape, lat, lon + 512.0 / (res * np.cos(np.radians(40.0))), truth, shift_px=(0, -512))
+    assert np.nanmedian(right[:, 5]) == pytest.approx(5.0) and n[5, 5] > 30
+    image = np.floor(sample / 512.0).reshape(lab["LINES"], lab["LINE_SAMPLES"])
+    grid = crism.resample_to_grid(image, cg, hi, shape, sub=2)
+    moved = crism.resample_to_grid(image, cg, hi, shape, sub=2, shift_px=(0, 512))
+    assert np.nanmedian(grid[:, 10]) == pytest.approx(5.0) and np.nanmedian(moved[:, 10]) == pytest.approx(4.0)
+
+
+TYPESPEC = (Path(__file__).parent / "fixtures" / "crism_typespec_h2o_ice.tab").read_text()
+
+
+def test_type_spectrum_of_polar_ice_has_the_ice_bands() -> None:
+    """The archive's H2O ice type spectrum (Viviano-Beck et al. 2014): deep 1.5 and 2.0 um bands in the numerator."""
+    t = crism.parse_type_spectrum(TYPESPEC)
+    assert len(t["wl"]) == 480 and t["wl"][0] == pytest.approx(436.13) and t["wl"][-1] == pytest.approx(3896.76)
+    ok = np.isfinite(t["numerator"])
+    depth = crism.band_depth(t["wl"][ok], t["numerator"][ok], 1500, 1367, 1808)
+    assert 0.05 < float(depth) < 0.8  # 0.13: dusty water ice at 81.8 N; brain coral differences are under 0.001
+    assert np.nanmax(np.abs(t["ratio"] * t["denominator"] / t["numerator"] - 1)) < 0.02
+    with pytest.raises(ValueError):
+        crism.parse_type_spectrum("1.0, 2.0\n")
+
+
+def test_template_strength_recovers_a_planted_fraction_under_a_sloped_continuum() -> None:
+    wl = np.linspace(1050.0, 2600.0, 120)
+    template = 1 - 0.4 * np.exp(-0.5 * ((wl - 1500) / 40) ** 2) - 0.5 * np.exp(-0.5 * ((wl - 2000) / 60) ** 2)
+    other = 1 - 0.3 * np.exp(-0.5 * ((wl - 2300) / 20) ** 2)
+    ratio = (0.97 + 2e-5 * (wl - 1050) - 4e-9 * (wl - 1050) ** 2) * template**0.03
+    assert crism.template_strength(wl, ratio, template) == pytest.approx(0.03, abs=2e-3)
+    assert abs(crism.template_strength(wl, ratio, other)) < 0.015  # one at a time: overlapping patterns share a little
+    flat = 1.02 + 1e-5 * (wl - 1050)
+    assert np.abs(crism.continuum_removed(wl, flat) - 1).max() < 1e-4
+    shape = crism.continuum_removed(wl, ratio)  # the fitted continuum takes a little of a broad band
+    assert 0.975 < shape.min() < 0.99 and abs(wl[shape.argmin()] - 2000) < 30
+    assert crism.template_strength(wl, flat, template) == pytest.approx(0.0, abs=1e-3)
+    with pytest.raises(ValueError):
+        crism.template_strength(wl, ratio[:5], template)
+
+
+def test_ratio_spectrum_is_inside_over_outside_per_channel() -> None:
+    rng = np.random.default_rng(0)
+    brain = np.zeros((12, 12), bool)
+    brain[2:6, 3:9] = True
+    valid = np.ones_like(brain)
+    base = 0.2 + 0.01 * rng.normal(size=(1, 12, 12))
+    tiles = np.repeat(base, 5, axis=0) * np.array([1.0, 1.1, 1.2, 1.3, 1.4])[:, None, None]
+    tiles[2][brain] *= 0.9  # a 10% band in channel 2 on brain coral only
+    r = crism.ratio_spectrum(tiles, brain, valid)
+    assert r[2] / r[1] == pytest.approx(0.9, abs=1e-9) and r[0] == pytest.approx(r[4])
+    null = crism.moved_ratio_spectra(tiles, brain, valid, n=20, seed=1)
+    assert null.shape[1] == 5 and len(null) >= 10
+    assert np.abs(null[:, 2] / null[:, 1] - 1).max() < 0.1  # the moved outline catches less of the band

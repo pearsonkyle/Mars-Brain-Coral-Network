@@ -168,10 +168,16 @@ def tile_means(
     lon: ArrayLike,
     values: ArrayLike,
     tile_px: int = TILE_PX,
+    shift_px: tuple[float, float] = (0.0, 0.0),
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Mean of the finite values whose positions fall in each classifier tile, and how many there were."""
+    """Mean of the finite values whose positions fall in each classifier tile, and how many there were.
+
+    ``shift_px`` (lines, samples, in HiRISE pixels) is added to where the labels put each value: the correction
+    ``register`` measures for a scene that lies displaced from the HiRISE image.
+    """
     v = np.asarray(values, float).ravel()
     line, sample = hirise.latlon_to_pixel(np.asarray(lat).ravel(), np.asarray(lon).ravel())
+    line, sample = line + shift_px[0], sample + shift_px[1]
     ti, tj = np.floor(line / tile_px).astype(int), np.floor(sample / tile_px).astype(int)
     ok = (ti >= 0) & (ti < shape[0]) & (tj >= 0) & (tj < shape[1]) & np.isfinite(v)
     flat = ti[ok] * shape[1] + tj[ok]
@@ -276,24 +282,182 @@ def resample_to_grid(
     shape: tuple[int, int],
     sub: int = 4,
     tile_px: int = TILE_PX,
+    shift_px: tuple[float, float] = (0.0, 0.0),
 ) -> np.ndarray:
     """The CRISM pixel under the centre of each cell of the classifier's tile grid split ``sub`` x ``sub``.
 
     The result has shape (shape[0] * sub, shape[1] * sub) and lines up with the tile mask scaled by ``sub``
-    (32 m cells for sub = 4 at 25 cm a pixel); NaN where the scene has no data.
+    (32 m cells for sub = 4 at 25 cm a pixel); NaN where the scene has no data. ``shift_px`` (lines, samples, in
+    HiRISE pixels) moves the scene's content by that much, as in ``tile_means``.
     """
     if sub < 1:
         raise ValueError("sub must be at least 1")
     img = np.asarray(image, float)
     step = tile_px / sub
     i, j = np.mgrid[0 : shape[0] * sub, 0 : shape[1] * sub]
-    lat, lon = hirise.pixel_to_latlon((i + 0.5) * step, (j + 0.5) * step)
+    lat, lon = hirise.pixel_to_latlon((i + 0.5) * step - shift_px[0], (j + 0.5) * step - shift_px[1])
     line, sample = crism_geo.latlon_to_pixel(lat, lon)
     r, c = np.floor(line).astype(int), np.floor(sample).astype(int)
     ok = (r >= 0) & (r < img.shape[0]) & (c >= 0) & (c < img.shape[1])
     out = np.full(r.shape, np.nan)
     out[ok] = img[r[ok], c[ok]]
     return out
+
+
+# ---------------------------------------------------------------- spectra against reference spectra
+
+
+def parse_type_spectrum(text: str) -> dict[str, np.ndarray]:
+    """A CRISM type spectrum (MICA library, MRO-M-CRISM-4-TYPESPEC-V1.0): wavelength in nm and three spectra.
+
+    ``ratio`` is the type location's I/F over a spectrally bland denominator from the same scene, ``numerator``
+    and ``denominator`` the two I/F spectra (the corrected columns); 65535 becomes NaN.
+    """
+    rows = [[float(x) for x in ln.split(",")] for ln in text.splitlines() if ln.strip()]
+    if not rows or any(len(r) < 6 for r in rows):
+        raise ValueError("a type spectrum has seven comma-separated columns")
+    a = np.array(rows)
+    a[a >= NULL] = np.nan
+    return {"wl": a[:, 0] * 1000.0, "ratio": a[:, 1], "numerator": a[:, 3], "denominator": a[:, 5]}
+
+
+def _detrended_log(wl: np.ndarray, spec: np.ndarray, degree: int) -> np.ndarray:
+    x = (wl - wl.mean()) / (wl.max() - wl.min())
+    y = np.log(spec)
+    return y - np.polyval(np.polyfit(x, y, degree), x)
+
+
+def continuum_removed(wl: ArrayLike, spec: ArrayLike, degree: int = 2) -> np.ndarray:
+    """A spectrum over its own smooth continuum (a polynomial in log space): 1 where there is no band."""
+    w, v = np.asarray(wl, float), np.asarray(spec, float)
+    ok = np.isfinite(v) & (v > 0)
+    out = np.full(v.shape, np.nan)
+    out[ok] = np.exp(_detrended_log(w[ok], v[ok], degree))
+    return out
+
+
+def template_strength(wl: ArrayLike, ratio: ArrayLike, template: ArrayLike, degree: int = 2) -> float:
+    """How much of a reference's band pattern a ratio spectrum holds: c in ratio = continuum x template ** c.
+
+    Both are taken to logarithms and a polynomial continuum of ``degree`` is removed from each over the channels
+    where both are finite; c is the least-squares slope between them. c = 1 is the reference itself, 0 none of it.
+    """
+    w, r, t = np.asarray(wl, float), np.asarray(ratio, float), np.asarray(template, float)
+    if not (w.shape == r.shape == t.shape):
+        raise ValueError("wavelengths, ratio and template must have the same length")
+    ok = np.isfinite(r) & np.isfinite(t) & (r > 0) & (t > 0)
+    if ok.sum() < degree + 5:
+        raise ValueError("too few channels in common")
+    y, x = _detrended_log(w[ok], r[ok], degree), _detrended_log(w[ok], t[ok], degree)
+    return float((x * y).sum() / (x * x).sum())
+
+
+def ratio_spectrum(tiles: ArrayLike, brain: ArrayLike, valid: ArrayLike, min_tiles: int = 3) -> np.ndarray:
+    """Per channel: median over brain coral tiles divided by median over the other valid tiles (channels on axis 0)."""
+    t, b = np.asarray(tiles, float), np.asarray(brain, bool)
+    use = np.asarray(valid, bool) & np.isfinite(t).all(axis=0)
+    if (use & b).sum() < min_tiles or (use & ~b).sum() < min_tiles:
+        raise ValueError("too few tiles on one side of the outline")
+    return np.median(t[:, use & b], axis=1) / np.median(t[:, use & ~b], axis=1)
+
+
+def moved_ratio_spectra(
+    tiles: ArrayLike, brain: ArrayLike, valid: ArrayLike, n: int = 200, seed: int = 0, min_tiles: int = 3
+) -> np.ndarray:
+    """Ratio spectra of the outline moved (circularly) onto the image's other tiles: one row per placement."""
+    t, b = np.asarray(tiles, float), np.asarray(brain, bool)
+    use = np.asarray(valid, bool) & np.isfinite(t).all(axis=0) & ~b
+    rng = np.random.default_rng(seed)
+    out = []
+    for _ in range(n):
+        m = np.roll(b, (int(rng.integers(b.shape[0])), int(rng.integers(b.shape[1]))), axis=(0, 1))
+        if (m & use).sum() >= min_tiles and (~m & use).sum() >= min_tiles:
+            out.append(np.median(t[:, m & use], axis=1) / np.median(t[:, ~m & use], axis=1))
+    return np.array(out).reshape(len(out), t.shape[0])
+
+
+# ---------------------------------------------------------------- registration to the HiRISE image
+
+
+def _box(a: np.ndarray, half: int) -> np.ndarray:
+    """Sum over a (2 half + 1) square window, edges cut short (summed-area table)."""
+    c = np.pad(a, ((1, 0), (1, 0))).cumsum(0).cumsum(1)
+    i0 = np.clip(np.arange(a.shape[0]) - half, 0, a.shape[0])
+    i1 = np.clip(np.arange(a.shape[0]) + half + 1, 0, a.shape[0])
+    j0 = np.clip(np.arange(a.shape[1]) - half, 0, a.shape[1])
+    j1 = np.clip(np.arange(a.shape[1]) + half + 1, 0, a.shape[1])
+    return c[i1][:, j1] - c[i0][:, j1] - c[i1][:, j0] + c[i0][:, j0]
+
+
+def highpass(image: ArrayLike, ok: ArrayLike, half: int = 8) -> np.ndarray:
+    """The image minus its local mean over valid cells (a square of 2 half + 1), zero where not valid."""
+    m = np.asarray(ok, bool)
+    a = np.where(m, np.nan_to_num(np.asarray(image, float)), 0.0)
+    return np.where(m, a - _box(a, half) / np.maximum(_box(m.astype(float), half), 1.0), 0.0)
+
+
+def _overlap(a: np.ndarray, dy: int, dx: int) -> tuple[slice, slice, slice, slice]:
+    """Slices of a reference and of an image moved by (dy, dx) that cover the same cells."""
+    h, w = a.shape
+    return (slice(max(dy, 0), h + min(dy, 0)), slice(max(dx, 0), w + min(dx, 0)),
+            slice(max(-dy, 0), h + min(-dy, 0)), slice(max(-dx, 0), w + min(-dx, 0)))
+
+
+def register(
+    reference: ArrayLike,
+    reference_ok: ArrayLike,
+    image: ArrayLike,
+    image_ok: ArrayLike,
+    max_shift: int = 16,
+    half: int = 8,
+    min_cells: int = 400,
+) -> dict[str, float]:
+    """How far (rows, columns) ``image`` must move to lie on ``reference``, by masked normalised correlation.
+
+    Both are on the same grid (the HiRISE image and a CRISM brightness resampled to it). Each is high-passed, so
+    gain, offset and broad trends drop out, then correlated at every whole shift up to ``max_shift``; the peak is
+    refined with a parabola through its neighbours. Returns ``dy``, ``dx`` (cells), ``r`` at the peak, ``r_zero``
+    with no shift and ``r_elsewhere``, the best value more than 3 cells from the peak: a peak that does not stand
+    above it is not a registration.
+    """
+    ref, img = np.asarray(reference, float), np.asarray(image, float)
+    if ref.shape != img.shape:
+        raise ValueError("reference and image must be on the same grid")
+    if max_shift < 1:
+        raise ValueError("max_shift must be at least 1")
+    rok, iok = np.asarray(reference_ok, bool), np.asarray(image_ok, bool)
+    a, b = highpass(ref, rok, half), highpass(img, iok, half)
+    n = 2 * max_shift + 1
+    cc = np.full((n, n), np.nan)
+    for dy in range(-max_shift, max_shift + 1):
+        for dx in range(-max_shift, max_shift + 1):
+            ra, ca, rb, cb = _overlap(a, dy, dx)
+            m = rok[ra, ca] & iok[rb, cb]
+            if m.sum() < min_cells:
+                continue
+            x, y = a[ra, ca][m], b[rb, cb][m]
+            x, y = x - x.mean(), y - y.mean()
+            den = np.sqrt((x * x).sum() * (y * y).sum())
+            cc[dy + max_shift, dx + max_shift] = (x * y).sum() / den if den > 0 else np.nan
+    if not np.isfinite(cc).any():
+        raise ValueError("too little overlap to register")
+    k = int(np.nanargmax(cc))
+    i, j = divmod(k, n)
+
+    def vertex(lo: float, mid: float, hi: float) -> float:
+        d = lo - 2 * mid + hi
+        return 0.0 if not np.isfinite(d) or d >= 0 else float(np.clip(0.5 * (lo - hi) / d, -0.5, 0.5))
+
+    fy = vertex(cc[i - 1, j], cc[i, j], cc[i + 1, j]) if 0 < i < n - 1 else 0.0
+    fx = vertex(cc[i, j - 1], cc[i, j], cc[i, j + 1]) if 0 < j < n - 1 else 0.0
+    ii, jj = np.mgrid[0:n, 0:n]
+    far = np.where(np.hypot(ii - i, jj - j) > 3, cc, np.nan)
+    return {
+        "dy": i - max_shift + fy, "dx": j - max_shift + fx, "r": float(cc[i, j]),
+        "r_zero": float(cc[max_shift, max_shift]),
+        "r_elsewhere": float(np.nanmax(far)) if np.isfinite(far).any() else float("nan"),
+        "at_edge": float(i in (0, n - 1) or j in (0, n - 1)),
+    }
 
 
 def to_bytes(values: ArrayLike, lo: float, hi: float) -> np.ndarray:
