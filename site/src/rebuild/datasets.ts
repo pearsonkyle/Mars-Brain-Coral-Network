@@ -90,6 +90,9 @@ export const DATASETS: Dataset[] = [
       "Assign each THEMIS pixel to a classifier tile; average over brain coral tiles and over the image's other valid tiles.",
       "Compare with the brain coral outline moved to random places in the same image (the null), and with rejected images (the control).",
       "Brightness temperature assumes emissivity 1; convert to radiance or kinetic temperature with brainterrain.radiance when emissivity matters.",
+      "Further out: compare with the ground 2–6 km beyond the image (the thermal survey's ring). It is not lower than the rest of the image, so the low inertia belongs to the patches themselves.",
+      "North and south: the same measurement on 915 unvetted candidates at 25–60° gives −5.7% (north) and −3.5% (south) for strong candidates, not different (p 0.53).",
+      "Day and night together: a template fit of inertia, emissivity and albedo (1,273 images) separates them; only lower inertia fits.",
     ],
     pitfalls: [
       "Counting no-data tiles as \"rest\" flipped the sign at ESP_016287_2205 (+0.23 K instead of −0.32 K).",
@@ -178,6 +181,7 @@ export const DATASETS: Dataset[] = [
       "Brain coral is too small for most CTX craters: the counts date the mantle around it, not the cells.",
     ],
     python: "from brainterrain.ages import poisson_age  # crater ages from your own count (example 04)",
+    example: "04_crater_ages.py",
     check: "Scored on tiles the model never saw against six annotators and an expert (Mars-Crater-Classifier docs/VALIDATION.md); five fresh-crater ages of Morgan et al. (2025) within 5%.",
     code: [{ label: "ctx_benchmark.py", url: `${CRATER_REPO}/blob/main/scripts/ctx_benchmark.py` }],
   },
