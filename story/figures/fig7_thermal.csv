@@ -18,12 +18,12 @@ I45433010,Erebus Montes 40.1N 182.4E,brain_coral,82.1,16.28,afternoon,0.859
 I46182008,Erebus Montes 40.1N 182.4E,brain_coral,109.56,16.45,afternoon,0.925
 I54804005,Erebus Montes 40.1N 182.4E,brain_coral,119.97,5.48,morning,-4.552
 I84454009,Erebus Montes 40.1N 182.4E,brain_coral,338.72,17.97,evening,-2.836
-I36172009,Deuteronilus 39.3N 24.7E,brain_coral,49.02,3.52,predawn,0.596
-I37370004,Deuteronilus 39.3N 24.7E,brain_coral,92.28,3.89,predawn,1.127
-I45788039,Deuteronilus 39.3N 24.7E,brain_coral,94.98,16.36,afternoon,0.122
-I63009007,Deuteronilus 39.3N 24.7E,brain_coral,114.69,6.95,morning,-1.598
-I54466019,Deuteronilus 39.3N 24.7E,brain_coral,107.17,17.7,afternoon,0.12
-I93781017,Deuteronilus 39.3N 24.7E,brain_coral,19.31,18.17,afternoon,0.911
+I36172009,Deuteronilus 39.3N 24.7E,brain_coral,49.02,3.52,predawn,0.595
+I37370004,Deuteronilus 39.3N 24.7E,brain_coral,92.28,3.89,predawn,1.126
+I45788039,Deuteronilus 39.3N 24.7E,brain_coral,94.98,16.36,afternoon,0.112
+I63009007,Deuteronilus 39.3N 24.7E,brain_coral,114.69,6.95,morning,-1.591
+I54466019,Deuteronilus 39.3N 24.7E,brain_coral,107.17,17.7,afternoon,0.107
+I93781017,Deuteronilus 39.3N 24.7E,brain_coral,19.31,18.17,afternoon,0.905
 I45963007,Protonilus 42.1N 18.5E,brain_coral,101.41,16.42,afternoon,1.287
 I64344007,Protonilus 42.1N 18.5E,brain_coral,169.6,7.21,morning,-2.938
 I64581007,Protonilus 42.1N 18.5E,brain_coral,180.44,7.24,morning,-1.946
@@ -32,32 +32,32 @@ I53230013,Protonilus 42.1N 18.5E,brain_coral,62.31,17.19,afternoon,1.442
 I68759002,Protonilus 42.1N 18.5E,brain_coral,19.46,6.1,morning,-4.141
 I93045011,Protonilus 42.1N 18.5E,brain_coral,349.45,17.9,evening,-0.179
 IA2741019,Protonilus 42.1N 18.5E,brain_coral,42.58,18.27,afternoon,0.708
-I64076015,Arcadia 39.4N 196.4E,brain_coral,157.79,7.17,morning,0.166
-I81802017,Arcadia 39.4N 196.4E,brain_coral,206.47,7.14,morning,-2.615
-I52150014,Arcadia 39.4N 196.4E,brain_coral,22.4,16.5,afternoon,-0.122
-I92128037,Arcadia 39.4N 196.4E,brain_coral,307.8,17.91,evening,-1.448
-IA2111035,Arcadia 39.4N 196.4E,brain_coral,18.8,17.97,afternoon,-1.359
-I83630047,Arcadia 39.4N 196.4E,brain_coral,300.25,18.12,evening,-1.299
-I05441020,Protonilus 41.5N 48.7E,brain_coral,148.19,17.32,afternoon,-0.355
-I35391006,Protonilus 41.5N 48.7E,brain_coral,19.76,15.26,afternoon,-0.912
-I60444006,Protonilus 41.5N 48.7E,brain_coral,20.43,18.2,afternoon,-0.921
-I60937002,Protonilus 41.5N 48.7E,brain_coral,39.06,6.17,morning,3.429
-I61798002,Protonilus 41.5N 48.7E,brain_coral,70.34,6.67,morning,3.32
-I62584010,Protonilus 41.5N 48.7E,brain_coral,98.81,6.86,morning,7.104
+I64076015,Arcadia 39.1N 192.9E,brain_coral,157.79,7.17,morning,0.166
+I81802017,Arcadia 39.1N 192.9E,brain_coral,206.47,7.14,morning,-2.615
+I52150014,Arcadia 39.1N 192.9E,brain_coral,22.4,16.5,afternoon,-0.122
+I92128037,Arcadia 39.1N 192.9E,brain_coral,307.8,17.91,evening,-1.448
+IA2111035,Arcadia 39.1N 192.9E,brain_coral,18.8,17.97,afternoon,-1.359
+I83630047,Arcadia 39.1N 192.9E,brain_coral,300.25,18.12,evening,-1.299
+I05441020,Protonilus 41.5N 48.7E,brain_coral,148.19,17.32,afternoon,-0.33
+I35391006,Protonilus 41.5N 48.7E,brain_coral,19.76,15.26,afternoon,-0.886
+I60444006,Protonilus 41.5N 48.7E,brain_coral,20.43,18.2,afternoon,-0.919
+I60937002,Protonilus 41.5N 48.7E,brain_coral,39.06,6.17,morning,3.432
+I61798002,Protonilus 41.5N 48.7E,brain_coral,70.34,6.67,morning,3.282
+I62584010,Protonilus 41.5N 48.7E,brain_coral,98.81,6.86,morning,7.05
 I63663023,Protonilus 41.5N 48.7E,brain_coral,140.43,19.43,evening,-0.528
-I64318010,Protonilus 41.5N 48.7E,brain_coral,168.44,7.21,morning,3.161
-I64636010,Protonilus 41.5N 48.7E,brain_coral,183.02,19.6,evening,-0.517
-I52692008,Protonilus 41.5N 48.7E,brain_coral,42.76,16.87,afternoon,-0.875
-I69581002,Protonilus 41.5N 48.7E,brain_coral,50.26,6.49,morning,2.47
-I71327010,Protonilus 41.5N 48.7E,brain_coral,113.9,6.93,morning,4.556
-I72013009,Protonilus 41.5N 48.7E,brain_coral,140.9,7.06,morning,3.581
-I72780014,Protonilus 41.5N 48.7E,brain_coral,174.04,19.57,evening,-0.324
-I51437006,Protonilus 41.5N 48.7E,brain_coral,353.81,3.7,predawn,-0.727
-I86811002,Protonilus 41.5N 48.7E,brain_coral,70.0,6.55,morning,4.047
-I89812017,Protonilus 41.5N 48.7E,brain_coral,190.22,19.4,evening,0.134
-I95259005,Protonilus 41.5N 48.7E,brain_coral,73.76,6.42,morning,3.531
-IA5267002,Protonilus 41.5N 48.7E,brain_coral,136.13,6.52,morning,2.595
-I85638005,Protonilus 41.5N 48.7E,brain_coral,26.99,6.07,morning,1.007
+I64318010,Protonilus 41.5N 48.7E,brain_coral,168.44,7.21,morning,3.13
+I64636010,Protonilus 41.5N 48.7E,brain_coral,183.02,19.6,evening,-0.509
+I52692008,Protonilus 41.5N 48.7E,brain_coral,42.76,16.87,afternoon,-0.858
+I69581002,Protonilus 41.5N 48.7E,brain_coral,50.26,6.49,morning,2.439
+I71327010,Protonilus 41.5N 48.7E,brain_coral,113.9,6.93,morning,4.516
+I72013009,Protonilus 41.5N 48.7E,brain_coral,140.9,7.06,morning,3.541
+I72780014,Protonilus 41.5N 48.7E,brain_coral,174.04,19.57,evening,-0.317
+I51437006,Protonilus 41.5N 48.7E,brain_coral,353.81,3.7,predawn,-0.716
+I86811002,Protonilus 41.5N 48.7E,brain_coral,70.0,6.55,morning,4.006
+I89812017,Protonilus 41.5N 48.7E,brain_coral,190.22,19.4,evening,0.151
+I95259005,Protonilus 41.5N 48.7E,brain_coral,73.76,6.42,morning,3.494
+IA5267002,Protonilus 41.5N 48.7E,brain_coral,136.13,6.52,morning,2.572
+I85638005,Protonilus 41.5N 48.7E,brain_coral,26.99,6.07,morning,1.013
 I35901011,Utopia 40.8N 99.5E,brain_coral,39.07,15.75,afternoon,1.125
 I37985010,Utopia 40.8N 99.5E,brain_coral,115.14,16.34,afternoon,0.794
 I63705012,Utopia 40.8N 99.5E,brain_coral,142.14,7.08,morning,-0.905
@@ -70,29 +70,29 @@ I79693010,Arcadia 39.2N 195.6E,brain_coral,114.85,6.89,morning,-0.029
 I81153010,Arcadia 39.2N 195.6E,brain_coral,175.45,7.17,morning,-0.983
 I97057002,Arcadia 39.2N 195.6E,brain_coral,141.58,19.07,evening,-4.234
 I83580019,Arcadia 39.2N 195.6E,brain_coral,297.78,18.16,evening,-1.738
-I60751002,Mamers Valles 37.1N 15.1E,brain_coral,32.12,6.07,morning,-2.295
-I63683007,Mamers Valles 37.1N 15.1E,brain_coral,141.24,7.12,morning,-2.721
-I68441006,Mamers Valles 37.1N 15.1E,brain_coral,6.91,18.27,evening,1.175
-I68653009,Mamers Valles 37.1N 15.1E,brain_coral,15.33,18.38,evening,0.766
-I81390014,Mamers Valles 37.1N 15.1E,brain_coral,186.49,19.49,evening,0.124
-I81677017,Mamers Valles 37.1N 15.1E,brain_coral,200.32,19.47,evening,-0.349
-I88453002,Mamers Valles 37.1N 15.1E,brain_coral,131.04,19.19,evening,0.968
-IA5081006,Mamers Valles 37.1N 15.1E,brain_coral,128.71,6.52,morning,-2.23
-I83137011,Mamers Valles 37.1N 15.1E,brain_coral,275.38,18.49,evening,0.612
-I30614028,Amazonis 40.6N 208.6E,brain_coral,154.19,5.52,predawn,-1.96
-I30670005,Amazonis 40.6N 208.6E,brain_coral,156.61,17.77,afternoon,-1.379
-I35954029,Amazonis 40.6N 208.6E,brain_coral,41.02,3.42,predawn,-2.011
-I36553026,Amazonis 40.6N 208.6E,brain_coral,62.82,3.66,predawn,-2.818
-I45907003,Amazonis 40.6N 208.6E,brain_coral,99.34,16.4,afternoon,-0.099
-I61506010,Amazonis 40.6N 208.6E,brain_coral,59.83,6.54,morning,-0.559
-I63577015,Amazonis 40.6N 208.6E,brain_coral,136.92,7.05,morning,-0.213
-I52662002,Amazonis 40.6N 208.6E,brain_coral,41.66,16.85,afternoon,-0.17
-I69576010,Amazonis 40.6N 208.6E,brain_coral,50.08,6.49,morning,-0.976
-I69788002,Amazonis 40.6N 208.6E,brain_coral,57.77,6.56,morning,-0.308
-I72931013,Amazonis 40.6N 208.6E,brain_coral,180.99,7.22,morning,-0.634
-I81490010,Amazonis 40.6N 208.6E,brain_coral,191.24,7.17,morning,-1.123
-I87405002,Amazonis 40.6N 208.6E,brain_coral,91.43,6.69,morning,-0.706
-I92989020,Amazonis 40.6N 208.6E,brain_coral,347.06,17.88,evening,-1.772
+I60751002,Mamers Valles 37.1N 15.1E,brain_coral,32.12,6.07,morning,-0.806
+I63683007,Mamers Valles 37.1N 15.1E,brain_coral,141.24,7.12,morning,-0.375
+I68441006,Mamers Valles 37.1N 15.1E,brain_coral,6.91,18.27,evening,1.74
+I68653009,Mamers Valles 37.1N 15.1E,brain_coral,15.33,18.38,evening,1.15
+I81390014,Mamers Valles 37.1N 15.1E,brain_coral,186.49,19.49,evening,0.868
+I81677017,Mamers Valles 37.1N 15.1E,brain_coral,200.32,19.47,evening,0.6
+I88453002,Mamers Valles 37.1N 15.1E,brain_coral,131.04,19.19,evening,1.224
+IA5081006,Mamers Valles 37.1N 15.1E,brain_coral,128.71,6.52,morning,-0.962
+I83137011,Mamers Valles 37.1N 15.1E,brain_coral,275.38,18.49,evening,1.309
+I30614028,Amazonis 40.5N 193.4E,brain_coral,154.19,5.52,predawn,-1.96
+I30670005,Amazonis 40.5N 193.4E,brain_coral,156.61,17.77,afternoon,-1.379
+I35954029,Amazonis 40.5N 193.4E,brain_coral,41.02,3.42,predawn,-2.011
+I36553026,Amazonis 40.5N 193.4E,brain_coral,62.82,3.66,predawn,-2.818
+I45907003,Amazonis 40.5N 193.4E,brain_coral,99.34,16.4,afternoon,-0.099
+I61506010,Amazonis 40.5N 193.4E,brain_coral,59.83,6.54,morning,-0.559
+I63577015,Amazonis 40.5N 193.4E,brain_coral,136.92,7.05,morning,-0.213
+I52662002,Amazonis 40.5N 193.4E,brain_coral,41.66,16.85,afternoon,-0.17
+I69576010,Amazonis 40.5N 193.4E,brain_coral,50.08,6.49,morning,-0.976
+I69788002,Amazonis 40.5N 193.4E,brain_coral,57.77,6.56,morning,-0.308
+I72931013,Amazonis 40.5N 193.4E,brain_coral,180.99,7.22,morning,-0.634
+I81490010,Amazonis 40.5N 193.4E,brain_coral,191.24,7.17,morning,-1.123
+I87405002,Amazonis 40.5N 193.4E,brain_coral,91.43,6.69,morning,-0.706
+I92989020,Amazonis 40.5N 193.4E,brain_coral,347.06,17.88,evening,-1.772
 I37457005,Deuteronilus 41.0N 34.6E,brain_coral,95.46,3.89,predawn,-0.761
 I60432009,Deuteronilus 41.0N 34.6E,brain_coral,19.96,18.18,afternoon,-0.939
 I63832023,Deuteronilus 41.0N 34.6E,brain_coral,147.41,7.12,morning,0.912
@@ -104,27 +104,27 @@ I72768029,Deuteronilus 41.0N 34.6E,brain_coral,173.5,19.55,evening,-0.86
 I51450009,Deuteronilus 41.0N 34.6E,brain_coral,354.36,3.72,predawn,-0.458
 I93007011,Deuteronilus 41.0N 34.6E,brain_coral,347.83,17.88,evening,-0.767
 IA2909003,Deuteronilus 41.0N 34.6E,brain_coral,48.73,6.0,morning,0.922
-I05384015,Nilosyrtis 38.0N 75.6E,rejected,145.8,4.94,predawn,-0.4
-I33637011,Nilosyrtis 38.0N 75.6E,rejected,303.48,3.13,predawn,-0.084
-I36008011,Nilosyrtis 38.0N 75.6E,rejected,43.01,3.45,predawn,-0.547
-I37206012,Nilosyrtis 38.0N 75.6E,rejected,86.33,3.86,predawn,-0.358
-I64660006,Nilosyrtis 38.0N 75.6E,rejected,184.14,19.58,evening,-0.698
-I54664022,Nilosyrtis 38.0N 75.6E,rejected,114.63,17.77,afternoon,-0.306
-I72567037,Nilosyrtis 38.0N 75.6E,rejected,164.48,19.51,evening,-0.987
-I81625025,Nilosyrtis 38.0N 75.6E,rejected,197.77,19.49,evening,-1.093
-I81912019,Nilosyrtis 38.0N 75.6E,rejected,211.99,19.42,evening,-0.453
-I83085018,Nilosyrtis 38.0N 75.6E,rejected,272.7,18.55,evening,-0.291
-I83372031,Nilosyrtis 38.0N 75.6E,rejected,287.37,18.3,evening,-0.248
-I05260015,Protonilus 40.9N 51.4E,rejected,140.69,4.88,predawn,-0.877
-I63295003,Protonilus 40.9N 51.4E,rejected,125.71,7.0,morning,-2.319
-I52923002,Protonilus 40.9N 51.4E,rejected,51.2,4.65,predawn,-1.233
-I53591006,Protonilus 40.9N 51.4E,rejected,75.28,17.36,afternoon,1.837
-I72967018,Protonilus 40.9N 51.4E,rejected,182.68,19.57,evening,0.164
-I76903005,Protonilus 40.9N 51.4E,rejected,11.78,5.98,morning,-0.495
-I88901006,Protonilus 40.9N 51.4E,rejected,149.34,19.3,evening,0.128
-I92289028,Protonilus 40.9N 51.4E,rejected,315.49,5.52,predawn,-0.256
-IA2559002,Protonilus 40.9N 51.4E,rejected,35.83,5.85,morning,-0.424
-IA3158006,Protonilus 40.9N 51.4E,rejected,57.77,6.09,morning,-0.079
-IA3838011,Protonilus 40.9N 51.4E,rejected,82.25,18.63,afternoon,0.085
-IA5504002,Protonilus 40.9N 51.4E,rejected,145.83,6.57,morning,-0.964
-I82331032,Protonilus 40.9N 51.4E,rejected,233.41,6.87,predawn,-0.372
+I05384015,Nilosyrtis 38.0N 75.6E,rejected,145.8,4.94,predawn,-0.397
+I33637011,Nilosyrtis 38.0N 75.6E,rejected,303.48,3.13,predawn,-0.081
+I36008011,Nilosyrtis 38.0N 75.6E,rejected,43.01,3.45,predawn,-0.552
+I37206012,Nilosyrtis 38.0N 75.6E,rejected,86.33,3.86,predawn,-0.356
+I64660006,Nilosyrtis 38.0N 75.6E,rejected,184.14,19.58,evening,-0.701
+I54664022,Nilosyrtis 38.0N 75.6E,rejected,114.63,17.77,afternoon,-0.303
+I72567037,Nilosyrtis 38.0N 75.6E,rejected,164.48,19.51,evening,-0.991
+I81625025,Nilosyrtis 38.0N 75.6E,rejected,197.77,19.49,evening,-1.098
+I81912019,Nilosyrtis 38.0N 75.6E,rejected,211.99,19.42,evening,-0.455
+I83085018,Nilosyrtis 38.0N 75.6E,rejected,272.7,18.55,evening,-0.293
+I83372031,Nilosyrtis 38.0N 75.6E,rejected,287.37,18.3,evening,-0.246
+I05260015,Protonilus 40.9N 51.4E,rejected,140.69,4.88,predawn,-0.583
+I63295003,Protonilus 40.9N 51.4E,rejected,125.71,7.0,morning,-1.021
+I52923002,Protonilus 40.9N 51.4E,rejected,51.2,4.65,predawn,-0.663
+I53591006,Protonilus 40.9N 51.4E,rejected,75.28,17.36,afternoon,0.246
+I72967018,Protonilus 40.9N 51.4E,rejected,182.68,19.57,evening,0.49
+I76903005,Protonilus 40.9N 51.4E,rejected,11.78,5.98,morning,-0.243
+I88901006,Protonilus 40.9N 51.4E,rejected,149.34,19.3,evening,0.029
+I92289028,Protonilus 40.9N 51.4E,rejected,315.49,5.52,predawn,-0.128
+IA2559002,Protonilus 40.9N 51.4E,rejected,35.83,5.85,morning,0.184
+IA3158006,Protonilus 40.9N 51.4E,rejected,57.77,6.09,morning,0.607
+IA3838011,Protonilus 40.9N 51.4E,rejected,82.25,18.63,afternoon,-0.422
+IA5504002,Protonilus 40.9N 51.4E,rejected,145.83,6.57,morning,-0.158
+I82331032,Protonilus 40.9N 51.4E,rejected,233.41,6.87,predawn,-0.329

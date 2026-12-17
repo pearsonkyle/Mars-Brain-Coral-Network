@@ -1,8 +1,7 @@
-"""THEMIS map-projected temperature images (PBT): labels, pixels, frost points and matched temperature differences.
+"""THEMIS map-projected temperature images (PBT): labels, pixels, frost points and times of day.
 
 The PBT products (Christensen et al., ODTGEO volumes at ASU) are band-9 brightness temperatures on a sinusoidal map.
-This module reads their PDS3 labels and pixels and compares temperatures inside and outside a mask within strata
-(slope and facing), so that illumination differs as little as possible between the two groups. numpy only.
+This module reads their PDS3 labels and pixels; the comparison itself is brainterrain.design. numpy only.
 """
 
 from __future__ import annotations
@@ -185,50 +184,6 @@ def co2_frost_point(p_pa: float) -> float:
     if p_pa <= 0:
         raise ValueError("pressure must be positive")
     return 3148.0 / (23.102 - math.log(p_pa / 100.0))
-
-
-@dataclass(frozen=True)
-class Difference:
-    difference: float  # inside minus outside, strata weighted by the inside count
-    n_target: int
-    n_control: int
-    n_strata: int
-
-
-def matched_difference(
-    values: ArrayLike, target: ArrayLike, stratum: ArrayLike, min_n: int = 5
-) -> Difference:
-    """Median of the target minus median of the control within each stratum, averaged with the target counts as
-    weights. Strata with fewer than ``min_n`` finite values on either side are left out."""
-    v = np.asarray(values, float)
-    t = np.asarray(target, bool)
-    s = np.asarray(stratum)
-    if not (v.shape == t.shape == s.shape):
-        raise ValueError("values, target and stratum must have the same length")
-    ok = np.isfinite(v)
-    diffs, weights, n_t, n_c = [], [], 0, 0
-    for k in np.unique(s[ok]):
-        a = v[ok & (s == k) & t]
-        b = v[ok & (s == k) & ~t]
-        if len(a) < min_n or len(b) < min_n:
-            continue
-        diffs.append(float(np.median(a) - np.median(b)))
-        weights.append(len(a))
-        n_t += len(a)
-        n_c += len(b)
-    if not diffs:
-        return Difference(math.nan, 0, 0, 0)
-    return Difference(float(np.average(diffs, weights=weights)), n_t, n_c, len(diffs))
-
-
-def sign_test(k: int, n: int) -> float:
-    """Two-sided sign test: the chance of k or fewer (or as few on the other side) of n under a fair coin."""
-    if n < 0 or not 0 <= k <= n:
-        raise ValueError("need 0 <= k <= n")
-    if n == 0:
-        return 1.0
-    tail = sum(math.comb(n, j) for j in range(min(k, n - k) + 1)) / 2**n
-    return min(1.0, 2.0 * tail)
 
 
 def period_of(incidence: float, local_time: float) -> str:

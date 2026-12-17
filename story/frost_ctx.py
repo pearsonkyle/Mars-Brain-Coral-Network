@@ -38,6 +38,14 @@ sys.path.insert(0, str(ROOT / "site" / "scripts"))
 sys.path.insert(0, str(ROOT / "story"))
 
 from brainterrain.contrast import matched_contrast
+from brainterrain.design import (
+    MIN_TILES,
+    across_sites,
+    core_tiles,
+    in_global_dust_storm,
+    mars_year,
+    strata,
+)
 from brainterrain.frost import (
     CornerGeometry,
     band_pass,
@@ -65,7 +73,7 @@ MARGIN_M = 2000.0  # registration search, each way
 MIN_NCC = 0.05  # with AGREE_PX, a weak but consistent peak is accepted
 AGREE_PX = 2
 FROST_FREE = (0.0, 180.0)  # northern spring and summer
-SLOPE_STRATA = (0.0, 2.0, 5.0, 90.0)
+POLE_MIN_TILES = 15
 
 
 def fetch(url: str, path: Path, byte_range: tuple[int, int] | None = None) -> bytes:
@@ -163,66 +171,122 @@ def block_mean(a: np.ndarray, n: int) -> np.ndarray:
         return a[: h * n, : w * n].reshape(h, n, w, n).mean(axis=(1, 3))
 
 
-def modelled_contrast(
-    df: pd.DataFrame, dtm_dir: Path, tiles_all: pd.DataFrame
+_MODEL: dict[
+    str, Any
+] = {}  # the terrain model of the site being modelled, shared with the worker processes
+
+
+def _model_tiles(job: tuple[str, float, float, str]) -> tuple[str, float, float]:
+    """Tile medians of the lit DTM under one image's sun, written to the cache; the shadow share in and out."""
+    product, sun_az, incidence, path = job
+    z, scale, per, f, meta, tiles, inside_px, outside_px = (
+        _MODEL[k]
+        for k in ("z", "scale", "per", "f", "meta", "tiles", "inside_px", "outside_px")
+    )
+    sh = cast_shadow(z, scale, sun_az, incidence)
+    img = np.clip(hillshade(z, scale, sun_az, incidence), 0.0, None)
+    img[sh] = 0.0
+    img[~np.isfinite(z)] = np.nan
+    tt = tile_medians(block_mean(img, per), meta, f, tiles)
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    tt[["row", "col", "median"]].to_csv(path, index=False)
+    return product, float(sh[inside_px].mean()), float(sh[outside_px].mean())
+
+
+def model_tiles(
+    df: pd.DataFrame, dtm_dir: Path, tiles_all: pd.DataFrame, cache: Path, workers: int
 ) -> pd.DataFrame:
-    """For every measured image, the contrast uniform Lambertian ground would show under that image's sun:
-    the DTM at 2 m lit with shading and cast shadows, averaged to the CTX grid, reduced to tiles as the image was."""
+    """For every measured image, uniform Lambertian ground under that image's sun: the DTM at 2 m lit with shading
+    and cast shadows, averaged to the CTX grid and reduced to tiles as the image was. Tile medians go to the cache
+    (``tile_model``); the shadow shares are added to the table. Images already modelled are skipped."""
+    import multiprocessing as mp
+
     out = df.copy()
-    out["auc_model"] = np.nan
-    out["auc_pole_model"] = np.nan
-    out["shadow_share_in"] = np.nan
-    out["shadow_share_out"] = np.nan
+    for col in ("shadow_share_in", "shadow_share_out"):
+        if col not in out:
+            out[col] = np.nan
+    by_dtm = {t.dtm: t for t in TERRAIN}
     for dtm, d in df[df.auc.notna()].groupby("dtm"):
+        jobs = [
+            (
+                r.product_id,
+                float(r.sun_az),
+                float(r.incidence),
+                str(tile_file(cache, "tile_model", dtm, r.product_id)),
+            )
+            for r in d.itertuples()
+            if not tile_file(cache, "tile_model", dtm, r.product_id).exists()
+            or not np.isfinite(out.shadow_share_in[r.Index])
+        ]
+        print(f"{dtm}: modelling {len(jobs)} of {len(d)} images", flush=True)
+        if not jobs:
+            continue
         z, meta, dec, per = dtm_fine(dtm_dir / dtm)
-        f = per * dec
-        tiles = tiles_all[tiles_all.dtm == dtm]
+        tiles = site_tiles(by_dtm[dtm], tiles_all)
         n = round(TILE_M / meta.scale)
-        tr = (np.arange(z.shape[0]) * dec + dec // 2) // n
-        tc = (np.arange(z.shape[1]) * dec + dec // 2) // n
-        inside_px = np.isin(
-            tr[:, None] * 100_000 + tc[None, :],
-            (tiles.row * 100_000 + tiles.col)[tiles.region == "inside"].to_numpy(),
+        key = ((np.arange(z.shape[0]) * dec + dec // 2) // n)[:, None] * 100_000 + (
+            (np.arange(z.shape[1]) * dec + dec // 2) // n
+        )[None, :]
+        tk = tiles.row * 100_000 + tiles.col
+        _MODEL.update(
+            z=z,
+            scale=meta.scale * dec,
+            per=per,
+            f=per * dec,
+            meta=meta,
+            tiles=tiles,
+            inside_px=np.isin(
+                key, tk[(tiles.region == "inside") & tiles.core].to_numpy()
+            ),
+            outside_px=np.isin(
+                key, tk[(tiles.region == "outside") & tiles.core].to_numpy()
+            ),
         )
-        outside_px = np.isin(
-            tr[:, None] * 100_000 + tc[None, :],
-            (tiles.row * 100_000 + tiles.col)[tiles.region == "outside"].to_numpy(),
-        )
-        print(f"{dtm}: modelling {len(d)} images", flush=True)
-        for idx, r in d.iterrows():
-            sh = cast_shadow(z, meta.scale * dec, r.sun_az, r.incidence)
-            img = np.clip(
-                hillshade(z, meta.scale * dec, r.sun_az, r.incidence), 0.0, None
+        with mp.get_context("fork").Pool(workers) as pool:
+            for product, s_in, s_out in pool.imap_unordered(_model_tiles, jobs):
+                k = out.index[(out.dtm == dtm) & (out.product_id == product)]
+                out.loc[k, "shadow_share_in"] = round(s_in, 4)
+                out.loc[k, "shadow_share_out"] = round(s_out, 4)
+        _MODEL.clear()
+    return out
+
+
+def recontrast(
+    df: pd.DataFrame, tiles_all: pd.DataFrame, cache: Path, n_perm: int
+) -> pd.DataFrame:
+    """Every contrast again from the cached tile medians (image and model): a change of the design needs no image."""
+    out = df.copy()
+    for col in (
+        "auc",
+        "p",
+        "median_in",
+        "median_out",
+        "auc_pole",
+        "auc_model",
+        "auc_pole_model",
+    ):
+        out[col] = np.nan
+    by_dtm = {t.dtm: t for t in TERRAIN}
+    for dtm, d in df.groupby("dtm"):
+        tiles = site_tiles(by_dtm[dtm], tiles_all)
+        for r in d.itertuples():
+            path = tile_file(cache, "tile_values", dtm, r.product_id)
+            if not path.exists():
+                raise SystemExit(f"{path} is missing: run without --recontrast first")
+            c = contrasts(tiles.merge(pd.read_csv(path), on=["row", "col"]), n_perm)
+            out.loc[r.Index, ["tiles_in", "tiles_out"]] = (
+                c.pop("tiles_in"),
+                c.pop("tiles_out"),
             )
-            img[sh] = 0.0
-            img[~np.isfinite(z)] = np.nan
-            grid = block_mean(img, per)
-            tt = tile_medians(grid, meta, f, tiles)
-            k = tt.region.isin(["inside", "outside"])
-            c = matched_contrast(
-                tt["median"][k], tt.region[k] == "inside", strata_of(tt[k]), n_perm=1
-            )
-            out.loc[idx, "auc_model"] = round(c.auc, 4)
-            out.loc[idx, "shadow_share_in"] = round(float(sh[inside_px].mean()), 4)
-            out.loc[idx, "shadow_share_out"] = round(float(sh[outside_px].mean()), 4)
-            pf = (
-                k
-                & (tt.slope_deg >= 2)
-                & (
-                    ((tt.downhill_deg + 90) % 360 > 315)
-                    | ((tt.downhill_deg + 90) % 360 < 45)
-                )
-            )
-            if (tt.region[pf] == "inside").sum() >= 15 and (
-                tt.region[pf] == "outside"
-            ).sum() >= 15:
-                cp = matched_contrast(
-                    tt["median"][pf],
-                    tt.region[pf] == "inside",
-                    strata_of(tt[pf]),
-                    n_perm=1,
-                )
-                out.loc[idx, "auc_pole_model"] = round(cp.auc, 4)
+            if not (r.ncc >= MIN_NCC and r.agree):
+                continue
+            for k, v in c.items():
+                out.loc[r.Index, k] = v
+            mpath = tile_file(cache, "tile_model", dtm, r.product_id)
+            if mpath.exists() and "auc" in c:
+                m = contrasts(tiles.merge(pd.read_csv(mpath), on=["row", "col"]), 1)
+                out.loc[r.Index, "auc_model"] = m.get("auc", np.nan)
+                out.loc[r.Index, "auc_pole_model"] = m.get("auc_pole", np.nan)
     return out
 
 
@@ -383,12 +447,59 @@ def register_site(
 
 
 def strata_of(t: pd.DataFrame) -> np.ndarray:
-    s = np.digitize(t["slope_deg"].to_numpy(), SLOPE_STRATA) - 1
-    facing = (((t["downhill_deg"].to_numpy() + 90.0) % 360.0 + 45.0) // 90.0).astype(
-        int
-    ) % 4  # 0 N, 1 E, 2 S, 3 W
-    facing = np.where(s == 0, 9, facing)  # flat ground: facing does not matter
-    return s * 10 + facing
+    """Slope x facing strata of the shared design (brainterrain.design)."""
+    return strata(t["slope_deg"].to_numpy(), t["downhill_deg"].to_numpy())
+
+
+def site_tiles(t: Any, tiles_all: pd.DataFrame) -> pd.DataFrame:
+    """The site's tiles with the shared design's core flag: all eight neighbours in the same region. Rejected
+    scenes' look-alike patches are too small to have core tiles and are compared without the buffer."""
+    tiles = tiles_all[tiles_all.dtm == t.dtm].copy()
+    tiles["core"] = core_tiles(tiles.row, tiles.col, tiles.region.fillna("none"))
+    if t.kind == "rejected":
+        tiles["core"] = True
+    return tiles
+
+
+def tile_file(cache: Path, kind: str, dtm: str, product: str) -> Path:
+    return cache / kind / dtm.removesuffix(".IMG") / f"{product}.csv.gz"
+
+
+def contrasts(tt: pd.DataFrame, n_perm: int) -> dict[str, Any]:
+    """Inside against outside on core tiles: the stratified AUC over all ground and over pole-facing slopes.
+
+    ``tt`` is the tile table joined to one image's tile medians (``tile_medians``). Empty when either side has
+    fewer than MIN_TILES core tiles.
+    """
+    k = (tt.region.isin(["inside", "outside"]) & tt.core).to_numpy()
+    out: dict[str, Any] = {
+        "tiles_in": int((tt.region[k] == "inside").sum()),
+        "tiles_out": int((tt.region[k] == "outside").sum()),
+    }
+    if out["tiles_in"] < MIN_TILES or out["tiles_out"] < MIN_TILES:
+        return out
+    c = matched_contrast(
+        tt["median"][k], tt.region[k] == "inside", strata_of(tt[k]), n_perm=n_perm
+    )
+    out.update(
+        auc=round(c.auc, 4),
+        p=round(c.p, 4),
+        median_in=c.median_target,
+        median_out=c.median_control,
+    )
+    az = (tt.downhill_deg + 90) % 360
+    pf = k & (tt.slope_deg >= 2).to_numpy() & ((az > 315) | (az < 45)).to_numpy()
+    if (tt.region[pf] == "inside").sum() >= POLE_MIN_TILES and (
+        tt.region[pf] == "outside"
+    ).sum() >= POLE_MIN_TILES:
+        cp = matched_contrast(
+            tt["median"][pf],
+            tt.region[pf] == "inside",
+            strata_of(tt[pf]),
+            n_perm=n_perm,
+        )
+        out["auc_pole"] = round(cp.auc, 4)
+    return out
 
 
 def main() -> None:
@@ -417,11 +528,19 @@ def main() -> None:
         action="store_true",
         help="recompute the summary from story/data/frost_ctx_images.csv",
     )
+    parser.add_argument(
+        "--recontrast",
+        action="store_true",
+        help="with --reuse: every contrast again from the cached tile medians (after a change of the design)",
+    )
+    parser.add_argument(
+        "--workers", type=int, default=1, help="processes for --illumination"
+    )
     args = parser.parse_args()
-    if args.min_images < 1 or args.n_perm < 1:
-        parser.error("--min-images and --n-perm must be at least 1")
+    if args.min_images < 1 or args.n_perm < 1 or args.workers < 1:
+        parser.error("--min-images, --n-perm and --workers must be at least 1")
 
-    if not args.reuse:
+    if not args.reuse and not args.recontrast:
         tiles_all = pd.read_csv(TILES)
         index = read_index(args.cache)
         wanted = [s for s in args.sites.split(",") if s]
@@ -429,8 +548,8 @@ def main() -> None:
         for t in TERRAIN:
             if t.kind == "control" or (wanted and not any(w in t.dtm for w in wanted)):
                 continue
-            tiles = tiles_all[tiles_all.dtm == t.dtm]
-            if (tiles.region == "inside").sum() < 30:
+            tiles = site_tiles(t, tiles_all)
+            if ((tiles.region == "inside") & tiles.core).sum() < MIN_TILES:
                 continue
             z, meta, f = dtm_grid(args.dtm_dir / t.dtm)
             c_lon, c_lat = map_to_lonlat(
@@ -483,47 +602,18 @@ def main() -> None:
                     "reference_agree": bool(smp["ref_agree"]),
                     "shift_e_m": round(smp["shift_m"][1], 1),
                     "shift_s_m": round(smp["shift_m"][0], 1),
-                    "tiles_in": int((tt.region == "inside").sum()),
-                    "tiles_out": int((tt.region == "outside").sum()),
+                    "mars_year": mars_year(
+                        row["IMAGE_TIME"], _num(row, "SOLAR_LONGITUDE")
+                    ),
                 }
-                if (
-                    rec["tiles_in"] >= 30
-                    and rec["tiles_out"] >= 30
-                    and rec["ncc"] >= MIN_NCC
-                    and rec["agree"]
-                ):
-                    k = tt.region.isin(["inside", "outside"])
-                    c = matched_contrast(
-                        tt["median"][k],
-                        tt.region[k] == "inside",
-                        strata_of(tt[k]),
-                        n_perm=args.n_perm,
-                    )
-                    rec.update(
-                        auc=round(c.auc, 4),
-                        p=round(c.p, 4),
-                        median_in=c.median_target,
-                        median_out=c.median_control,
-                    )
-                    # pole-facing ground alone: where frost lasts longest
-                    pf = (
-                        k
-                        & (tt.slope_deg >= 2)
-                        & (
-                            ((tt.downhill_deg + 90) % 360 > 315)
-                            | ((tt.downhill_deg + 90) % 360 < 45)
-                        )
-                    )
-                    if (tt.region[pf] == "inside").sum() >= 15 and (
-                        tt.region[pf] == "outside"
-                    ).sum() >= 15:
-                        cp = matched_contrast(
-                            tt["median"][pf],
-                            tt.region[pf] == "inside",
-                            strata_of(tt[pf]),
-                            n_perm=args.n_perm,
-                        )
-                        rec.update(auc_pole=round(cp.auc, 4))
+                rec["dust_storm"] = in_global_dust_storm(rec["mars_year"], rec["ls"])
+                out = tile_file(args.cache, "tile_values", t.dtm, rec["product_id"])
+                out.parent.mkdir(parents=True, exist_ok=True)
+                tt[["row", "col", "median"]].to_csv(out, index=False)
+                c = contrasts(tt, args.n_perm)
+                rec.update(tiles_in=c.pop("tiles_in"), tiles_out=c.pop("tiles_out"))
+                if rec["ncc"] >= MIN_NCC and rec["agree"]:
+                    rec.update(c)
                 print(
                     "  ",
                     rec["product_id"],
@@ -534,8 +624,16 @@ def main() -> None:
         OUT_CSV.parent.mkdir(parents=True, exist_ok=True)
         pd.DataFrame(records).to_csv(OUT_CSV, index=False)
     if args.illumination:
-        modelled_contrast(
-            pd.read_csv(OUT_CSV), args.dtm_dir, pd.read_csv(TILES)
+        model_tiles(
+            pd.read_csv(OUT_CSV),
+            args.dtm_dir,
+            pd.read_csv(TILES),
+            args.cache,
+            args.workers,
+        ).to_csv(OUT_CSV, index=False)
+    if args.illumination or args.recontrast:
+        recontrast(
+            pd.read_csv(OUT_CSV), pd.read_csv(TILES), args.cache, args.n_perm
         ).to_csv(OUT_CSV, index=False)
     data = summarise(pd.read_csv(OUT_CSV))
     if args.figure:
@@ -549,13 +647,21 @@ def _clean(v: Any) -> Any:
 def summarise(df: pd.DataFrame) -> dict[str, Any]:
     """Per site: the seasonal excess of the inside/outside contrast (brainterrain.frost.seasonal_excess)."""
     sites = []
-    for dtm, d in df[df.auc.notna()].groupby("dtm", sort=False):
+    storm = (
+        df.dust_storm.astype(bool)
+        if "dust_storm" in df
+        else pd.Series(False, index=df.index)
+    )
+    for dtm, d in df[df.auc.notna() & ~storm].groupby("dtm", sort=False):
         row: dict[str, Any] = {
             "dtm": dtm,
             "site": d.site.iloc[0],
             "kind": d.kind.iloc[0],
             "images_read": int((df.dtm == dtm).sum()),
             "images_measured": len(d),
+            "images_in_global_dust_storm": int(
+                (storm & (df.dtm == dtm) & df.auc.notna()).sum()
+            ),
         }
         for col, key in (("auc", "all_ground"), ("auc_pole", "pole_facing")):
             dd = d[d[col].notna()] if col in d else d.iloc[:0]
@@ -645,12 +751,14 @@ def summarise(df: pd.DataFrame) -> dict[str, Any]:
         "source": "MRO CTX EDRs (NASA/JPL/MSSS) from the PDS Imaging Node; HiRISE DTMs; classifier masks of this project",
         "method": {
             "placement": "index corner coordinates (areographic latitudes converted); the image best matching DTM shaded relief under its own sun is registered to the DTM, every other image to it on band-passed brightness and on edge strength (search +-2 km); an image counts only when both agree within 2 grid cells (16 m)",
-            "brightness": "median raw value per 128 m tile; inside vs outside by stratified AUC (slope 0-2, 2-5, >5 deg x facing), so companding, gain and offset cancel; 0.5 = no difference",
+            "brightness": "median raw value per 128 m tile; inside vs outside by stratified AUC within slope (0, 2, 5, 10, 20, 90 deg) x facing strata on tiles whose eight neighbours share their region (brainterrain.design, as docs/TEXTURE.md and docs/THERMAL_DTM.md), so companding, gain and offset cancel; 0.5 = no difference",
+            "dust": "images in the global dust storms of Mars years 28 and 34 are left out of the seasonal test",
             "frost_free": f"Ls {FROST_FREE[0]:g}-{FROST_FREE[1]:g}; the contrast's trend with incidence there is the terrain's shading alone",
             "excess": "contrast less that trend; cold_excess_median > 0 means brain coral is brighter in autumn and winter than the sun angle explains, as frost would make it",
             "shading_model": "the DTM at about 2 m lit as uniform Lambertian ground under each image's sun, with cast shadows (brainterrain.frost.cast_shadow, lambert_image), averaged to the CTX grid and reduced to tiles as the image was; its AUC replaces incidence as the predictor of the frost-free trend",
         },
         "sites": sites,
+        "across_sites": site_tests(sites),
     }
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
     OUT_JSON.write_text(json.dumps(data, indent=1))
@@ -661,6 +769,32 @@ def summarise(df: pd.DataFrame) -> dict[str, Any]:
         )
     )
     return data
+
+
+def site_tests(sites: list[dict[str, Any]]) -> dict[str, Any]:
+    """One number per vetted brain coral site, tested across sites (brainterrain.design.across_sites)."""
+    vetted = {t.dtm for t in TERRAIN if t.kind == "brain_coral" and t.vetted}
+    bc = [x for x in sites if x["dtm"] in vetted]
+
+    def test(values: list[float | None]) -> dict[str, Any]:
+        r = across_sites([np.nan if v is None else v for v in values])
+        return {k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()}
+
+    return {
+        "frost_free_contrast_less_half": test(
+            [x["median_contrast_frost_free"] - 0.5 for x in bc]
+        ),
+        "cold_excess": test(
+            [x.get("all_ground", {}).get("cold_excess_median") for x in bc]
+        ),
+        "cold_excess_beyond_shading_model": test(
+            [x.get("shading_model", {}).get("cold_excess_median") for x in bc]
+        ),
+    }
+
+
+def dash(v: Any) -> Any:
+    return "-" if v is None else v
 
 
 def write_md(data: dict[str, Any], df: pd.DataFrame) -> str:
@@ -685,10 +819,10 @@ def write_md(data: dict[str, Any], df: pd.DataFrame) -> str:
     for s in data["sites"]:
         a, pf = s.get("all_ground", {}), s.get("pole_facing", {})
         lines.append(
-            f"| {s['site']} | {s['images_read']} / {s['images_measured']} | {s['median_contrast_frost_free']} | {a.get('trend_per_deg', '-')} | "
-            f"{a.get('frost_free_rms', '-')} | {a.get('cold_images', 0)} | {a.get('cold_excess_median', '-')} | {a.get('p', '-')} | "
-            f"{a.get('cold_within_frost_free_incidence', {}).get('images', 0)}, {a.get('cold_within_frost_free_incidence', {}).get('excess_median', '-')} | "
-            f"{pf.get('cold_excess_median', '-')} | {pf.get('p', '-')} |"
+            f"| {s['site']} | {s['images_read']} / {s['images_measured']} | {s['median_contrast_frost_free']} | {dash(a.get('trend_per_deg', '-'))} | "
+            f"{dash(a.get('frost_free_rms', '-'))} | {dash(a.get('cold_images', 0))} | {dash(a.get('cold_excess_median', '-'))} | {dash(a.get('p', '-'))} | "
+            f"{a.get('cold_within_frost_free_incidence', {}).get('images', 0)}, {dash(a.get('cold_within_frost_free_incidence', {}).get('excess_median'))} | "
+            f"{dash(pf.get('cold_excess_median', '-'))} | {dash(pf.get('p', '-'))} |"
         )
     lines += [
         "",
@@ -792,7 +926,30 @@ def reading(data: dict[str, Any]) -> list[str]:
     modelled = [x for x in darker if x.get("shading_model", {}).get("p") is not None]
     kept = [x for x in modelled if x["shading_model"]["p"] < 0.01]
     gone = [x for x in modelled if x not in kept]
+    ac = data["across_sites"]
+
+    def line(label: str, r: dict[str, Any]) -> str:
+        if not r["sites"]:
+            return f"{label}: no site"
+        return (
+            f"{label}: {r['above']} above and {r['below']} below of {r['sites']} sites, mean {r['mean']:+.3f} "
+            f"(sign-flip p {r['p_sign_flip']})"
+        )
+
+    across = (
+        "* Across vetted brain coral sites (the independent units, as in docs/TEXTURE.md and docs/THERMAL_DTM.md). "
+        + line("Frost-free contrast less 0.5", ac["frost_free_contrast_less_half"])
+        + ". "
+        + line("Cold-season excess", ac["cold_excess"])
+        + ". "
+        + line(
+            "Cold-season excess beyond the shading model",
+            ac["cold_excess_beyond_shading_model"],
+        )
+        + "."
+    )
     out = [
+        across,
         (
             f"* In spring and summer brain coral tiles are brighter than matched ground around them at {above} of {len(bc)} "
             "brain coral sites (median contrast above 0.5). Brighter ground fits finer, dustier material, as the lower rock density and colder "

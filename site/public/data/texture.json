@@ -10,7 +10,7 @@
   ],
   "roughness": "RMS height difference at lag L after each tile's least-squares plane is removed, rows and columns pooled",
   "hurst": "slope of log roughness against log lag, 4 to 32 m",
-  "matching": "ratio of medians within 128 m plane-slope bins (0, 2, 5, 10, 20, 90 deg), averaged in log weighted by inside tiles (brainterrain.roughness, as docs/ROUGHNESS.md)",
+  "matching": "ratio of medians within slope (0, 2, 5, 10, 20, 90 deg) x facing strata, averaged in log weighted by inside tiles, on tiles whose eight neighbours share their region (brainterrain.design: the same strata, buffer and estimator as docs/FROST_CTX.md and docs/THERMAL_DTM.md)",
   "null": "fake patches of 30% of the tiles in 1.024 km squares on 15 terrain models without brain coral, 300 per model",
   "caveat": "HiRISE DTM height precision is a few tens of cm and differs between models; within-model ratios cancel it, cross-model comparisons do not."
  },
@@ -28,53 +28,68 @@
    },
    "metrics": {
     "nu_4m": {
-     "ratio": 1.201,
-     "raw_ratio": 1.263,
-     "median_a": 0.7133,
-     "median_b": 0.5646,
-     "tiles_a": 3284,
-     "tiles_b": 1311,
-     "matched_tiles_a": 3284
+     "ratio": 1.348,
+     "raw_ratio": 1.348,
+     "median_a": 0.7181,
+     "median_b": 0.5327,
+     "tiles_a": 2381,
+     "tiles_b": 809,
+     "matched_tiles_a": 2380,
+     "matched_tiles_b": 392,
+     "strata": 6,
+     "buffered": true
     },
     "nu_8m": {
-     "ratio": 1.197,
-     "raw_ratio": 1.285,
-     "median_a": 1.0415,
-     "median_b": 0.8103,
-     "tiles_a": 3284,
-     "tiles_b": 1311,
-     "matched_tiles_a": 3284
+     "ratio": 1.344,
+     "raw_ratio": 1.39,
+     "median_a": 1.0485,
+     "median_b": 0.7542,
+     "tiles_a": 2381,
+     "tiles_b": 809,
+     "matched_tiles_a": 2380,
+     "matched_tiles_b": 392,
+     "strata": 6,
+     "buffered": true
     },
     "nu_16m": {
-     "ratio": 1.179,
-     "raw_ratio": 1.256,
-     "median_a": 1.2505,
-     "median_b": 0.9955,
-     "tiles_a": 3284,
-     "tiles_b": 1311,
-     "matched_tiles_a": 3284
+     "ratio": 1.366,
+     "raw_ratio": 1.371,
+     "median_a": 1.256,
+     "median_b": 0.9161,
+     "tiles_a": 2381,
+     "tiles_b": 809,
+     "matched_tiles_a": 2380,
+     "matched_tiles_b": 392,
+     "strata": 6,
+     "buffered": true
     },
     "nu_32m": {
-     "ratio": 1.121,
-     "raw_ratio": 1.172,
-     "median_a": 1.3961,
-     "median_b": 1.1909,
-     "tiles_a": 3284,
-     "tiles_b": 1311,
-     "matched_tiles_a": 3284
+     "ratio": 1.355,
+     "raw_ratio": 1.264,
+     "median_a": 1.3867,
+     "median_b": 1.0975,
+     "tiles_a": 2381,
+     "tiles_b": 809,
+     "matched_tiles_a": 2380,
+     "matched_tiles_b": 392,
+     "strata": 6,
+     "buffered": true
     },
     "hurst": {
-     "ratio": 0.907,
-     "raw_ratio": 0.895,
-     "median_a": 0.311,
-     "median_b": 0.3475,
-     "tiles_a": 3284,
-     "tiles_b": 1311,
-     "matched_tiles_a": 3284
+     "ratio": 0.933,
+     "raw_ratio": 0.923,
+     "median_a": 0.3068,
+     "median_b": 0.3325,
+     "tiles_a": 2381,
+     "tiles_b": 809,
+     "matched_tiles_a": 2380,
+     "matched_tiles_b": 392,
+     "strata": 6,
+     "buffered": true
     }
    },
-   "vs_controls_nu_8m": 2.413,
-   "vs_rejected_nu_8m": 1.628
+   "vs_controls_nu_8m": 2.939,
+   "vs_rejected_nu_8m": 1.68
   },
   {
    "site": "Deuteronilus 40.4N 15.5E",
@@ -89,53 +104,68 @@
    },
    "metrics": {
     "nu_4m": {
-     "ratio": 1.265,
-     "raw_ratio": 1.137,
-     "median_a": 0.5599,
-     "median_b": 0.4925,
-     "tiles_a": 1034,
-     "tiles_b": 1584,
-     "matched_tiles_a": 1029
+     "ratio": 1.396,
+     "raw_ratio": 1.139,
+     "median_a": 0.5783,
+     "median_b": 0.5077,
+     "tiles_a": 492,
+     "tiles_b": 1051,
+     "matched_tiles_a": 492,
+     "matched_tiles_b": 102,
+     "strata": 3,
+     "buffered": true
     },
     "nu_8m": {
-     "ratio": 1.229,
-     "raw_ratio": 1.292,
-     "median_a": 0.8983,
-     "median_b": 0.6956,
-     "tiles_a": 1034,
-     "tiles_b": 1584,
-     "matched_tiles_a": 1029
+     "ratio": 1.396,
+     "raw_ratio": 1.345,
+     "median_a": 0.9232,
+     "median_b": 0.6863,
+     "tiles_a": 492,
+     "tiles_b": 1051,
+     "matched_tiles_a": 492,
+     "matched_tiles_b": 102,
+     "strata": 3,
+     "buffered": true
     },
     "nu_16m": {
-     "ratio": 1.073,
-     "raw_ratio": 1.191,
-     "median_a": 1.172,
-     "median_b": 0.9839,
-     "tiles_a": 1034,
-     "tiles_b": 1584,
-     "matched_tiles_a": 1029
+     "ratio": 1.087,
+     "raw_ratio": 1.224,
+     "median_a": 1.1738,
+     "median_b": 0.9586,
+     "tiles_a": 492,
+     "tiles_b": 1051,
+     "matched_tiles_a": 492,
+     "matched_tiles_b": 102,
+     "strata": 3,
+     "buffered": true
     },
     "nu_32m": {
-     "ratio": 0.861,
-     "raw_ratio": 0.94,
-     "median_a": 1.2754,
-     "median_b": 1.3564,
-     "tiles_a": 1034,
-     "tiles_b": 1584,
-     "matched_tiles_a": 1029
+     "ratio": 0.704,
+     "raw_ratio": 0.935,
+     "median_a": 1.2245,
+     "median_b": 1.3097,
+     "tiles_a": 492,
+     "tiles_b": 1051,
+     "matched_tiles_a": 492,
+     "matched_tiles_b": 102,
+     "strata": 3,
+     "buffered": true
     },
     "hurst": {
-     "ratio": 0.663,
-     "raw_ratio": 0.762,
-     "median_a": 0.3809,
-     "median_b": 0.4999,
-     "tiles_a": 1034,
-     "tiles_b": 1584,
-     "matched_tiles_a": 1029
+     "ratio": 0.518,
+     "raw_ratio": 0.744,
+     "median_a": 0.3535,
+     "median_b": 0.4753,
+     "tiles_a": 492,
+     "tiles_b": 1051,
+     "matched_tiles_a": 492,
+     "matched_tiles_b": 102,
+     "strata": 3,
+     "buffered": true
     }
    },
-   "vs_controls_nu_8m": 2.295,
-   "vs_rejected_nu_8m": 1.455
+   "vs_controls_nu_8m": 2.523,
+   "vs_rejected_nu_8m": 1.519
   },
   {
    "site": "Erebus Montes 40.1N 182.4E",
@@ -150,53 +180,68 @@
    },
    "metrics": {
     "nu_4m": {
-     "ratio": 2.086,
-     "raw_ratio": 2.104,
-     "median_a": 0.5672,
-     "median_b": 0.2696,
-     "tiles_a": 1950,
-     "tiles_b": 2860,
-     "matched_tiles_a": 1950
+     "ratio": 2.814,
+     "raw_ratio": 2.815,
+     "median_a": 0.6889,
+     "median_b": 0.2447,
+     "tiles_a": 532,
+     "tiles_b": 1396,
+     "matched_tiles_a": 528,
+     "matched_tiles_b": 1140,
+     "strata": 1,
+     "buffered": true
     },
     "nu_8m": {
-     "ratio": 2.072,
-     "raw_ratio": 2.079,
-     "median_a": 0.8299,
-     "median_b": 0.3992,
-     "tiles_a": 1950,
-     "tiles_b": 2860,
-     "matched_tiles_a": 1950
+     "ratio": 2.767,
+     "raw_ratio": 2.765,
+     "median_a": 1.0034,
+     "median_b": 0.3629,
+     "tiles_a": 532,
+     "tiles_b": 1396,
+     "matched_tiles_a": 528,
+     "matched_tiles_b": 1140,
+     "strata": 1,
+     "buffered": true
     },
     "nu_16m": {
-     "ratio": 1.87,
-     "raw_ratio": 1.863,
-     "median_a": 1.0006,
-     "median_b": 0.5371,
-     "tiles_a": 1950,
-     "tiles_b": 2860,
-     "matched_tiles_a": 1950
+     "ratio": 2.395,
+     "raw_ratio": 2.37,
+     "median_a": 1.1538,
+     "median_b": 0.4868,
+     "tiles_a": 532,
+     "tiles_b": 1396,
+     "matched_tiles_a": 528,
+     "matched_tiles_b": 1140,
+     "strata": 1,
+     "buffered": true
     },
     "nu_32m": {
-     "ratio": 1.501,
-     "raw_ratio": 1.481,
-     "median_a": 1.0917,
-     "median_b": 0.7371,
-     "tiles_a": 1950,
-     "tiles_b": 2860,
-     "matched_tiles_a": 1950
+     "ratio": 1.816,
+     "raw_ratio": 1.772,
+     "median_a": 1.2161,
+     "median_b": 0.6862,
+     "tiles_a": 532,
+     "tiles_b": 1396,
+     "matched_tiles_a": 528,
+     "matched_tiles_b": 1140,
+     "strata": 1,
+     "buffered": true
     },
     "hurst": {
-     "ratio": 0.708,
-     "raw_ratio": 0.685,
-     "median_a": 0.3067,
-     "median_b": 0.4476,
-     "tiles_a": 1950,
-     "tiles_b": 2860,
-     "matched_tiles_a": 1950
+     "ratio": 0.589,
+     "raw_ratio": 0.567,
+     "median_a": 0.2664,
+     "median_b": 0.4698,
+     "tiles_a": 532,
+     "tiles_b": 1396,
+     "matched_tiles_a": 528,
+     "matched_tiles_b": 1140,
+     "strata": 1,
+     "buffered": true
     }
    },
-   "vs_controls_nu_8m": 2.22,
-   "vs_rejected_nu_8m": 1.37
+   "vs_controls_nu_8m": 2.724,
+   "vs_rejected_nu_8m": 1.658
   },
   {
    "site": "Deuteronilus 39.3N 24.7E",
@@ -211,53 +256,68 @@
    },
    "metrics": {
     "nu_4m": {
-     "ratio": 1.274,
-     "raw_ratio": 1.184,
-     "median_a": 0.4985,
-     "median_b": 0.4209,
-     "tiles_a": 1998,
-     "tiles_b": 1900,
-     "matched_tiles_a": 1998
+     "ratio": 1.495,
+     "raw_ratio": 1.222,
+     "median_a": 0.4958,
+     "median_b": 0.4057,
+     "tiles_a": 1155,
+     "tiles_b": 1496,
+     "matched_tiles_a": 1153,
+     "matched_tiles_b": 596,
+     "strata": 6,
+     "buffered": true
     },
     "nu_8m": {
-     "ratio": 1.333,
-     "raw_ratio": 1.372,
-     "median_a": 0.773,
-     "median_b": 0.5634,
-     "tiles_a": 1998,
-     "tiles_b": 1900,
-     "matched_tiles_a": 1998
+     "ratio": 1.737,
+     "raw_ratio": 1.434,
+     "median_a": 0.7683,
+     "median_b": 0.5357,
+     "tiles_a": 1155,
+     "tiles_b": 1496,
+     "matched_tiles_a": 1153,
+     "matched_tiles_b": 596,
+     "strata": 6,
+     "buffered": true
     },
     "nu_16m": {
-     "ratio": 1.293,
-     "raw_ratio": 1.311,
-     "median_a": 0.9385,
-     "median_b": 0.716,
-     "tiles_a": 1998,
-     "tiles_b": 1900,
-     "matched_tiles_a": 1998
+     "ratio": 1.739,
+     "raw_ratio": 1.353,
+     "median_a": 0.9191,
+     "median_b": 0.6791,
+     "tiles_a": 1155,
+     "tiles_b": 1496,
+     "matched_tiles_a": 1153,
+     "matched_tiles_b": 596,
+     "strata": 6,
+     "buffered": true
     },
     "nu_32m": {
-     "ratio": 1.161,
-     "raw_ratio": 1.118,
-     "median_a": 0.9848,
-     "median_b": 0.8806,
-     "tiles_a": 1998,
-     "tiles_b": 1900,
-     "matched_tiles_a": 1998
+     "ratio": 1.399,
+     "raw_ratio": 1.137,
+     "median_a": 0.9635,
+     "median_b": 0.8472,
+     "tiles_a": 1155,
+     "tiles_b": 1496,
+     "matched_tiles_a": 1153,
+     "matched_tiles_b": 596,
+     "strata": 6,
+     "buffered": true
     },
     "hurst": {
-     "ratio": 0.883,
-     "raw_ratio": 0.929,
-     "median_a": 0.316,
-     "median_b": 0.3401,
-     "tiles_a": 1998,
-     "tiles_b": 1900,
-     "matched_tiles_a": 1998
+     "ratio": 0.866,
+     "raw_ratio": 0.914,
+     "median_a": 0.3052,
+     "median_b": 0.3339,
+     "tiles_a": 1155,
+     "tiles_b": 1496,
+     "matched_tiles_a": 1153,
+     "matched_tiles_b": 596,
+     "strata": 6,
+     "buffered": true
     }
    },
-   "vs_controls_nu_8m": 1.818,
-   "vs_rejected_nu_8m": 1.22
+   "vs_controls_nu_8m": 2.034,
+   "vs_rejected_nu_8m": 1.219
   },
   {
    "site": "Protonilus 42.1N 18.5E",
@@ -272,56 +332,71 @@
    },
    "metrics": {
     "nu_4m": {
-     "ratio": 1.314,
-     "raw_ratio": 1.323,
-     "median_a": 0.4627,
-     "median_b": 0.3498,
-     "tiles_a": 2498,
-     "tiles_b": 1620,
-     "matched_tiles_a": 2498
+     "ratio": 1.467,
+     "raw_ratio": 1.535,
+     "median_a": 0.4729,
+     "median_b": 0.3081,
+     "tiles_a": 1175,
+     "tiles_b": 791,
+     "matched_tiles_a": 1173,
+     "matched_tiles_b": 712,
+     "strata": 4,
+     "buffered": true
     },
     "nu_8m": {
-     "ratio": 1.333,
-     "raw_ratio": 1.331,
-     "median_a": 0.7627,
-     "median_b": 0.5728,
-     "tiles_a": 2498,
-     "tiles_b": 1620,
-     "matched_tiles_a": 2498
+     "ratio": 1.494,
+     "raw_ratio": 1.558,
+     "median_a": 0.7768,
+     "median_b": 0.4986,
+     "tiles_a": 1175,
+     "tiles_b": 791,
+     "matched_tiles_a": 1173,
+     "matched_tiles_b": 712,
+     "strata": 4,
+     "buffered": true
     },
     "nu_16m": {
-     "ratio": 1.195,
-     "raw_ratio": 1.225,
-     "median_a": 1.0084,
-     "median_b": 0.823,
-     "tiles_a": 2498,
-     "tiles_b": 1620,
-     "matched_tiles_a": 2498
+     "ratio": 1.327,
+     "raw_ratio": 1.351,
+     "median_a": 0.989,
+     "median_b": 0.7323,
+     "tiles_a": 1175,
+     "tiles_b": 791,
+     "matched_tiles_a": 1173,
+     "matched_tiles_b": 712,
+     "strata": 4,
+     "buffered": true
     },
     "nu_32m": {
-     "ratio": 1.04,
-     "raw_ratio": 1.06,
-     "median_a": 1.1221,
-     "median_b": 1.0584,
-     "tiles_a": 2498,
-     "tiles_b": 1620,
-     "matched_tiles_a": 2498
+     "ratio": 1.12,
+     "raw_ratio": 1.11,
+     "median_a": 1.0824,
+     "median_b": 0.9755,
+     "tiles_a": 1175,
+     "tiles_b": 791,
+     "matched_tiles_a": 1173,
+     "matched_tiles_b": 712,
+     "strata": 4,
+     "buffered": true
     },
     "hurst": {
-     "ratio": 0.745,
-     "raw_ratio": 0.721,
-     "median_a": 0.3974,
-     "median_b": 0.551,
-     "tiles_a": 2498,
-     "tiles_b": 1620,
-     "matched_tiles_a": 2498
+     "ratio": 0.713,
+     "raw_ratio": 0.665,
+     "median_a": 0.3754,
+     "median_b": 0.5645,
+     "tiles_a": 1175,
+     "tiles_b": 791,
+     "matched_tiles_a": 1173,
+     "matched_tiles_b": 712,
+     "strata": 4,
+     "buffered": true
     }
    },
-   "vs_controls_nu_8m": 1.43,
-   "vs_rejected_nu_8m": 1.098
+   "vs_controls_nu_8m": 1.443,
+   "vs_rejected_nu_8m": 1.19
   },
   {
-   "site": "Arcadia 39.4N 196.4E",
+   "site": "Arcadia 39.1N 192.9E",
    "dtm": "DTEEC_035862_2195_035928_2195_A01.IMG",
    "title": "Terraced crater in Arcadia",
    "vetted": true,
@@ -333,53 +408,68 @@
    },
    "metrics": {
     "nu_4m": {
-     "ratio": 1.561,
-     "raw_ratio": 1.544,
-     "median_a": 0.3789,
-     "median_b": 0.2454,
-     "tiles_a": 1529,
-     "tiles_b": 1169,
-     "matched_tiles_a": 1528
+     "ratio": 1.875,
+     "raw_ratio": 1.86,
+     "median_a": 0.42,
+     "median_b": 0.2258,
+     "tiles_a": 478,
+     "tiles_b": 369,
+     "matched_tiles_a": 473,
+     "matched_tiles_b": 340,
+     "strata": 1,
+     "buffered": true
     },
     "nu_8m": {
-     "ratio": 1.582,
-     "raw_ratio": 1.559,
-     "median_a": 0.5375,
-     "median_b": 0.3447,
-     "tiles_a": 1529,
-     "tiles_b": 1169,
-     "matched_tiles_a": 1528
+     "ratio": 1.92,
+     "raw_ratio": 1.905,
+     "median_a": 0.6029,
+     "median_b": 0.3165,
+     "tiles_a": 478,
+     "tiles_b": 369,
+     "matched_tiles_a": 473,
+     "matched_tiles_b": 340,
+     "strata": 1,
+     "buffered": true
     },
     "nu_16m": {
-     "ratio": 1.479,
-     "raw_ratio": 1.457,
-     "median_a": 0.639,
-     "median_b": 0.4386,
-     "tiles_a": 1529,
-     "tiles_b": 1169,
-     "matched_tiles_a": 1528
+     "ratio": 1.8,
+     "raw_ratio": 1.757,
+     "median_a": 0.7278,
+     "median_b": 0.4142,
+     "tiles_a": 478,
+     "tiles_b": 369,
+     "matched_tiles_a": 473,
+     "matched_tiles_b": 340,
+     "strata": 1,
+     "buffered": true
     },
     "nu_32m": {
-     "ratio": 1.285,
-     "raw_ratio": 1.252,
-     "median_a": 0.7009,
-     "median_b": 0.5597,
-     "tiles_a": 1529,
-     "tiles_b": 1169,
-     "matched_tiles_a": 1528
+     "ratio": 1.506,
+     "raw_ratio": 1.469,
+     "median_a": 0.7915,
+     "median_b": 0.5387,
+     "tiles_a": 478,
+     "tiles_b": 369,
+     "matched_tiles_a": 473,
+     "matched_tiles_b": 340,
+     "strata": 1,
+     "buffered": true
     },
     "hurst": {
-     "ratio": 0.818,
-     "raw_ratio": 0.797,
-     "median_a": 0.2942,
-     "median_b": 0.3691,
-     "tiles_a": 1529,
-     "tiles_b": 1169,
-     "matched_tiles_a": 1528
+     "ratio": 0.778,
+     "raw_ratio": 0.766,
+     "median_a": 0.2964,
+     "median_b": 0.3868,
+     "tiles_a": 478,
+     "tiles_b": 369,
+     "matched_tiles_a": 473,
+     "matched_tiles_b": 340,
+     "strata": 1,
+     "buffered": true
     }
    },
-   "vs_controls_nu_8m": 1.446,
-   "vs_rejected_nu_8m": 0.889
+   "vs_controls_nu_8m": 1.637,
+   "vs_rejected_nu_8m": 0.996
   },
   {
    "site": "Protonilus 41.5N 48.7E",
@@ -394,53 +484,68 @@
    },
    "metrics": {
     "nu_4m": {
-     "ratio": 2.983,
-     "raw_ratio": 2.947,
-     "median_a": 0.7156,
-     "median_b": 0.2429,
-     "tiles_a": 470,
-     "tiles_b": 734,
-     "matched_tiles_a": 463
+     "ratio": 2.87,
+     "raw_ratio": 3.154,
+     "median_a": 0.7203,
+     "median_b": 0.2284,
+     "tiles_a": 323,
+     "tiles_b": 540,
+     "matched_tiles_a": 318,
+     "matched_tiles_b": 231,
+     "strata": 3,
+     "buffered": true
     },
     "nu_8m": {
-     "ratio": 3.819,
-     "raw_ratio": 3.939,
-     "median_a": 1.1467,
-     "median_b": 0.2912,
-     "tiles_a": 470,
-     "tiles_b": 734,
-     "matched_tiles_a": 463
+     "ratio": 3.579,
+     "raw_ratio": 4.339,
+     "median_a": 1.1572,
+     "median_b": 0.2667,
+     "tiles_a": 323,
+     "tiles_b": 540,
+     "matched_tiles_a": 318,
+     "matched_tiles_b": 231,
+     "strata": 3,
+     "buffered": true
     },
     "nu_16m": {
-     "ratio": 4.428,
-     "raw_ratio": 4.446,
-     "median_a": 1.5266,
-     "median_b": 0.3433,
-     "tiles_a": 470,
-     "tiles_b": 734,
-     "matched_tiles_a": 463
+     "ratio": 3.841,
+     "raw_ratio": 4.926,
+     "median_a": 1.5455,
+     "median_b": 0.3137,
+     "tiles_a": 323,
+     "tiles_b": 540,
+     "matched_tiles_a": 318,
+     "matched_tiles_b": 231,
+     "strata": 3,
+     "buffered": true
     },
     "nu_32m": {
-     "ratio": 4.019,
-     "raw_ratio": 3.944,
-     "median_a": 1.6497,
-     "median_b": 0.4183,
-     "tiles_a": 470,
-     "tiles_b": 734,
-     "matched_tiles_a": 463
+     "ratio": 3.438,
+     "raw_ratio": 4.221,
+     "median_a": 1.6586,
+     "median_b": 0.393,
+     "tiles_a": 323,
+     "tiles_b": 540,
+     "matched_tiles_a": 318,
+     "matched_tiles_b": 231,
+     "strata": 3,
+     "buffered": true
     },
     "hurst": {
-     "ratio": 1.398,
-     "raw_ratio": 1.403,
-     "median_a": 0.3857,
-     "median_b": 0.2749,
-     "tiles_a": 470,
-     "tiles_b": 734,
-     "matched_tiles_a": 463
+     "ratio": 1.332,
+     "raw_ratio": 1.434,
+     "median_a": 0.3863,
+     "median_b": 0.2693,
+     "tiles_a": 323,
+     "tiles_b": 540,
+     "matched_tiles_a": 318,
+     "matched_tiles_b": 231,
+     "strata": 3,
+     "buffered": true
     }
    },
-   "vs_controls_nu_8m": 1.642,
-   "vs_rejected_nu_8m": 1.484
+   "vs_controls_nu_8m": 2.662,
+   "vs_rejected_nu_8m": 1.33
   },
   {
    "site": "Utopia 40.8N 99.5E",
@@ -455,53 +560,68 @@
    },
    "metrics": {
     "nu_4m": {
-     "ratio": 2.084,
-     "raw_ratio": 1.574,
-     "median_a": 0.4908,
-     "median_b": 0.3119,
-     "tiles_a": 1349,
-     "tiles_b": 2175,
-     "matched_tiles_a": 1349
+     "ratio": 2.154,
+     "raw_ratio": 1.539,
+     "median_a": 0.488,
+     "median_b": 0.3171,
+     "tiles_a": 804,
+     "tiles_b": 1591,
+     "matched_tiles_a": 802,
+     "matched_tiles_b": 639,
+     "strata": 5,
+     "buffered": true
     },
     "nu_8m": {
-     "ratio": 2.266,
-     "raw_ratio": 1.687,
-     "median_a": 0.7551,
-     "median_b": 0.4476,
-     "tiles_a": 1349,
-     "tiles_b": 2175,
-     "matched_tiles_a": 1349
+     "ratio": 2.377,
+     "raw_ratio": 1.616,
+     "median_a": 0.7521,
+     "median_b": 0.4654,
+     "tiles_a": 804,
+     "tiles_b": 1591,
+     "matched_tiles_a": 802,
+     "matched_tiles_b": 639,
+     "strata": 5,
+     "buffered": true
     },
     "nu_16m": {
-     "ratio": 2.373,
-     "raw_ratio": 1.567,
-     "median_a": 0.933,
-     "median_b": 0.5955,
-     "tiles_a": 1349,
-     "tiles_b": 2175,
-     "matched_tiles_a": 1349
+     "ratio": 2.452,
+     "raw_ratio": 1.482,
+     "median_a": 0.9288,
+     "median_b": 0.6269,
+     "tiles_a": 804,
+     "tiles_b": 1591,
+     "matched_tiles_a": 802,
+     "matched_tiles_b": 639,
+     "strata": 5,
+     "buffered": true
     },
     "nu_32m": {
-     "ratio": 2.339,
-     "raw_ratio": 1.324,
-     "median_a": 1.0574,
-     "median_b": 0.7989,
-     "tiles_a": 1349,
-     "tiles_b": 2175,
-     "matched_tiles_a": 1349
+     "ratio": 2.367,
+     "raw_ratio": 1.196,
+     "median_a": 1.0513,
+     "median_b": 0.8791,
+     "tiles_a": 804,
+     "tiles_b": 1591,
+     "matched_tiles_a": 802,
+     "matched_tiles_b": 639,
+     "strata": 5,
+     "buffered": true
     },
     "hurst": {
-     "ratio": 1.13,
-     "raw_ratio": 0.732,
-     "median_a": 0.338,
-     "median_b": 0.462,
-     "tiles_a": 1349,
-     "tiles_b": 2175,
-     "matched_tiles_a": 1349
+     "ratio": 1.12,
+     "raw_ratio": 0.717,
+     "median_a": 0.3419,
+     "median_b": 0.4768,
+     "tiles_a": 804,
+     "tiles_b": 1591,
+     "matched_tiles_a": 802,
+     "matched_tiles_b": 639,
+     "strata": 5,
+     "buffered": true
     }
    },
-   "vs_controls_nu_8m": 1.685,
-   "vs_rejected_nu_8m": 1.164
+   "vs_controls_nu_8m": 1.938,
+   "vs_rejected_nu_8m": 1.149
   },
   {
    "site": "Arcadia 39.2N 195.6E",
@@ -516,53 +636,68 @@
    },
    "metrics": {
     "nu_4m": {
-     "ratio": 1.127,
-     "raw_ratio": 1.114,
-     "median_a": 0.4021,
-     "median_b": 0.3608,
-     "tiles_a": 1384,
-     "tiles_b": 2285,
-     "matched_tiles_a": 1384
+     "ratio": 1.272,
+     "raw_ratio": 1.225,
+     "median_a": 0.4044,
+     "median_b": 0.33,
+     "tiles_a": 243,
+     "tiles_b": 1062,
+     "matched_tiles_a": 240,
+     "matched_tiles_b": 717,
+     "strata": 1,
+     "buffered": true
     },
     "nu_8m": {
-     "ratio": 1.148,
-     "raw_ratio": 1.134,
-     "median_a": 0.6007,
-     "median_b": 0.5297,
-     "tiles_a": 1384,
-     "tiles_b": 2285,
-     "matched_tiles_a": 1384
+     "ratio": 1.303,
+     "raw_ratio": 1.248,
+     "median_a": 0.5972,
+     "median_b": 0.4785,
+     "tiles_a": 243,
+     "tiles_b": 1062,
+     "matched_tiles_a": 240,
+     "matched_tiles_b": 717,
+     "strata": 1,
+     "buffered": true
     },
     "nu_16m": {
-     "ratio": 1.15,
-     "raw_ratio": 1.13,
-     "median_a": 0.7412,
-     "median_b": 0.6562,
-     "tiles_a": 1384,
-     "tiles_b": 2285,
-     "matched_tiles_a": 1384
+     "ratio": 1.295,
+     "raw_ratio": 1.226,
+     "median_a": 0.7165,
+     "median_b": 0.5845,
+     "tiles_a": 243,
+     "tiles_b": 1062,
+     "matched_tiles_a": 240,
+     "matched_tiles_b": 717,
+     "strata": 1,
+     "buffered": true
     },
     "nu_32m": {
-     "ratio": 1.132,
-     "raw_ratio": 1.094,
-     "median_a": 0.806,
-     "median_b": 0.7368,
-     "tiles_a": 1384,
-     "tiles_b": 2285,
-     "matched_tiles_a": 1384
+     "ratio": 1.262,
+     "raw_ratio": 1.167,
+     "median_a": 0.7662,
+     "median_b": 0.6563,
+     "tiles_a": 243,
+     "tiles_b": 1062,
+     "matched_tiles_a": 240,
+     "matched_tiles_b": 717,
+     "strata": 1,
+     "buffered": true
     },
     "hurst": {
-     "ratio": 0.992,
-     "raw_ratio": 0.948,
-     "median_a": 0.3271,
-     "median_b": 0.345,
-     "tiles_a": 1384,
-     "tiles_b": 2285,
-     "matched_tiles_a": 1384
+     "ratio": 0.97,
+     "raw_ratio": 0.86,
+     "median_a": 0.2951,
+     "median_b": 0.343,
+     "tiles_a": 243,
+     "tiles_b": 1062,
+     "matched_tiles_a": 240,
+     "matched_tiles_b": 717,
+     "strata": 1,
+     "buffered": true
     }
    },
-   "vs_controls_nu_8m": 1.586,
-   "vs_rejected_nu_8m": 0.985
+   "vs_controls_nu_8m": 1.621,
+   "vs_rejected_nu_8m": 0.987
   },
   {
    "site": "Mamers Valles 37.1N 15.1E",
@@ -577,56 +712,71 @@
    },
    "metrics": {
     "nu_4m": {
-     "ratio": 1.31,
-     "raw_ratio": 1.238,
-     "median_a": 0.3836,
-     "median_b": 0.3097,
-     "tiles_a": 181,
-     "tiles_b": 2994,
-     "matched_tiles_a": 181
+     "ratio": 1.482,
+     "raw_ratio": 1.328,
+     "median_a": 0.4083,
+     "median_b": 0.3075,
+     "tiles_a": 44,
+     "tiles_b": 2620,
+     "matched_tiles_a": 40,
+     "matched_tiles_b": 421,
+     "strata": 2,
+     "buffered": true
     },
     "nu_8m": {
-     "ratio": 1.318,
-     "raw_ratio": 1.286,
-     "median_a": 0.6123,
-     "median_b": 0.4761,
-     "tiles_a": 181,
-     "tiles_b": 2994,
-     "matched_tiles_a": 181
+     "ratio": 1.502,
+     "raw_ratio": 1.385,
+     "median_a": 0.6545,
+     "median_b": 0.4724,
+     "tiles_a": 44,
+     "tiles_b": 2620,
+     "matched_tiles_a": 40,
+     "matched_tiles_b": 421,
+     "strata": 2,
+     "buffered": true
     },
     "nu_16m": {
-     "ratio": 1.228,
-     "raw_ratio": 1.229,
-     "median_a": 0.7724,
-     "median_b": 0.6286,
-     "tiles_a": 181,
-     "tiles_b": 2994,
-     "matched_tiles_a": 181
+     "ratio": 1.314,
+     "raw_ratio": 1.267,
+     "median_a": 0.7979,
+     "median_b": 0.63,
+     "tiles_a": 44,
+     "tiles_b": 2620,
+     "matched_tiles_a": 40,
+     "matched_tiles_b": 421,
+     "strata": 2,
+     "buffered": true
     },
     "nu_32m": {
-     "ratio": 1.082,
-     "raw_ratio": 1.038,
-     "median_a": 0.8543,
-     "median_b": 0.8232,
-     "tiles_a": 181,
-     "tiles_b": 2994,
-     "matched_tiles_a": 181
+     "ratio": 1.163,
+     "raw_ratio": 1.063,
+     "median_a": 0.8939,
+     "median_b": 0.8413,
+     "tiles_a": 44,
+     "tiles_b": 2620,
+     "matched_tiles_a": 40,
+     "matched_tiles_b": 421,
+     "strata": 2,
+     "buffered": true
     },
     "hurst": {
-     "ratio": 0.754,
-     "raw_ratio": 0.741,
-     "median_a": 0.3637,
-     "median_b": 0.4909,
-     "tiles_a": 181,
-     "tiles_b": 2994,
-     "matched_tiles_a": 181
+     "ratio": 0.728,
+     "raw_ratio": 0.729,
+     "median_a": 0.3631,
+     "median_b": 0.4978,
+     "tiles_a": 44,
+     "tiles_b": 2620,
+     "matched_tiles_a": 40,
+     "matched_tiles_b": 421,
+     "strata": 2,
+     "buffered": true
     }
    },
-   "vs_controls_nu_8m": 0.956,
-   "vs_rejected_nu_8m": 0.811
+   "vs_controls_nu_8m": 1.934,
+   "vs_rejected_nu_8m": 0.956
   },
   {
-   "site": "Amazonis 40.6N 208.6E",
+   "site": "Amazonis 40.5N 193.4E",
    "dtm": "DTEEC_035651_2210_036917_2210_A01.IMG",
    "title": "Doubly-terraced crater",
    "vetted": false,
@@ -638,53 +788,68 @@
    },
    "metrics": {
     "nu_4m": {
-     "ratio": 1.412,
-     "raw_ratio": 1.414,
-     "median_a": 0.4046,
-     "median_b": 0.2862,
-     "tiles_a": 1206,
-     "tiles_b": 806,
-     "matched_tiles_a": 1204
+     "ratio": 2.09,
+     "raw_ratio": 2.096,
+     "median_a": 0.5073,
+     "median_b": 0.242,
+     "tiles_a": 351,
+     "tiles_b": 158,
+     "matched_tiles_a": 344,
+     "matched_tiles_b": 151,
+     "strata": 1,
+     "buffered": true
     },
     "nu_8m": {
-     "ratio": 1.477,
-     "raw_ratio": 1.481,
-     "median_a": 0.5738,
-     "median_b": 0.3876,
-     "tiles_a": 1206,
-     "tiles_b": 806,
-     "matched_tiles_a": 1204
+     "ratio": 2.284,
+     "raw_ratio": 2.308,
+     "median_a": 0.7374,
+     "median_b": 0.3195,
+     "tiles_a": 351,
+     "tiles_b": 158,
+     "matched_tiles_a": 344,
+     "matched_tiles_b": 151,
+     "strata": 1,
+     "buffered": true
     },
     "nu_16m": {
-     "ratio": 1.488,
-     "raw_ratio": 1.495,
-     "median_a": 0.683,
-     "median_b": 0.4567,
-     "tiles_a": 1206,
-     "tiles_b": 806,
-     "matched_tiles_a": 1204
+     "ratio": 2.283,
+     "raw_ratio": 2.281,
+     "median_a": 0.8636,
+     "median_b": 0.3787,
+     "tiles_a": 351,
+     "tiles_b": 158,
+     "matched_tiles_a": 344,
+     "matched_tiles_b": 151,
+     "strata": 1,
+     "buffered": true
     },
     "nu_32m": {
-     "ratio": 1.343,
-     "raw_ratio": 1.347,
-     "median_a": 0.7287,
-     "median_b": 0.5408,
-     "tiles_a": 1206,
-     "tiles_b": 806,
-     "matched_tiles_a": 1204
+     "ratio": 1.916,
+     "raw_ratio": 1.932,
+     "median_a": 0.9112,
+     "median_b": 0.4716,
+     "tiles_a": 351,
+     "tiles_b": 158,
+     "matched_tiles_a": 344,
+     "matched_tiles_b": 151,
+     "strata": 1,
+     "buffered": true
     },
     "hurst": {
-     "ratio": 0.978,
-     "raw_ratio": 0.98,
+     "ratio": 0.954,
+     "raw_ratio": 0.939,
      "median_a": 0.2748,
-     "median_b": 0.2806,
-     "tiles_a": 1206,
-     "tiles_b": 806,
-     "matched_tiles_a": 1204
+     "median_b": 0.2927,
+     "tiles_a": 351,
+     "tiles_b": 158,
+     "matched_tiles_a": 344,
+     "matched_tiles_b": 151,
+     "strata": 1,
+     "buffered": true
     }
    },
-   "vs_controls_nu_8m": 1.517,
-   "vs_rejected_nu_8m": 0.942
+   "vs_controls_nu_8m": 1.973,
+   "vs_rejected_nu_8m": 1.201
   },
   {
    "site": "Deuteronilus 41.0N 34.6E",
@@ -699,109 +864,124 @@
    },
    "metrics": {
     "nu_4m": {
-     "ratio": 1.111,
-     "raw_ratio": 1.114,
-     "median_a": 0.4902,
-     "median_b": 0.4399,
-     "tiles_a": 1034,
-     "tiles_b": 4647,
-     "matched_tiles_a": 1034
+     "ratio": 1.16,
+     "raw_ratio": 1.196,
+     "median_a": 0.5069,
+     "median_b": 0.4238,
+     "tiles_a": 58,
+     "tiles_b": 3152,
+     "matched_tiles_a": 49,
+     "matched_tiles_b": 2566,
+     "strata": 2,
+     "buffered": true
     },
     "nu_8m": {
-     "ratio": 1.11,
-     "raw_ratio": 1.11,
-     "median_a": 0.8365,
-     "median_b": 0.7537,
-     "tiles_a": 1034,
-     "tiles_b": 4647,
-     "matched_tiles_a": 1034
+     "ratio": 1.157,
+     "raw_ratio": 1.191,
+     "median_a": 0.8669,
+     "median_b": 0.7278,
+     "tiles_a": 58,
+     "tiles_b": 3152,
+     "matched_tiles_a": 49,
+     "matched_tiles_b": 2566,
+     "strata": 2,
+     "buffered": true
     },
     "nu_16m": {
-     "ratio": 1.08,
-     "raw_ratio": 1.074,
-     "median_a": 1.194,
-     "median_b": 1.1122,
-     "tiles_a": 1034,
-     "tiles_b": 4647,
-     "matched_tiles_a": 1034
+     "ratio": 1.129,
+     "raw_ratio": 1.126,
+     "median_a": 1.2245,
+     "median_b": 1.0878,
+     "tiles_a": 58,
+     "tiles_b": 3152,
+     "matched_tiles_a": 49,
+     "matched_tiles_b": 2566,
+     "strata": 2,
+     "buffered": true
     },
     "nu_32m": {
-     "ratio": 1.013,
-     "raw_ratio": 0.981,
-     "median_a": 1.358,
-     "median_b": 1.3837,
-     "tiles_a": 1034,
-     "tiles_b": 4647,
-     "matched_tiles_a": 1034
+     "ratio": 1.028,
+     "raw_ratio": 1.028,
+     "median_a": 1.4385,
+     "median_b": 1.3998,
+     "tiles_a": 58,
+     "tiles_b": 3152,
+     "matched_tiles_a": 49,
+     "matched_tiles_b": 2566,
+     "strata": 2,
+     "buffered": true
     },
     "hurst": {
-     "ratio": 0.908,
-     "raw_ratio": 0.866,
-     "median_a": 0.5019,
-     "median_b": 0.5793,
-     "tiles_a": 1034,
-     "tiles_b": 4647,
-     "matched_tiles_a": 1034
+     "ratio": 0.861,
+     "raw_ratio": 0.835,
+     "median_a": 0.5121,
+     "median_b": 0.6135,
+     "tiles_a": 58,
+     "tiles_b": 3152,
+     "matched_tiles_a": 49,
+     "matched_tiles_b": 2566,
+     "strata": 2,
+     "buffered": true
     }
    },
-   "vs_controls_nu_8m": 2.072,
-   "vs_rejected_nu_8m": 1.34
+   "vs_controls_nu_8m": 2.278,
+   "vs_rejected_nu_8m": 1.349
   }
  ],
  "across_sites": {
   "all": {
    "nu_4m": {
     "sites": 12,
-    "geo_mean_ratio": 1.489,
+    "geo_mean_ratio": 1.708,
     "sites_above_1": 12,
     "sign_flip_p": 0.0005,
     "null_fake_site_p5_p95": [
-     0.906,
-     1.1
+     0.881,
+     1.131
     ],
     "null_p": 5e-05
    },
    "nu_8m": {
     "sites": 12,
-    "geo_mean_ratio": 1.544,
+    "geo_mean_ratio": 1.798,
     "sites_above_1": 12,
     "sign_flip_p": 0.0005,
     "null_fake_site_p5_p95": [
-     0.897,
-     1.113
+     0.869,
+     1.144
     ],
     "null_p": 5e-05
    },
    "nu_16m": {
     "sites": 12,
-    "geo_mean_ratio": 1.499,
+    "geo_mean_ratio": 1.707,
     "sites_above_1": 12,
     "sign_flip_p": 0.0005,
     "null_fake_site_p5_p95": [
-     0.883,
-     1.128
+     0.852,
+     1.159
     ],
     "null_p": 5e-05
    },
    "nu_32m": {
     "sites": 12,
-    "geo_mean_ratio": 1.346,
+    "geo_mean_ratio": 1.463,
     "sites_above_1": 11,
-    "sign_flip_p": 0.0068,
+    "sign_flip_p": 0.0073,
     "null_fake_site_p5_p95": [
-     0.879,
-     1.13
+     0.843,
+     1.165
     ],
     "null_p": 5e-05
    },
    "hurst": {
     "sites": 12,
-    "geo_mean_ratio": 0.888,
+    "geo_mean_ratio": 0.837,
     "sites_above_1": 2,
-    "sign_flip_p": 0.0815,
+    "sign_flip_p": 0.0381,
     "null_fake_site_p5_p95": [
-     0.93,
-     1.071
+     0.907,
+     1.092
     ],
     "null_p": 5e-05
    }
@@ -809,56 +989,56 @@
   "vetted": {
    "nu_4m": {
     "sites": 11,
-    "geo_mean_ratio": 1.497,
+    "geo_mean_ratio": 1.677,
     "sites_above_1": 11,
     "sign_flip_p": 0.001,
     "null_fake_site_p5_p95": [
-     0.906,
-     1.1
+     0.881,
+     1.131
     ],
     "null_p": 5e-05
    },
    "nu_8m": {
     "sites": 11,
-    "geo_mean_ratio": 1.551,
+    "geo_mean_ratio": 1.759,
     "sites_above_1": 11,
     "sign_flip_p": 0.001,
     "null_fake_site_p5_p95": [
-     0.897,
-     1.113
+     0.869,
+     1.144
     ],
     "null_p": 5e-05
    },
    "nu_16m": {
     "sites": 11,
-    "geo_mean_ratio": 1.5,
+    "geo_mean_ratio": 1.662,
     "sites_above_1": 11,
     "sign_flip_p": 0.001,
     "null_fake_site_p5_p95": [
-     0.883,
-     1.128
+     0.852,
+     1.159
     ],
     "null_p": 5e-05
    },
    "nu_32m": {
     "sites": 11,
-    "geo_mean_ratio": 1.346,
+    "geo_mean_ratio": 1.428,
     "sites_above_1": 10,
-    "sign_flip_p": 0.0137,
+    "sign_flip_p": 0.0146,
     "null_fake_site_p5_p95": [
-     0.879,
-     1.13
+     0.843,
+     1.165
     ],
     "null_p": 5e-05
    },
    "hurst": {
     "sites": 11,
-    "geo_mean_ratio": 0.88,
+    "geo_mean_ratio": 0.827,
     "sites_above_1": 2,
-    "sign_flip_p": 0.0869,
+    "sign_flip_p": 0.0439,
     "null_fake_site_p5_p95": [
-     0.93,
-     1.071
+     0.907,
+     1.092
     ],
     "null_p": 5e-05
    }
@@ -867,190 +1047,250 @@
  "pooled": {
   "vs_controls": {
    "nu_4m": {
-    "ratio": 1.712,
-    "raw_ratio": 1.907,
-    "median_a": 0.5049,
-    "median_b": 0.2647,
-    "tiles_a": 17917,
-    "tiles_b": 16970,
-    "matched_tiles_a": 17914
+    "ratio": 2.116,
+    "raw_ratio": 2.103,
+    "median_a": 0.5578,
+    "median_b": 0.2653,
+    "tiles_a": 8036,
+    "tiles_b": 15715,
+    "matched_tiles_a": 8036,
+    "matched_tiles_b": 15268,
+    "strata": 9,
+    "buffered": true
    },
    "nu_8m": {
-    "ratio": 1.861,
-    "raw_ratio": 2.046,
-    "median_a": 0.7951,
-    "median_b": 0.3886,
-    "tiles_a": 17917,
-    "tiles_b": 16970,
-    "matched_tiles_a": 17914
+    "ratio": 2.215,
+    "raw_ratio": 2.21,
+    "median_a": 0.8616,
+    "median_b": 0.3899,
+    "tiles_a": 8036,
+    "tiles_b": 15715,
+    "matched_tiles_a": 8036,
+    "matched_tiles_b": 15268,
+    "strata": 9,
+    "buffered": true
    },
    "nu_16m": {
-    "ratio": 1.866,
-    "raw_ratio": 1.967,
-    "median_a": 1.0041,
-    "median_b": 0.5104,
-    "tiles_a": 17917,
-    "tiles_b": 16970,
-    "matched_tiles_a": 17914
+    "ratio": 2.117,
+    "raw_ratio": 2.07,
+    "median_a": 1.064,
+    "median_b": 0.514,
+    "tiles_a": 8036,
+    "tiles_b": 15715,
+    "matched_tiles_a": 8036,
+    "matched_tiles_b": 15268,
+    "strata": 9,
+    "buffered": true
    },
    "nu_32m": {
-    "ratio": 1.721,
-    "raw_ratio": 1.76,
-    "median_a": 1.1056,
-    "median_b": 0.6282,
-    "tiles_a": 17917,
-    "tiles_b": 16970,
-    "matched_tiles_a": 17914
+    "ratio": 1.896,
+    "raw_ratio": 1.834,
+    "median_a": 1.1629,
+    "median_b": 0.634,
+    "tiles_a": 8036,
+    "tiles_b": 15715,
+    "matched_tiles_a": 8036,
+    "matched_tiles_b": 15268,
+    "strata": 9,
+    "buffered": true
    },
    "hurst": {
-    "ratio": 0.854,
-    "raw_ratio": 0.809,
-    "median_a": 0.3348,
-    "median_b": 0.4137,
-    "tiles_a": 17917,
-    "tiles_b": 16970,
-    "matched_tiles_a": 17914
+    "ratio": 0.802,
+    "raw_ratio": 0.772,
+    "median_a": 0.3208,
+    "median_b": 0.4153,
+    "tiles_a": 8036,
+    "tiles_b": 15715,
+    "matched_tiles_a": 8036,
+    "matched_tiles_b": 15268,
+    "strata": 9,
+    "buffered": true
    }
   },
   "vs_rejected_scenes": {
    "nu_4m": {
-    "ratio": 1.168,
-    "raw_ratio": 1.054,
-    "median_a": 0.5049,
-    "median_b": 0.479,
-    "tiles_a": 17917,
-    "tiles_b": 46406,
-    "matched_tiles_a": 17914
+    "ratio": 1.316,
+    "raw_ratio": 1.158,
+    "median_a": 0.5578,
+    "median_b": 0.4817,
+    "tiles_a": 8036,
+    "tiles_b": 41848,
+    "matched_tiles_a": 8036,
+    "matched_tiles_b": 36652,
+    "strata": 9,
+    "buffered": true
    },
    "nu_8m": {
-    "ratio": 1.244,
-    "raw_ratio": 1.129,
-    "median_a": 0.7951,
-    "median_b": 0.7042,
-    "tiles_a": 17917,
-    "tiles_b": 46406,
-    "matched_tiles_a": 17914
+    "ratio": 1.364,
+    "raw_ratio": 1.216,
+    "median_a": 0.8616,
+    "median_b": 0.7087,
+    "tiles_a": 8036,
+    "tiles_b": 41848,
+    "matched_tiles_a": 8036,
+    "matched_tiles_b": 36652,
+    "strata": 9,
+    "buffered": true
    },
    "nu_16m": {
-    "ratio": 1.217,
-    "raw_ratio": 1.069,
-    "median_a": 1.0041,
-    "median_b": 0.9396,
-    "tiles_a": 17917,
-    "tiles_b": 46406,
-    "matched_tiles_a": 17914
+    "ratio": 1.301,
+    "raw_ratio": 1.126,
+    "median_a": 1.064,
+    "median_b": 0.9447,
+    "tiles_a": 8036,
+    "tiles_b": 41848,
+    "matched_tiles_a": 8036,
+    "matched_tiles_b": 36652,
+    "strata": 9,
+    "buffered": true
    },
    "nu_32m": {
-    "ratio": 1.122,
-    "raw_ratio": 0.945,
-    "median_a": 1.1056,
-    "median_b": 1.1702,
-    "tiles_a": 17917,
-    "tiles_b": 46406,
-    "matched_tiles_a": 17914
+    "ratio": 1.195,
+    "raw_ratio": 0.988,
+    "median_a": 1.1629,
+    "median_b": 1.177,
+    "tiles_a": 8036,
+    "tiles_b": 41848,
+    "matched_tiles_a": 8036,
+    "matched_tiles_b": 36652,
+    "strata": 9,
+    "buffered": true
    },
    "hurst": {
-    "ratio": 0.856,
-    "raw_ratio": 0.781,
-    "median_a": 0.3348,
-    "median_b": 0.4287,
-    "tiles_a": 17917,
-    "tiles_b": 46406,
-    "matched_tiles_a": 17914
+    "ratio": 0.819,
+    "raw_ratio": 0.748,
+    "median_a": 0.3208,
+    "median_b": 0.4288,
+    "tiles_a": 8036,
+    "tiles_b": 41848,
+    "matched_tiles_a": 8036,
+    "matched_tiles_b": 36652,
+    "strata": 9,
+    "buffered": true
    }
   },
   "vs_lookalike_patches": {
    "nu_4m": {
-    "ratio": 1.235,
-    "raw_ratio": 1.197,
-    "median_a": 0.5049,
+    "ratio": 1.36,
+    "raw_ratio": 1.323,
+    "median_a": 0.5578,
     "median_b": 0.4217,
-    "tiles_a": 17917,
+    "tiles_a": 8036,
     "tiles_b": 487,
-    "matched_tiles_a": 17914
+    "matched_tiles_a": 8030,
+    "matched_tiles_b": 445,
+    "strata": 8,
+    "buffered": false
    },
    "nu_8m": {
-    "ratio": 1.418,
-    "raw_ratio": 1.357,
-    "median_a": 0.7951,
+    "ratio": 1.537,
+    "raw_ratio": 1.47,
+    "median_a": 0.8616,
     "median_b": 0.586,
-    "tiles_a": 17917,
+    "tiles_a": 8036,
     "tiles_b": 487,
-    "matched_tiles_a": 17914
+    "matched_tiles_a": 8030,
+    "matched_tiles_b": 445,
+    "strata": 8,
+    "buffered": false
    },
    "nu_16m": {
-    "ratio": 1.275,
-    "raw_ratio": 1.193,
-    "median_a": 1.0041,
+    "ratio": 1.334,
+    "raw_ratio": 1.264,
+    "median_a": 1.064,
     "median_b": 0.8416,
-    "tiles_a": 17917,
+    "tiles_a": 8036,
     "tiles_b": 487,
-    "matched_tiles_a": 17914
+    "matched_tiles_a": 8030,
+    "matched_tiles_b": 445,
+    "strata": 8,
+    "buffered": false
    },
    "nu_32m": {
-    "ratio": 1.096,
-    "raw_ratio": 0.995,
-    "median_a": 1.1056,
+    "ratio": 1.136,
+    "raw_ratio": 1.047,
+    "median_a": 1.1629,
     "median_b": 1.111,
-    "tiles_a": 17917,
+    "tiles_a": 8036,
     "tiles_b": 487,
-    "matched_tiles_a": 17914
+    "matched_tiles_a": 8030,
+    "matched_tiles_b": 445,
+    "strata": 8,
+    "buffered": false
    },
    "hurst": {
-    "ratio": 0.747,
-    "raw_ratio": 0.71,
-    "median_a": 0.3348,
+    "ratio": 0.721,
+    "raw_ratio": 0.68,
+    "median_a": 0.3208,
     "median_b": 0.4717,
-    "tiles_a": 17917,
+    "tiles_a": 8036,
     "tiles_b": 487,
-    "matched_tiles_a": 17914
+    "matched_tiles_a": 8030,
+    "matched_tiles_b": 445,
+    "strata": 8,
+    "buffered": false
    }
   },
   "lookalike_vs_their_outside": {
    "nu_4m": {
-    "ratio": 0.801,
+    "ratio": 0.796,
     "raw_ratio": 0.757,
     "median_a": 0.4217,
     "median_b": 0.5574,
     "tiles_a": 487,
     "tiles_b": 15150,
-    "matched_tiles_a": 487
+    "matched_tiles_a": 477,
+    "matched_tiles_b": 12011,
+    "strata": 11,
+    "buffered": false
    },
    "nu_8m": {
-    "ratio": 0.79,
+    "ratio": 0.78,
     "raw_ratio": 0.735,
     "median_a": 0.586,
     "median_b": 0.7974,
     "tiles_a": 487,
     "tiles_b": 15150,
-    "matched_tiles_a": 487
+    "matched_tiles_a": 477,
+    "matched_tiles_b": 12011,
+    "strata": 11,
+    "buffered": false
    },
    "nu_16m": {
-    "ratio": 0.876,
+    "ratio": 0.869,
     "raw_ratio": 0.794,
     "median_a": 0.8416,
     "median_b": 1.0602,
     "tiles_a": 487,
     "tiles_b": 15150,
-    "matched_tiles_a": 487
+    "matched_tiles_a": 477,
+    "matched_tiles_b": 12011,
+    "strata": 11,
+    "buffered": false
    },
    "nu_32m": {
-    "ratio": 0.958,
+    "ratio": 0.948,
     "raw_ratio": 0.831,
     "median_a": 1.111,
     "median_b": 1.3362,
     "tiles_a": 487,
     "tiles_b": 15150,
-    "matched_tiles_a": 487
+    "matched_tiles_a": 477,
+    "matched_tiles_b": 12011,
+    "strata": 11,
+    "buffered": false
    },
    "hurst": {
-    "ratio": 1.173,
+    "ratio": 1.152,
     "raw_ratio": 1.04,
     "median_a": 0.4717,
     "median_b": 0.4537,
     "tiles_a": 487,
     "tiles_b": 15150,
-    "matched_tiles_a": 487
+    "matched_tiles_a": 477,
+    "matched_tiles_b": 12011,
+    "strata": 11,
+    "buffered": false
    }
   }
  },
@@ -1128,7 +1368,7 @@
   {
    "dtm": "DTEEC_035862_2195_035928_2195_A01.IMG",
    "kind": "brain_coral",
-   "site": "Arcadia 39.4N 196.4E",
+   "site": "Arcadia 39.1N 192.9E",
    "title": "Terraced crater in Arcadia",
    "note": "",
    "tiles": {
@@ -1198,7 +1438,7 @@
   {
    "dtm": "DTEEC_035651_2210_036917_2210_A01.IMG",
    "kind": "brain_coral",
-   "site": "Amazonis 40.6N 208.6E",
+   "site": "Amazonis 40.5N 193.4E",
    "title": "Doubly-terraced crater",
    "note": "flagged by the classifier, not vetted",
    "tiles": {
@@ -1239,7 +1479,7 @@
   {
    "dtm": "DTEEC_033963_2230_033818_2230_A01.IMG",
    "kind": "control",
-   "site": "Arcadia 42.7N",
+   "site": "Arcadia 42.5N",
    "title": "Possible terraced crater in Arcadia",
    "note": "",
    "tiles": {
@@ -1265,7 +1505,7 @@
   {
    "dtm": "DTEEC_072039_2190_072250_2190_A01.IMG",
    "kind": "control",
-   "site": "Utopia 38.8N",
+   "site": "Utopia 38.6N",
    "title": "Terraced crater in Utopia",
    "note": "",
    "tiles": {

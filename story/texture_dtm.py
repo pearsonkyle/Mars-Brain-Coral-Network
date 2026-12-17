@@ -28,6 +28,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import sys
 import urllib.request
 from dataclasses import dataclass, field
@@ -42,10 +43,9 @@ sys.path.insert(0, str(ROOT / "python" / "src"))
 sys.path.insert(0, str(ROOT / "site" / "scripts"))
 
 from brainterrain.contrast import sign_flip_p
-from brainterrain.roughness import slope_matched_ratio
+from brainterrain.design import MIN_TILES, core_tiles, matched_ratio, strata
 from brainterrain.texture import (
     DEFAULT_LAGS_M,
-    SLOPE_BINS,
     geo_mean_tail,
     patch_null,
     tile_texture,
@@ -59,7 +59,6 @@ SURVEY = ROOT / "story" / "data" / "rock_survey"
 SITE_MASKS = ROOT / "site" / "public" / "data" / "masks"
 RDR_URL = "https://hirise-pds.lpl.arizona.edu/PDS/RDR/{phase}/ORB_{lo:06d}_{hi:06d}/{obs}/{obs}_RED.LBL"
 TILE_M = 128.0
-MIN_TILES = 30
 NULL_SHARE, NULL_BLOCK, NULL_REPS = 0.3, 8, 300
 
 
@@ -119,7 +118,7 @@ TERRAIN: tuple[Terrain, ...] = (
     Terrain(
         "DTEEC_035862_2195_035928_2195_A01.IMG",
         "brain_coral",
-        "Arcadia 39.4N 196.4E",
+        "Arcadia 39.1N 192.9E",
         "Terraced crater in Arcadia",
         ("ESP_035862_2195", "ESP_035928_2195"),
     ),
@@ -154,7 +153,7 @@ TERRAIN: tuple[Terrain, ...] = (
     Terrain(
         "DTEEC_035651_2210_036917_2210_A01.IMG",
         "brain_coral",
-        "Amazonis 40.6N 208.6E",
+        "Amazonis 40.5N 193.4E",
         "Doubly-terraced crater",
         ("ESP_035651_2210",),
         vetted=False,
@@ -176,7 +175,7 @@ TERRAIN: tuple[Terrain, ...] = (
     Terrain(
         "DTEEC_033963_2230_033818_2230_A01.IMG",
         "control",
-        "Arcadia 42.7N",
+        "Arcadia 42.5N",
         "Possible terraced crater in Arcadia",
     ),
     Terrain(
@@ -188,7 +187,7 @@ TERRAIN: tuple[Terrain, ...] = (
     Terrain(
         "DTEEC_072039_2190_072250_2190_A01.IMG",
         "control",
-        "Utopia 38.8N",
+        "Utopia 38.6N",
         "Terraced crater in Utopia",
     ),
     Terrain(
@@ -393,18 +392,67 @@ def rnd(x: float, k: int = 3) -> float | None:
     return None if x is None or not math.isfinite(x) else round(float(x), k)
 
 
-def matched(a: pd.DataFrame, b: pd.DataFrame, col: str) -> dict[str, Any]:
-    """Slope-matched ratio of medians (brainterrain.roughness, the bins of story/dtm_roughness.py), and the raw one."""
-    m = slope_matched_ratio(a, b, col, SLOPE_BINS)
+def with_design(tiles: pd.DataFrame) -> pd.DataFrame:
+    """The tile table with the shared design's stratum and core flag (brainterrain.design), per terrain model."""
+    out = tiles.copy()
+    out["stratum"] = strata(out.slope_deg, out.downhill_deg)
+    out["core"] = False
+    for _, d in out.groupby("dtm"):
+        out.loc[d.index, "core"] = core_tiles(d.row, d.col, d.region.fillna("none"))
+    return out
+
+
+def matched(
+    a: pd.DataFrame, b: pd.DataFrame, col: str, buffer: bool = True
+) -> dict[str, Any]:
+    """Ratio of medians within slope x facing strata on core tiles (brainterrain.design), and the raw one.
+
+    ``buffer=False`` keeps the tiles at the mask edge: only for the rejected look-alike patches, which are too
+    small to have core tiles; the result then says so (``buffered``).
+    """
+    if buffer:
+        a, b = a[a.core], b[b.core]
+    both = pd.concat([a, b])
+    target = np.r_[np.ones(len(a), bool), np.zeros(len(b), bool)]
+    m = matched_ratio(both[col], target, both.stratum)
+    enough = m.n_target >= MIN_TILES and m.n_control >= MIN_TILES
     return {
-        "ratio": rnd(m["ratio"]) if m["ratio"] is not None else None,
-        "raw_ratio": rnd(float(a[col].median() / b[col].median())),
-        "median_a": rnd(float(a[col].median()), 4),
-        "median_b": rnd(float(b[col].median()), 4),
+        "ratio": rnd(m.difference) if enough else None,
+        "raw_ratio": rnd(float(a[col].median() / b[col].median()))
+        if len(a) and len(b)
+        else None,
+        "median_a": rnd(float(a[col].median()), 4) if len(a) else None,
+        "median_b": rnd(float(b[col].median()), 4) if len(b) else None,
         "tiles_a": len(a),
         "tiles_b": len(b),
-        "matched_tiles_a": m["tiles_inside"],
+        "matched_tiles_a": m.n_target,
+        "matched_tiles_b": m.n_control,
+        "strata": m.n_strata,
+        "buffered": buffer,
     }
+
+
+def check_names(dtm_dir: Path) -> None:
+    """Every site name must carry its terrain model's centre (catches a mislabelled site)."""
+    for t in TERRAIN:
+        m = re.search(r"([\d.]+)N(?: ([\d.]+)E)?", t.site)
+        _, meta = read_dtm(dtm_dir / t.dtm)
+        lat = math.degrees(
+            (meta.line_offset - meta.lines / 2) * meta.scale / meta.radius_m
+        )
+        lon = meta.center_lon + math.degrees(
+            (meta.samples / 2 - meta.sample_offset)
+            * meta.scale
+            / (meta.radius_m * math.cos(math.radians(meta.center_lat)))
+        )
+        if (
+            m is None
+            or abs(float(m.group(1)) - lat) > 0.15
+            or (m.group(2) and abs((float(m.group(2)) - lon + 180) % 360 - 180) > 0.15)
+        ):
+            raise SystemExit(
+                f"{t.dtm}: site '{t.site}' but the model is centred at {lat:.2f}N {lon % 360:.2f}E"
+            )
 
 
 def write_md(data: dict[str, Any]) -> str:
@@ -417,7 +465,7 @@ def write_md(data: dict[str, Any]) -> str:
         "",
         (
             "Generated by `story/texture_dtm.py` from `story/data/texture_tiles.csv.gz`. It extends docs/ROUGHNESS.md "
-            "(same deviogram and slope-matched ratio, `brainterrain.roughness`) with a twelfth brain coral site "
+            "(same deviogram, `brainterrain.roughness`; matched on slope and facing with a one-tile buffer, `brainterrain.design`) with a twelfth brain coral site "
             "(ESP_042725/042435, 2 m DTM, site masks), eleven terrain models of images the scientists rejected as brain "
             "coral, and a null of fake patches. Tiles are 128 m; roughness is the RMS height difference at a lag after the "
             "tile's plane is removed; the Hurst exponent is the slope of log roughness against log lag (4 to 32 m)."
@@ -426,7 +474,7 @@ def write_md(data: dict[str, Any]) -> str:
         "## Inside against outside, across sites",
         "",
         (
-            f"Each site's ratio is slope-matched inside / outside within its own terrain model. The null: {data['method']['null']}; "
+            f"Each site's ratio is inside / outside, matched on slope and facing within its own terrain model. The null: {data['method']['null']}; "
             "`null p` is how often as many fake sites average as far from 1 as the real ones (floor 1/20001)."
         ),
         "",
@@ -441,7 +489,7 @@ def write_md(data: dict[str, Any]) -> str:
         )
     lines += [
         "",
-        "## Against ground without brain coral and against look-alikes (pooled tiles, slope-matched)",
+        "## Against ground without brain coral and against look-alikes (pooled tiles, matched on slope and facing)",
         "",
         f"| Comparison | Tiles | {head} | Hurst |",
         "| --- | --- | " + " | ".join("---" for _ in lags) + " | --- |",
@@ -463,7 +511,7 @@ def write_md(data: dict[str, Any]) -> str:
         )
     lines += [
         "",
-        "## Per site (slope-matched inside / outside)",
+        "## Per site (inside / outside, matched on slope and facing)",
         "",
         f"| Site | Vetted | Tiles in | Median slope in / out (deg) | {head} | Hurst | 8 m vs controls | 8 m vs rejected |",
         "| --- | --- | --- | --- | "
@@ -553,6 +601,8 @@ def main() -> None:
     args = parser.parse_args()
 
     cols = [f"nu_{lag:g}m" for lag in DEFAULT_LAGS_M] + ["hurst"]
+    if args.dtm_dir.is_dir() and all((args.dtm_dir / t.dtm).exists() for t in TERRAIN):
+        check_names(args.dtm_dir)
     if args.reuse_tiles:
         tiles = pd.read_csv(OUT_TILES)
     else:
@@ -575,6 +625,7 @@ def main() -> None:
             OUT_TILES, index=False
         )
 
+    tiles = with_design(tiles)
     by_dtm = {t.dtm: t for t in TERRAIN}
     bc = tiles[(tiles.kind == "brain_coral") & (tiles.region == "inside")]
     ctrl = tiles[tiles.kind == "control"]
@@ -622,7 +673,7 @@ def main() -> None:
             null_ratios[c].extend(
                 patch_null(
                     ok[c],
-                    ok.slope_deg,
+                    ok.stratum,
                     ok.row,
                     ok.col,
                     NULL_SHARE,
@@ -670,7 +721,9 @@ def main() -> None:
         "vs_rejected_scenes": {
             c: matched(bc, rej[rej.region != "inside"], c) for c in cols
         },
-        "vs_lookalike_patches": {c: matched(bc, lookalike, c) for c in cols}
+        "vs_lookalike_patches": {
+            c: matched(bc[bc.core], lookalike, c, buffer=False) for c in cols
+        }
         if len(lookalike) >= MIN_TILES
         else None,
         "lookalike_vs_their_outside": {
@@ -678,6 +731,7 @@ def main() -> None:
                 lookalike,
                 rej[(rej.region == "outside") & rej.dtm.isin(lookalike.dtm.unique())],
                 c,
+                buffer=False,
             )
             for c in cols
         }
@@ -718,7 +772,7 @@ def main() -> None:
             "lags_m": list(DEFAULT_LAGS_M),
             "roughness": "RMS height difference at lag L after each tile's least-squares plane is removed, rows and columns pooled",
             "hurst": "slope of log roughness against log lag, 4 to 32 m",
-            "matching": "ratio of medians within 128 m plane-slope bins (0, 2, 5, 10, 20, 90 deg), averaged in log weighted by inside tiles (brainterrain.roughness, as docs/ROUGHNESS.md)",
+            "matching": "ratio of medians within slope (0, 2, 5, 10, 20, 90 deg) x facing strata, averaged in log weighted by inside tiles, on tiles whose eight neighbours share their region (brainterrain.design: the same strata, buffer and estimator as docs/FROST_CTX.md and docs/THERMAL_DTM.md)",
             "null": f"fake patches of {NULL_SHARE:.0%} of the tiles in {NULL_BLOCK * TILE_M / 1000:g} km squares on {len(null_scenes)} terrain models without brain coral, {NULL_REPS} per model",
             "caveat": "HiRISE DTM height precision is a few tens of cm and differs between models; within-model ratios cancel it, cross-model comparisons do not.",
         },

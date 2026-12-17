@@ -8,37 +8,37 @@ Each site's ratio is slope-matched inside / outside within its own terrain model
 
 | Measure | Vetted sites above 1 | Geometric mean (vetted) | Sign-flip p | Fake-site 5-95% | Null p | All 12 sites |
 | --- | --- | --- | --- | --- | --- | --- |
-| nu_4m | 11 / 11 | 1.497 | 0.001 | 0.906-1.1 | 5e-05 | 1.489 (12 / 12) |
-| nu_8m | 11 / 11 | 1.551 | 0.001 | 0.897-1.113 | 5e-05 | 1.544 (12 / 12) |
-| nu_16m | 11 / 11 | 1.5 | 0.001 | 0.883-1.128 | 5e-05 | 1.499 (12 / 12) |
-| nu_32m | 10 / 11 | 1.346 | 0.0137 | 0.879-1.13 | 5e-05 | 1.346 (11 / 12) |
-| hurst | 2 / 11 | 0.88 | 0.0869 | 0.93-1.071 | 5e-05 | 0.888 (2 / 12) |
+| nu_4m | 11 / 11 | 1.677 | 0.001 | 0.881-1.131 | 5e-05 | 1.708 (12 / 12) |
+| nu_8m | 11 / 11 | 1.759 | 0.001 | 0.869-1.144 | 5e-05 | 1.798 (12 / 12) |
+| nu_16m | 11 / 11 | 1.662 | 0.001 | 0.852-1.159 | 5e-05 | 1.707 (12 / 12) |
+| nu_32m | 10 / 11 | 1.428 | 0.0146 | 0.843-1.165 | 5e-05 | 1.463 (11 / 12) |
+| hurst | 2 / 11 | 0.827 | 0.0439 | 0.907-1.092 | 5e-05 | 0.837 (2 / 12) |
 
 ## Against ground without brain coral and against look-alikes (pooled tiles, slope-matched)
 
 | Comparison | Tiles | 4 m | 8 m | 16 m | 32 m | Hurst |
 | --- | --- | --- | --- | --- | --- | --- |
-| brain coral / four control scenes | 17917 / 16970 | 1.712 | 1.861 | 1.866 | 1.721 | 0.854 |
-| brain coral / rejected scenes (all their ground) | 17917 / 46406 | 1.168 | 1.244 | 1.217 | 1.122 | 0.856 |
-| brain coral / look-alike patches (classifier fired, scientists rejected) | 17917 / 487 | 1.235 | 1.418 | 1.275 | 1.096 | 0.747 |
-| look-alike patches / the rest of their scenes | 487 / 15150 | 0.801 | 0.79 | 0.876 | 0.958 | 1.173 |
+| brain coral / four control scenes | 8036 / 15715 | 2.116 | 2.215 | 2.117 | 1.896 | 0.802 |
+| brain coral / rejected scenes (all their ground) | 8036 / 41848 | 1.316 | 1.364 | 1.301 | 1.195 | 0.819 |
+| brain coral / look-alike patches (classifier fired, scientists rejected) | 8036 / 487 | 1.36 | 1.537 | 1.334 | 1.136 | 0.721 |
+| look-alike patches / the rest of their scenes | 487 / 15150 | 0.796 | 0.78 | 0.869 | 0.948 | 1.152 |
 
 ## Per site (slope-matched inside / outside)
 
 | Site | Vetted | Tiles in | Median slope in / out (deg) | 4 m | 8 m | 16 m | 32 m | Hurst | 8 m vs controls | 8 m vs rejected |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Deuteronilus 40.0N 15.5E | yes | 3284 | 1.42 / 5.38 | 1.201 | 1.197 | 1.179 | 1.121 | 0.907 | 2.413 | 1.628 |
-| Deuteronilus 40.4N 15.5E | yes | 1034 | 1.02 / 13.03 | 1.265 | 1.229 | 1.073 | 0.861 | 0.663 | 2.295 | 1.455 |
-| Erebus Montes 40.1N 182.4E | yes | 1950 | 0.76 / 1.16 | 2.086 | 2.072 | 1.87 | 1.501 | 0.708 | 2.22 | 1.37 |
-| Deuteronilus 39.3N 24.7E | yes | 1998 | 1.26 / 7.02 | 1.274 | 1.333 | 1.293 | 1.161 | 0.883 | 1.818 | 1.22 |
-| Protonilus 42.1N 18.5E | yes | 2498 | 2.13 / 1.93 | 1.314 | 1.333 | 1.195 | 1.04 | 0.745 | 1.43 | 1.098 |
-| Arcadia 39.4N 196.4E | yes | 1529 | 0.63 / 0.82 | 1.561 | 1.582 | 1.479 | 1.285 | 0.818 | 1.446 | 0.889 |
-| Protonilus 41.5N 48.7E | yes | 470 | 4.06 / 6.02 | 2.983 | 3.819 | 4.428 | 4.019 | 1.398 | 1.642 | 1.484 |
-| Utopia 40.8N 99.5E | yes | 1349 | 1.45 / 5.21 | 2.084 | 2.266 | 2.373 | 2.339 | 1.13 | 1.685 | 1.164 |
-| Arcadia 39.2N 195.6E | yes | 1384 | 0.65 / 0.99 | 1.127 | 1.148 | 1.15 | 1.132 | 0.992 | 1.586 | 0.985 |
-| Mamers Valles 37.1N 15.1E | yes | 181 | 4.0 / 5.95 | 1.31 | 1.318 | 1.228 | 1.082 | 0.754 | 0.956 | 0.811 |
-| Amazonis 40.6N 208.6E | no | 1206 | 0.75 / 0.86 | 1.412 | 1.477 | 1.488 | 1.343 | 0.978 | 1.517 | 0.942 |
-| Deuteronilus 41.0N 34.6E | yes | 1034 | 0.87 / 1.17 | 1.111 | 1.11 | 1.08 | 1.013 | 0.908 | 2.072 | 1.34 |
+| Deuteronilus 40.0N 15.5E | yes | 2381 | 1.42 / 5.38 | 1.348 | 1.344 | 1.366 | 1.355 | 0.933 | 2.939 | 1.68 |
+| Deuteronilus 40.4N 15.5E | yes | 492 | 1.02 / 13.03 | 1.396 | 1.396 | 1.087 | 0.704 | 0.518 | 2.523 | 1.519 |
+| Erebus Montes 40.1N 182.4E | yes | 532 | 0.76 / 1.16 | 2.814 | 2.767 | 2.395 | 1.816 | 0.589 | 2.724 | 1.658 |
+| Deuteronilus 39.3N 24.7E | yes | 1155 | 1.26 / 7.02 | 1.495 | 1.737 | 1.739 | 1.399 | 0.866 | 2.034 | 1.219 |
+| Protonilus 42.1N 18.5E | yes | 1175 | 2.13 / 1.93 | 1.467 | 1.494 | 1.327 | 1.12 | 0.713 | 1.443 | 1.19 |
+| Arcadia 39.1N 192.9E | yes | 478 | 0.63 / 0.82 | 1.875 | 1.92 | 1.8 | 1.506 | 0.778 | 1.637 | 0.996 |
+| Protonilus 41.5N 48.7E | yes | 323 | 4.06 / 6.02 | 2.87 | 3.579 | 3.841 | 3.438 | 1.332 | 2.662 | 1.33 |
+| Utopia 40.8N 99.5E | yes | 804 | 1.45 / 5.21 | 2.154 | 2.377 | 2.452 | 2.367 | 1.12 | 1.938 | 1.149 |
+| Arcadia 39.2N 195.6E | yes | 243 | 0.65 / 0.99 | 1.272 | 1.303 | 1.295 | 1.262 | 0.97 | 1.621 | 0.987 |
+| Mamers Valles 37.1N 15.1E | yes | 44 | 4.0 / 5.95 | 1.482 | 1.502 | 1.314 | 1.163 | 0.728 | 1.934 | 0.956 |
+| Amazonis 40.5N 193.4E | no | 351 | 0.75 / 0.86 | 2.09 | 2.284 | 2.283 | 1.916 | 0.954 | 1.973 | 1.201 |
+| Deuteronilus 41.0N 34.6E | yes | 58 | 0.87 / 1.17 | 1.16 | 1.157 | 1.129 | 1.028 | 0.861 | 2.278 | 1.349 |
 
 ## Terrain models
 
@@ -49,17 +49,17 @@ Each site's ratio is slope-matched inside / outside within its own terrain model
 | brain_coral | Erebus Montes 40.1N 182.4E | Northern plains west of Erebus Montes | 4810 | 0.98 | 0.5149 | 0.388 |
 | brain_coral | Deuteronilus 39.3N 24.7E | Viscous flow | 3898 | 2.4 | 0.6996 | 0.326 |
 | brain_coral | Protonilus 42.1N 18.5E | Ice-rich lobate debris apron | 4118 | 2.09 | 0.7076 | 0.45 |
-| brain_coral | Arcadia 39.4N 196.4E | Terraced crater in Arcadia | 2698 | 0.72 | 0.4525 | 0.317 |
+| brain_coral | Arcadia 39.1N 192.9E | Terraced crater in Arcadia | 2698 | 0.72 | 0.4525 | 0.317 |
 | brain_coral | Protonilus 41.5N 48.7E | Candidate recent impact site | 1204 | 4.86 | 0.6485 | 0.341 |
 | brain_coral | Utopia 40.8N 99.5E | Layered deposits in impact crater | 3524 | 2.41 | 0.6239 | 0.394 |
 | brain_coral | Arcadia 39.2N 195.6E | Candidate Starship landing site | 3669 | 0.82 | 0.5673 | 0.337 |
 | brain_coral | Mamers Valles 37.1N 15.1E | Ice and rock in crater | 3175 | 5.5 | 0.4885 | 0.478 |
-| brain_coral | Amazonis 40.6N 208.6E | Doubly-terraced crater | 2012 | 0.8 | 0.4773 | 0.277 |
+| brain_coral | Amazonis 40.5N 193.4E | Doubly-terraced crater | 2012 | 0.8 | 0.4773 | 0.277 |
 | brain_coral | Deuteronilus 41.0N 34.6E | Lineated valley floor material | 5681 | 1.11 | 0.7702 | 0.559 |
 | control | Utopia 40.8N | Crevasse-like features Utopia | 5563 | 1.75 | 0.3184 | 0.587 |
-| control | Arcadia 42.7N | Possible terraced crater in Arcadia | 3736 | 0.63 | 0.3739 | 0.27 |
+| control | Arcadia 42.5N | Possible terraced crater in Arcadia | 3736 | 0.63 | 0.3739 | 0.27 |
 | control | Deuteronilus 43.7N | Sinuous ridge at lineated valley fill | 4887 | 1.48 | 0.7443 | 0.388 |
-| control | Utopia 38.8N | Terraced crater in Utopia | 2784 | 0.7 | 0.2991 | 0.318 |
+| control | Utopia 38.6N | Terraced crater in Utopia | 2784 | 0.7 | 0.2991 | 0.318 |
 | rejected | Nilosyrtis 38.0N 75.6E | Hollows and ridges in Nilosyrtis | 3693 | 2.06 | 0.5141 | 0.496 |
 | rejected | Acidalia 40.6N 332.3E | Mounds with flows in Acidalia | 3694 | 1.02 | 0.4782 | 0.332 |
 | rejected | Protonilus 40.9N 51.4E | Debris flow | 4024 | 13.51 | 0.8744 | 0.543 |
@@ -74,7 +74,7 @@ Each site's ratio is slope-matched inside / outside within its own terrain model
 
 ## Reading it
 
-* Brain coral is rougher than the ground around it at every site, most at 4 to 16 m (half to one cell of the pattern), and its Hurst exponent tends to be lower (9 of 11 vetted sites, sign-flip p 0.0869): its relief sits at short lags. This is the pattern's own ridges and troughs; the mask was drawn where the pattern is seen, so the contrast is expected. What the DTMs add is its size (median 0.80 m RMS at 8 m on brain coral tiles, 0.39 m on the control scenes).
+* Brain coral is rougher than the ground around it at every site, most at 4 to 16 m (half to one cell of the pattern), and its Hurst exponent tends to be lower (9 of 11 vetted sites, sign-flip p 0.0439): its relief sits at short lags. This is the pattern's own ridges and troughs; the mask was drawn where the pattern is seen, so the contrast is expected. What the DTMs add is its size (median 0.86 m RMS at 8 m on brain coral tiles, 0.39 m on the control scenes).
 * Look-alike patches the classifier flagged on rejected images are smoother than the rest of their own scenes, the opposite of brain coral, and brain coral is rougher than them at 4 to 16 m. Their texture is shading or albedo, not the metre-scale relief of brain coral.
 * Ratios across terrain models (controls, rejected scenes) mix DTMs with different noise and posting; within-model ratios (the first table) do not.
 

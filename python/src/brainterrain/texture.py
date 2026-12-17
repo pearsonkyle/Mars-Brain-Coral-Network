@@ -14,12 +14,11 @@ import math
 from collections.abc import Sequence
 
 import numpy as np
-import pandas as pd
 from numpy.typing import ArrayLike
 
-from brainterrain.roughness import deviogram, slope_matched_ratio
+from brainterrain.design import core_tiles, matched_ratio
+from brainterrain.roughness import deviogram
 
-SLOPE_BINS = (0.0, 2.0, 5.0, 10.0, 20.0, 90.0)  # as story/dtm_roughness.py
 DEFAULT_LAGS_M = (4.0, 8.0, 16.0, 32.0)
 
 
@@ -78,7 +77,7 @@ def tile_texture(
 
 def patch_null(
     values: ArrayLike,
-    slopes: ArrayLike,
+    stratum: ArrayLike,
     rows: ArrayLike,
     cols: ArrayLike,
     share: float = 0.3,
@@ -86,7 +85,7 @@ def patch_null(
     reps: int = 500,
     seed: int = 0,
 ) -> np.ndarray:
-    """Slope-matched ratios of fake patches on ground without brain coral.
+    """Matched ratios (brainterrain.design: strata, core tiles) of fake patches on ground without brain coral.
 
     Each fake patch is a random set of ``block`` x ``block`` tile squares grown until it holds ``share``
     of the tiles, so it is clumped like a real brain coral outline rather than scattered.
@@ -95,10 +94,10 @@ def patch_null(
         raise ValueError("share must be between 0 and 1")
     if block < 1 or reps < 1:
         raise ValueError("block and reps must be at least 1")
-    v, s = np.asarray(values, float), np.asarray(slopes, float)
+    v, s = np.asarray(values, float), np.asarray(stratum)
     r, c = np.asarray(rows, int), np.asarray(cols, int)
     if not (len(v) == len(s) == len(r) == len(c)):
-        raise ValueError("values, slopes, rows and cols must have the same length")
+        raise ValueError("values, strata, rows and cols must have the same length")
     key = (r // block) * 1_000_003 + (c // block)
     blocks, inverse = np.unique(key, return_inverse=True)
     counts = np.bincount(inverse)
@@ -112,11 +111,8 @@ def patch_null(
         inside = np.isin(inverse, take)
         if inside.all():
             inside[inverse == take[-1]] = False
-        frame = pd.DataFrame({"v": v, "slope_deg": s})
-        ratio = slope_matched_ratio(frame[inside], frame[~inside], "v", SLOPE_BINS)[
-            "ratio"
-        ]
-        out[k] = np.nan if ratio is None else ratio
+        core = core_tiles(r, c, inside)
+        out[k] = matched_ratio(v[core], inside[core], s[core]).difference
     return out
 
 

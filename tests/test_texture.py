@@ -12,6 +12,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python" / "src"))
 
 from brainterrain import texture as tx
+from brainterrain.design import strata
 
 
 def fbm_surface(n: int, hurst: float, seed: int = 0) -> np.ndarray:
@@ -63,7 +64,7 @@ def test_patch_null_is_centred_on_one_for_uniform_ground() -> None:
     rng = np.random.default_rng(5)
     rows, cols = np.mgrid[0:40, 0:40]
     v = rng.lognormal(0, 0.3, rows.size)
-    s = rng.uniform(0, 5, rows.size)
+    s = strata(rng.uniform(0, 8, rows.size), rng.uniform(0, 360, rows.size))
     ratios = tx.patch_null(
         v, s, rows.ravel(), cols.ravel(), share=0.3, block=8, reps=200, seed=1
     )

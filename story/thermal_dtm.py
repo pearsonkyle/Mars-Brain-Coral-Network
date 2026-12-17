@@ -2,7 +2,7 @@
 
 Every THEMIS map-projected brightness-temperature image (PBT, band 9, 100 m; ODTGEO volumes at ASU) whose footprint
 covers a terrain model is read over HTTP (only the rows needed) and sampled at the centre of each 128 m tile of
-``texture_dtm.py``. Inside and outside are compared within slope x facing strata (``frost_ctx.strata_of``), so that
+``texture_dtm.py``. Inside and outside are compared within slope x facing strata (``brainterrain.design``, as the texture and CTX comparisons), so that
 day-side illumination is matched; tiles next to the mask edge are left out (a buffer of one tile, 128 m), because a
 THEMIS pixel is about the size of a tile and its geolocation is good to a pixel or two.
 
@@ -21,7 +21,6 @@ Writes site/public/data/thermal.json, docs/THERMAL_DTM.md, story/data/thermal_dt
 from __future__ import annotations
 
 import argparse
-import datetime as dt
 import json
 import math
 import re
@@ -37,19 +36,28 @@ sys.path.insert(0, str(ROOT / "python" / "src"))
 sys.path.insert(0, str(ROOT / "story"))
 
 from brainterrain.contrast import matched_contrast
+from brainterrain.design import (
+    GLOBAL_DUST_STORMS,
+    MIN_TILES,
+    across_sites,
+    core_tiles,
+    in_global_dust_storm,
+    mars_year,
+    matched_difference,
+    sign_test,
+    strata,
+)
 from brainterrain.frost import map_to_lonlat
 from brainterrain.themis import (
     SinusoidalGrid,
     co2_frost_point,
     decode_image,
     label_value,
-    matched_difference,
     period_of,
-    sign_test,
     water_frost_point,
 )
 from dtm_roughness import read_dtm
-from frost_ctx import bilinear, fetch, strata_of
+from frost_ctx import bilinear, fetch
 from texture_dtm import TERRAIN, TILE_M
 
 THEMIS = "https://static.mars.asu.edu/pds/ODTGEO_v2"
@@ -65,17 +73,7 @@ MARGIN_M = 3500.0
 MOVED_M = 300.0
 FAR_M = (2000.0, 2500.0, 3000.0)
 REG_M, REG_STEP_M, REG_MIN_R = 800.0, 100.0, 0.3
-MIN_TILES = 30
-MIN_LOOKALIKE = (
-    15  # rejected scenes: look-alike patches are small, so no buffer and fewer tiles
-)
 PERIODS = ("predawn", "morning", "afternoon", "evening")
-DUST_STORMS = (
-    (28, 260.0, 320.0),
-    (34, 185.0, 260.0),
-)  # global dust events: Mars year, Ls range
-MY1_START = dt.datetime(1955, 4, 11, tzinfo=dt.UTC)
-MARS_YEAR_DAYS = 686.973
 SEASONS = (
     ("spring", 0, 90),
     ("summer", 90, 180),
@@ -101,17 +99,6 @@ INDEX_COLUMNS = (
     "LOCAL_TIME",
     "SOLAR_LONGITUDE",
 )
-
-
-def mars_year(start_time: str, ls: float) -> int:
-    """Mars year (Clancy et al. 2000 numbering) of a UTC time with its solar longitude."""
-    t = dt.datetime.fromisoformat(start_time.strip()[:19]).replace(tzinfo=dt.UTC)
-    years = (t - MY1_START).total_seconds() / 86400.0 / MARS_YEAR_DAYS
-    return round(years - ls / 360.0) + 1
-
-
-def dust_storm(my: int, ls: float) -> bool:
-    return any(my == y and lo <= ls <= hi for y, lo, hi in DUST_STORMS)
 
 
 def season_of(ls: float) -> str:
@@ -171,33 +158,24 @@ def contains(row: pd.Series, lon: float, lat: float) -> bool:
     return abs(sum(signs)) == 4
 
 
-def min_tiles(t: Any) -> int:
-    return MIN_LOOKALIKE if t.kind == "rejected" else MIN_TILES
-
-
 def site_tiles(t: Any, tiles_all: pd.DataFrame, dtm_dir: Path) -> pd.DataFrame | None:
     """The site's tiles with their centres in east and north metres and in longitude and latitude, and whether
     all eight neighbours share the tile's region (``core``)."""
     tiles = tiles_all[
         (tiles_all.dtm == t.dtm) & tiles_all.region.isin(["inside", "outside"])
     ].copy()
-    if (tiles.region == "inside").sum() < min_tiles(t):
+    if (tiles.region == "inside").sum() < MIN_TILES:
         return None
     _, meta = read_dtm(dtm_dir / t.dtm)
     n = round(TILE_M / meta.scale)
     tiles["east"] = (tiles.col * n + n / 2 - meta.sample_offset) * meta.scale
     tiles["north"] = (meta.line_offset - (tiles.row * n + n / 2)) * meta.scale
-    region = {
-        (r, c): g for r, c, g in zip(tiles.row, tiles.col, tiles.region, strict=True)
-    }
-    tiles["core"] = [
-        all(region.get((r + i, c + j)) == g for i in (-1, 0, 1) for j in (-1, 0, 1))
-        for r, c, g in zip(tiles.row, tiles.col, tiles.region, strict=True)
-    ]
-    if t.kind == "rejected":
+    tiles["core"] = core_tiles(tiles.row, tiles.col, tiles.region)
+    if (
+        t.kind == "rejected"
+    ):  # look-alike patches are too small to have core tiles: no buffer, and said so
         tiles["core"] = True
     tiles.attrs["meta"] = meta
-    tiles.attrs["min_tiles"] = min_tiles(t)
     return tiles
 
 
@@ -300,16 +278,15 @@ def register_day(img, grid, first, tiles, pred) -> tuple[float, float, float, fl
 
 
 def difference(
-    values: np.ndarray, tiles: pd.DataFrame, core: np.ndarray, strata: np.ndarray
+    values: np.ndarray, tiles: pd.DataFrame, core: np.ndarray, stratum: np.ndarray
 ) -> tuple[float, float, int, int]:
     """Matched inside minus outside (K) and the matched AUC on the core tiles."""
     inside = (tiles.region == "inside").to_numpy()
     ok = core & np.isfinite(values)
-    d = matched_difference(values[ok], inside[ok], strata[ok])
-    need = tiles.attrs.get("min_tiles", MIN_TILES)
-    if d.n_target < need or d.n_control < need:
+    d = matched_difference(values[ok], inside[ok], stratum[ok])
+    if d.n_target < MIN_TILES or d.n_control < MIN_TILES:
         return math.nan, math.nan, d.n_target, d.n_control
-    c = matched_contrast(values[ok], inside[ok], strata[ok], n_perm=1)
+    c = matched_contrast(values[ok], inside[ok], stratum[ok], n_perm=1)
     return d.difference, c.auc, d.n_target, d.n_control
 
 
@@ -321,11 +298,11 @@ def measure(
         return None
     img, grid, first = w
     core = tiles.core.to_numpy()
-    strata = strata_of(tiles)
+    stratum = strata(tiles.slope_deg, tiles.downhill_deg)
     v0 = sample_at(img, grid, first, tiles, 0.0, 0.0)
     if np.mean(np.isfinite(v0)) < 0.9:
         return None
-    d0, auc0, n_in, n_out = difference(v0, tiles, core, strata)
+    d0, auc0, n_in, n_out = difference(v0, tiles, core, stratum)
     if not math.isfinite(d0):
         return None
     ls, lt = float(row.SOLAR_LONGITUDE), float(row.LOCAL_TIME)
@@ -344,7 +321,7 @@ def measure(
         "day": day,
         "period": period,
         "season": season_of(ls),
-        "dust_storm": dust_storm(my, ls),
+        "dust_storm": in_global_dust_storm(my, ls),
         "incidence": round(float(row.INCIDENCE_ANGLE), 2),
         "emission": round(float(row.EMISSION_ANGLE), 2),
         "t_outside": round(
@@ -364,7 +341,7 @@ def measure(
             ),
             tiles,
             core,
-            strata,
+            stratum,
         )[0]
         for a in np.radians(np.arange(0, 360, 45))
     ]
@@ -373,7 +350,7 @@ def measure(
             sample_at(img, grid, first, tiles, r * math.sin(a), r * math.cos(a)),
             tiles,
             core,
-            strata,
+            stratum,
         )[0]
         for r in FAR_M
         for a in np.radians(np.arange(0, 360, 45) + (22.5 if r == FAR_M[1] else 0.0))
@@ -400,7 +377,7 @@ def measure(
         )
         if r >= REG_MIN_R:
             v = sample_at(img, grid, first, tiles, de, dn)
-            dr, aucr, _, _ = difference(v, tiles, core, strata)
+            dr, aucr, _, _ = difference(v, tiles, core, stratum)
             out.update(diff_reg_k=round(dr, 3), auc_reg=round(aucr, 4))
             ok = np.isfinite(v) & core & (tiles.region == "outside").to_numpy()
             if ok.sum() > 50 and np.std(pred[ok]) > 0:
@@ -412,6 +389,8 @@ def summarise(df: pd.DataFrame) -> dict[str, Any]:
     """Per kind, time of day and season: images, median difference, how many colder, against moved masks."""
     use = df[~df.dust_storm].copy()
     use["side"] = np.where(use.day, "day", "night")
+    listed = use  # every site is listed; the pooled rows take vetted sites only, as docs/TEXTURE.md
+    use = use[use.vetted]
     rows = []
     for col in ("period", "side"):
         for (kind, period, season), g in use.groupby(["kind", col, "season"]):
@@ -420,12 +399,29 @@ def summarise(df: pd.DataFrame) -> dict[str, Any]:
             rows.append(_group(g, kind=kind, period=period, season="all"))
     sites = [
         _group(g, kind=g.kind.iloc[0], period=side, season="all", site=site)
-        for (site, side), g in use.groupby(["site", "side"])
+        for (site, side), g in listed.groupby(["site", "side"])
     ]
-    site_nights = [
-        r for r in sites if r["period"] == "night" and r["kind"] == "brain_coral"
-    ]
-    k = sum(r["median_diff_k"] < 0 for r in site_nights)
+    vetted_sites = set(use.site)
+
+    def site_test(kind: str, side: str) -> dict[str, Any]:
+        """Each site's median difference, tested across sites (brainterrain.design.across_sites)."""
+        v = [
+            r["median_diff_k"]
+            for r in sites
+            if r["kind"] == kind
+            and r["period"] == side
+            and (kind != "brain_coral" or r["site"] in vetted_sites)
+        ]
+        return {
+            k: (round(x, 4) if isinstance(x, float) else x)
+            for k, x in across_sites(v).items()
+        }
+
+    site_tests = {
+        f"{kind}_{side}": site_test(kind, side)
+        for kind in ("brain_coral", "rejected")
+        for side in ("night", "day")
+    }
     frost = {
         "water_frost_point_k": {
             f"{p} Pa": round(water_frost_point(p), 1) for p in (0.05, 0.1, 0.2)
@@ -445,19 +441,17 @@ def summarise(df: pd.DataFrame) -> dict[str, Any]:
         "dust_storm_images": len(dust),
         "groups": rows,
         "sites": sites,
-        "site_nights": {
-            "sites": len(site_nights),
-            "colder": k,
-            "p_sign": round(sign_test(k, len(site_nights)), 4),
-        },
+        "across_sites": site_tests,
         "frost": frost,
         "settings": {
             "moved_m": MOVED_M,
             "far_m": list(FAR_M),
             "registration_m": REG_M,
             "registration_min_r": REG_MIN_R,
-            "dust_storms": [list(x) for x in DUST_STORMS],
+            "dust_storms": [list(x) for x in GLOBAL_DUST_STORMS],
             "buffer_tiles": 1,
+            "buffer_note": "rejected look-alike patches are too small to have core tiles: they are compared without the buffer",
+            "pooled": "vetted sites only; every site is in the per-site table",
         },
     }
 
@@ -503,26 +497,38 @@ def _row(
     )
 
 
+def _strength(p: float | None) -> str:
+    if p is None:
+        return "untested"
+    return "clear" if p < 0.01 else "suggestive" if p < 0.1 else "not significant"
+
+
 def reading(data: dict[str, Any]) -> list[str]:
-    """The conclusions, from the numbers."""
+    """The conclusions, from the numbers (so the wording follows them)."""
     out = []
     night, day = _row(data, "brain_coral", "night"), _row(data, "brain_coral", "day")
     rej = _row(data, "rejected", "night")
-    sn = data["site_nights"]
-    if night:
+    sn, sd, sr = (
+        data["across_sites"][k]
+        for k in ("brain_coral_night", "brain_coral_day", "rejected_night")
+    )
+    if night and sn["sites"]:
         out.append(
-            f"* With the sun down, brain coral is colder than matched ground around it: median "
-            f"{night['median_diff_k']:+.2f} K, colder in {night['colder']} of {night['images']} images (sign p "
-            f"{night['p_sign']}), and below the same comparison on ground 2-3 km away in {night['below_far']} "
-            f"(p {night['p_below_far']}). By site: colder at {sn['colder']} of {sn['sites']} sites."
+            f"* With the sun down, brain coral is colder than matched ground around it at {sn['below']} of {sn['sites']} "
+            f"vetted sites: mean of the sites' medians {sn['mean']:+.2f} K, median {sn['median']:+.2f} K (sign-flip p "
+            f"{sn['p_sign_flip']}, sign p {sn['p_sign']}: {_strength(sn['p_sign_flip'])}). By image: median "
+            f"{night['median_diff_k']:+.2f} K, colder in {night['colder']} of {night['images']} (sign p {night['p_sign']}); "
+            f"below the same comparison on ground 2-3 km away in {night['below_far']} (p {night['p_below_far']}). Images of "
+            "one site are not independent, so the site test is the one to quote."
         )
     if rej:
         out.append(
-            f"* The rejected look-alike patches are colder at night too ({rej['median_diff_k']:+.2f} K, "
-            f"{rej['colder']} of {rej['images']}), but no more than ground 2-3 km away ({rej['below_far']} of "
-            f"{rej['images']} below it, p {rej['p_below_far']}): only brain coral stands out from its surroundings."
+            f"* The rejected look-alike patches (no buffer: they are too small) are {rej['median_diff_k']:+.2f} K at night, "
+            f"colder in {rej['colder']} of {rej['images']} images at {sr['sites']} sites, and below ground 2-3 km away in "
+            f"{rej['below_far']} of {rej['images']} (p {rej['p_below_far']}). Two sites cannot separate look-alikes from "
+            "brain coral."
         )
-    if day:
+    if day and sd["sites"]:
         reg = (
             f"; after registering each image to the DTM's insolation, {day.get('median_diff_registered_k', 0):+.2f} K, "
             f"colder in {day.get('registered_colder')} of {day.get('registered')} (p {day.get('p_registered')})"
@@ -530,23 +536,23 @@ def reading(data: dict[str, Any]) -> list[str]:
             else ""
         )
         out.append(
-            f"* With the sun up, slope and facing matched, there is little difference: median {day['median_diff_k']:+.2f} K, "
-            f"colder in {day['colder']} of {day['images']} (p {day['p_sign']}){reg}. Matching on slope and facing "
-            "takes out the illumination; what is left by day is small."
+            f"* With the sun up there is no consistent difference: colder at {sd['below']} of {sd['sites']} sites, mean "
+            f"{sd['mean']:+.2f} K (sign-flip p {sd['p_sign_flip']}); by image median {day['median_diff_k']:+.2f} K, colder in "
+            f"{day['colder']} of {day['images']} (p {day['p_sign']}){reg}."
         )
     out.append(
         "* Colder nights with similar days is what lower thermal inertia gives (finer, looser or more porous ground at "
-        "the surface), with a higher albedo keeping the days from being warmer. Ice-cemented ground within the diurnal skin depth (a few centimetres) would do the opposite and "
-        "hold more heat into the night. With the brighter CTX contrast in spring and summer (docs/FROST_CTX.md) this "
-        "fits a dust or fine-grained mantle on brain coral; it does not test ice below the diurnal skin depth, which "
-        "the seasonal wave (tens of centimetres) would."
+        "the surface), with a higher albedo keeping the days from being warmer. Ice-cemented ground within the diurnal "
+        "skin depth (a few centimetres) would do the opposite and hold more heat into the night. With the brighter CTX "
+        "contrast in spring and summer (docs/FROST_CTX.md) this fits a dust or fine-grained mantle on brain coral; it "
+        "does not test ice below the diurnal skin depth, which the seasonal wave (tens of centimetres) would."
     )
     w = _row(data, "brain_coral", "night", "winter")
     if w:
         out.append(
-            f"* Through the year the night difference is there in every season with images; winter nights are the "
-            f"clearest ({w['median_diff_k']:+.2f} K, {w['colder']} of {w['images']} colder). The seasonal tables are "
-            "thin (a few images per season and site), so a seasonal change of the difference is not measured."
+            f"* Through the year: winter nights give {w['median_diff_k']:+.2f} K ({w['colder']} of {w['images']} images "
+            f"colder, p {w['p_sign']}). The seasonal tables are thin (a few images per season and site), so a seasonal "
+            "change of the difference is not measured."
         )
     return out
 

@@ -1,4 +1,4 @@
-"""Tests for brainterrain.themis: THEMIS map-projected labels and pixels, frost points, matched temperature differences."""
+"""Tests for brainterrain.themis: THEMIS map-projected labels and pixels, frost points, times of day."""
 
 from __future__ import annotations
 
@@ -16,9 +16,7 @@ from brainterrain.themis import (
     decode_image,
     ice_vapour_pressure,
     label_value,
-    matched_difference,
     period_of,
-    sign_test,
     water_frost_point,
 )
 
@@ -139,33 +137,6 @@ def test_frost_points_invert_and_match_known_values() -> None:
         co2_frost_point(-1.0)
 
 
-def test_matched_difference_removes_a_strata_effect() -> None:
-    rng = np.random.default_rng(1)
-    n = 4000
-    stratum = rng.integers(0, 4, n)
-    target = rng.random(n) < np.where(
-        stratum >= 2, 0.8, 0.2
-    )  # inside mostly in the warm strata
-    values = 200.0 + 5.0 * stratum - 1.5 * target + rng.normal(0.0, 0.3, n)
-    d = matched_difference(values, target, stratum)
-    assert d.difference == pytest.approx(-1.5, abs=0.1)
-    assert d.n_strata == 4
-    naive = values[target].mean() - values[~target].mean()
-    assert naive > 0  # the plain difference has the wrong sign here
-
-
-def test_matched_difference_skips_thin_strata_and_nans() -> None:
-    values = np.array([1.0, 2.0, np.nan, 5.0, 6.0, 7.0, 8.0])
-    target = np.array([True, False, True, True, True, False, False])
-    stratum = np.array([0, 0, 0, 1, 1, 1, 1])
-    d = matched_difference(values, target, stratum, min_n=2)
-    assert d.n_strata == 1 and d.difference == pytest.approx(5.5 - 7.5)
-    empty = matched_difference(values, target, stratum, min_n=5)
-    assert empty.n_strata == 0 and math.isnan(empty.difference)
-    with pytest.raises(ValueError):
-        matched_difference(values[:3], target, stratum)
-
-
 def test_sinusoidal_grid_reads_version_1_labels_with_the_projection_at_the_top() -> (
     None
 ):
@@ -178,15 +149,6 @@ def test_sinusoidal_grid_reads_version_1_labels_with_the_projection_at_the_top()
     assert "MAP_RESOLUTION" in body
     a, b = SinusoidalGrid.from_label(LABEL_V2), SinusoidalGrid.from_label(flat)
     assert a == b
-
-
-def test_sign_test_matches_binomial_tails() -> None:
-    assert sign_test(1, 10) == pytest.approx(22 / 1024)  # 2 * (1 + 10) / 2**10
-    assert sign_test(9, 10) == pytest.approx(22 / 1024)
-    assert sign_test(5, 10) == 1.0
-    assert sign_test(0, 0) == 1.0
-    with pytest.raises(ValueError):
-        sign_test(4, 3)
 
 
 def test_period_of_uses_the_sun_then_the_clock() -> None:
