@@ -1,5 +1,5 @@
-name,orbit,incidence,tile_m,pixels,samples_across,interpreted,fit_rms_line,fit_rms_sample,registered,dline,dsample,reg_r,reg_r_zero,reg_r_elsewhere,brightness,brightness_lo,brightness_hi,bands_outside_null,bands_outside_strip,work_modes
-ESP_040351_2210,01073,57.8265,260.0,431,10,True,1.21626,0.70646,True,2,0,0.9714,0.91757,0.75482,0.07483,-0.07167,0.03186,20,0,0x36
-ESP_055027_2250,01073,61.679,129.0,503,10,True,0.42224,0.6727,True,4,-1,0.86162,0.75823,0.52177,0.05387,-0.0392,0.02127,13,0,0x36
-ESP_050473_2200,00950,62.816,128.75,478,13,True,0.41516,0.65895,True,3,-4,0.91197,0.50916,0.6092,0.03611,-0.06009,0.05529,0,2,0x36
-ESP_046180_2225,05210,24.516,128.75,338,7,True,0.21242,0.36061,True,11,-3,0.75832,-0.12621,0.54773,0.02884,-0.03388,0.03583,1,0,0x36
+name,orbit,incidence,tile_m,pixels,samples_across,at_edge,interpreted,fit_rms_line,fit_rms_sample,registered,dline,dsample,reg_r,reg_r_zero,reg_r_elsewhere,brightness,brightness_lo,brightness_hi,bands_outside_null,bands_outside_strip,work_modes
+ESP_040351_2210,01073,57.8265,260.0,431,10,False,True,1.21626,0.70646,True,2,0,0.9714,0.91757,0.75482,0.07483,-0.07167,0.03186,20,0,0x36
+ESP_055027_2250,01073,61.679,129.0,503,10,False,True,0.42224,0.6727,True,4,-1,0.86162,0.75823,0.52177,0.05387,-0.0392,0.02127,13,0,0x36
+ESP_050473_2200,00950,62.816,128.75,478,13,True,False,0.41516,0.65895,True,3,-4,0.91197,0.50916,0.6092,0.03611,-0.06009,0.05529,0,2,0x36
+ESP_046180_2225,05210,24.516,128.75,338,7,True,False,0.21242,0.36061,True,11,-3,0.75832,-0.12621,0.54773,0.02884,-0.03388,0.03583,1,0,0x36

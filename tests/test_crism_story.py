@@ -111,3 +111,7 @@ def test_mms_tables_hold_four_registered_images() -> None:
     assert (b.groupby("name")["band"].count() == 23).all()
     assert b["colour"].abs().max() < 0.05 and (s["brightness"] > 0).all()
     assert (s["work_modes"] == "0x36").all()
+    # two images lie well inside their strip; the two at its edge are reported but not interpreted
+    assert s.set_index("name")["interpreted"].to_dict() == {
+        "ESP_040351_2210": True, "ESP_055027_2250": True, "ESP_050473_2200": False, "ESP_046180_2225": False}
+    assert (s["at_edge"] == ~s["interpreted"]).all()

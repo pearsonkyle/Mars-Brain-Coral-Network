@@ -48,6 +48,7 @@ def _mms() -> dict:
                 "clays. Band wavelengths are not published with the data: bands are counted by index.",
         "images": [{
             "image": r["name"], "orbit": int(r["orbit"]), "incidence": _r(r["incidence"], 3), "pixels": int(r["pixels"]),
+            "at_strip_edge": bool(r["at_edge"]), "interpreted": bool(r["interpreted"]),
             "moved_lines": int(r["dline"]), "moved_samples": int(r["dsample"]), "registration_r": _r(r["reg_r"], 3),
             "brightness": _r(r["brightness"], 3),
             "brightness_moved_outline": [_r(r["brightness_lo"], 3), _r(r["brightness_hi"], 3)],

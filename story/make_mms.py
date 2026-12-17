@@ -39,6 +39,8 @@ SITES = {"01073": ["ESP_040351_2210", "ESP_055027_2250"], "00950": ["ESP_050473_
 REF_BAND = 9  # a band in the middle of the range, for registration
 N_NULL = 200
 MIN_SAMPLES = 6  # fewer samples across the image than this: reported, not interpreted
+# An image the GEO file puts partly off the strip is reported but not interpreted: the shift that brings it onto
+# the strip is then chosen among shifts that also change how much of it is covered.
 
 
 def _file(folder: Path, kind: str, ext: str) -> Path:
@@ -139,7 +141,8 @@ def site(obs: str, orbit: dict[str, Any], cache: Path, ex: Any, rng: np.random.G
     row = {
         "name": obs, "orbit": None, "incidence": float(np.median(geo["incidence"][near])),
         "tile_m": tile * hg.label["MAP_SCALE"], "pixels": len(share), "samples_across": n_samples,
-        "interpreted": n_samples >= MIN_SAMPLES and used,
+        "at_edge": bool(ms.min() < 1 or ms.max() > mms.SAMPLES),  # by the GEO file, part of the image is off the strip
+        "interpreted": n_samples >= MIN_SAMPLES and used and not (ms.min() < 1 or ms.max() > mms.SAMPLES),
         "fit_rms_line": fit.rms_line, "fit_rms_sample": fit.rms_sample,
         "registered": used, "dline": dl, "dsample": ds, "reg_r": reg["r"], "reg_r_zero": reg["r_zero"],
         "reg_r_elsewhere": reg["r_elsewhere"],
@@ -191,7 +194,7 @@ def figure(sites: pd.DataFrame, bands: pd.DataFrame) -> None:
             ax.plot(b["band"], 100 * b[val], color=colour, lw=1.4, alpha=1 if s.interpreted else 0.45)
             ax.tick_params(labelsize=6.5, length=0)
             ax.grid(axis="y", color=mc.GRID, lw=0.5)
-        note = "" if s.interpreted else f"\n({s.samples_across} samples: not interpreted)"
+        note = "" if s.interpreted else "\n(at the strip's edge: not interpreted)"
         axes[0, j].set_title(f"{s.name}\nincidence {s.incidence:.0f}°, brightness {100 * s.brightness:+.1f}%{note}",
                              fontsize=6.5, loc="left", color=mc.INK)
         axes[1, j].set_xlabel("Band (blue to near-infrared)", fontsize=6.5)

@@ -219,7 +219,7 @@ export const DATASETS: Dataset[] = [
     steps: [
       "Per orbit there are three files: SCI (the cube: time × 23 bands × 207 samples, 4-byte reals), GEO (longitude, latitude and angles at every line and every 16th sample) and AUX (a row per line, with its line number). Lines can be missing, so each cube row is placed by the AUX line number, not by its position.",
       "Each 128 m classifier tile is given its strip pixel by a plane fitted through the GEO grid points near the image (scatter 0.2 to 1.2 lines, 0.4 to 0.7 samples).",
-      "The strip is then moved by the whole-pixel shift that best matches HiRISE brightness averaged to its pixels: 2 to 11 lines and 0 to 4 samples at the four images, with correlations of 0.76 to 0.97.",
+      "The strip is then moved by the whole-pixel shift that best matches HiRISE brightness averaged to its pixels: 2 to 4 lines and 0 to 1 sample at the two images well inside a strip, with correlations of 0.86 and 0.97.",
       "A strip pixel holds some thirty tiles, so the comparison is a line through all pixels of an image: each band against the share of the pixel that is brain coral. Brightness is the mean over bands; colour is each spectrum divided by its own mean, which removes shading.",
       "Two nulls: the same outline moved elsewhere in the image (200 times), and blocks the size of the image along the same samples of the strip.",
     ],
@@ -228,7 +228,7 @@ export const DATASETS: Dataset[] = [
       "The table of band wavelengths is named in the labels but not served by the archive. Bands are counted by index, and that band 1 is the blue end is read off the radiance spectrum, not off a document. Not validated.",
       "Radiance is not converted to reflectance. Ratios within one image at one time of day do not need it; nothing here compares one orbit with another.",
       "Smoother ground has fewer shadows, and shadows are blue (they are lit by the sky). Brighter and redder can therefore be texture as well as dust.",
-      "One image (ESP_046180_2225) lies at the edge of its strip, 7 samples wide.",
+      "Two of the four images (ESP_050473_2200, ESP_046180_2225) lie at the edge of their strip: the GEO file puts part of each off the swath, and only a shift of 2 to 3 km brings them on. They are drawn faint and not interpreted.",
     ],
     python:
       "from brainterrain import mms\n" +
@@ -241,10 +241,10 @@ export const DATASETS: Dataset[] = [
       {
         src: "data/crism/fig_mms_sites.png",
         alt: "Per image, the colour difference of brain coral against the rest across 23 visible bands, and of the image against its strip, each with a grey null range.",
-        caption: "Top: what a pixel of pure brain coral reads against one with none, band by band, after shading is removed. Bottom: each image against blocks along its own strip. Brain coral is brighter at all four images and redder at three, beyond the moved outline at two; none of the images differs from its strip.",
+        caption: "Top: what a pixel of pure brain coral reads against one with none, band by band, after shading is removed. Bottom: each image against blocks along its own strip. At the two images well inside their strip brain coral is brighter and redder, beyond the moved outline; the two at the strip's edge (faint) are not interpreted. None of the images differs from its strip.",
       },
     ],
-    check: "The readers against rows of a real GEO and AUX file and the label's sizes; a planted mapping, shift and 2% band difference are recovered (tests/test_mms.py). Four confirmed images: brain coral brighter by 3 to 8% (outside the moved outline at two), the four bluest bands 1 to 2% lower at three; HiRISE's own brightness agrees in sign at all four.",
+    check: "The readers against rows of a real GEO and AUX file and the label's sizes; a planted mapping, shift and 2% band difference are recovered (tests/test_mms.py). Two confirmed images well inside a strip: brain coral brighter by 5 and 8% and the four bluest bands 1 to 2% lower, both outside the moved outline; HiRISE's own brightness agrees in sign. Two more at a strip's edge are reported, not interpreted.",
     code: [
       { label: "brainterrain/mms.py", url: `${KIT}/mms.py` },
       { label: "make_mms.py", url: `${REPO}/blob/main/story/make_mms.py` },
