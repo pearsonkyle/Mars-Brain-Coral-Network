@@ -279,3 +279,35 @@ def seasonal_excess(
         int(is_free.sum()),
         len(cold),
     )
+
+
+def cast_shadow(z: ArrayLike, scale: float, sun_az: float, incidence: float, max_m: float = 60.0) -> np.ndarray:
+    """True where the ground is in another's shadow: some point toward the sun within ``max_m`` rises above the
+    sun line. Rows south, columns east; NaN heights cast and receive no shadow."""
+    a = np.asarray(z, float)
+    if scale <= 0 or max_m <= 0:
+        raise ValueError("scale and max_m must be positive")
+    if not 0 <= incidence < 90:
+        return np.ones(a.shape, bool) if incidence >= 90 else np.zeros(a.shape, bool)
+    az = math.radians(sun_az)
+    de, dn = math.sin(az), math.cos(az)  # toward the sun: east, north
+    cot = scale / math.tan(math.radians(incidence))  # sun line rise per post of ground distance
+    h, w = a.shape
+    filled = np.where(np.isfinite(a), a, -np.inf)
+    shadow = np.zeros(a.shape, bool)
+    for k in range(1, int(max_m / scale) + 1):
+        dr, dc = round(-k * dn), round(k * de)  # one step toward the sun in rows (south) and columns (east)
+        if abs(dr) >= h or abs(dc) >= w:
+            break
+        src = filled[max(dr, 0) : h + min(dr, 0), max(dc, 0) : w + min(dc, 0)]
+        dst = (slice(max(-dr, 0), h + min(-dr, 0)), slice(max(-dc, 0), w + min(-dc, 0)))
+        shadow[dst] |= src > a[dst] + math.hypot(dr, dc) * cot  # metres along the ground times the sun line's slope
+    return shadow & np.isfinite(a)
+
+
+def lambert_image(z: ArrayLike, scale: float, sun_az: float, incidence: float) -> np.ndarray:
+    """Brightness of uniform Lambertian ground: cosine of local incidence, zero in cast or self shadow."""
+    s = np.clip(hillshade(z, scale, sun_az, incidence), 0.0, None)
+    s[cast_shadow(z, scale, sun_az, incidence)] = 0.0
+    s[~np.isfinite(np.asarray(z, float))] = np.nan
+    return s

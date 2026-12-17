@@ -4,7 +4,8 @@
   "placement": "index corner coordinates (areographic latitudes converted); the image best matching DTM shaded relief under its own sun is registered to the DTM, every other image to it on band-passed brightness and on edge strength (search +-2 km); an image counts only when both agree within 2 grid cells (16 m)",
   "brightness": "median raw value per 128 m tile; inside vs outside by stratified AUC (slope 0-2, 2-5, >5 deg x facing), so companding, gain and offset cancel; 0.5 = no difference",
   "frost_free": "Ls 0-180; the contrast's trend with incidence there is the terrain's shading alone",
-  "excess": "contrast less that trend; cold_excess_median > 0 means brain coral is brighter in autumn and winter than the sun angle explains, as frost would make it"
+  "excess": "contrast less that trend; cold_excess_median > 0 means brain coral is brighter in autumn and winter than the sun angle explains, as frost would make it",
+  "shading_model": "the DTM at about 2 m lit as uniform Lambertian ground under each image's sun, with cast shadows (brainterrain.frost.cast_shadow, lambert_image), averaged to the CTX grid and reduced to tiles as the image was; its AUC replaces incidence as the predictor of the frost-free trend"
  },
  "sites": [
   {
@@ -54,6 +55,22 @@
      "images": 0,
      "excess_median": null
     }
+   },
+   "shading_model": {
+    "frost_free_images": 20,
+    "cold_images": 7,
+    "trend_per_model_auc": 1.1906,
+    "cold_excess_median": 0.0401,
+    "p": 0.2763,
+    "model_auc_frost_free": [
+     0.4,
+     0.448
+    ],
+    "model_auc_cold": [
+     0.438,
+     0.458
+    ],
+    "shadow_share_cold_max": 0.105
    },
    "median_contrast_frost_free": 0.5968,
    "series": [
@@ -329,6 +346,22 @@
      "excess_median": null
     }
    },
+   "shading_model": {
+    "frost_free_images": 18,
+    "cold_images": 5,
+    "trend_per_model_auc": -0.2122,
+    "cold_excess_median": -0.0408,
+    "p": 0.3169,
+    "model_auc_frost_free": [
+     0.346,
+     0.455
+    ],
+    "model_auc_cold": [
+     0.466,
+     0.515
+    ],
+    "shadow_share_cold_max": 0.0389
+   },
    "median_contrast_frost_free": 0.5963,
    "series": [
     {
@@ -582,6 +615,19 @@
      "excess_median": null
     }
    },
+   "shading_model": {
+    "frost_free_images": 9,
+    "cold_images": 0,
+    "trend_per_model_auc": 0.9932,
+    "cold_excess_median": null,
+    "p": null,
+    "model_auc_frost_free": [
+     0.475,
+     0.491
+    ],
+    "model_auc_cold": null,
+    "shadow_share_cold_max": 0.0009
+   },
    "median_contrast_frost_free": 0.6041,
    "series": [
     {
@@ -714,6 +760,22 @@
      "images": 4,
      "excess_median": -0.0217
     }
+   },
+   "shading_model": {
+    "frost_free_images": 35,
+    "cold_images": 9,
+    "trend_per_model_auc": -0.0305,
+    "cold_excess_median": -0.0923,
+    "p": 0.001,
+    "model_auc_frost_free": [
+     0.347,
+     0.445
+    ],
+    "model_auc_cold": [
+     0.345,
+     0.428
+    ],
+    "shadow_share_cold_max": 0.008
    },
    "median_contrast_frost_free": 0.5833,
    "series": [
@@ -1163,6 +1225,22 @@
      "excess_median": null
     }
    },
+   "shading_model": {
+    "frost_free_images": 11,
+    "cold_images": 1,
+    "trend_per_model_auc": -3.7915,
+    "cold_excess_median": -0.0931,
+    "p": 0.1664,
+    "model_auc_frost_free": [
+     0.061,
+     0.085
+    ],
+    "model_auc_cold": [
+     0.097,
+     0.097
+    ],
+    "shadow_share_cold_max": 0.0021
+   },
    "median_contrast_frost_free": 0.4026,
    "series": [
     {
@@ -1299,6 +1377,19 @@
      "excess_median": null
     }
    },
+   "shading_model": {
+    "frost_free_images": 7,
+    "cold_images": 0,
+    "trend_per_model_auc": -2.8237,
+    "cold_excess_median": null,
+    "p": null,
+    "model_auc_frost_free": [
+     0.48,
+     0.515
+    ],
+    "model_auc_cold": null,
+    "shadow_share_cold_max": 0.0161
+   },
    "median_contrast_frost_free": 0.7356,
    "series": [
     {
@@ -1413,6 +1504,22 @@
      "images": 1,
      "excess_median": -0.2183
     }
+   },
+   "shading_model": {
+    "frost_free_images": 24,
+    "cold_images": 7,
+    "trend_per_model_auc": 3.0642,
+    "cold_excess_median": -0.0549,
+    "p": 0.4547,
+    "model_auc_frost_free": [
+     0.479,
+     0.502
+    ],
+    "model_auc_cold": [
+     0.502,
+     0.509
+    ],
+    "shadow_share_cold_max": 0.0276
    },
    "median_contrast_frost_free": 0.4542,
    "series": [
@@ -1744,6 +1851,22 @@
      "images": 0,
      "excess_median": null
     }
+   },
+   "shading_model": {
+    "frost_free_images": 9,
+    "cold_images": 2,
+    "trend_per_model_auc": -1.0697,
+    "cold_excess_median": 0.0611,
+    "p": 0.0558,
+    "model_auc_frost_free": [
+     0.527,
+     0.57
+    ],
+    "model_auc_cold": [
+     0.551,
+     0.599
+    ],
+    "shadow_share_cold_max": 0.2579
    },
    "median_contrast_frost_free": 0.5671,
    "series": [

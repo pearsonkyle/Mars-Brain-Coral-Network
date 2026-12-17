@@ -41,6 +41,7 @@ from brainterrain.contrast import matched_contrast
 from brainterrain.frost import (
     CornerGeometry,
     band_pass,
+    cast_shadow,
     edge_strength,
     graphic_to_centric,
     hillshade,
@@ -138,6 +139,90 @@ def covering(
         line, sample = g.inverse(np.array([lon]), np.array([lat]))
         if 0 <= line[0] <= g.lines - 1 and 0 <= sample[0] <= g.samples - 1:
             out.append(r)
+    return out
+
+
+def dtm_fine(dtm_path: Path) -> tuple[np.ndarray, Any, int, int]:
+    """The terrain model at about 2 m (block mean), its label, the decimation d and posts of 2 m per grid cell."""
+    dem, meta = read_dtm(dtm_path)
+    f = max(1, round(GRID_M / meta.scale))
+    d = 2 if meta.scale < 1.5 else 1
+    h, w = meta.lines // f * f // d, meta.samples // f * f // d
+    z = np.empty((h, w), dtype=np.float32)
+    for i in range(h):
+        block = np.asarray(dem[i * d : (i + 1) * d, : w * d], dtype=np.float64)
+        block[block < -1e30] = np.nan
+        with np.errstate(all="ignore"):
+            z[i] = block.reshape(d, w, d).mean(axis=(0, 2))
+    return z, meta, d, f // d
+
+
+def block_mean(a: np.ndarray, n: int) -> np.ndarray:
+    h, w = a.shape[0] // n, a.shape[1] // n
+    with np.errstate(all="ignore"):
+        return a[: h * n, : w * n].reshape(h, n, w, n).mean(axis=(1, 3))
+
+
+def modelled_contrast(
+    df: pd.DataFrame, dtm_dir: Path, tiles_all: pd.DataFrame
+) -> pd.DataFrame:
+    """For every measured image, the contrast uniform Lambertian ground would show under that image's sun:
+    the DTM at 2 m lit with shading and cast shadows, averaged to the CTX grid, reduced to tiles as the image was."""
+    out = df.copy()
+    out["auc_model"] = np.nan
+    out["auc_pole_model"] = np.nan
+    out["shadow_share_in"] = np.nan
+    out["shadow_share_out"] = np.nan
+    for dtm, d in df[df.auc.notna()].groupby("dtm"):
+        z, meta, dec, per = dtm_fine(dtm_dir / dtm)
+        f = per * dec
+        tiles = tiles_all[tiles_all.dtm == dtm]
+        n = round(TILE_M / meta.scale)
+        tr = (np.arange(z.shape[0]) * dec + dec // 2) // n
+        tc = (np.arange(z.shape[1]) * dec + dec // 2) // n
+        inside_px = np.isin(
+            tr[:, None] * 100_000 + tc[None, :],
+            (tiles.row * 100_000 + tiles.col)[tiles.region == "inside"].to_numpy(),
+        )
+        outside_px = np.isin(
+            tr[:, None] * 100_000 + tc[None, :],
+            (tiles.row * 100_000 + tiles.col)[tiles.region == "outside"].to_numpy(),
+        )
+        print(f"{dtm}: modelling {len(d)} images", flush=True)
+        for idx, r in d.iterrows():
+            sh = cast_shadow(z, meta.scale * dec, r.sun_az, r.incidence)
+            img = np.clip(
+                hillshade(z, meta.scale * dec, r.sun_az, r.incidence), 0.0, None
+            )
+            img[sh] = 0.0
+            img[~np.isfinite(z)] = np.nan
+            grid = block_mean(img, per)
+            tt = tile_medians(grid, meta, f, tiles)
+            k = tt.region.isin(["inside", "outside"])
+            c = matched_contrast(
+                tt["median"][k], tt.region[k] == "inside", strata_of(tt[k]), n_perm=1
+            )
+            out.loc[idx, "auc_model"] = round(c.auc, 4)
+            out.loc[idx, "shadow_share_in"] = round(float(sh[inside_px].mean()), 4)
+            out.loc[idx, "shadow_share_out"] = round(float(sh[outside_px].mean()), 4)
+            pf = (
+                k
+                & (tt.slope_deg >= 2)
+                & (
+                    ((tt.downhill_deg + 90) % 360 > 315)
+                    | ((tt.downhill_deg + 90) % 360 < 45)
+                )
+            )
+            if (tt.region[pf] == "inside").sum() >= 15 and (
+                tt.region[pf] == "outside"
+            ).sum() >= 15:
+                cp = matched_contrast(
+                    tt["median"][pf],
+                    tt.region[pf] == "inside",
+                    strata_of(tt[pf]),
+                    n_perm=1,
+                )
+                out.loc[idx, "auc_pole_model"] = round(cp.auc, 4)
     return out
 
 
@@ -323,6 +408,11 @@ def main() -> None:
         "--figure", action="store_true", help="also write story/figures/fig6_frost.png"
     )
     parser.add_argument(
+        "--illumination",
+        action="store_true",
+        help="add the DTM's modelled contrast under each image's sun to story/data/frost_ctx_images.csv",
+    )
+    parser.add_argument(
         "--reuse",
         action="store_true",
         help="recompute the summary from story/data/frost_ctx_images.csv",
@@ -443,6 +533,10 @@ def main() -> None:
                 records.append(rec)
         OUT_CSV.parent.mkdir(parents=True, exist_ok=True)
         pd.DataFrame(records).to_csv(OUT_CSV, index=False)
+    if args.illumination:
+        modelled_contrast(
+            pd.read_csv(OUT_CSV), args.dtm_dir, pd.read_csv(TILES)
+        ).to_csv(OUT_CSV, index=False)
     data = summarise(pd.read_csv(OUT_CSV))
     if args.figure:
         figure(data)
@@ -500,6 +594,33 @@ def summarise(df: pd.DataFrame) -> dict[str, Any]:
             if key == "all_ground":
                 d = d.assign(excess=np.nan)
                 d.loc[dd.index, "excess"] = e.excess
+        if "auc_model" in d and d.auc_model.notna().sum() >= 5:
+            dm = d[d.auc_model.notna()]
+            try:
+                e = seasonal_excess(dm.ls, dm.auc_model, dm.auc, FROST_FREE)
+                row["shading_model"] = {
+                    "frost_free_images": e.n_free,
+                    "cold_images": e.n_cold,
+                    "trend_per_model_auc": round(e.slope_per_deg, 4),
+                    "cold_excess_median": _clean(round(e.cold_median, 4)),
+                    "p": _clean(round(e.p, 4)),
+                    "model_auc_frost_free": [
+                        round(float(dm.auc_model[dm.ls < FROST_FREE[1]].min()), 3),
+                        round(float(dm.auc_model[dm.ls < FROST_FREE[1]].max()), 3),
+                    ],
+                    "model_auc_cold": [
+                        round(float(dm.auc_model[dm.ls >= FROST_FREE[1]].min()), 3),
+                        round(float(dm.auc_model[dm.ls >= FROST_FREE[1]].max()), 3),
+                    ]
+                    if e.n_cold
+                    else None,
+                    "shadow_share_cold_max": round(
+                        float(dm[["shadow_share_in", "shadow_share_out"]].max().max()),
+                        4,
+                    ),
+                }
+            except ValueError:
+                pass
         row["median_contrast_frost_free"] = round(
             float(d.auc[d.ls < FROST_FREE[1]].median()), 4
         )
@@ -527,6 +648,7 @@ def summarise(df: pd.DataFrame) -> dict[str, Any]:
             "brightness": "median raw value per 128 m tile; inside vs outside by stratified AUC (slope 0-2, 2-5, >5 deg x facing), so companding, gain and offset cancel; 0.5 = no difference",
             "frost_free": f"Ls {FROST_FREE[0]:g}-{FROST_FREE[1]:g}; the contrast's trend with incidence there is the terrain's shading alone",
             "excess": "contrast less that trend; cold_excess_median > 0 means brain coral is brighter in autumn and winter than the sun angle explains, as frost would make it",
+            "shading_model": "the DTM at about 2 m lit as uniform Lambertian ground under each image's sun, with cast shadows (brainterrain.frost.cast_shadow, lambert_image), averaged to the CTX grid and reduced to tiles as the image was; its AUC replaces incidence as the predictor of the frost-free trend",
         },
         "sites": sites,
     }
@@ -568,6 +690,30 @@ def write_md(data: dict[str, Any], df: pd.DataFrame) -> str:
             f"{a.get('cold_within_frost_free_incidence', {}).get('images', 0)}, {a.get('cold_within_frost_free_incidence', {}).get('excess_median', '-')} | "
             f"{pf.get('cold_excess_median', '-')} | {pf.get('p', '-')} |"
         )
+    lines += [
+        "",
+        "## Against a model of the terrain's own shading",
+        "",
+        (
+            "The DTM at about 2 m is lit as uniform Lambertian ground under each image's sun, with cast shadows, averaged "
+            "to the CTX grid and reduced to tiles exactly as the image was. Its AUC is what illumination alone gives. Here "
+            "it replaces incidence as the predictor of the frost-free trend."
+        ),
+        "",
+        "| Site | Model AUC frost-free | Model AUC cold | Largest shadow share | Cold excess beyond the model | p |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for s in data["sites"]:
+        m = s.get("shading_model")
+        if not m:
+            continue
+        cold_rng = m["model_auc_cold"]
+        lines.append(
+            f"| {s['site']} | {m['model_auc_frost_free'][0]}-{m['model_auc_frost_free'][1]} | "
+            f"{f'{cold_rng[0]}-{cold_rng[1]}' if cold_rng else '-'} | {m['shadow_share_cold_max']} | "
+            f"{m['cold_excess_median'] if m['cold_excess_median'] is not None else '-'} | "
+            f"{m['p'] if m['p'] is not None else '-'} |"
+        )
     cold = df[(df.ls >= 180) & df.auc.notna()]
     cls = np.sort(cold.ls.to_numpy())
     k = int(np.argmax(np.diff(cls))) if len(cls) > 1 else 0
@@ -599,8 +745,18 @@ def write_md(data: dict[str, Any], df: pd.DataFrame) -> str:
             "not corrected. Images whose two registrations disagree are left out (images read vs measured)."
         ),
         (
-            "* MARCI was not used: at 1 km or coarser it cannot separate brain coral from the ground around it, and its framelets "
-            "need ISIS and SPICE to place. THEMIS daytime temperatures (frost at about 148 K) were not looked at here."
+            "* MARCI was not used: the archive holds raw framelets only (ISIS and SPICE are needed to place them), at about 1 km "
+            "per pixel, coarser than the brain coral patches of one HiRISE scene. THEMIS temperatures at the same sites are in "
+            "docs/THERMAL_DTM.md."
+        ),
+        (
+            "* The shading model is uniform ground: it has no albedo. Real brightness is albedo times shading, and as the sun "
+            "drops shading's spread grows and can swamp a fixed albedo contrast, pulling the contrast toward the shading-only "
+            "value. That interaction is not modelled, and it acts in the direction of the darkening seen."
+        ),
+        (
+            "* Northern autumn and winter are also the dusty perihelion season. The rank contrast ignores uniform haze (an "
+            "offset and a gain), but not blur or scattered light that varies across the scene; no opacity record was used."
         ),
         "* HiRISE cold-season images (docs/FROST.md) were not measured.",
         "",
@@ -633,6 +789,9 @@ def reading(data: dict[str, Any]) -> list[str]:
             or "none"
         )
 
+    modelled = [x for x in darker if x.get("shading_model", {}).get("p") is not None]
+    kept = [x for x in modelled if x["shading_model"]["p"] < 0.01]
+    gone = [x for x in modelled if x not in kept]
     out = [
         (
             f"* In spring and summer brain coral tiles are brighter than matched ground around them at {above} of {len(bc)} "
@@ -651,6 +810,24 @@ def reading(data: dict[str, Any]) -> list[str]:
             "from brain coral, would do this, and so would low-inertia ground warming faster by day. It is a candidate, not a "
             "detection: most cold images are at lower sun than any frost-free one, where shadows on rougher brain coral "
             "darken it too; the few cold images at frost-free sun angles are listed in the table."
+        )
+    if modelled:
+        out.append(
+            "* Against the DTM's own shading and shadows (table above), the darkening stays at "
+            + (
+                ", ".join(
+                    f"{x['site']} (excess {x['shading_model']['cold_excess_median']}, p {x['shading_model']['p']})"
+                    for x in kept
+                )
+                or "no site"
+            )
+            + " and goes away at "
+            + (
+                ", ".join(f"{x['site']} (p {x['shading_model']['p']})" for x in gone)
+                or "no site"
+            )
+            + ". Where it stays, the untested albedo-times-shading effect and haze (Not validated) are still open, so it "
+            "is not evidence of frost on its own."
         )
     return out
 

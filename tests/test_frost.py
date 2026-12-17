@@ -159,3 +159,22 @@ def test_seasonal_excess_removes_the_sun_angle_and_finds_an_added_offset() -> No
     assert f.cold_median == pytest.approx(0.05, abs=0.015) and f.p < 0.01
     with pytest.raises(ValueError):
         fr.seasonal_excess([200, 210], [60, 61], [0.5, 0.5])
+
+
+def test_cast_shadow_of_a_wall_has_the_analytic_length() -> None:
+    # a 5 m wall, sun due west (azimuth 270) at 60 deg incidence: shadow runs east for 5 tan(60) = 8.66 m
+    z = np.zeros((20, 80))
+    z[:, 20] = 5.0
+    sh = fr.cast_shadow(z, 1.0, 270.0, 60.0)
+    row = sh[10]
+    assert not row[:21].any()
+    assert row[21:29].all() and not row[30:].any()
+    # sun from the east: the shadow falls west of the wall instead
+    assert fr.cast_shadow(z, 1.0, 90.0, 60.0)[10, 12:20].all()
+    # high sun: shorter shadow (5 tan 20 = 1.8 m)
+    assert fr.cast_shadow(z, 1.0, 270.0, 20.0)[10, 21:].sum() == 1
+
+
+def test_lambert_image_of_flat_ground() -> None:
+    img = fr.lambert_image(np.zeros((10, 10)), 1.0, 180.0, 60.0)
+    assert np.allclose(img, 0.5)
