@@ -151,7 +151,7 @@ def figure(summary: pd.DataFrame) -> None:
             ax.plot([r["lo"] * k, r["hi"] * k], [i, i], color="#c2c2c2", lw=3, solid_capstyle="round")
             ax.plot(r["median_difference"] * k, i, "o", ms=5, color=colour[grp], mec="white", mew=0.7)
         ax.set_title(title, fontsize=7.5, loc="left", color=mc.INK)
-        ax.set_xlabel(f"Place − region ({unit})", fontsize=6.5)
+        ax.set_xlabel(f"Place − region\n({unit})", fontsize=6.5)
         ax.xaxis.set_major_locator(plt.MaxNLocator(3))
         ax.tick_params(labelsize=6.5, length=0)
         ax.grid(axis="x", color=mc.GRID, lw=0.5)
