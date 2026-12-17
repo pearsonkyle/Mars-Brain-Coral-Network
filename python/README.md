@@ -13,7 +13,7 @@ brainterrain estimate --maybe 0.3 --unvetted hemisphere
 |---|---|---|
 | `rates` | Tiers from the segmented share, precision from people's vetting, rates by latitude with counting and shared precision errors, half-maximum bands, Wilson intervals for blind labels | `story.json`; the site's port is tested equal |
 | `estimate` | The latitude profile under your choices (maybe weight, unvetted images, bin width, SWIM/slope/elevation filters) | defaults equal `story.json` (`tests/test_kit.py`) |
-| `cells` | Ridge spacing of an image patch from its 2D power spectrum; `bin_patch` for coarser pixels | synthetic labyrinths, hexagons, shaded relief; 24 hand counts (`tests/test_cellsize.py`) |
+| `cells` | Ridge spacing of an image or DTM patch from its 2D power spectrum; `bin_patch` for coarser pixels; `ring_relief` for the crest-to-trough height at that spacing | synthetic labyrinths, hexagons, shaded relief; 24 hand counts; plane waves for relief (`tests/test_cellsize.py`); equal to the browser port (`site/src/cells/measure.test.ts`) |
 | `timeline` | When the bands thawed (climate model history) and when the 40°N ice table sat at the depth for ~20 m cracks (Mellon et al. 2008) | hand cases (`tests/test_story.py`) |
 | `contrast` | Brain coral against latitude-matched control ground: stratified AUC, permutation p (`story/make_contrast.py` runs every factor) | equals Mann–Whitney with one stratum; latitude alone is not read as a difference (`tests/test_contrast.py`) |
 | `pds` | PDS3 labels: HiRISE equirectangular and THEMIS sinusoidal geometry, sun azimuth in the image, DN to I/F | corners within 1.5 px of the label's bounds; round trips (`tests/test_radiance_pds.py`) |

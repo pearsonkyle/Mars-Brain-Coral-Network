@@ -211,6 +211,7 @@ def run(dtm_dir: Path) -> pd.DataFrame:
                     "dtm_wavelength_m": round(lam, 3),
                     "dtm_peak_ratio": round(res.peak_ratio, 2),
                     "dtm_significant": res.significant,
+                    "dtm_anisotropy": round(res.anisotropy, 3),
                     "relief_m": None if rel is None else round(rel.relief_m, 3),
                     "relief_p95_p5_m": None if rel is None else round(rel.p95_p5_m, 3),
                     "rms_window_m": round(float(np.std(z - z.mean())), 3),
@@ -258,6 +259,7 @@ def run(dtm_dir: Path) -> pd.DataFrame:
                     "dtm_wavelength_m": round(res.wavelength_m, 3),
                     "dtm_peak_ratio": round(res.peak_ratio, 2),
                     "dtm_significant": res.significant,
+                    "dtm_anisotropy": round(res.anisotropy, 3),
                     "relief_m": round(rel.relief_m, 3),
                     "relief_p95_p5_m": round(rel.p95_p5_m, 3),
                     "rms_window_m": round(float(np.std(z - z.mean())), 3),
@@ -271,6 +273,36 @@ def run(dtm_dir: Path) -> pd.DataFrame:
         )
         del dem
     return pd.DataFrame(rows)
+
+
+def add_anisotropy(t: pd.DataFrame, dtm_dir: Path) -> pd.DataFrame:
+    """Anisotropy of the DTM's ring for windows measured before the column existed.
+
+    Measures each listed window again and checks that the wavelength comes back the same.
+    """
+    cat = json.loads(CATALOG.read_text())
+    dem_of = {e["scene"]: e["dem"].rsplit("/", 1)[1] for e in cat}
+    out = t.copy()
+    out["dtm_anisotropy"] = np.nan
+    for scene, g in t.groupby("scene"):
+        dem, dp = read_dtm(dtm_dir / dem_of[scene])
+        size = round(WIN_M / dp.scale)
+        for i, r in g.iterrows():
+            z = np.asarray(
+                dem[int(r.row0) : int(r.row0) + size, int(r.col0) : int(r.col0) + size],
+                dtype=np.float64,
+            )
+            res = cells.measure_wavelength(z, dp.scale, lam_min=LAM_MIN_DTM)
+            same = (
+                not res.significant and not math.isfinite(r.dtm_wavelength_m)
+            ) or abs(res.wavelength_m - r.dtm_wavelength_m) < 2e-3
+            if not same:
+                raise SystemExit(
+                    f"{scene} window {r.row0},{r.col0} no longer reads {r.dtm_wavelength_m} m"
+                )
+            out.loc[i, "dtm_anisotropy"] = round(res.anisotropy, 3)
+        del dem
+    return out
 
 
 def summarise(t: pd.DataFrame) -> dict:
@@ -307,6 +339,14 @@ def summarise(t: pd.DataFrame) -> dict:
                     float((gi["relief_m"] / gi["dtm_wavelength_m"]).median()), 4
                 )
                 if len(gi)
+                else None,
+                "anisotropy": round(float(gi["dtm_anisotropy"].median()), 3)
+                if len(gi) and "dtm_anisotropy" in gi
+                else None,
+                "relief_inside_over_outside": round(
+                    float(gi["relief_m"].median() / go["relief_m"].median()), 3
+                )
+                if len(gi) and len(go)
                 else None,
             }
         )
@@ -359,6 +399,26 @@ def summarise(t: pd.DataFrame) -> dict:
                 float((ins["relief_m"] / ins["dtm_wavelength_m"]).quantile(0.9)), 4
             ),
         },
+        "dtm_anisotropy": {
+            "median": round(float(ins["dtm_anisotropy"].median()), 3),
+            "p10": round(float(ins["dtm_anisotropy"].quantile(0.1)), 3),
+            "p90": round(float(ins["dtm_anisotropy"].quantile(0.9)), 3),
+        }
+        if "dtm_anisotropy" in ins
+        else None,
+        # Relief over every scale of the window (plane removed, 2√2 × RMS) against the cells' band alone.
+        "whole_window_over_band": round(
+            float((2 * math.sqrt(2) * ins["rms_window_m"] / ins["relief_m"]).median()),
+            2,
+        ),
+        "whole_window_aspect": round(
+            float(
+                (
+                    2 * math.sqrt(2) * ins["rms_window_m"] / ins["dtm_wavelength_m"]
+                ).median()
+            ),
+            3,
+        ),
         "relief_vs_wavelength_spearman_windows": round(
             spearman(ins["dtm_wavelength_m"].to_numpy(), ins["relief_m"].to_numpy()), 3
         ),
@@ -386,12 +446,20 @@ def main() -> None:
     ap.add_argument(
         "--summary-only", action="store_true", help="re-read dtm_windows.csv"
     )
+    ap.add_argument(
+        "--add-anisotropy",
+        action="store_true",
+        help="re-read dtm_windows.csv and add the DTM ring's anisotropy (needs the DTMs)",
+    )
     args = ap.parse_args()
-    if not args.summary_only and not args.dtm_dir.is_dir():
+    if (args.add_anisotropy or not args.summary_only) and not args.dtm_dir.is_dir():
         ap.error(f"{args.dtm_dir} is not a folder")
     csv_path = OUT / "dtm_windows.csv"
-    if args.summary_only:
+    if args.summary_only or args.add_anisotropy:
         t = pd.read_csv(csv_path)
+        if args.add_anisotropy:
+            t = add_anisotropy(t, args.dtm_dir)
+            t.to_csv(csv_path, index=False)
     else:
         t = run(args.dtm_dir)
         t.to_csv(csv_path, index=False)

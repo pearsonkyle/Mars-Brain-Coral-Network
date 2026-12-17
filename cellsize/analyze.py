@@ -752,6 +752,17 @@ def dtm_section(s: dict) -> list[str]:  # type: ignore[type-arg]
             f"(ρ = {d['relief_vs_wavelength_spearman_windows']} over windows)."
         ),
         f"* **Against the ground beside it** at the same wavelength: relief {io['geo_mean']}× higher inside (geometric mean), higher at {io['higher_inside']} of {io['sites']} sites.",
+        *(
+            [
+                (
+                    f"* **Anisotropy of the heights:** median {d['dtm_anisotropy']['median']} (p10–p90 {d['dtm_anisotropy']['p10']}–{d['dtm_anisotropy']['p90']}), "
+                    f"against {s['anisotropy_median']} on the images: oblique light about doubles it. A 256 m window holds about 13 wavelengths, so an "
+                    "isotropic labyrinth also reads above 0 (0.29 for the synthetic one in site/src/cells/fixtures.json)."
+                )
+            ]
+            if d.get("dtm_anisotropy")
+            else []
+        ),
         "",
         "| Site | Windows in / out | Wavelength, DTM (m) | Wavelength, image at 1 m (m) | Relief (m) | Relief beside (m) | Relief ÷ wavelength |",
         "|---|---|---|---|---|---|---|",
@@ -763,6 +774,133 @@ def dtm_section(s: dict) -> list[str]:  # type: ignore[type-arg]
         )
     lines.append("")
     return lines
+
+
+# What thaws in the climate model at 40°N over 20 Myr (250 K), from the story page; and published thicknesses.
+CLIMATE_THAW_M = (0.03, 0.06)
+RAYLEIGH_LAYER_M = (
+    5.0  # Ray et al. (1983): convection in the active layer for 20 m cells
+)
+CRACK_ICE_TABLE_M = (
+    0.10,
+    0.20,
+)  # Mellon et al. (2008): ice-table depth for about 20 m polygons
+
+
+def heave_comparison(obs: dict, win: pd.DataFrame, s: dict) -> dict:  # type: ignore[type-arg]
+    """The frost heave model's observables (site/public/data/heave/observables.json) against the measurements.
+
+    Nothing is simulated here: the model's numbers are read as the heave thread wrote them, measured with
+    the same estimator on the model's stone-depth fields.
+    """
+    last = max(c["iterations"] for c in obs["cases"])
+    level = [c for c in obs["cases"] if c["iterations"] == last and c["slope_deg"] == 0]
+
+    def rng(key: str) -> list[float]:
+        v = [c[key] for c in level]
+        return [round(min(v), 3), round(max(v), 3)]
+
+    d = s.get("dtm") or {}
+    good = win[win["significant"]]
+    der = obs["derived"]
+    spread = next(
+        c for c in obs["comparison"] if c["quantity"].startswith("Spread of wavelength")
+    )
+    return {
+        "source": "site/public/data/heave/observables.json (frost heave thread, PR 3)",
+        "iterations": last,
+        "cases": len(level),
+        "layer_m_for_measured": der["layer_m"],
+        "wavelength_over_layer": rng("wavelength_over_layer"),
+        "sorted_relief_m": der["sorted_relief_m"],
+        "gain_per_tenfold_sorting_pct": round(
+            100 * (der["wavelength_gain_per_tenfold_sorting"] - 1)
+        ),
+        "climate_thaw_m": list(CLIMATE_THAW_M),
+        "rayleigh_layer_m": RAYLEIGH_LAYER_M,
+        "crack_ice_table_m": list(CRACK_ICE_TABLE_M),
+        "rows": [
+            {
+                "quantity": "Spread between images, p90 ÷ p10 of wavelength",
+                "model": spread["model"],
+                "measured": spread["measured"],
+                "verdict": "close: one layer thickness gives up to 1.4, the images 1.6",
+            },
+            {
+                "quantity": "Ring width (half width ÷ peak wavenumber)",
+                "model": rng("ring_width"),
+                "measured": round(float(good["width_rel"].median()), 3),
+                "verdict": "agrees",
+            },
+            {
+                "quantity": "Anisotropy on level ground",
+                "model": rng("fourier_anisotropy"),
+                "measured": (d.get("dtm_anisotropy") or {}).get("median"),
+                "verdict": "heights more directional than the model; images more still (light)",
+            },
+            {
+                "quantity": "Relief ÷ wavelength",
+                "model": rng("relief_over_wavelength"),
+                "measured": (d.get("aspect_relief_over_wavelength") or {}).get(
+                    "median"
+                ),
+                "verdict": "differs: brain coral is 2.5–3× flatter than sorted relief",
+            },
+            {
+                "quantity": "Relief (m) for the layer that gives 20 m",
+                "model": [der["sorted_relief_m"], der["sorted_relief_m"]],
+                "measured": (d.get("relief_m") or {}).get("median"),
+                "verdict": "differs",
+            },
+        ],
+    }
+
+
+def heave_section(s: dict) -> list[str]:  # type: ignore[type-arg]
+    h = s.get("heave")
+    if not h:
+        return []
+    L = h["layer_m_for_measured"]
+    lo, hi = h["wavelength_over_layer"]
+    rows = [
+        "## Against the frost heave model",
+        "",
+        (
+            f"The frost heave thread measured its model's stone fields with this estimator ({h['cases']} level-ground cases after "
+            f"{h['iterations']} iterations; {h['source']}). The model's wavelength is {lo}–{hi} times the freezing layer, so 20 m cells need a "
+            f"layer of {L['median']} m (p10–p90 of the images: {L['p10']}–{L['p90']} m). Rayleigh convection in the active layer needs about "
+            f"{h['rayleigh_layer_m']:g} m (Ray et al. 1983). Our climate model thaws (250 K) the top {h['climate_thaw_m'][0] * 100:g}–"
+            f"{h['climate_thaw_m'][1] * 100:g} cm at 40°N in 20 Myr; cracking over ice needs the ice table {h['crack_ice_table_m'][0] * 100:g}–"
+            f"{h['crack_ice_table_m'][1] * 100:g} cm down (Mellon et al. 2008)."
+        ),
+        "",
+        "| Quantity | Model | Measured | |",
+        "|---|---|---|---|",
+    ]
+    for r in h["rows"]:
+        m = r["model"]
+        model = f"{m[0]}" if m[0] == m[1] else f"{m[0]}–{m[1]}"
+        measured = "not measured" if r["measured"] is None else r["measured"]
+        rows.append(f"| {r['quantity']} | {model} | {measured} | {r['verdict']} |")
+    rel = next(r for r in h["rows"] if r["quantity"] == "Relief ÷ wavelength")
+    spread = next(r for r in h["rows"] if r["quantity"].startswith("Spread"))
+    rows += [
+        "",
+        (
+            "**The correlations.** In the model the wavelength follows the layer's thickness and little else (fill and squeezing move it "
+            f"by up to {spread['model'][1]}× at one thickness, ten times more sorting by {h['gain_per_tenfold_sorting_pct']}%). If an ice table caps the layer, cells are finer where ice is shallower, which is "
+            "what the images show (finer where SWIM maps ice within a metre, ρ = "
+            f"{s['spearman']['ci_0_1']['rho']}). Thermal contraction cracks predict the same sign: their spacing also grows with the depth of "
+            "the ice table (Mellon et al. 2008). So the correlation fits both readings and does not choose between them; what does is the "
+            "scale (a metres-thick freezing layer against centimetres of thaw) and the shape (relief ÷ wavelength "
+            f"{rel['measured']} against the model's {rel['model'][0]}–{rel['model'][1]}). The model's relief is not simulated: it is Kessler et al.'s (2001) 0.3 m of sorted relief per metre of layer, "
+            "while ours is the DTM band within a factor of two of the wavelength. Over every scale in the window (plane "
+            f"removed) the relief is {s['dtm']['whole_window_over_band']}× larger, a ratio of {s['dtm']['whole_window_aspect']}, but that adds swells of 50–250 m that are not the cells. "
+            "The verdict holds if Kessler's number is the relief of the pattern itself, as their sorted circles' is."
+        ),
+        "",
+    ]
+    return rows
 
 
 def write_doc(s: dict, path: Path) -> None:  # type: ignore[type-arg]
@@ -897,6 +1035,7 @@ def write_doc(s: dict, path: Path) -> None:  # type: ignore[type-arg]
         "",
         *controls_section(s),
         *dtm_section(s),
+        *heave_section(s),
         "## Checks",
         "",
         "| Check | Reference | Result |",
@@ -1069,6 +1208,7 @@ def web_export(img: pd.DataFrame, win: pd.DataFrame, s: dict, path: Path) -> Non
                 "dtm",
                 "binned_to_05m",
                 "anisotropy_median",
+                "heave",
             )
         },
     }
@@ -1081,6 +1221,12 @@ def main() -> None:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     ap.add_argument("--results", type=Path, default=HERE / "results")
+    ap.add_argument(
+        "--heave",
+        type=Path,
+        default=ROOT / "site" / "public" / "data" / "heave" / "observables.json",
+        help="the frost heave model's observables (skipped when missing)",
+    )
     args = ap.parse_args()
     if not (args.results / "windows.csv").exists():
         ap.error(
@@ -1093,6 +1239,11 @@ def main() -> None:
     s["controls"] = controls(args.results)
     dtm = args.results / "dtm_summary.json"
     s["dtm"] = json.loads(dtm.read_text()) if dtm.exists() else None
+    s["heave"] = (
+        heave_comparison(json.loads(args.heave.read_text()), win, s)
+        if args.heave.exists()
+        else None
+    )
     # The thumbnails are not committed: without them keep the last run's thumbnail check.
     old = args.results / "summary.json"
     s["binned_to_05m"] = binned_check(win, args.results / "thumbs") or (

@@ -45,6 +45,14 @@ interface CellData {
       relief_inside_over_outside: { geo_mean: number; higher_inside: number };
       image_1m_over_dtm_wavelength: { median_ratio: number; scatter_pct: number };
       per_site: DtmSite[];
+      dtm_anisotropy?: { median: number; p10: number; p90: number };
+    } | null;
+    heave: {
+      layer_m_for_measured: { median: number; p10: number; p90: number };
+      wavelength_over_layer: [number, number];
+      climate_thaw_m: [number, number];
+      crack_ice_table_m: [number, number];
+      rows: { quantity: string; model: [number, number]; measured: number | null; verdict: string }[];
     } | null;
   };
 }
@@ -476,6 +484,40 @@ export function CellsPage() {
             while the size changes. The DTM's wavelength agrees with the image binned to 1 m ({t.image_1m_over_dtm_wavelength.median_ratio.toFixed(2)}×,
             ±{t.image_1m_over_dtm_wavelength.scatter_pct.toFixed(0)}%), but DTMs smooth below about 3 m and read fine cells long: at four sites the
             image sees 10–13 m cells that the DTM puts at 15–20 m.
+          </p>
+        </>
+      )}
+
+      {s.heave && (
+        <>
+          <h2>Against the frost heave model</h2>
+          <p>
+            Measured with the same estimator on the <a href="#/analyze/heave">frost heave model</a>'s stone fields, the model's cells are{" "}
+            {s.heave.wavelength_over_layer[0].toFixed(1)}–{s.heave.wavelength_over_layer[1].toFixed(1)} times as wide as its freezing layer, so
+            20 m cells need ground that freezes and thaws {s.heave.layer_m_for_measured.median.toFixed(0)} m deep (
+            {s.heave.layer_m_for_measured.p10.toFixed(0)}–{s.heave.layer_m_for_measured.p90.toFixed(0)} m across the images). Our climate model
+            thaws {(s.heave.climate_thaw_m[0] * 100).toFixed(0)}–{(s.heave.climate_thaw_m[1] * 100).toFixed(0)} cm at 40°N; cracking needs an
+            ice table {(s.heave.crack_ice_table_m[0] * 100).toFixed(0)}–{(s.heave.crack_ice_table_m[1] * 100).toFixed(0)} cm down.
+          </p>
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>Quantity</th><th>Model</th><th>Brain coral</th><th></th></tr></thead>
+              <tbody>
+                {s.heave.rows.map((r) => (
+                  <tr key={r.quantity}>
+                    <td>{r.quantity}</td>
+                    <td className="num">{r.model[0] === r.model[1] ? r.model[0] : `${r.model[0]}–${r.model[1]}`}</td>
+                    <td className="num">{r.measured ?? "–"}</td>
+                    <td>{r.verdict}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="muted">
+            Finer cells over shallower ice is what the model gives if an ice table caps its layer, but cracks over ice predict the same
+            sign, so that correlation does not choose between them. The scale and the flat relief do. The model's relief is Kessler et
+            al.'s (2001) 0.3 m per metre of layer, not simulated.
           </p>
         </>
       )}

@@ -279,13 +279,31 @@ export function StoryPage() {
 
       <section>
         <h2>4. Why it looks like that</h2>
+        <figure className="chart wide">
+          <figcaption>
+            Cell size and height. a, b: one dot per image (median of its windows, bar the middle half); c: every window's
+            wavelength inside brain coral, on clear ground within 1 km, and on look-alikes rejected by eye; d: relief in
+            HiRISE DTMs. Made by <code>cellsize/story_figure.py</code>; numbers beside it as CSV.
+          </figcaption>
+          <img
+            src={`${import.meta.env.BASE_URL}data/cellsize/fig_cellsize_story.png`}
+            alt="Four panels: cell wavelength against latitude (no trend) and against SWIM near-surface ice (finer where ice is mapped); window wavelengths inside brain coral peak at 20 m while nearby ground peaks near 10 m; relief in DTMs about 1.4 m, rising with wavelength"
+            style={{ width: "100%", background: "#fff", borderRadius: 8 }}
+            loading="lazy"
+          />
+        </figure>
         <ul>
           <li>
             <strong>Cells about 20 m apart.</strong> Ridge-to-ridge spacing from the 2D power spectrum of 933 windows in
             119 confirmed images has a median of 20 m (10th–90th percentile 16–25 m), with no trend in latitude. It is
             finer where the ground is lower and shallow ice more likely, and finer in Arcadia (16 m) than in the Mensae
             (21 m, compared at the same 0.25 m pixels) (<a href={`${REPO}/pull/5`}>cell size</a>). Measuring the same
-            windows again at coarser pixels gives the same spacing, so the differences are in the ground.
+            windows again at coarser pixels gives the same spacing, so the differences are in the ground. The ground
+            within a kilometre of brain coral has a weaker ring at half the spacing (10 m), so 20 m is brain coral's own
+            scale; ground that people judged not to be brain coral shares it, so the number describes the texture rather
+            than proves the identification. In 11 HiRISE elevation models the cells stand 1.4 m from crest to trough
+            (10th–90th percentile 0.8–2.1 m), 2.3 times the same band beside them, and wider cells are taller: height ÷
+            spacing stays near 0.07 (<a href="#/analyze/cells">measure it yourself</a>).
           </li>
           <li>
             <strong>The spacing points to a shallow ice table.</strong> Thermal contraction cracks in ice-cemented ground
@@ -297,9 +315,14 @@ export function StoryPage() {
             deep at the Phoenix site, and with that correction the same depths come at {tiltRange(s.polygon_scale_phoenix_bias)}{" "}
             and last {ma(s.polygon_scale_phoenix_bias.last_kyr)}. The size argument holds either way. Finer
             cells where SWIM finds ice nearer the surface fit the same rule. Sublimation polygons in Antarctica's Beacon
-            Valley have the same size and relief, about 22 m across with troughs 1 m deep <Cite k="Levy2008" />. A
+            Valley have the same size and relief, about 22 m across with troughs 1 m deep <Cite k="Levy2008" />, against our
+            20 m and 1.4 m crest to trough. A
             sorting layer would have to be metres thick: 5 m for 20 m cells by Rayleigh convection in the active layer{" "}
-            <Cite k="Ray1983" />, about 11 m in our frost heave model, where our model thaws only the top centimetres.
+            <Cite k="Ray1983" />, 9–15 m in our frost heave model (its cells, measured the same way, are 1.3–1.9 times its
+            layer), where our climate model thaws only the top centimetres. The model also makes relief 0.16–0.22 of the spacing,
+            against 0.07 measured. Its cells would be finer where an ice table caps the layer, as the images show over shallow ice,
+            but cracks give the same sign, so that correlation does not choose between the two (<a href="#/analyze/cells">model
+            against measurement</a>).
           </li>
           <li>
             <strong>Boulders on ridges, in the Mensae.</strong> Inside brain coral, ridges hold more rocks than troughs
@@ -470,10 +493,13 @@ export function StoryPage() {
               </tr>
               <tr>
                 <td>Ridge height above the surroundings' roughness</td>
-                <td>{ROCKS.ridgeExcessHeight} (HiRISE DTMs, 1 m posting)</td>
+                <td>
+                  {ROCKS.ridgeExcessHeight} (HiRISE DTMs, 1 m posting); in the band of the cell wavelength 1.4 m crest to trough
+                  (0.8–2.1 m, 11 DTMs), 2.3× the ground beside
+                </td>
                 <td>Earth: rings rise up to 0.5 m around 3–4 m circles</td>
                 <td>
-                  <Verdict v="differs" /> height ÷ spacing 0.03–0.12 on Mars (20 m cells), about 0.15 on Earth
+                  <Verdict v="differs" /> height ÷ spacing 0.07 (0.05–0.10) on Mars, about 0.15 on Earth
                 </td>
               </tr>
               <tr>

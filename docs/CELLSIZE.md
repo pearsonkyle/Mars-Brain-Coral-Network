@@ -89,6 +89,7 @@ The same survey run on clear ground within 1 km of brain coral in the confirmed 
 * **Ridge relief** (crest to trough at that wavelength, 2√2 × RMS of the band within a factor of two): median 1.36 m (p10–p90 0.803–2.094; site medians 0.825–2.311 m).
 * **Relief ÷ wavelength:** 0.067 (p10–p90 0.047–0.1015); relief grows with wavelength (ρ = 0.618 over windows).
 * **Against the ground beside it** at the same wavelength: relief 2.268× higher inside (geometric mean), higher at 11 of 11 sites.
+* **Anisotropy of the heights:** median 0.244 (p10–p90 0.07–0.439), against 0.497 on the images: oblique light about doubles it. A 256 m window holds about 13 wavelengths, so an isotropic labyrinth also reads above 0 (0.29 for the synthetic one in site/src/cells/fixtures.json).
 
 | Site | Windows in / out | Wavelength, DTM (m) | Wavelength, image at 1 m (m) | Relief (m) | Relief beside (m) | Relief ÷ wavelength |
 |---|---|---|---|---|---|---|
@@ -103,6 +104,20 @@ The same survey run on clear ground within 1 km of brain coral in the confirmed 
 | ESP_061075_2195 | 16 / 14 | 18.87 | 12.75 | 0.978 | 0.684 | 0.0539 |
 | ESP_062730_2210 | 16 / 15 | 22.73 | 20.81 | 1.836 | 0.721 | 0.0765 |
 | PSP_001410_2210 | 16 / 14 | 18.38 | 16.96 | 1.419 | 0.496 | 0.0728 |
+
+## Against the frost heave model
+
+The frost heave thread measured its model's stone fields with this estimator (10 level-ground cases after 600 iterations; site/public/data/heave/observables.json (frost heave thread, PR 3)). The model's wavelength is 1.337–1.865 times the freezing layer, so 20 m cells need a layer of 11.57 m (p10–p90 of the images: 9.38–14.72 m). Rayleigh convection in the active layer needs about 5 m (Ray et al. 1983). Our climate model thaws (250 K) the top 3–6 cm at 40°N in 20 Myr; cracking over ice needs the ice table 10–20 cm down (Mellon et al. 2008).
+
+| Quantity | Model | Measured | |
+|---|---|---|---|
+| Spread between images, p90 ÷ p10 of wavelength | 1.0–1.395 | 1.57 | close: one layer thickness gives up to 1.4, the images 1.6 |
+| Ring width (half width ÷ peak wavenumber) | 0.189–0.398 | 0.362 | agrees |
+| Anisotropy on level ground | 0.018–0.174 | 0.244 | heights more directional than the model; images more still (light) |
+| Relief ÷ wavelength | 0.161–0.224 | 0.067 | differs: brain coral is 2.5–3× flatter than sorted relief |
+| Relief (m) for the layer that gives 20 m | 3.47 | 1.36 | differs |
+
+**The correlations.** In the model the wavelength follows the layer's thickness and little else (fill and squeezing move it by up to 1.395× at one thickness, ten times more sorting by 24%). If an ice table caps the layer, cells are finer where ice is shallower, which is what the images show (finer where SWIM maps ice within a metre, ρ = -0.591). Thermal contraction cracks predict the same sign: their spacing also grows with the depth of the ice table (Mellon et al. 2008). So the correlation fits both readings and does not choose between them; what does is the scale (a metres-thick freezing layer against centimetres of thaw) and the shape (relief ÷ wavelength 0.067 against the model's 0.161–0.224). The model's relief is not simulated: it is Kessler et al.'s (2001) 0.3 m of sorted relief per metre of layer, while ours is the DTM band within a factor of two of the wavelength. Over every scale in the window (plane removed) the relief is 3.65× larger, a ratio of 0.247, but that adds swells of 50–250 m that are not the cells. The verdict holds if Kessler's number is the relief of the pattern itself, as their sorted circles' is.
 
 ## Checks
 

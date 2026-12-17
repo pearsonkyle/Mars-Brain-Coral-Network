@@ -2,9 +2,10 @@
 
 Reads cellsize/results (images.csv, windows.csv, controls/, dtm_windows.csv, summary.json) and, when
 given, the frost heave model's observables (``--heave``), and writes
-cellsize/figures/fig_cellsize_story.{png,pdf} with the plotted numbers in fig_cellsize_story_*.csv.
+cellsize/figures/fig_cellsize_story.{png,pdf} with the plotted numbers in fig_cellsize_story_*.csv, and a
+copy of the PNG for the story page in site/public/data/cellsize.
 
-    python cellsize/story_figure.py [--heave site/public/data/heave/observables.json]
+    python cellsize/story_figure.py
 """
 
 from __future__ import annotations
@@ -19,6 +20,9 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "results"
 OUT = HERE / "figures"
+SITE = (
+    HERE.parent / "site" / "public" / "data" / "cellsize"
+)  # the story page shows the PNG
 
 REGION_COLORS = {
     "Deuteronilus–Protonilus–Nilosyrtis Mensae": "#1f6f8b",
@@ -114,7 +118,9 @@ def main() -> None:
     plt.rcParams.update(
         {"font.size": 10, "axes.spines.top": False, "axes.spines.right": False}
     )
-    heave = json.loads(args.heave.read_text()) if args.heave else None
+    heave = s.get(
+        "heave"
+    )  # written by analyze.py from the frost heave model's observables
     rows = 3 if heave else 2
     fig, axes = plt.subplots(rows, 2, figsize=(11, 4.4 * rows), dpi=200)
     fig.suptitle(
@@ -207,8 +213,8 @@ def main() -> None:
     for a in (0.05, 0.1):
         ax.plot(xs, a * xs, ls="--", lw=0.8, color="#555555")
         ax.text(
-            40.3,
-            a * 40,
+            min(40, 3.2 / a) + 0.3,
+            a * min(40, 3.2 / a),
             f"÷ {a}",
             fontsize=8,
             ha="left",
@@ -245,6 +251,8 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT / "fig_cellsize_story.png")
     fig.savefig(OUT / "fig_cellsize_story.pdf")
+    SITE.mkdir(parents=True, exist_ok=True)
+    fig.savefig(SITE / "fig_cellsize_story.png", dpi=150)
     img[
         [
             "id",
@@ -266,11 +274,96 @@ def main() -> None:
     print(f"wrote {OUT / 'fig_cellsize_story.png'}")
 
 
-def heave_panels(axes, heave: dict, s: dict) -> None:  # type: ignore[type-arg]
-    """Model against measurement; filled in once the model's observables exist."""
-    for ax in axes:
-        ax.set_axis_off()
-    axes[0].text(0, 0.5, "frost heave comparison: see docs/CELLSIZE.md", fontsize=10)
+def heave_panels(axes, h: dict, s: dict) -> None:  # type: ignore[type-arg]
+    """e: the thickness each process needs for 20 m cells against what thaws; f: shape, model against measured."""
+    ax = axes[0]
+    L = h["layer_m_for_measured"]
+    rows = [
+        (
+            "frost heave model: freezing layer",
+            L["p10"],
+            L["p90"],
+            L["median"],
+            "#d95f02",
+        ),
+        (
+            "Rayleigh convection (Ray et al. 1983)",
+            h["rayleigh_layer_m"],
+            h["rayleigh_layer_m"],
+            h["rayleigh_layer_m"],
+            "#d95f02",
+        ),
+        (
+            "cracks: ice table depth (Mellon et al. 2008)",
+            *h["crack_ice_table_m"],
+            sum(h["crack_ice_table_m"]) / 2,
+            "#1f6f8b",
+        ),
+        (
+            "climate model: thaw depth at 40°N, 20 Myr",
+            *h["climate_thaw_m"],
+            sum(h["climate_thaw_m"]) / 2,
+            "#555555",
+        ),
+    ]
+    for y, (name, lo, hi, mid, c) in enumerate(rows):
+        ax.plot([lo, hi], [y, y], color=c, lw=6, alpha=0.5, solid_capstyle="butt")
+        ax.plot([mid], [y], "o", color=c)
+        ax.text(lo / 1.25, y, name, ha="right", va="center", fontsize=8.5)
+    ax.set_xscale("log")
+    ax.set_xlim(0.0008, 40)
+    ax.set_ylim(-0.7, len(rows) - 0.3)
+    ax.set_yticks([])
+    ax.spines["left"].set_visible(False)
+    ax.set_xticks([0.01, 0.1, 1, 10])
+    ax.set_xticklabels(["1 cm", "10 cm", "1 m", "10 m"])
+    ax.set_xlabel(
+        "Depth or thickness (frost heave bar: the layer for the images' p10–p90 wavelength)"
+    )
+    ax.set_title(
+        "e  Sorting needs metres of freezing ground; cracking needs centimetres",
+        loc="left",
+        fontsize=11,
+    )
+
+    ax = axes[1]
+    labels = {
+        "Ring width (half width ÷ peak wavenumber)": "ring width",
+        "Anisotropy on level ground": "anisotropy (heights)",
+        "Relief ÷ wavelength": "relief ÷ wavelength",
+        "Spread between images, p90 ÷ p10 of wavelength": "spread p90 ÷ p10 − 1",
+    }
+    rows2 = [
+        r for r in h["rows"] if r["quantity"] in labels and r["measured"] is not None
+    ]
+    for y, r in enumerate(rows2):
+        shift = 1.0 if r["quantity"].startswith("Spread") else 0.0
+        lo, hi = r["model"][0] - shift, r["model"][1] - shift
+        ax.plot(
+            [lo, hi],
+            [y, y],
+            color="#d95f02",
+            lw=6,
+            alpha=0.5,
+            solid_capstyle="butt",
+            label="frost heave model, level ground" if y == 0 else None,
+        )
+        ax.plot(
+            [r["measured"] - shift],
+            [y],
+            "D",
+            color="#1f6f8b",
+            ms=7,
+            label="brain coral" if y == 0 else None,
+        )
+    ax.set_yticks(range(len(rows2)))
+    ax.set_yticklabels([labels[r["quantity"]] for r in rows2])
+    ax.set_xlim(0, 0.65)
+    ax.set_xlabel("Value (dimensionless)")
+    ax.set_title(
+        "f  Same ring, flatter relief than sorting makes", loc="left", fontsize=11
+    )
+    ax.legend(fontsize=8, frameon=False, loc="upper right")
 
 
 if __name__ == "__main__":
