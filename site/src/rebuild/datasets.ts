@@ -90,6 +90,9 @@ export const DATASETS: Dataset[] = [
       "Assign each THEMIS pixel to a classifier tile; average over brain coral tiles and over the image's other valid tiles.",
       "Compare with the brain coral outline moved to random places in the same image (the null), and with rejected images (the control).",
       "Brightness temperature assumes emissivity 1; convert to radiance or kinetic temperature with brainterrain.radiance when emissivity matters.",
+      "Further out: compare with the ground 2–6 km beyond the image (the thermal survey's ring). It is not lower than the rest of the image, so the low inertia belongs to the patches themselves.",
+      "North and south: the same measurement on 915 unvetted candidates at 25–60° gives −5.7% (north) and −3.5% (south) for strong candidates, not different (p 0.53).",
+      "Day and night together: a template fit of inertia, emissivity and albedo (1,273 images) separates them; only lower inertia fits.",
     ],
     pitfalls: [
       "Counting no-data tiles as \"rest\" flipped the sign at ESP_016287_2205 (+0.23 K instead of −0.32 K).",
@@ -178,6 +181,7 @@ export const DATASETS: Dataset[] = [
       "Brain coral is too small for most CTX craters: the counts date the mantle around it, not the cells.",
     ],
     python: "from brainterrain.ages import poisson_age  # crater ages from your own count (example 04)",
+    example: "04_crater_ages.py",
     check: "Scored on tiles the model never saw against six annotators and an expert (Mars-Crater-Classifier docs/VALIDATION.md); five fresh-crater ages of Morgan et al. (2025) within 5%.",
     code: [{ label: "ctx_benchmark.py", url: `${CRATER_REPO}/blob/main/scripts/ctx_benchmark.py` }],
   },
@@ -194,8 +198,9 @@ export const DATASETS: Dataset[] = [
     pitfalls: [
       "Slopes next to DTM gaps are wrong unless the gap is masked first (Mars-Rock-Detector pull 3).",
       "Brain coral is flatter than its surroundings, and flat ground holds fewer rocks: compare at the same slope.",
+      "The detector finds fewer rocks in brain coral's textured ground: plant synthetic rocks inside and outside and correct by the recovery.",
     ],
-    check: "Rocks ≥ 1 m at 0.74 of the surroundings, 10 of 11 sites, against 0.86–1.13 for random places (What sets it apart).",
+    check: "Planted synthetic rocks (detector v1.3): 0.82× as many found inside brain coral (0.55× at 3 m), so the 0.74 detected at matched slope becomes 0.90 (0.77–1.06) after correction: no deficit beyond detection is established.",
     code: [{ label: "Rock survey", url: ROCK_PR }],
   },
   {

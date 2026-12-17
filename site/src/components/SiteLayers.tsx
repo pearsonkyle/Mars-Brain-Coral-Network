@@ -231,6 +231,22 @@ export function Measurements({ rows }: { rows: Measurement[] }) {
   );
 }
 
+export function RockCropPanel({ layers }: { layers: SiteLayers }) {
+  const c = layers.layers.rock_crop;
+  if (!c) return null;
+  return (
+    <figure className="site-rocks rock-crop">
+      <h3>Rocks across the brain coral edge</h3>
+      <img src={`${BASE}data/sites/${c.src}`} alt={`Rocks detected in a ${Math.round(c.size_m)} m crop across the brain coral edge`} loading="lazy" />
+      <figcaption className="muted">
+        A {Math.round(c.size_m)} m square of the DTM orthoimage, {Math.round(c.brain_coral_share * 100)}% brain coral, rocks coloured
+        inside and outside it: {Math.round(c.density_inside_per_km2).toLocaleString()} per km² inside ({c.rocks_inside}) against{" "}
+        {Math.round(c.density_outside_per_km2).toLocaleString()} outside ({c.rocks_outside}), as detected, not matched for slope.
+      </figcaption>
+    </figure>
+  );
+}
+
 export function RocksPanel({ layers }: { layers: SiteLayers }) {
   const r = layers.layers.rocks;
   const n = r ? r.grid[0] * r.grid[1] : 0;

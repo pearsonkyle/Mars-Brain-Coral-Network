@@ -14,6 +14,7 @@ Writes under site/public/data/sites/:
     python story/make_site_layers.py themis [--ids ESP_016287_2205 ...] [--workers 4] [--max-images 6]
     python story/make_site_layers.py rocks --parquet /mnt/project-files/rock-survey
     python story/make_site_layers.py inertia --overlays /mnt/project-files/apart/overlays
+    python story/make_site_layers.py rockcrops --overlays /mnt/project-files/rock-survey/overlays
 
 The inertia stage takes the thermal survey's THEMIS inertia maps (Mars-Liquid-Water-Climatology
 scripts/site_overlays.py: inertia over the median of the image's other tiles, -1, on +-25%, 100 m cells, north up,
@@ -118,7 +119,7 @@ def measurements() -> dict[str, dict[str, Any]]:
     ].iterrows():
         site(r.scene)["rows"].append(
             {
-                "label": "Rocks ≥ 1 m, brain coral ÷ outside at the same slope",
+                "label": "Rocks ≥ 1 m, brain coral ÷ outside at the same slope, as detected (detector v1.3 finds 0.82× as many inside: corrected 0.90 across sites, not established)",
                 "unit": "ratio",
                 "source": "Rock survey (DTM orthoimage)",
                 "inside": float(r.ratio),
@@ -128,6 +129,38 @@ def measurements() -> dict[str, dict[str, Any]]:
                 "interval": "95% interval",
             }
         )
+    inj_file = DATA / "rock_survey" / "injection_recovery.json"
+    if (
+        inj_file.exists()
+    ):  # Mars-Rock-Detector benchmarks/results/injection_recovery.json
+        inj = json.loads(inj_file.read_text())["corrected"]
+        for scene, rec in inj["scenes"].items():
+            site_key = next((k for k in inj["sites"] if scene[4:] in k), None)
+            rows = site(scene)["rows"]
+            rows.append(
+                {
+                    "label": "Detector's recovery of planted 1–1.5 m rocks, inside ÷ outside",
+                    "unit": "ratio",
+                    "source": "Rock survey, injection test",
+                    "inside": float(rec["ratio"]),
+                    "around": None,
+                    "random_lo": float(rec["ci_low"]),
+                    "random_hi": float(rec["ci_high"]),
+                    "interval": "95% interval",
+                }
+            )
+            if site_key:
+                rows.append(
+                    {
+                        "label": "Rocks ≥ 1 m, brain coral ÷ outside, corrected for detection",
+                        "unit": "ratio",
+                        "source": "Rock survey (site: " + site_key + ")",
+                        "inside": float(inj["sites"][site_key]["corrected"]),
+                        "around": None,
+                        "random_lo": None,
+                        "random_hi": None,
+                    }
+                )
     for name, s in out.items():
         f = OUT / f"{name}.json"
         if f.exists():
@@ -356,6 +389,34 @@ def run_inertia(src: Path, redo: bool) -> None:
     print(f"inertia: {len(idx['sites'])} sites")
 
 
+def run_rock_crops(src: Path) -> None:
+    """The rock survey's crops across the brain coral edge (rocks coloured inside and outside), one per scene."""
+    import shutil
+
+    idx = json.loads((src / "index.json").read_text())
+    (OUT / "rocks").mkdir(parents=True, exist_ok=True)
+    for e in idx:
+        f = OUT / f"{e['scene']}.json"
+        old = (
+            json.loads(f.read_text())
+            if f.exists()
+            else {"id": e["scene"], "grid": None, "layers": {}}
+        )
+        shutil.copyfile(src / e["file"], OUT / "rocks" / e["file"])
+        old["layers"]["rock_crop"] = {
+            "src": f"rocks/{e['file']}",
+            "size_m": e["size_px"] * e["scale_m"],
+            "image_px": e["image_px"],
+            "brain_coral_share": e["brain_coral_share"],
+            "density_inside_per_km2": e["density_inside_per_km2"],
+            "density_outside_per_km2": e["density_outside_per_km2"],
+            "rocks_inside": e["rocks_inside"],
+            "rocks_outside": e["rocks_outside"],
+        }
+        f.write_text(json.dumps(old, separators=(",", ":")))
+    print(f"rock crops: {len(idx)} scenes")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="stage", required=True)
@@ -368,11 +429,17 @@ def main() -> None:
     r = sub.add_parser("rocks")
     r.add_argument("--parquet", type=Path, required=True)
     r.add_argument("--redo", action="store_true")
+    t = sub.add_parser("rockcrops")
+    t.add_argument("--overlays", type=Path, required=True)
     t = sub.add_parser("inertia")
     t.add_argument("--overlays", type=Path, required=True)
     t.add_argument("--redo", action="store_true")
     a = ap.parse_args()
-    if a.stage == "inertia":
+    if a.stage == "rockcrops":
+        if not (a.overlays / "index.json").is_file():
+            raise SystemExit(f"{a.overlays}: no index.json")
+        run_rock_crops(a.overlays)
+    elif a.stage == "inertia":
         if not (a.overlays / "index.json").is_file():
             raise SystemExit(f"{a.overlays}: no index.json")
         run_inertia(a.overlays, a.redo)

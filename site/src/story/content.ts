@@ -10,6 +10,7 @@ export const HEAVE_PR = `${REPO}/pull/3`;
 export const SITES_PR = `${CLIMATE_REPO}/pull/3`;
 export const CRISM_PR = `${CLIMATE_REPO}/pull/8`;
 export const ICE_PR = `${REPO}/pull/6`;
+export const FROST_PR = `${REPO}/pull/9`;
 export const CRATER_SITE = "https://pearsonkyle.github.io/Mars-Crater-Classifier/";
 export const ROCK_PR = `${ROCK_REPO}/pull/2`;
 
@@ -196,7 +197,7 @@ export const VALIDATION: ValidationRow[] = [
   {
     component: "Rock deficit by size",
     check: "Rocks per area inside over outside brain coral, by diameter and classifier score, ten HiRISE scenes",
-    result: "Medians 0.64 (0.75–1 m) to 0.44 (2–4 m); complete only from about 1.5 m, above which the ratio falls with size in 5 scenes and is flat in 5; 0.54 at scores of 0.95 and up; shadow height over width 1.03 times outside. Not validated: the classifier's detection rate on brain coral texture against hand counts.",
+    result: "Medians 0.64 (0.75–1 m) to 0.44 (2–4 m); complete only from about 1.5 m, above which the ratio falls with size in 5 scenes and is flat in 5; 0.54 at scores of 0.95 and up; shadow height over width 1.03 times outside. Detector v1.3, checked by planting synthetic rocks: inside brain coral it finds 0.82× as many 1–1.5 m rocks as outside (0.63× at 2 m, 0.55× at 3 m), so the slope-matched 0.74 (≥ 1 m) and 0.62 (≥ 2 m) become 0.90 (95% 0.77–1.06) after correction: a deficit beyond detection is not established.",
     kind: "none",
     where: { label: "frost heave PR 3, rock_classifier.json", url: HEAVE_PR },
   },
@@ -249,6 +250,27 @@ export const THERMAL = {
 };
 
 /** Shape and rock results measured in the other repositories (numbers are quoted, with their source). */
+/** Detection-corrected rock deficit (Mars-Rock-Detector PR 2, benchmarks/results/injection_recovery.json): identical
+ * synthetic rocks planted inside and outside brain coral in 13 scenes; detector v1.3 finds 0.82x as many 1-1.5 m rocks inside. */
+export const ROCK_CORRECTED = {
+  detector: "v1.3",
+  raw: 0.74,
+  rawCI: "0.64–0.87",
+  recovery: 0.82,
+  recoveryCI: "0.67–1.02",
+  recovery2m: 0.63,
+  recovery3m: 0.55,
+  ratio: 0.9,
+  ci: "0.77–1.06",
+  p: 0.18,
+  below: 6,
+  sites: 11,
+  vettedRatio: 0.9,
+  vettedCI: "0.76–1.08",
+  vettedP: 0.22,
+  source: `${ROCK_REPO}/pull/2`,
+};
+
 export const ROCKS = {
   ridgeScenes: "8 of 10",
   densityPooled: 0.66,
