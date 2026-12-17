@@ -44,7 +44,9 @@ def image() -> np.ndarray:
 
 @pytest.mark.parametrize("prog", ["PCRL", "RPCL", "CPRL", "LRCP", "RLCP"])
 @pytest.mark.parametrize("reduce", [1, 2, 3])
-def test_reduced_codestream_matches_full_decode(tmp_path: Path, image: np.ndarray, prog: str, reduce: int) -> None:
+def test_reduced_codestream_matches_full_decode(
+    tmp_path: Path, image: np.ndarray, prog: str, reduce: int
+) -> None:
     src = tmp_path / "src.jp2"
     buf = _write(src, image, prog=prog, numres=6, psizes=[(32, 32)], cbsize=(16, 16))
     layout = js.parse_header(buf)
@@ -59,7 +61,9 @@ def test_reduced_codestream_matches_full_decode(tmp_path: Path, image: np.ndarra
     np.testing.assert_array_equal(got, expected)
 
 
-def test_layers_grid_offset_and_merged_ranges(tmp_path: Path, image: np.ndarray) -> None:
+def test_layers_grid_offset_and_merged_ranges(
+    tmp_path: Path, image: np.ndarray
+) -> None:
     src = tmp_path / "src.j2k"
     buf = _write(
         src,
@@ -91,7 +95,9 @@ def test_reduced_stream_is_much_smaller(tmp_path: Path, image: np.ndarray) -> No
 
 
 def test_header_needs_more_data(tmp_path: Path, image: np.ndarray) -> None:
-    buf = _write(tmp_path / "src.jp2", image, prog="PCRL", psizes=[(32, 32)], cbsize=(16, 16))
+    buf = _write(
+        tmp_path / "src.jp2", image, prog="PCRL", psizes=[(32, 32)], cbsize=(16, 16)
+    )
     with pytest.raises(js.NeedMoreData):
         js.parse_header(buf[:120])
 
@@ -115,13 +121,18 @@ def test_split_multipart_response() -> None:
         b"abcd\r\n--XYZ\r\nContent-Type: image/jp2\r\nContent-Range: bytes 10-11/100\r\n\r\n"
         b"kl\r\n--XYZ--\r\n"
     )
-    parts = js.split_range_response(206, "multipart/byteranges; boundary=XYZ", body, [(0, 4), (10, 12)])
+    parts = js.split_range_response(
+        206, "multipart/byteranges; boundary=XYZ", body, [(0, 4), (10, 12)]
+    )
     assert parts == [b"abcd", b"kl"]
 
 
 def test_split_full_response_and_single_range() -> None:
     data = bytes(range(50))
-    assert js.split_range_response(200, "image/jp2", data, [(2, 4), (10, 13)]) == [b"\x02\x03", b"\n\x0b\x0c"]
+    assert js.split_range_response(200, "image/jp2", data, [(2, 4), (10, 13)]) == [
+        b"\x02\x03",
+        b"\n\x0b\x0c",
+    ]
     assert js.split_range_response(206, "image/jp2", b"xyz", [(5, 8)]) == [b"xyz"]
     with pytest.raises(ValueError):
         js.split_range_response(206, "image/jp2", b"xyz", [(5, 8), (9, 10)])
@@ -145,7 +156,13 @@ def test_region_codestream_matches_full_decode(
 ) -> None:
     src = tmp_path / "src.jp2"
     buf = _write(
-        src, big_image, prog=prog, numres=6, psizes=[(32, 32)], cbsize=(16, 16), irreversible=irreversible
+        src,
+        big_image,
+        prog=prog,
+        numres=6,
+        psizes=[(32, 32)],
+        cbsize=(16, 16),
+        irreversible=irreversible,
     )
     layout = js.parse_header(buf)
     regions = [(100, 150, 228, 278), (600, 40, 700, 140), (850, 600, 900, 700)]
@@ -160,14 +177,25 @@ def test_region_codestream_matches_full_decode(
     for r0, c0, r1, c1 in regions:
         got = jp[r0:r1, c0:c1]
         np.testing.assert_array_equal(got, original[r0:r1, c0:c1])
-        assert np.abs(got.astype(int) - full[r0:r1, c0:c1]).max() <= (1 if irreversible else 0)
+        assert np.abs(got.astype(int) - full[r0:r1, c0:c1]).max() <= (
+            1 if irreversible else 0
+        )
 
 
-def test_region_with_offset_grid_and_reduce(tmp_path: Path, big_image: np.ndarray) -> None:
+def test_region_with_offset_grid_and_reduce(
+    tmp_path: Path, big_image: np.ndarray
+) -> None:
     src = tmp_path / "src.j2k"
     buf = _write(
-        src, big_image, prog="PCRL", numres=5, psizes=[(64, 64), (32, 32)], cbsize=(16, 16),
-        cratios=(20, 5, 1), grid_offset=(13, 7), irreversible=True,
+        src,
+        big_image,
+        prog="PCRL",
+        numres=5,
+        psizes=[(64, 64), (32, 32)],
+        cbsize=(16, 16),
+        cratios=(20, 5, 1),
+        grid_offset=(13, 7),
+        irreversible=True,
     )
     layout = js.parse_header(buf)
     region = (300, 200, 428, 328)
@@ -180,7 +208,14 @@ def test_region_with_offset_grid_and_reduce(tmp_path: Path, big_image: np.ndarra
 
 
 def test_region_fetches_a_small_part(tmp_path: Path, big_image: np.ndarray) -> None:
-    buf = _write(tmp_path / "src.jp2", big_image, prog="PCRL", numres=6, psizes=[(32, 32)], cbsize=(16, 16))
+    buf = _write(
+        tmp_path / "src.jp2",
+        big_image,
+        prog="PCRL",
+        numres=6,
+        psizes=[(32, 32)],
+        cbsize=(16, 16),
+    )
     layout = js.parse_header(buf)
     packets = js.packet_order(layout)
     full = sum(p.length for p in packets)
@@ -189,8 +224,12 @@ def test_region_fetches_a_small_part(tmp_path: Path, big_image: np.ndarray) -> N
     assert 0 < kept < full / 5
 
 
-def test_region_outside_image_is_rejected(tmp_path: Path, big_image: np.ndarray) -> None:
-    buf = _write(tmp_path / "src.jp2", big_image, prog="PCRL", psizes=[(32, 32)], cbsize=(16, 16))
+def test_region_outside_image_is_rejected(
+    tmp_path: Path, big_image: np.ndarray
+) -> None:
+    buf = _write(
+        tmp_path / "src.jp2", big_image, prog="PCRL", psizes=[(32, 32)], cbsize=(16, 16)
+    )
     layout = js.parse_header(buf)
     with pytest.raises(ValueError, match="outside"):
         js.build_region_codestream(layout, [(880, 0, 1000, 10)], _file_fetcher(buf))

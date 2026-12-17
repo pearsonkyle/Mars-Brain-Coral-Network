@@ -21,6 +21,7 @@ each test is repeated with one value per 2° cell and class (``p_cells``); only 
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import sys
 from pathlib import Path
@@ -34,7 +35,15 @@ sys.path.insert(0, str(ROOT / "python" / "src"))
 
 from brainterrain import data
 from brainterrain.contrast import matched_contrast, strata
-from brainterrain.ice import nearest_km
+from brainterrain.ice import (
+    equatorward_edge,
+    exposure_catalogue,
+    great_circle_km,
+    ice_depth_bounds,
+    icy_share_within,
+    nearest_km,
+    parse_diameters,
+)
 
 DATA = ROOT / "story" / "data"
 OUT_JSON = ROOT / "site" / "public" / "data" / "ice.json"
@@ -96,10 +105,17 @@ FACTORS: dict[str, tuple[str, str, str, str, bool]] = {
         "CTX units",
         False,
     ),
-    "exposure_nearest_km": (
-        "Distance to the nearest HiRISE ice-exposure site (titles; sparse proxy)",
+    "icy_km": (
+        "Distance to the nearest ice exposure (icy new crater or scarp)",
         "km",
-        "HiRISE titles",
+        "Dundas et al. 2021 data release; Dundas et al. 2023",
+        "point",
+        True,
+    ),
+    "icy_share_300km": (
+        "Share of new craters within 300 km that expose ice",
+        "",
+        "Dundas et al. 2021 Table S4",
         "point",
         True,
     ),
@@ -114,7 +130,8 @@ SHORT = {
     "rs_minus_ring": "SHARAD power, image − ring",
     "rd_near": "SHARAD reflector in ring",
     "g_ring_cover": "Ice landforms in ring",
-    "exposure_nearest_km": "Nearest HiRISE ice exposure",
+    "icy_km": "Nearest ice exposure",
+    "icy_share_300km": "Icy share of new craters, 300 km",
 }
 
 
@@ -130,13 +147,35 @@ def holm(p: list[float]) -> list[float]:
     return adj.tolist()
 
 
+SHARE_RADIUS_KM = 300.0
+
+
+def catalogue() -> pd.DataFrame:
+    """Dundas et al. (2021) scarps and new craters, plus the later finds of ``ice_exposures_literature.csv``."""
+    d21 = DATA / "dundas2021"
+    s1 = pd.read_csv(d21 / "TableS1_final.csv")
+    s4 = pd.read_csv(d21 / "TableS4_final.csv")
+    return exposure_catalogue(
+        s1, s4, pd.read_csv(DATA / "ice_exposures_literature.csv")
+    )
+
+
 def load() -> pd.DataFrame:
     r = data.load_results(ROOT / "site" / "public" / "data")
     ice = pd.read_csv(DATA / "ice_by_image.csv.gz")
     d = r.merge(ice, on="id", how="inner")
-    lit = pd.read_csv(DATA / "ice_exposures_literature.csv")
-    icy = lit[lit["icy"] == "yes"]
-    d["lit_icy_km"], _ = nearest_km(d["lat"], d["lon"], icy["lat"], icy["lon"])
+    cat = catalogue()
+    icy = cat[cat["icy"] == "yes"]
+    d["icy_km"], _ = nearest_km(d["lat"], d["lon"], icy["lat"], icy["lon"])
+    craters = cat[(cat["kind"] == "impact") & cat["icy"].isin(["yes", "no"])]
+    d["icy_share_300km"] = icy_share_within(
+        d["lat"],
+        d["lon"],
+        craters["lat"],
+        craters["lon"],
+        craters["icy"] == "yes",
+        SHARE_RADIUS_KM,
+    )
     d["rs_minus_ring"] = d["rs_site"] - d["rs_ring"]
     # a reflector under the ring: its share of the ring (0 where none was mapped)
     d["rd_near"] = d["rd_ring_cover"].fillna(0.0)
@@ -275,41 +314,70 @@ def inside_vs_ring(d: pd.DataFrame) -> list[dict[str, Any]]:
 
 
 def exposures(d: pd.DataFrame) -> dict[str, Any]:
-    lit = pd.read_csv(DATA / "ice_exposures_literature.csv")
+    cat = catalogue()
     hi = pd.read_csv(DATA / "ice_exposures_hirise.csv")
     yes = d[d["status"] == "vetted_yes"]
     north = yes[yes["lat"] > 0]["lat"]
-    firm_n = hi[(hi["kind"].isin(["impact", "scarp"])) & (hi["lat"] > 0)]
-    icy_n = lit[(lit["icy"] == "yes") & (lit["lat"] > 0)]
+    cn = cat[(cat["lat"] > 0) & (cat["kind"] == "impact")]
+    icy_n = cn[cn["icy"] == "yes"]
+    lo, hi_lat = float(north.quantile(0.05)), float(north.quantile(0.95))
+    band = cn[cn["lat"].between(lo, hi_lat)]
+    scarps = cat[(cat["kind"] == "scarp") & (cat["icy"] == "yes")]
+    near = yes["icy_km"] <= SHARE_RADIUS_KM
     return {
         "brain_coral_north_lat": {
-            "p5": round(float(north.quantile(0.05)), 2),
+            "p5": round(lo, 2),
             "median": round(float(north.median()), 2),
-            "p95": round(float(north.quantile(0.95)), 2),
+            "p95": round(hi_lat, 2),
             "n": len(north),
         },
         "lowest_icy_impact_north_lat": round(float(icy_n["lat"].min()), 2),
         "lowest_icy_impact_north_source": icy_n.loc[icy_n["lat"].idxmin(), "source"],
-        "lowest_hirise_title_exposure_north_lat": round(float(firm_n["lat"].min()), 2),
-        "hirise_title_sites": hi["kind"].value_counts().to_dict(),
-        "brain_coral_within_300km_of_icy_crater": int((yes["lit_icy_km"] <= 300).sum()),
+        "lowest_icy_impact_north_2021_release_lat": round(
+            float(
+                icy_n.loc[
+                    icy_n["source"].str.startswith("Dundas et al. 2021"), "lat"
+                ].min()
+            ),
+            2,
+        ),
+        "lowest_nonicy_impact_north_lat": round(
+            float(cn.loc[cn["icy"] == "no", "lat"].min()), 2
+        ),
+        "new_craters_in_band": {
+            k: int(v) for k, v in band["icy"].value_counts().items()
+        },
+        "catalogue_counts": {
+            f"{k}_{i}": int(v)
+            for (k, i), v in cat.groupby(["kind", "icy"]).size().items()
+        },
+        "scarps_abs_lat": [
+            round(float(scarps["lat"].abs().min()), 1),
+            round(float(scarps["lat"].abs().max()), 1),
+        ],
+        "brain_coral_within_300km_of_ice_exposure": int(near.sum()),
         "brain_coral_n": len(yes),
-        "nearest_icy_crater_km_median": round(float(yes["lit_icy_km"].median()), 0),
-        "scarps_lat_range": "50–61° N and S (Dundas et al. 2021)",
+        "nearest_ice_exposure_km_median": round(float(yes["icy_km"].median()), 0),
+        "hirise_title_sites": hi["kind"].value_counts().to_dict(),
     }
 
 
 NOT_VALIDATED = [
     (
-        "The complete catalogue of ice-exposing craters and scarps (Dundas et al. 2021, USGS data release "
-        "doi:10.5066/P9Y8FR1R) could not be downloaded here (sciencebase.gov is outside this environment's network). "
-        "The literature table holds the six lowest-latitude icy craters of Dundas et al. 2014 Table 1, the 35°N crater "
-        "of Dundas et al. 2023 and the eleven non-icy new craters of Dundas et al. 2014 Table 3; the HiRISE title list "
-        "is a proxy that misses exposures whose titles do not say so."
+        "Depth to ice from crater size assumes a crater reaches 0.1 of its diameter (0.2 as the generous case); "
+        "real excavation depths of 1–50 m new craters were not measured here, and an ice-free crater can hide "
+        "pore ice that does not show as bright material (Dundas et al. 2014 Table 3)."
     ),
     (
-        "SWIM values were checked against the SWIM browse images only by eye; the neutron layer is SWIM's rescaling of "
-        "Pathare et al. (2018) lower-layer hydrogen (≥25% → 1, <5% → −1), not the hydrogen itself."
+        (
+            "The exposure catalogue is the Dundas et al. (2021) data release (new craters poleward of 35° and scarps found "
+            "up to 2020) plus the 35°N crater of 2021; craters found since are not in it. New craters are found where "
+            "CTX happened to look twice, so a region with no catalogued crater is unsampled, not ice-free."
+        ),
+        (
+            "SWIM values were checked against the SWIM browse images only by eye; the neutron layer is SWIM's rescaling of "
+            "Pathare et al. (2018) lower-layer hydrogen (≥25% → 1, <5% → −1), not the hydrogen itself."
+        ),
     ),
     (
         "Neutron and GRS footprints (~500 km) are wider than the distance between brain coral and its controls in the "
@@ -382,23 +450,161 @@ def write_md(res: dict[str, Any]) -> str:
         f"* Brain coral in the north: 5th–95th percentile {b['p5']}–{b['p95']}°N (median {b['median']}°N, n = {b['n']}).",
         (
             f"* Lowest-latitude ice exposed by a new impact: {e['lowest_icy_impact_north_lat']}°N "
-            f"({e['lowest_icy_impact_north_source']}). Lowest firm HiRISE-title exposure: "
-            f"{e['lowest_hirise_title_exposure_north_lat']}°N."
+            f"({e['lowest_icy_impact_north_source']}); in the 2021 release "
+            f"{e['lowest_icy_impact_north_2021_release_lat']}°N. Non-icy new craters reach down to "
+            f"{e['lowest_nonicy_impact_north_lat']}°N (the release starts at 35°)."
         ),
-        f"* Ice-exposing scarps: {e['scarps_lat_range']}, poleward of every brain coral image.",
         (
-            f"* {e['brain_coral_within_300km_of_icy_crater']} of {e['brain_coral_n']} brain coral images lie within 300 km "
-            f"of a published icy crater (median distance {e['nearest_icy_crater_km_median']:.0f} km)."
+            f"* New craters inside the brain coral band ({b['p5']}–{b['p95']}°N): "
+            f"{e['new_craters_in_band'].get('yes', 0)} icy, {e['new_craters_in_band'].get('possible', 0)} possibly "
+            f"icy, {e['new_craters_in_band'].get('no', 0)} without visible ice."
+        ),
+        (
+            f"* Confirmed ice scarps: {e['scarps_abs_lat'][0]}–{e['scarps_abs_lat'][1]}° N and S "
+            "(Dundas et al. 2021), poleward of every brain coral image."
+        ),
+        (
+            f"* {e['brain_coral_within_300km_of_ice_exposure']} of {e['brain_coral_n']} brain coral images lie "
+            f"within 300 km of an ice exposure (median distance {e['nearest_ice_exposure_km_median']:.0f} km)."
+        ),
+        (
+            f"* Catalogue: {e['catalogue_counts']['impact_yes']} icy, {e['catalogue_counts']['impact_possible']} "
+            f"possible and {e['catalogue_counts']['impact_no']} non-icy new craters; {e['catalogue_counts']['scarp_yes']} "
+            f"confirmed and {e['catalogue_counts']['scarp_possible']} candidate scarps. HiRISE titles alone name "
+            f"{sum(e['hirise_title_sites'].values())} exposure sites (`ice_exposures_hirise.csv`, a cross-check)."
         ),
         "",
-        "## See also",
+        "## Depth to ice from new craters (Dundas et al. 2021 Table S4, 30–50°)",
         "",
-        "* [ROUGHNESS.md](ROUGHNESS.md): HiRISE terrain-model roughness inside and outside brain coral.",
-        "* [FROST.md](FROST.md): which CTX and HiRISE images could show seasonal frost at the same sites.",
+        (
+            "A small new crater reaches about a tenth of its diameter (0.1; 0.2 as the generous case). The smallest "
+            "icy crater of a site caps the depth to ice; the largest ice-free crater smaller than it sets a floor. "
+            f"The THEMIS night-temperature work allows ice no shallower than {THEMIS_MIN_ICE_M} m at the confirmed sites."
+        ),
         "",
-        "## Not validated",
+        "| Site | Lat, lon | Ice? | Icy / ice-free craters (m) | Ice depth (m), d/D 0.1 | Cap at d/D 0.2 | Nearest brain coral (km) |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for c in res["crater_depths"]:
+        if c["icy"] != "Yes" and c["nearest_brain_coral_km"] > AT_SITE_KM:
+            continue
+        lo, hi = c["ice_depth_min_m_0.1"], c["ice_depth_max_m_0.1"]
+        rng = f"{lo if lo is not None else '–'} to {hi if hi is not None else '–'}"
+        lines.append(
+            f"| {c['site']} | {c['lat']:.2f}, {c['lon']:.2f} | {c['icy']} | "
+            f"{';'.join(f'{x:g}' for x in c['d_icy_m']) or '–'} / {';'.join(f'{x:g}' for x in c['d_nonicy_m']) or '–'} | "
+            f"{rng} | {c['ice_depth_max_m_0.2'] if c['ice_depth_max_m_0.2'] is not None else '–'} | "
+            f"{c['nearest_brain_coral_km']} ({c['nearest_brain_coral']}) |"
+        )
+    at = [c for c in res["crater_depths"] if c["nearest_brain_coral_km"] <= AT_SITE_KM]
+    floors = [
+        c["ice_depth_min_m_0.1"]
+        for c in res["crater_depths"]
+        if c["ice_depth_min_m_0.1"] is not None and c["icy"] == "Yes"
+    ]
+    lines += [
+        "",
+        f"* {sum(c['icy'] == 'Yes' for c in at)} icy and {sum(c['icy'] == 'No' for c in at)} ice-free new craters lie "
+        f"within {AT_SITE_KM:g} km of a brain coral image: "
+        + ", ".join(
+            f"{c['site']} ({c['icy'].lower()}, {c['nearest_brain_coral']})" for c in at
+        )
+        + ".",
+        (
+            f"* Where an icy site also has a smaller ice-free crater, the ice lies {min(floors):g}–{max(floors):g} m down "
+            f"(d/D 0.1): none of the craters asks for ice shallower than {THEMIS_MIN_ICE_M} m."
+        ),
+        "",
+        "## The band's edge against the climate model's ice edge",
         "",
     ]
+    m = res["model_edges"]
+    r = m["obliquity_reaching_band_edge"]
+    t = m["edge_today"]
+    lines += [
+        (
+            f"Mars-Liquid-Water-Climatology's grid (thermal inertia {m['surface']['inertia']:g}, albedo "
+            f"{m['surface']['albedo']:g}): the latitude where the equilibrium ice table stops being within a given depth, "
+            f"walking south from the pole. Brain coral's northern edge (5th percentile) is {m['brain_coral_edge_north_lat']}°N."
+        ),
+        "",
+        (
+            f"* Today's obliquity (25.2°): ice within 1 m stops at {t['edge_N_1m_ls251']:g}°N "
+            f"({t['edge_N_1m_at_elev_ls251']:g}°N at {m['model_elevation_m']:g} m, brain coral's median elevation being "
+            f"{m['brain_coral_median_elevation_m']:g} m)."
+        ),
+        (
+            f"* The 1 m edge reaches {m['brain_coral_edge_north_lat']}°N at obliquity {r['edge_N_1m_ls251']}° "
+            f"(perihelion Ls 251) or {r['edge_N_1m_ls71']}° (Ls 71); {r['edge_N_1m_at_elev_ls251']}° at brain coral's "
+            f"elevation; the 0.5 m edge at {r['edge_N_0.5m_ls251']}°."
+        ),
+        (
+            f"* Mean obliquity of the model's history: {m['mean_obliquity']['4_to_20myr']}° from 20 to 4 Ma, "
+            f"{m['mean_obliquity']['last_4myr']}° since."
+        ),
+        (
+            f"* Caution: today the model keeps ice within 1 m only poleward of {t['edge_N_1m_ls251']:g}°N, while new "
+            f"craters expose ice today down to {res['exposures']['lowest_icy_impact_north_lat']}°N. The model's edges sit "
+            "too far poleward (Dundas et al. 2014 needed about twice today's water vapour to keep that ice), so the "
+            "obliquities above are upper limits: a wetter atmosphere brings the edge to the band at lower obliquity."
+        ),
+        "",
+        "| Obliquity | Ice ≤ 0.5 m, edge °N | ≤ 1 m | ≤ 5 m | ≤ 1 m at brain coral elevation | South, ≤ 1 m |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for row in m["rows"]:
+        if row["ls_perihelion"] != 251.0:
+            continue
+        lines.append(
+            f"| {row['obliquity']:g} | {row['edge_N_0.5m']} | {row['edge_N_1m']} | {row['edge_N_5m']} | "
+            f"{row['edge_N_1m_at_elev']} | {row['edge_S_1m']} |"
+        )
+    lines += [
+        "",
+        "Perihelion at Ls 251 (as today); `ice.json` holds Ls 71 too.",
+    ]
+    c = res.get("calibrated_edges")
+    if c:
+        lines += [
+            "",
+            "### With the inertia fitted to THEMIS nights",
+            "",
+            (
+                "The model runs about 10 K warm at night against THEMIS with the mosaic's inertia; matching the nights "
+                "needs about 0.63 of it (climate repository docs/SITES.md, audit of the THEMIS comparison). "
+                f"`story/run_edge_grid.py` reruns the grid at the fitted median beside the nominal surface (climate "
+                f"commit {c['climate_commit']})."
+            ),
+            "",
+            "| Surface (inertia) | Today, 1 m edge °N (Ls 251 / 71) | Obliquity at the band edge, 1 m (Ls 251 / 71) | Same, 0.5 m |",
+            "| --- | --- | --- | --- |",
+        ]
+
+        def deg(v: float | None) -> str:
+            # None: the edge never reaches the band within the grid's obliquities.
+            return f"{v}°" if v is not None else f"> {c['max_obliquity']:g}°"
+
+        for name, sd in c["surfaces"].items():
+            lines.append(
+                f"| {name} ({sd['inertia']:g}) | {sd['today_1m_ls251']:g} / {sd['today_1m_ls71']:g} | "
+                f"{deg(sd['obliquity_1m_ls251'])} / {deg(sd['obliquity_1m_ls71'])} | "
+                f"{deg(sd['obliquity_0.5m_ls251'])} / {deg(sd['obliquity_0.5m_ls71'])} |"
+            )
+        lines += [
+            "",
+            (
+                "Today's observed ice (new craters to 39°N, 35°N since 2021) is still equatorward of the fitted "
+                "surface's edge, so the fitted obliquities remain upper limits."
+            ),
+            "",
+            "## See also",
+            "",
+            "* [ROUGHNESS.md](ROUGHNESS.md): HiRISE terrain-model roughness inside and outside brain coral.",
+            "* [FROST.md](FROST.md): which CTX and HiRISE images could show seasonal frost at the same sites.",
+            "",
+            "## Not validated",
+            "",
+        ]
     lines += [f"* {x}" for x in res["not_validated"]]
     lines += [
         "",
@@ -413,8 +619,12 @@ def write_md(res: dict[str, Any]) -> str:
             "JGR Planets 119, 109–127."
         ),
         (
-            "* Dundas, C. M., et al. (2021), Widespread exposures of extensive clean shallow ice in the midlatitudes of "
-            "Mars, JGR Planets 126, e2020JE006617."
+            "* Dundas, C. M., et al. (2021), Locations and properties of ice-exposing scarps and new impact "
+            "craters in the mid-latitudes of Mars, USGS data release, doi:10.5066/P9Y8FR1R."
+        ),
+        (
+            "* Dundas, C. M., et al. (2021), Widespread exposures of extensive clean shallow ice in the "
+            "midlatitudes of Mars, JGR Planets 126, e2020JE006617."
         ),
         (
             "* Dundas, C. M., et al. (2023), A large new crater exposes the limits of water ice on Mars, GRL 50, "
@@ -468,24 +678,28 @@ def figure(d: pd.DataFrame, res: dict[str, Any]) -> None:
         lw=1.0,
         label=f"Rejected (n={len(no)})",
     )
-    lit = pd.read_csv(DATA / "ice_exposures_literature.csv")
+    cat = catalogue()
     top = a.get_ylim()[1] * 1.02
     a.set_ylim(0, top * 1.12)
-    for icy, mk, col, lab in (
-        ("yes", "v", orange, "Icy new crater"),
-        ("no", "x", ink2, "New crater, no ice seen"),
+    rows_y = {"icy": top * 1.08, "no": top * 1.02}
+    for kind, icy, mk, col, lab, y in (
+        ("impact", "yes", "v", orange, "Icy new crater", rows_y["icy"]),
+        ("scarp", "yes", "s", orange, "Ice scarp", rows_y["icy"]),
+        ("impact", "no", "x", ink2, "New crater, no ice", rows_y["no"]),
     ):
-        s = lit[(lit["icy"] == icy) & (lit["lat"] > 0)]
+        s = cat[
+            (cat["kind"] == kind) & (cat["icy"] == icy) & (cat["lat"].between(20, 62))
+        ]
         a.scatter(
             s["lat"],
-            np.full(len(s), top * 1.05),
+            np.full(len(s), y),
             marker=mk,
             color=col,
-            s=16,
+            s=12,
+            lw=0.8,
             label=lab,
             zorder=3,
         )
-    a.axvspan(50, 61, color=grid, zorder=0, label="Ice scarps (50–61°)")
     a.set_xlabel("Latitude (°N)")
     a.set_ylabel("Images per 1° bin")
     a.set_xlim(20, 62)
@@ -555,6 +769,160 @@ def figure(d: pd.DataFrame, res: dict[str, Any]) -> None:
     plt.close(fig)
 
 
+DEPTH_RATIOS = (
+    0.1,
+    0.2,
+)  # excavation depth over diameter of small new craters, low and high
+THEMIS_MIN_ICE_M = 0.15  # ice no shallower than this at the confirmed sites (THEMIS night temperatures thread)
+EDGE_DEPTHS_M = (0.5, 1.0, 5.0)
+AT_SITE_KM = 5.0
+
+
+def crater_depths(d: pd.DataFrame) -> list[dict[str, Any]]:
+    """Depth to ice bracketed by each Table S4 site at 30–50° latitude, with the nearest brain coral image."""
+    s4 = pd.read_csv(DATA / "dundas2021" / "TableS4_final.csv")
+    s4 = s4[s4["Latitude"].abs().between(*BAND_LAT)]
+    yes = d[d["status"] == "vetted_yes"]
+    rows = []
+    for r in s4.itertuples(index=False):
+        icy, dry = parse_diameters(r.D_icy), parse_diameters(r.D_nonicy)
+        dist = great_circle_km(
+            r.Latitude, r.Longitude, yes["lat"].to_numpy(), yes["lon"].to_numpy()
+        )
+        k = int(np.argmin(dist))
+        row: dict[str, Any] = {
+            "site": r[0],
+            "lat": float(r.Latitude),
+            "lon": float(np.mod(r.Longitude, 360)),
+            "icy": r[3],
+            "d_icy_m": icy,
+            "d_nonicy_m": dry,
+            "nearest_brain_coral": yes["id"].iloc[k],
+            "nearest_brain_coral_km": round(float(dist[k]), 1),
+        }
+        for ratio in DEPTH_RATIOS:
+            lo, hi = ice_depth_bounds(icy, dry, ratio)
+            row[f"ice_depth_min_m_{ratio:g}"] = None if np.isnan(lo) else round(lo, 2)
+            row[f"ice_depth_max_m_{ratio:g}"] = None if np.isnan(hi) else round(hi, 2)
+        rows.append(row)
+    return rows
+
+
+def model_edges(climate: Path, d: pd.DataFrame) -> dict[str, Any]:
+    """Equatorward edge of ground ice in the climate model's grid against obliquity, beside the brain coral band."""
+    g = np.load(climate / "data" / "results" / "freeze_thaw_grid.npz")
+    e = np.load(climate / "data" / "results" / "ice_table_elevation.npz")
+    yes = d[d["status"] == "vetted_yes"]
+    elev = float(
+        pd.read_csv(DATA / "images_env.csv.gz")
+        .set_index("id")
+        .loc[yes["id"], "elev_m"]
+        .median()
+    )
+    ke = int(np.argmin(np.abs(e["elevation"] - elev)))
+    rows = []
+    for ip, per in enumerate(g["ls_perihelion"]):
+        for io, obl in enumerate(g["obliquity"]):
+            row: dict[str, Any] = {"ls_perihelion": float(per), "obliquity": float(obl)}
+            for depth in EDGE_DEPTHS_M:
+                for hemi, north in (("N", True), ("S", False)):
+                    v = equatorward_edge(g["lat"], g["z_ice"][ip, io], depth, north)
+                    row[f"edge_{hemi}_{depth:g}m"] = None if np.isnan(v) else v
+                v = equatorward_edge(e["lat"], e["z_ice"][ip, io, ke], depth, True)
+                row[f"edge_N_{depth:g}m_at_elev"] = None if np.isnan(v) else v
+            rows.append(row)
+    north = yes[yes["lat"] > 0]["lat"]
+    edge = float(north.quantile(0.05))
+
+    def obliquity_at(key: str, per: float) -> float | None:
+        """Obliquity where the edge crosses the band's edge, linear between grid obliquities."""
+        pts = [
+            (r["obliquity"], r[key])
+            for r in rows
+            if r["ls_perihelion"] == per and r[key] is not None
+        ]
+        for (o0, e0), (o1, e1) in itertools.pairwise(pts):
+            if e0 > edge >= e1:
+                return round(o0 + (o1 - o0) * (e0 - edge) / (e0 - e1), 1)
+        return None
+
+    reach = {
+        f"{key}_ls{per:g}": obliquity_at(key, per)
+        for per in g["ls_perihelion"]
+        for key in ("edge_N_0.5m", "edge_N_1m", "edge_N_1m_at_elev", "edge_N_5m")
+    }
+    today = {
+        f"{key}_ls{per:g}": next(
+            r[key]
+            for r in rows
+            if r["ls_perihelion"] == per and abs(r["obliquity"] - 25.19) < 0.01
+        )
+        for per in g["ls_perihelion"]
+        for key in ("edge_N_1m", "edge_N_1m_at_elev")
+    }
+    s = json.loads((ROOT / "site" / "public" / "data" / "story.json").read_text())
+    t = pd.DataFrame(
+        {"t_kyr": s["timeline"]["t_kyr"], "obliquity": s["timeline"]["obliquity"]}
+    )
+    windows = {
+        "last_4myr": round(float(t.loc[t["t_kyr"] >= -4000, "obliquity"].mean()), 1),
+        "4_to_20myr": round(float(t.loc[t["t_kyr"] < -4000, "obliquity"].mean()), 1),
+    }
+    return {
+        "brain_coral_edge_north_lat": round(edge, 2),
+        "model_elevation_m": float(e["elevation"][ke]),
+        "brain_coral_median_elevation_m": round(elev, 0),
+        "surface": {
+            "inertia": float(g["surface_inertia"][0]),
+            "albedo": float(g["surface_albedo"][0]),
+        },
+        "rows": rows,
+        "obliquity_reaching_band_edge": reach,
+        "edge_today": today,
+        "mean_obliquity": windows,
+    }
+
+
+def calibrated_edges(edge: float) -> dict[str, Any] | None:
+    """Band-edge obliquity from ``story/data/ice_edge_grid.npz`` (``story/run_edge_grid.py``), per surface."""
+    path = DATA / "ice_edge_grid.npz"
+    if not path.exists():
+        return None
+    with np.load(path) as g:
+        lat, z = g["lat"], g["z_ice"]
+        obl, per = g["obliquity"], g["ls_perihelion"]
+        names, inertia = [str(x) for x in g["surfaces"]], g["surface_inertia"]
+        commit = str(g["climate_commit"])
+    out: dict[str, Any] = {
+        "climate_commit": commit[:7],
+        "max_obliquity": float(obl.max()),
+        "surfaces": {},
+    }
+    for k, name in enumerate(names):
+        sd: dict[str, Any] = {"inertia": float(inertia[k])}
+        for ip, lp in enumerate(per):
+            for depth in (0.5, 1.0):
+                edges = [
+                    equatorward_edge(lat, z[ip, io, k], depth, True)
+                    for io in range(len(obl))
+                ]
+                cross = None
+                for (o0, e0), (o1, e1) in itertools.pairwise(
+                    zip(obl, edges, strict=True)
+                ):
+                    if e0 > edge >= e1:
+                        cross = round(
+                            float(o0 + (o1 - o0) * (e0 - edge) / (e0 - e1)), 1
+                        )
+                        break
+                sd[f"today_{depth:g}m_ls{lp:g}"] = edges[
+                    int(np.argmin(np.abs(obl - 25.19)))
+                ]
+                sd[f"obliquity_{depth:g}m_ls{lp:g}"] = cross
+        out["surfaces"][name] = sd
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -564,12 +932,31 @@ def main() -> None:
         action="store_true",
         help="also write story/figures/fig5_ice.* (needs matplotlib)",
     )
+    ap.add_argument(
+        "--climate",
+        type=Path,
+        default=ROOT.parent / "Mars-Liquid-Water-Climatology",
+        help="checkout of Mars-Liquid-Water-Climatology (its data/results grids)",
+    )
     args = ap.parse_args()
+    if not (args.climate / "data" / "results" / "freeze_thaw_grid.npz").exists():
+        raise SystemExit(
+            f"{args.climate} has no data/results/freeze_thaw_grid.npz: pass --climate"
+        )
     d = load()
     res = {
         "contrasts": contrasts(d),
         "inside_vs_ring": inside_vs_ring(d),
         "exposures": exposures(d),
+        "crater_depths": crater_depths(d),
+        "model_edges": model_edges(args.climate, d),
+        "calibrated_edges": calibrated_edges(
+            float(
+                d.loc[(d["status"] == "vetted_yes") & (d["lat"] > 0), "lat"].quantile(
+                    0.05
+                )
+            )
+        ),
         "not_validated": NOT_VALIDATED,
     }
     OUT_JSON.write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n")

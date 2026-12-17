@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { pdsPaths } from "../hirise";
 import { findImage, latitudeBins, loadResults, STATUS, STATUS_LABEL, type Results } from "../map/data";
 import { MarsMap, STATUS_STYLE } from "../map/MarsMap";
-import { MaskOverlay } from "../components/MaskOverlay";
+import { CRISM_DEFAULT, CrismControls, CrismLayer, ImageLayer, InertiaLegend, type LayerChoice, Measurements, NightLegend, RockCropPanel, RocksPanel, useCrism, useSite } from "../components/SiteLayers";
+import { diverging, SITE_NOTES } from "../map/layers";
+import { CONTRAST_LIMIT, contrastTint, type ThermalChecks } from "../map/thermal";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -41,7 +43,10 @@ function LatitudeChart({ results }: { results: Results }) {
 function Detail({ results, i, onClose }: { results: Results; i: number; onClose: () => void }) {
   const id = results.id[i];
   const p = pdsPaths(id);
-  const [showMask, setShowMask] = useState(true);
+  const [choice, setChoice] = useState<LayerChoice>("mask");
+  const { entry, layers } = useSite(id);
+  const crism = useCrism(id);
+  const [param, setParam] = useState(CRISM_DEFAULT);
   const [thumbOk, setThumbOk] = useState(true);
   useEffect(() => setThumbOk(true), [id]);
   const s = results.status[i];
@@ -58,16 +63,28 @@ function Detail({ results, i, onClose }: { results: Results; i: number; onClose:
         ) : (
           <p className="muted">No preview image.</p>
         )}
-        {hasMask && showMask && thumbOk && (
-          <MaskOverlay src={`${BASE}data/masks/${id}.png`} />
-        )}
+        {thumbOk && choice !== "crism" && <ImageLayer id={id} choice={choice} layers={layers} hasMask={hasMask} />}
+        {thumbOk && choice === "crism" && crism && <CrismLayer id={id} crism={crism} param={param} />}
       </div>
-      {hasMask && (
-        <label className="toggle">
-          <input type="checkbox" checked={showMask} onChange={(e) => setShowMask(e.target.checked)} />
-          Classifier mask (each pixel is a 128 m tile)
-        </label>
+      {(hasMask || layers || crism) && (
+        <div className="seg layer-seg" role="group" aria-label="Layer over the image">
+          {([
+            ["mask", "Brain coral", hasMask],
+            ["inertia", "Thermal inertia", !!layers?.layers.themis_ti],
+            ["night", "Night temperature", !!layers?.layers.themis_night],
+            ["crism", "CRISM", !!crism],
+            ["valid", "No-data tiles", !!layers?.layers.valid],
+            ["none", "Image only", true],
+          ] as [LayerChoice, string, boolean][]).filter(([, , ok]) => ok).map(([k, label]) => (
+            <button key={k} className={choice === k ? "button" : "button secondary"} aria-pressed={choice === k} onClick={() => setChoice(k)}>{label}</button>
+          ))}
+        </div>
       )}
+      {choice === "mask" && hasMask && <p className="muted small">Classifier mask: each square is a 128 m tile.</p>}
+      {choice === "inertia" && layers && <InertiaLegend layers={layers} />}
+      {choice === "night" && layers && <NightLegend layers={layers} />}
+      {choice === "crism" && crism && <CrismControls id={id} crism={crism} param={param} setParam={setParam} />}
+      {choice === "valid" && <p className="muted small">Red: tiles with image data over less than 95% of their area, left out of every inside-versus-outside comparison.</p>}
       <dl className="facts">
         <div><dt>Latitude</dt><dd>{results.lat[i].toFixed(2)}°</dd></div>
         <div><dt>Longitude</dt><dd>{results.lon[i].toFixed(2)}°E</dd></div>
@@ -77,6 +94,10 @@ function Detail({ results, i, onClose }: { results: Results; i: number; onClose:
         <div><dt>Segmented area</dt><dd>{results.coverage[i] ? `${results.coverage[i].toFixed(1)}%` : "–"}</dd></div>
         {results.comment[i] && <div className="wide"><dt>Reviewer note</dt><dd>{results.comment[i]}</dd></div>}
       </dl>
+      {entry && <Measurements rows={entry.rows} />}
+      {SITE_NOTES[id] && <p className="note">{SITE_NOTES[id]}</p>}
+      {layers?.layers.rock_crop && <RockCropPanel layers={layers} />}
+      {layers?.layers.rocks && <RocksPanel layers={layers} />}
       <div className="actions">
         <a className="button" href={`#/analyze/classify?id=${id}`}>Run the classifier on it</a>
         <a href={p.page} target="_blank" rel="noreferrer">HiRISE page ↗</a>
@@ -87,6 +108,11 @@ function Detail({ results, i, onClose }: { results: Results; i: number; onClose:
   );
 }
 
+function pctOf(t: ThermalChecks, group: string, hemisphere: string): string {
+  const g = t.contrast_groups.find((x) => x.group === group && x.hemisphere === hemisphere);
+  return g ? `${(100 * g.median_rel).toFixed(1)}% (${g.n})` : "–";
+}
+
 export function MapPage({ initialId }: { initialId?: string }) {
   const [results, setResults] = useState<Results | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -94,10 +120,23 @@ export function MapPage({ initialId }: { initialId?: string }) {
   const [selected, setSelected] = useState<number | null>(null);
   const [query, setQuery] = useState(initialId ?? "");
   const [focus, setFocus] = useState<{ lon: number; lat: number; token: number } | null>(null);
+  const [thermalOn, setThermalOn] = useState(false);
+  const [thermal, setThermal] = useState<ThermalChecks | null>(null);
+  const [thermalError, setThermalError] = useState<string | null>(null);
 
   useEffect(() => {
     loadResults(`${BASE}data/results.json`).then(setResults, (e: Error) => setError(e.message));
   }, []);
+  useEffect(() => {
+    if (!thermalOn || thermal) return;
+    fetch(`${BASE}data/thermal_checks.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then(setThermal, (e: Error) => setThermalError(e.message));
+  }, [thermalOn, thermal]);
+  const tint = useMemo(
+    () => (thermalOn && thermal && results ? contrastTint(results, thermal.contrast, (g) => g !== "maybe") : null),
+    [thermalOn, thermal, results],
+  );
 
   const counts = useMemo(() => {
     const c = [0, 0, 0, 0, 0];
@@ -134,6 +173,7 @@ export function MapPage({ initialId }: { initialId?: string }) {
         onSelect={(i) => select(i)}
         basemap={`${BASE}data/mars_basemap.jpg`}
         focus={focus}
+        tint={tint}
       />
       <section className="panel floating" aria-label="Results">
         <h1>Brain coral on Mars</h1>
@@ -175,6 +215,31 @@ export function MapPage({ initialId }: { initialId?: string }) {
               </label>
             );
           })}
+        </fieldset>
+        <fieldset className="legend">
+          <legend>Thermal inertia</legend>
+          <label>
+            <input type="checkbox" checked={thermalOn} onChange={(e) => setThermalOn(e.target.checked)} />
+            <span className="grow">Colour images by brain coral's inertia against the rest of the image</span>
+            {tint && <span className="num">{tint.index.length.toLocaleString()}</span>}
+          </label>
+          {thermalOn && thermalError && <p className="muted small">Could not load the contrasts ({thermalError}).</p>}
+          {thermalOn && thermal && (
+            <div className="layer-legend">
+              <div
+                className="ramp"
+                style={{ background: `linear-gradient(90deg, ${[-1, -0.5, 0, 0.5, 1].map((t) => `rgb(${diverging(t * CONTRAST_LIMIT, CONTRAST_LIMIT).join(",")})`).join(", ")})` }}
+              />
+              <div className="ramp-ticks"><span>−{100 * CONTRAST_LIMIT}% less inert</span><span>same</span><span>+{100 * CONTRAST_LIMIT}%</span></div>
+              <p className="muted small">
+                THEMIS inertia (100 m) under the classifier's brain coral tiles over the rest of the same image, for confirmed and
+                rejected images and unvetted candidates at 25–60° north and south. Medians: confirmed{" "}
+                {pctOf(thermal, "confirmed", "north")}; strong candidates {pctOf(thermal, "candidate strong", "north")} north and{" "}
+                {pctOf(thermal, "candidate strong", "south")} south; rejected {pctOf(thermal, "rejected", "north")}. Candidates are
+                not vetted; <a href="#/analyze/apart">What sets it apart</a> has the checks of the maps themselves.
+              </p>
+            </div>
+          )}
         </fieldset>
         <LatitudeChart results={results} />
       </section>

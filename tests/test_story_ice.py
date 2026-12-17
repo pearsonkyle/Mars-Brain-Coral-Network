@@ -81,3 +81,38 @@ def test_parse_proj_and_to_grid_round_trip() -> None:
     _, s2 = dtm_roughness.to_grid(np.array([10.0]), np.array([5.0]), shifted, dtm)
     m_per_deg = 3396190.0 * math.cos(math.radians(40.0)) * math.pi / 180
     assert s2[0] - 5.0 == pytest.approx(0.001 * m_per_deg, rel=1e-9)
+
+
+def test_calibrated_edges_interpolates_crossing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Ice at 0.2 m poleward of an edge that moves 4° of latitude per degree of obliquity,
+    # edge(obl) = 60 - 4 (obl - 25), and at 10 m equatorward of it.
+    lat = np.arange(20.0, 67.0, 1.0)
+    obl = np.array([25.19, 30.0, 35.0])
+    z = np.full((1, obl.size, 1, lat.size), 10.0)
+    for io, o in enumerate(obl):
+        edge = 60.0 - 4.0 * (o - 25.0)
+        z[0, io, 0, lat >= edge] = 0.2
+    np.savez(
+        tmp_path / "ice_edge_grid.npz",
+        lat=lat,
+        z_ice=z,
+        obliquity=obl,
+        ls_perihelion=np.array([251.0]),
+        surfaces=np.array(["toy"]),
+        surface_inertia=np.array([100.0]),
+        climate_commit=np.array("abcdef0123"),
+    )
+    monkeypatch.setattr(make_ice, "DATA", tmp_path)
+    c = make_ice.calibrated_edges(35.0)
+    sd = c["surfaces"]["toy"]
+    # Edges on the grid: 60 (ceil of 59.24), 40, 20; the 35°N crossing lies between 30° and 35° obliquity.
+    assert sd["today_1m_ls251"] == 60.0
+    assert sd["obliquity_1m_ls251"] == pytest.approx(
+        30.0 + 5.0 * 5.0 / 20.0, abs=0.06
+    )  # rounded to 0.1°
+    assert c["max_obliquity"] == 35.0
+    assert (
+        make_ice.calibrated_edges(10.0)["surfaces"]["toy"]["obliquity_1m_ls251"] is None
+    )

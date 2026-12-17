@@ -26,6 +26,8 @@ interface Props {
   basemap: string;
   /** When set, pan and zoom to this point. */
   focus?: { lon: number; lat: number; token: number } | null;
+  /** Images drawn on top in a colour of their own (index into results, CSS colour). */
+  tint?: { index: number[]; color: string[] } | null;
 }
 
 const MAX_PPD = 600;
@@ -42,7 +44,7 @@ function clampView(v: View, w: number, h: number): View {
   };
 }
 
-export function MarsMap({ results, visible, selected, onSelect, basemap, focus }: Props) {
+export function MarsMap({ results, visible, selected, onSelect, basemap, focus, tint }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const image = useRef<HTMLImageElement | null>(null);
@@ -160,6 +162,21 @@ export function MarsMap({ results, visible, selected, onSelect, basemap, focus }
       }
     }
 
+    if (tint) {
+      const rad = 3.4 * zoomBoost;
+      ctx.strokeStyle = "rgba(7,9,13,0.9)";
+      ctx.lineWidth = 0.8;
+      tint.index.forEach((i, k) => {
+        const [x, y] = toScreen(results.lon[i], results.lat[i]);
+        if (x < -5 || y < -5 || x > size.w + 5 || y > size.h + 5) return;
+        ctx.beginPath();
+        ctx.arc(x, y, rad, 0, Math.PI * 2);
+        ctx.fillStyle = tint.color[k];
+        ctx.fill();
+        ctx.stroke();
+      });
+    }
+
     if (selected !== null && selected >= 0) {
       const [x, y] = toScreen(results.lon[selected], results.lat[selected]);
       ctx.strokeStyle = "#fff";
@@ -172,7 +189,7 @@ export function MarsMap({ results, visible, selected, onSelect, basemap, focus }
       ctx.arc(x, y, 15, 0, Math.PI * 2);
       ctx.stroke();
     }
-  }, [results, visible, selected, view, size, ready, toScreen]);
+  }, [results, visible, selected, view, size, ready, toScreen, tint]);
 
   const pick = useCallback(
     (sx: number, sy: number): number | null => {

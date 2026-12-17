@@ -34,7 +34,12 @@ def test_signed_distance_refuses_a_mask_without_an_edge() -> None:
 
 
 def test_cells_of_rock_positions() -> None:
-    i, j = re_.cell_index(np.array([0.0, 999.9, 500.0]), np.array([0.0, 1999.9, 1000.0]), (1000, 2000), (10, 20))
+    i, j = re_.cell_index(
+        np.array([0.0, 999.9, 500.0]),
+        np.array([0.0, 1999.9, 1000.0]),
+        (1000, 2000),
+        (10, 20),
+    )
     assert i.tolist() == [0, 9, 5]
     assert j.tolist() == [0, 19, 10]
     with pytest.raises(ValueError, match="outside"):
@@ -63,9 +68,17 @@ def test_profile_recovers_a_known_density_step() -> None:
     keep = ~inside | (rng.uniform(size=rows.size) < 0.5)  # half the density inside
     rows, cols = rows[keep], cols[keep]
     diameter = np.where(cols < 2000, 1.0, 2.0)
-    rel = np.where(rng.uniform(size=rows.size) < np.where(cols < 2000, 0.7, 0.5), 1.0, -1.0)
+    rel = np.where(
+        rng.uniform(size=rows.size) < np.where(cols < 2000, 0.7, 0.5), 1.0, -1.0
+    )
     p = re_.scene_profile(
-        mask, shape, scale_m=1.0, rows=rows, cols=cols, diameter=diameter, rel_elev=rel,
+        mask,
+        shape,
+        scale_m=1.0,
+        rows=rows,
+        cols=cols,
+        diameter=diameter,
+        rel_elev=rel,
         edges_m=np.array([-800.0, -400.0, 0.0, 400.0, 800.0]),
     )
     density = np.array(p["density_per_km2"])
@@ -83,17 +96,38 @@ def test_small_rocks_are_left_out() -> None:
     rng = np.random.default_rng(1)
     rows, cols = rng.uniform(0, 1000, 5000), rng.uniform(0, 1000, 5000)
     diameter = np.where(np.arange(5000) % 2 == 0, 0.5, 1.0)
-    args = {"rows": rows, "cols": cols, "rel_elev": np.zeros(5000), "edges_m": np.array([-300.0, 0.0, 300.0])}
-    every = re_.scene_profile(mask, (1000, 1000), 1.0, diameter=diameter, min_diameter_m=0.0, **args)
-    large = re_.scene_profile(mask, (1000, 1000), 1.0, diameter=diameter, min_diameter_m=0.75, **args)
+    args = {
+        "rows": rows,
+        "cols": cols,
+        "rel_elev": np.zeros(5000),
+        "edges_m": np.array([-300.0, 0.0, 300.0]),
+    }
+    every = re_.scene_profile(
+        mask, (1000, 1000), 1.0, diameter=diameter, min_diameter_m=0.0, **args
+    )
+    large = re_.scene_profile(
+        mask, (1000, 1000), 1.0, diameter=diameter, min_diameter_m=0.75, **args
+    )
     assert sum(large["rocks"]) == pytest.approx(sum(every["rocks"]) / 2, rel=0.05)
 
 
 def test_summary_takes_the_median_scene() -> None:
     scenes = {
-        "a": {"relative_density": [1.0, 0.4], "share_on_highs": [0.5, 0.6], "median_diameter_m": [1.0, 1.1]},
-        "b": {"relative_density": [1.0, 0.6], "share_on_highs": [0.5, 0.7], "median_diameter_m": [1.0, 1.2]},
-        "c": {"relative_density": [1.0, None], "share_on_highs": [0.5, None], "median_diameter_m": [1.0, None]},
+        "a": {
+            "relative_density": [1.0, 0.4],
+            "share_on_highs": [0.5, 0.6],
+            "median_diameter_m": [1.0, 1.1],
+        },
+        "b": {
+            "relative_density": [1.0, 0.6],
+            "share_on_highs": [0.5, 0.7],
+            "median_diameter_m": [1.0, 1.2],
+        },
+        "c": {
+            "relative_density": [1.0, None],
+            "share_on_highs": [0.5, None],
+            "median_diameter_m": [1.0, None],
+        },
     }
     s = re_.summarise(scenes)
     assert s["relative_density"]["median"] == [1.0, 0.5]

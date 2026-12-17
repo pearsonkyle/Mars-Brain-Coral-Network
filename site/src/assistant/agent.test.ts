@@ -7,7 +7,7 @@ import { normalizeBase, PRESETS, runAgent, type Message } from "./agent";
 import { makeTools, TOOL_SPECS } from "./tools";
 
 const pub = (f: string) => JSON.parse(readFileSync(resolve(__dirname, "../../public/data", f), "utf8"));
-const ctx = { results: parseResults(pub("results.json")), env: pub("env.json"), story: pub("story.json") as Story };
+const ctx = { results: parseResults(pub("results.json")), env: pub("env.json"), story: pub("story.json") as Story, composition: pub("composition.json") };
 
 /** A fake OpenAI-compatible server: answers each request with the next scripted reply, and records what it got. */
 function fakeServer(replies: object[]) {
@@ -76,6 +76,17 @@ describe("tools over the published data", () => {
     const id = ctx.results.id[0];
     expect(JSON.parse(await tools.find_image({ id })).id).toBe(id);
     expect(JSON.parse(await tools.find_image({ id: "nope" })).error).toMatch(/not/);
+  });
+  it("reports the composition test, by group and by image", async () => {
+    const all = JSON.parse(await tools.composition({}));
+    expect(all.crism.registration).toBeDefined();
+    expect(all.omega.summary).toBeDefined();
+    const id = all.crism.images[0];
+    expect(JSON.parse(await tools.composition({ image: id })).image).toBe(id);
+    expect(JSON.parse(await tools.composition({ image: "ESP_000001_0001" })).error).toMatch(/no CRISM/);
+    await expect(tools.composition({ image: "<script>" })).rejects.toThrow(/must look like/);
+    await expect(tools.composition({ part: "gamma" })).rejects.toThrow(/part must be/);
+    expect(JSON.parse(await makeTools({ ...ctx, composition: undefined }).composition({})).error).toMatch(/did not load/);
   });
   it("finds validation rows and references", async () => {
     expect(JSON.parse(await tools.validation({ query: "cell" })).rows.length).toBeGreaterThan(0);

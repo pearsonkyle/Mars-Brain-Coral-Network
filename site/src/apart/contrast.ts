@@ -108,6 +108,7 @@ export interface ContrastFile {
     source: string;
     "ge_1.0m": MatchedSize;
     "ge_2.0m": MatchedSize;
+    "ge_1.0m_vetted_only"?: { geo_mean: number; below: number; above: number; p_sign: number; p_flip: number };
     ridge_over_trough: { scene: string; value: number }[];
   };
 }
@@ -139,8 +140,8 @@ export interface LocalRow {
   inside: string;
   outside: string;
   test: string;
-  distinguishes: boolean | null;
-  source: "rocks" | "heave" | "craters";
+  distinguishes: boolean | null | "candidate";
+  source: "rocks" | "heave" | "craters" | "crism" | "ice" | "frost";
 }
 
 /** Measured inside the brain coral mask against the rest of the same scene, without a random-patch test (quoted). */
@@ -160,6 +161,54 @@ export const LOCAL_ROWS: LocalRow[] = [
     test: "HiRISE DTMs, share of area",
     distinguishes: true,
     source: "heave",
+  },
+  {
+    label: "Roughness at 8 m (RMS height, slope-matched)",
+    inside: "1.68 × the rest of the image (geometric mean)",
+    outside: "random layouts on control scenes 0.85–1.23",
+    test: "HiRISE DTMs, 11 sites: rougher at all 11 (sign test p 0.001), above the null at 9; peaks at 8 m, the cells themselves",
+    distinguishes: true,
+    source: "ice",
+  },
+  {
+    label: "Roughness against look-alike ground (textured patches the classifier did not take)",
+    inside: "1.42 × the look-alikes",
+    outside: "look-alikes are 0.79 × as rough as their own scenes",
+    test: "HiRISE DTMs: brain coral's roughness is not just any textured ground",
+    distinguishes: true,
+    source: "frost",
+  },
+  {
+    label: "Seasonal frost (repeat CTX brightness, brain coral against matched ground)",
+    inside: "darker in the cold season at 2 of 4 sites (Protonilus 42.1°N, Deuteronilus 41.0°N); brighter in spring and summer at 5 of 7",
+    outside: "matched ground in the same images",
+    test: "a candidate, not a detection: low-sun extrapolation, shading by roughness, no mid-winter images",
+    distinguishes: "candidate",
+    source: "frost",
+  },
+  {
+    label: "Radar and exposed ice (SHARAD, neutrons, icy new craters)",
+    inside: "icy region: new craters within 300 km expose ice (median share 0.33)",
+    outside: "same as other ground in its 10° region",
+    test: "separates brain coral from its latitude band, not from its region or from rejected images; SHARAD over the image vs its 10–30 km ring: no difference",
+    distinguishes: false,
+    source: "ice",
+  },
+  {
+    label: "CRISM 1.9 µm bound water (hydration)",
+    inside: "−0.0002 band depth against the rest of the image",
+    outside: "moved outlines vary ±0.0008",
+    test: "9 places: none above the moved outlines' range; an excess of 0.001–0.002 would have shown",
+    distinguishes: false,
+    source: "crism",
+  },
+  {
+    label: "CRISM minerals (Fe/Mg-OH, Al-OH, sulfates, olivine, pyroxenes; 14 parameters)",
+    inside: "same as around",
+    outside: "same",
+    test: "nothing survives the correction for 14 parameters (CRISM registered to HiRISE); OMEGA at 143 places against the ground 60–180 km around: no ferric or pyroxene difference; the near-infrared sees only the dusty top millimetre",
+    distinguishes: false,
+    source: "crism",
   },
   {
     label: "Crater density and age",

@@ -167,7 +167,9 @@ def scene_test(
     )
 
 
-def sign_flip_p(x: ArrayLike, max_exact: int = 16, n_draws: int = 100_000, seed: int = 0) -> float:
+def sign_flip_p(
+    x: ArrayLike, max_exact: int = 16, n_draws: int = 100_000, seed: int = 0
+) -> float:
     """Two-sided p that the mean of ``x`` is zero, from flipping signs (exact up to ``max_exact`` values).
 
     Each value (a site's log ratio) is as likely positive as negative under the null; no normal shape is assumed.

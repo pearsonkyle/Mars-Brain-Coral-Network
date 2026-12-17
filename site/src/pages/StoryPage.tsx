@@ -115,20 +115,31 @@ export function StoryPage() {
             of its resurfacing to {Math.min(...youngAges)}–{Math.max(...youngAges)} Ma <Cite k="Morgan2025" />.
           </li>
           <li>
-            <strong>Its ground holds fewer rocks.</strong> Matched against ground of the same slopes around it, brain
-            coral keeps about three quarters of the rocks (0.74 for rocks of 1 m and more) at 10 of 11 sites, in the Mensae and in
-            Arcadia, Amazonis and Mamers Valles alike, beyond what chance gives on scenes without brain coral. About a third of
-            the raw shortfall (0.60) comes from its gentler slopes. Whether the shortfall grows with size is not settled, and
+            <strong>Fewer rocks are seen on it, but that may be the seeing.</strong> Matched against ground of the same slopes
+            around it, 26% fewer rocks of 1 m and more are detected on brain coral (0.74, 95% 0.64–0.87, lower at 10 of 11
+            sites). Planted synthetic rocks are found only 0.82× as often there (less for bigger rocks), and corrected for that
+            brain coral holds 0.90× the rocks (95% 0.77–1.06): most or all of the deficit can be explained by rocks being harder
+            to see on its rough surface, and a deficit beyond detection is not established. About a third of
+            the raw shortfall (0.60) comes from its gentler slopes. Whether the shortfall grows with size cannot be told until large rocks are detected reliably, and
             the ridge preference of the Mensae does not hold in Arcadia or Amazonis. Its rocks are not half buried, so a
-            cover burying them is not favoured: the ground itself differs. How it lost or never had its rocks, wet by freeze–thaw <Cite k="NoeDobrea2007" /> or dry by
+            cover burying them is not favoured. If it does hold fewer rocks, how it lost or never had them, wet by freeze–thaw <Cite k="NoeDobrea2007" /> or dry by
             sublimation along cracks <Cite k="Mangold2003" />, is still open.
           </li>
           <li>
             <strong>What sets it apart is local.</strong> Against other ground at its latitude it sits higher, a little
             steeper and where SWIM finds ice nearer the surface, but within its own region none of these sets it apart, and
-            regional thermal inertia does not either. Within its own images, THEMIS inertia is about 4% lower under it and its
-            ground holds fewer rocks than ground of the same slopes at 10 of 11 sites (<a
-            href="#/analyze/apart">what sets it apart</a>).
+            regional thermal inertia does not either. Its northern band (35.0–44.4°N for 90% of images) ends at the
+            low-latitude edge of ice exposed by new impacts (35.1°N), and radar, neutrons and icy craters place it in icy
+            ground, but no icier than the rest of its region. Within its own images it is rougher, 1.7 times at 8 m (the
+            cells themselves), at all 11 DTM sites, the most consistent difference, and 1.4 times rougher than textured
+            look-alike ground; fewer rocks are detected on it, but after correcting for detection a
+            rock deficit is not established;
+            THEMIS inertia is about 4% lower and nights about 0.6 K colder under it. Part of the inertia drop is where the
+            classifier looks, since its tiles in rejected images are lower too, and day images rule out an emissivity difference above
+            0.24%. Repeat CTX images hint that it darkens more than the ground beside it in the cold season at 2 of 4
+            sites, a candidate frost signal, not a detection. CRISM sees the same surface material inside and out (
+            <a href="#/analyze/apart">what sets it apart</a>; click any image on the <a href="#/explore">map</a> for its
+            layers).
           </li>
           <li>
             <strong>Its size points to cracks over shallow ice.</strong> Cells 20 m apart match thermal contraction
@@ -243,6 +254,12 @@ export function StoryPage() {
             (any latitude, or half the band, at 1 kyr steps). Every rule falls inside the crater ages.
           </li>
           <li>
+            <strong>Caveat on these absolute numbers.</strong> Against THEMIS, the climate model reads about 10 K warm at night
+            with the mapped thermal inertia. Calibrated to THEMIS (inertia × 0.63), shallow ice is stable over much more of the
+            band, so the thaw shares and the date thaw ended may move; the ice thread is re-running the band edge. Contrasts
+            within one image (inertia, night temperature) do not depend on this (<a href={SITES_PR}>thermal audit</a>).
+          </li>
+          <li>
             Fresh craters on brain coral record the end of resurfacing at{" "}
             {young.map((r) => `${r.age_ma} ± ${r.age_err_ma} Ma (${r.landform}, ${r.region})`).join("; ")}. Their older
             fits (22–33 Ma) mark when deflation of about 10 m began <Cite k="Morgan2025" />.
@@ -262,13 +279,31 @@ export function StoryPage() {
 
       <section>
         <h2>4. Why it looks like that</h2>
+        <figure className="chart wide">
+          <figcaption>
+            Cell size and height. a, b: one dot per image (median of its windows, bar the middle half); c: every window's
+            wavelength inside brain coral, on clear ground within 1 km, and on look-alikes rejected by eye; d: relief in
+            HiRISE DTMs. Made by <code>cellsize/story_figure.py</code>; numbers beside it as CSV.
+          </figcaption>
+          <img
+            src={`${import.meta.env.BASE_URL}data/cellsize/fig_cellsize_story.png`}
+            alt="Four panels: cell wavelength against latitude (no trend) and against SWIM near-surface ice (finer where ice is mapped); window wavelengths inside brain coral peak at 20 m while nearby ground peaks near 10 m; relief in DTMs about 1.4 m, rising with wavelength"
+            style={{ width: "100%", background: "#fff", borderRadius: 8 }}
+            loading="lazy"
+          />
+        </figure>
         <ul>
           <li>
             <strong>Cells about 20 m apart.</strong> Ridge-to-ridge spacing from the 2D power spectrum of 933 windows in
             119 confirmed images has a median of 20 m (10th–90th percentile 16–25 m), with no trend in latitude. It is
             finer where the ground is lower and shallow ice more likely, and finer in Arcadia (16 m) than in the Mensae
             (21 m, compared at the same 0.25 m pixels) (<a href={`${REPO}/pull/5`}>cell size</a>). Measuring the same
-            windows again at coarser pixels gives the same spacing, so the differences are in the ground.
+            windows again at coarser pixels gives the same spacing, so the differences are in the ground. The ground
+            within a kilometre of brain coral has a weaker ring at half the spacing (10 m), so 20 m is brain coral's own
+            scale; ground that people judged not to be brain coral shares it, so the number describes the texture rather
+            than proves the identification. In 11 HiRISE elevation models the cells stand 1.4 m from crest to trough
+            (10th–90th percentile 0.8–2.1 m), 2.3 times the same band beside them, and wider cells are taller: height ÷
+            spacing stays near 0.07 (<a href="#/analyze/cells">measure it yourself</a>).
           </li>
           <li>
             <strong>The spacing points to a shallow ice table.</strong> Thermal contraction cracks in ice-cemented ground
@@ -280,9 +315,14 @@ export function StoryPage() {
             deep at the Phoenix site, and with that correction the same depths come at {tiltRange(s.polygon_scale_phoenix_bias)}{" "}
             and last {ma(s.polygon_scale_phoenix_bias.last_kyr)}. The size argument holds either way. Finer
             cells where SWIM finds ice nearer the surface fit the same rule. Sublimation polygons in Antarctica's Beacon
-            Valley have the same size and relief, about 22 m across with troughs 1 m deep <Cite k="Levy2008" />. A
+            Valley have the same size and relief, about 22 m across with troughs 1 m deep <Cite k="Levy2008" />, against our
+            20 m and 1.4 m crest to trough. A
             sorting layer would have to be metres thick: 5 m for 20 m cells by Rayleigh convection in the active layer{" "}
-            <Cite k="Ray1983" />, about 11 m in our frost heave model, where our model thaws only the top centimetres.
+            <Cite k="Ray1983" />, 9–15 m in our frost heave model (its cells, measured the same way, are 1.3–1.9 times its
+            layer), where our climate model thaws only the top centimetres. The model also makes relief 0.16–0.22 of the spacing,
+            against 0.07 measured. Its cells would be finer where an ice table caps the layer, as the images show over shallow ice,
+            but cracks give the same sign, so that correlation does not choose between the two (<a href="#/analyze/cells">model
+            against measurement</a>).
           </li>
           <li>
             <strong>Boulders on ridges, in the Mensae.</strong> Inside brain coral, ridges hold more rocks than troughs
@@ -304,7 +344,9 @@ export function StoryPage() {
             href={HEAVE_PR}>rock classifier</a>, medians of ten scenes), but the catalogue is complete only from about
             1.5 m, and above that the ratio falls with size in 5 scenes and is flat in 5. Burial would hide the smallest
             first, and rock shadows inside are as tall for their width as outside ({ROCKS.shadowAspectRatio} times), so
-            the rocks are not half buried. Scene by scene, the deficit and the share of rocks on high ground are unrelated
+            the rocks are not half buried. These are counts as detected: planted rocks are found less often inside brain
+            coral (0.82× at 1–1.5 m, 0.55× at 3 m), and corrected for that the deficit is 0.90 (0.77–1.06), not established, so
+            what follows describes what the detected counts would need. Scene by scene, the deficit and the share of rocks on high ground are unrelated
             (ρ = {ROCKS.deficitVsHighGroundRho}): fewer rocks is a property of the ground, not of the sorting. Our frost heave model cannot make the
             deficit by sorting alone; the median scene fits with about a third fewer rocks to start with and a loss that
             grows with size, either frost cracking (46% of rocks split) or every rock 6% smaller, which could
@@ -435,7 +477,7 @@ export function StoryPage() {
                 </td>
                 <td>sorting keeps the count ({ROCKS.modelEdgeRatio}); burial hides the smallest first</td>
                 <td>
-                  <Verdict v="differs" /> neither: the ground holds fewer rocks
+                  <Verdict v="differs" /> neither, as detected; corrected for detection, no deficit is established
                 </td>
               </tr>
               <tr>
@@ -451,10 +493,13 @@ export function StoryPage() {
               </tr>
               <tr>
                 <td>Ridge height above the surroundings' roughness</td>
-                <td>{ROCKS.ridgeExcessHeight} (HiRISE DTMs, 1 m posting)</td>
+                <td>
+                  {ROCKS.ridgeExcessHeight} (HiRISE DTMs, 1 m posting); in the band of the cell wavelength 1.4 m crest to trough
+                  (0.8–2.1 m, 11 DTMs), 2.3× the ground beside
+                </td>
                 <td>Earth: rings rise up to 0.5 m around 3–4 m circles</td>
                 <td>
-                  <Verdict v="differs" /> height ÷ spacing 0.03–0.12 on Mars (20 m cells), about 0.15 on Earth
+                  <Verdict v="differs" /> height ÷ spacing 0.07 (0.05–0.10) on Mars, about 0.15 on Earth
                 </td>
               </tr>
               <tr>
@@ -518,7 +563,8 @@ export function StoryPage() {
                 <td>Fresh impacts exposing ice</td>
                 <td>Clean ice within a metre or so</td>
                 <td>
-                  Seen at 39°N and 35°N <Cite k={["Dundas2014", "Posiolova2022"]} />
+                  Seen at 39°N and 35°N <Cite k={["Dundas2014", "Posiolova2022"]} />: the band's equatorward edge. Inside
+                  the band, 10 new craters show ice, 6 possibly, 52 none
                 </td>
               </tr>
               <tr>
@@ -560,7 +606,8 @@ export function StoryPage() {
           4% lower than the rest of the image in 85% of confirmed images, more than in rejected ones (<a
           href="#/analyze/apart">what sets it apart</a>): a finer surface, not ice within 2 cm. Night temperatures through the year
           narrow it further: brain coral is about 0.6 K colder at night, which a finer surface fits and ice 2–10 cm down does
-          not; ice 15 cm or deeper, the depth the crack spacing needs, is not excluded. Rejected images show a smaller drop of
+          not; ice 15 cm or deeper, the depth the crack spacing needs, is not excluded. Day and night together fit a surface about 3% less inert; day images exclude an
+          emissivity difference above 0.24%, and rejected images show a third of the effect. Rejected images show a smaller drop of
           the same sign: the cold goes with the textured, low-inertia ground the classifier responds to, and is strongest where
           brain coral was confirmed. Missing:
           HiRISE-scale temperature from THEMIS daytime and night pairs.

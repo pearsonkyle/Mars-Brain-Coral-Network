@@ -13,15 +13,23 @@ brainterrain estimate --maybe 0.3 --unvetted hemisphere
 |---|---|---|
 | `rates` | Tiers from the segmented share, precision from people's vetting, rates by latitude with counting and shared precision errors, half-maximum bands, Wilson intervals for blind labels | `story.json`; the site's port is tested equal |
 | `estimate` | The latitude profile under your choices (maybe weight, unvetted images, bin width, SWIM/slope/elevation filters) | defaults equal `story.json` (`tests/test_kit.py`) |
-| `cells` | Ridge spacing of an image patch from its 2D power spectrum; `bin_patch` for coarser pixels | synthetic labyrinths, hexagons, shaded relief; 24 hand counts (`tests/test_cellsize.py`) |
+| `cells` | Ridge spacing of an image or DTM patch from its 2D power spectrum; `bin_patch` for coarser pixels; `ring_relief` for the crest-to-trough height at that spacing | synthetic labyrinths, hexagons, shaded relief; 24 hand counts; plane waves for relief (`tests/test_cellsize.py`); equal to the browser port (`site/src/cells/measure.test.ts`) |
 | `timeline` | When the bands thawed (climate model history) and when the 40°N ice table sat at the depth for ~20 m cracks (Mellon et al. 2008) | hand cases (`tests/test_story.py`) |
 | `contrast` | Brain coral against latitude-matched control ground: stratified AUC, permutation p (`story/make_contrast.py` runs every factor) | equals Mann–Whitney with one stratum; latitude alone is not read as a difference (`tests/test_contrast.py`) |
+| `pds` | PDS3 labels: HiRISE equirectangular and THEMIS sinusoidal geometry, sun azimuth in the image, DN to I/F | corners within 1.5 px of the label's bounds; round trips (`tests/test_radiance_pds.py`) |
+| `radiance` | Planck, band radiance (a band edge pair or a response table), brightness and kinetic temperature; THEMIS band 9. Ported from Exoplanet Science Lab | Rayleigh–Jeans and Wien limits, Stefan–Boltzmann (`tests/test_radiance_pds.py`) |
+| `crism` | CRISM MTRDR labels, one band of a cube from a byte range, the 1.9 µm band depths, classifier-tile means, registration to the HiRISE image, inside against outside with the moved-outline null, reference (type) spectra and their fit to a ratio spectrum, overlays for the site | a real archive label; planted band depths; `bd1930` equals the archive's BD1900_2 to 9e-6 on 14 scenes (`tests/test_crism.py`, `tests/test_crism_story.py`) |
+| `omega` | OMEGA global map labels and scaling, the map grid, medians of a disc at a place and of the ring around it, distance to the nearest catalogued detection | a real archive label; planted discs and rings; great-circle distances (`tests/test_omega.py`) |
+| `tiles`, `classify` | The classifier's tiles, isolated-tile removal, valid tiles (image data over 95%); the ONNX tile classifier (`brainterrain[classify]`) | against `scipy.ndimage.label` (`tests/test_tiles.py`); the search's mask for ESP_016287_2205 |
 | `ages` | Poisson crater ages through the crater component | the 5 fresh-crater ages of Morgan et al. (2025) within 5% |
 | `data` | `results.json`, `env.json`, `story.json` from a checkout or GitHub (the only module that uses the network) | |
 | `components` | The component repositories, pinned by commit, with install hints | |
 
 Examples in `examples/`: your own estimate, cell spacing of a patch, crack scale and its timing under the model's
-ice-depth bias, crater ages from your own count.
+ice-depth bias, crater ages from your own count, a HiRISE image classified from its streamed reduced
+resolution (05), THEMIS night temperature over brain coral against the rest of the image (06; equals the
+thermal survey within 0.04 K), CRISM composition over an image, every step of the reduction (07; needs
+nothing but numpy unless `--figure`, and reads about 100 MB by HTTP range). How each dataset is read and calibrated: the site's Analyze → Process the data.
 
 Component repositories, kept separate with their own tests and validation:
 [Mars-Liquid-Water-Climatology](https://github.com/pearsonkyle/Mars-Liquid-Water-Climatology) (`marsclimate`),

@@ -9,12 +9,13 @@ description = "Brain coral terrain on Mars: detection rates, cell spacing, ice-t
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-dependencies = ["numpy>=1.24", "pandas>=2.0"]
+dependencies = ["numpy>=2.0", "pandas>=2.0"]
 
 [project.optional-dependencies]
 climate = ["marsclimate @ git+https://github.com/pearsonkyle/Mars-Liquid-Water-Climatology@5e650be142e2ba895e767bc40adc44741bde9a4b"]
 craters = ["mars-crater-classifier @ git+https://github.com/pearsonkyle/Mars-Crater-Classifier@68194cc97b989447738cc7b246c17937f4d10ae7"]
-all = ["brainterrain[climate,craters]"]
+classify = ["onnxruntime>=1.17", "glymur>=0.12"]
+all = ["brainterrain[climate,craters,classify]"]
 dev = ["pytest", "ruff"]
 
 [project.scripts]

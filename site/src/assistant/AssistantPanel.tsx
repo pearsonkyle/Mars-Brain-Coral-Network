@@ -4,7 +4,7 @@ import { loadResults } from "../map/data";
 import type { Story } from "../story/data";
 import { listModels, type Message, normalizeBase, PRESETS, runAgent } from "./agent";
 import { toSafeHtml } from "./format";
-import { type Context, makeTools, TOOL_SPECS } from "./tools";
+import { type Composition, type Context, makeTools, TOOL_SPECS } from "./tools";
 
 const BASE = import.meta.env.BASE_URL;
 const STORE = "bcn-assistant-v1";
@@ -36,11 +36,16 @@ function loadSettings(): Settings {
 let ctxPromise: Promise<Context> | null = null;
 function loadContext(): Promise<Context> {
   const json = (f: string) => fetch(`${BASE}data/${f}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${f}: HTTP ${r.status}`))));
-  ctxPromise ??= Promise.all([loadResults(`${BASE}data/results.json`), json("env.json"), json("story.json")]).then(([results, env, story]) => ({
-    results,
-    env: env as Env,
-    story: story as Story,
-  }));
+  // The composition file is optional: the other tools work without it.
+  const optional = (f: string) => json(f).catch(() => undefined);
+  ctxPromise ??= Promise.all([loadResults(`${BASE}data/results.json`), json("env.json"), json("story.json"), optional("composition.json")]).then(
+    ([results, env, story, composition]) => ({
+      results,
+      env: env as Env,
+      story: story as Story,
+      composition: composition as Composition | undefined,
+    }),
+  );
   return ctxPromise;
 }
 

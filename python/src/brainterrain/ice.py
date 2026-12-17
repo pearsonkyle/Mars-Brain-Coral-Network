@@ -226,3 +226,131 @@ def cluster_sites(lat: ArrayLike, lon: ArrayLike, radius_km: float = 5.0) -> np.
     roots = np.array([find(i) for i in range(n)], dtype=np.int64)
     _, labels = np.unique(roots, return_inverse=True)
     return labels
+
+
+_ICY = {
+    "Yes": "yes",
+    "Yes (CTX)": "yes",
+    "Probable": "possible",
+    "Possible": "possible",
+    "No": "no",
+}
+_SCARP_STATUS = {"C": "yes", "CM": "yes", "P": "possible", "L": "possible"}
+
+
+def exposure_catalogue(
+    s1: pd.DataFrame, s4: pd.DataFrame, extra: pd.DataFrame | None = None
+) -> pd.DataFrame:
+    """Ice exposures of the Dundas et al. (2021) data release as one table: site, lat, lon, kind, icy, source.
+
+    ``s1``: scarp sites (Status C, CM confirmed; P, L candidates). ``s4``: new craters poleward of 35° with their
+    icy status (Yes and Yes (CTX) icy; Probable and Possible "possible"; No). ``extra`` adds later finds with
+    columns lat, lon, kind, icy, source. Longitudes come back in 0..360.
+    """
+    bad = set(s4["Ice exposure?"]) - set(_ICY)
+    if bad:
+        raise ValueError(f"unexpected 'Ice exposure?' values {sorted(bad)}")
+    bad = set(s1["Status"]) - set(_SCARP_STATUS)
+    if bad:
+        raise ValueError(f"unexpected scarp Status values {sorted(bad)}")
+    scarps = pd.DataFrame(
+        {
+            "site": s1["Site ID"].str.strip(),
+            "lat": s1["Latitude"].astype(float),
+            "lon": s1["Longitude"].astype(float),
+            "kind": "scarp",
+            "icy": s1["Status"].map(_SCARP_STATUS),
+            "source": "Dundas et al. 2021 Table S1",
+        }
+    )
+    craters = pd.DataFrame(
+        {
+            "site": s4["Site ID"].str.strip(),
+            "lat": s4["Latitude"].astype(float),
+            "lon": s4["Longitude"].astype(float),
+            "kind": "impact",
+            "icy": s4["Ice exposure?"].map(_ICY),
+            "source": "Dundas et al. 2021 Table S4",
+        }
+    )
+    parts = [scarps, craters]
+    if extra is not None and len(extra):
+        parts.append(
+            extra.assign(site=extra.get("site", extra["source"]))[
+                ["site", "lat", "lon", "kind", "icy", "source"]
+            ]
+        )
+    out = pd.concat(parts, ignore_index=True)
+    out["lon"] = np.mod(out["lon"].astype(float), 360.0).round(4)
+    return out
+
+
+def icy_share_within(
+    lat: ArrayLike,
+    lon: ArrayLike,
+    clat: ArrayLike,
+    clon: ArrayLike,
+    icy: ArrayLike,
+    radius_km: float,
+) -> np.ndarray:
+    """Share of the craters within ``radius_km`` of each point that expose ice (nan where there are none)."""
+    if radius_km <= 0:
+        raise ValueError("radius_km must be positive")
+    lat, lon = np.asarray(lat, float), np.asarray(lon, float)
+    icy = np.asarray(icy, bool)
+    near = (
+        _pairwise_km(lat, lon, np.asarray(clat, float), np.asarray(clon, float))
+        <= radius_km
+    )
+    n = near.sum(axis=1)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return np.where(
+            n > 0, (near & icy[None, :]).sum(axis=1) / np.maximum(n, 1), np.nan
+        )
+
+
+def parse_diameters(value: object) -> list[float]:
+    """Crater diameters of a Dundas et al. (2021) Table S4 cell: "12;8.5" -> [12.0, 8.5]; "x" or empty -> []."""
+    if not isinstance(value, str):
+        return []
+    v = value.strip()
+    if v in ("", "x", "."):
+        return []
+    try:
+        return [float(p) for p in v.split(";") if p.strip()]
+    except ValueError as err:
+        raise ValueError(f"cannot read crater diameters {value!r}") from err
+
+
+def ice_depth_bounds(d_icy: list[float], d_nonicy: list[float], depth_ratio: float = 0.1) -> tuple[float, float]:
+    """Depth to ice bracketed by the craters of one site: (lower, upper) in metres, nan where unbounded.
+
+    A crater reaches about ``depth_ratio`` of its diameter (excavation depth of a small simple crater, ~0.1).
+    The smallest icy crater caps the depth; the largest ice-free crater smaller than it sets a floor (a larger
+    ice-free crater beside icy ones means patchy ice and gives no floor). With no icy crater, ice, if present,
+    lies below the largest ice-free crater's reach.
+    """
+    if not 0 < depth_ratio < 1:
+        raise ValueError("depth_ratio must be between 0 and 1")
+    upper = depth_ratio * min(d_icy) if d_icy else float("nan")
+    floor = [d for d in d_nonicy if not d_icy or d <= min(d_icy)]
+    lower = depth_ratio * max(floor) if floor else float("nan")
+    return lower, upper
+
+
+def equatorward_edge(lat: ArrayLike, z_ice: ArrayLike, max_depth_m: float, north: bool = True) -> float:
+    """Latitude where ice within ``max_depth_m`` stops, walking from the pole toward the equator.
+
+    Only the run continuous from the pole counts, so an isolated cell farther equatorward does not move the edge.
+    nan when the cell nearest the pole already fails.
+    """
+    lat = np.asarray(lat, float)
+    z = np.asarray(z_ice, float)
+    m = lat > 0 if north else lat < 0
+    order = np.argsort(-np.abs(lat[m]))
+    la, zz = lat[m][order], z[m][order]
+    ok = np.isfinite(zz) & (zz <= max_depth_m)
+    if not ok.size or not ok[0]:
+        return float("nan")
+    stop = int(np.argmin(ok)) if not ok.all() else len(ok)
+    return float(la[stop - 1])

@@ -50,7 +50,8 @@ PDS = "https://hirise-pds.lpl.arizona.edu/PDS/RDR"
 RESULTS = ROOT / "site" / "public" / "data" / "results.json"
 MASKS = ROOT / "site" / "public" / "data" / "masks"
 OUT = ROOT / "cellsize" / "results"
-WINDOW_M = 256.0  # every window covers the same ground, whatever the pixel scale
+WINDOW_M = 256.0
+OUTSIDE_TILES = 8  # --where outside: windows within 8 tiles (1 km) of a brain coral tile  # every window covers the same ground, whatever the pixel scale
 COLUMNS = [
     "id",
     "window",
@@ -132,11 +133,12 @@ def _retry(fn, retries: int = 4):  # type: ignore[no-untyped-def]
     raise AssertionError("unreachable")
 
 
-def confirmed_images() -> list[dict[str, object]]:
+def confirmed_images(status: str = "vetted_yes") -> list[dict[str, object]]:
+    """Images people gave ``status`` on the results map (vetted_yes: confirmed brain coral)."""
     with RESULTS.open() as f:
         data = json.load(f)
     cols = data["columns"]
-    yes = data["statuses"].index("vetted_yes")
+    yes = data["statuses"].index(status)
     return [
         {"id": cols["id"][i], "lat": cols["lat"][i], "lon": cols["lon"][i]}
         for i, s in enumerate(cols["status"])
@@ -145,7 +147,7 @@ def confirmed_images() -> list[dict[str, object]]:
 
 
 def measure_image(
-    img: dict[str, object], n_windows: int, thumbs: Path | None
+    img: dict[str, object], n_windows: int, thumbs: Path | None, where: str = "inside"
 ) -> tuple[list[dict], str]:
     """Rows for one image, and a note when it is skipped."""
     import glymur
@@ -171,11 +173,15 @@ def measure_image(
             [],
             f"pixel scale {label['pixel_m']} m does not tile {WINDOW_M:.0f} m windows",
         )
-    blocks = windows.spread(
-        windows.candidate_blocks(mask, block), n_windows, block, seed=0
+    cand = (
+        windows.candidate_blocks(mask, block)
+        if where == "inside"
+        else windows.outside_blocks(mask, block, max_dist=OUTSIDE_TILES)
     )
+    blocks = windows.spread(cand, n_windows, block, seed=0)
     if not blocks:
-        return [], f"no {block}x{block} block of brain coral tiles in the mask"
+        what = "brain coral" if where == "inside" else "clear ground beside brain coral"
+        return [], f"no {block}x{block} block of {what} tiles in the mask"
     regions = [windows.full_res_region(b, block) for b in blocks]
     h, w = layout.height - layout.y0, layout.width - layout.x0
     keep = [(b, r) for b, r in zip(blocks, regions) if r[2] <= h and r[3] <= w]
@@ -252,6 +258,18 @@ def main() -> None:
         "--ids", help="comma-separated observation ids (default: every confirmed image)"
     )
     ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument(
+        "--status",
+        choices=["vetted_yes", "vetted_no", "vetted_maybe"],
+        default="vetted_yes",
+        help="which vetted images (vetted_no: look-alikes people rejected, a control)",
+    )
+    ap.add_argument(
+        "--where",
+        choices=["inside", "outside"],
+        default="inside",
+        help="windows in the classifier mask, or on clear ground within 1 km of it (a control)",
+    )
     ap.add_argument("--no-thumbs", action="store_true")
     args = ap.parse_args()
     if not 1 <= args.windows <= 32:
@@ -259,7 +277,7 @@ def main() -> None:
     if not 1 <= args.workers <= 16:
         ap.error("--workers must be between 1 and 16")
 
-    images = confirmed_images()
+    images = confirmed_images(args.status)
     if args.ids:
         wanted = {s.strip() for s in args.ids.split(",") if s.strip()}
         bad = [s for s in wanted if not re.fullmatch(r"(PSP|ESP)_\d{6}_\d{4}", s)]
@@ -278,7 +296,10 @@ def main() -> None:
             with p.open() as f:
                 done |= {r["id"] for r in csv.DictReader(f)}
     todo = [i for i in images if i["id"] not in done]
-    print(f"{len(images)} confirmed images, {len(todo)} to measure", flush=True)
+    print(
+        f"{len(images)} {args.status} images ({args.where}), {len(todo)} to measure",
+        flush=True,
+    )
 
     new_csv = not csv_path.exists()
     new_skip = not skip_path.exists()
@@ -291,7 +312,7 @@ def main() -> None:
             ws.writeheader()
         with ThreadPoolExecutor(args.workers) as pool:
             futures = {
-                pool.submit(measure_image, img, args.windows, thumbs): img
+                pool.submit(measure_image, img, args.windows, thumbs, args.where): img
                 for img in todo
             }
             for n, fut in enumerate(as_completed(futures), 1):
