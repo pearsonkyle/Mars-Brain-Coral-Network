@@ -152,3 +152,26 @@ export function ends(values: (number | null)[]): [number, number] {
   if (values.length < 2 || first === null || last === null) throw new Error("the list needs a value at both ends");
   return [first, last];
 }
+
+/** The model reduced to measurable numbers and set against measurements (site/scripts/heave_wavelength.py). */
+export interface Observables {
+  survey: { wavelength_m: { median: number; p10: number; p90: number }; images: number; relief_m: number };
+  derived: {
+    wavelength_over_layer_net: number;
+    wavelength_over_layer_range: [number, number];
+    coarsening_exponent: number;
+    image_wavelength_error: number;
+    wavelength_gain_per_tenfold_sorting: number;
+    layer_m: { median: number; p10: number; p90: number };
+    sorted_relief_m: number;
+  };
+  comparison: { quantity: string; unit: string; model: [number, number]; measured: number | null; error: number | null; verdict: string; source: string; note: string }[];
+}
+
+/** A model range as text: one number when both ends round alike. */
+export function rangeText(range: [number, number], unit: string): string {
+  const digits = Math.max(Math.abs(range[0]), Math.abs(range[1])) >= 10 ? 0 : 2;
+  const [a, b] = range.map((v) => v.toFixed(digits));
+  const tail = unit === "°" ? "°" : unit && unit !== "ratio" && unit !== "share" ? ` ${unit}` : "";
+  return (a === b ? a : `${a} to ${b}`) + tail;
+}

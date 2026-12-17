@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { boulderRidgeTrough, createBoulders, stepBoulders, type Boulders } from "../heave/boulders";
 import { binRatios, exponential, fragmented, thinned } from "../heave/deficit";
-import { edgeSummary, ends, type RockClassifier, type RockEdges, siteAt, surveySummary, type MarsInputs } from "../heave/mars";
+import { rangeText, type Observables, edgeSummary, ends, type RockClassifier, type RockEdges, siteAt, surveySummary, type MarsInputs } from "../heave/mars";
 import { measure, ridgeTroughRatio, type PatternMetrics } from "../heave/metrics";
 import { KW2003, boxMean, createState, step, type HeaveParams, type HeaveState } from "../heave/model";
 import { makeRng } from "../heave/rng";
@@ -53,7 +53,10 @@ const REFERENCES: { cite: string; use: string; url: string }[] = [
   { cite: "Levy, Head & Marchant 2009, Icarus 202, 462", use: "brain terrain and its ice loss", url: "https://doi.org/10.1016/j.icarus.2009.02.018" },
   { cite: "Noe Dobrea et al. 2007, 7th Int. Conf. on Mars, 3358", use: "brain coral as sorted ground", url: "https://www.lpi.usra.edu/meetings/7thmars2007/pdf/3358.pdf" },
   { cite: "Meyer et al. 2022, LPSC 53, 1737", use: "12.3 m ridge spacing", url: "https://www.hou.usra.edu/meetings/lpsc2022/pdf/1737.pdf" },
-  { cite: "arXiv:2601.22606 (2026)", use: "a phase-field sorting model of brain terrain", url: "https://arxiv.org/abs/2601.22606" },
+  { cite: "Zhang et al. 2026, arXiv:2601.22606", use: "sorting model of brain terrain; depression share, spacing and width", url: "https://arxiv.org/abs/2601.22606" },
+  { cite: "Wavelet analysis of concentric crater fill surface ridges, Icarus (2026)", use: "ridges as buckle folds, a rival to sorting", url: "https://www.sciencedirect.com/science/article/pii/S0019103525003458" },
+  { cite: "Luzzi et al. 2025, JGR Planets, 2024JE008724", use: "brain coral beside shallow ice in Arcadia", url: "https://doi.org/10.1029/2024JE008724" },
+  { cite: "Lange et al. 2024, JGR Planets, 2024JE008489", use: "frost and near-surface humidity from THEMIS", url: "https://doi.org/10.1029/2024JE008489" },
   { cite: "Mapping “Brain Terrain” Regions on Mars Using Deep Learning, Planet. Sci. J. 5 (2024)", use: "the brain coral masks", url: "https://doi.org/10.3847/PSJ/ad5673" },
   { cite: "Crater Retention Timescales of Brain Coral Terrain, Planet. Sci. J. (2025)", use: "surface ages", url: "https://doi.org/10.3847/PSJ/adf1aa" },
   { cite: "HiRISE terrain models, University of Arizona", use: "slopes and ridge directions", url: "https://www.uahirise.org/dtm/" },
@@ -149,6 +152,7 @@ export function HeavePage() {
   const [sceneRuns, setSceneRuns] = useState<SceneRuns | null>(null);
   const [classifier, setClassifier] = useState<RockClassifier | null>(null);
   const [deficit, setDeficit] = useState<DeficitRuns | null>(null);
+  const [observables, setObservables] = useState<Observables | null>(null);
   const [kept, setKept] = useState(0.66);
   const [split, setSplit] = useState(0.46);
   const [showRocks, setShowRocks] = useState(true);
@@ -184,6 +188,10 @@ export function HeavePage() {
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((d: DeficitRuns) => setDeficit(d))
       .catch(() => setDeficit(null));
+    fetch(`${import.meta.env.BASE_URL}data/heave/observables.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d: Observables) => setObservables(d))
+      .catch(() => setObservables(null));
   }, []);
 
   const tried = useMemo(() => {
@@ -640,6 +648,39 @@ export function HeavePage() {
               Median of {detector.scenes} scenes, more than a mask cell from the edge. The missing rocks are not faint detections and
               are not half buried: confident detections are missing as often, shadows are as tall, and large rocks are missing more
               often than small ones.
+            </p>
+          </section>
+        )}
+        {observables && (
+          <section className="options">
+            <h2>Model against measurement</h2>
+            <table className="heave-table">
+              <thead>
+                <tr>
+                  <th>Number</th>
+                  <th>Model</th>
+                  <th>Measured</th>
+                  <th>Result</th>
+                </tr>
+              </thead>
+              <tbody>
+                {observables.comparison.map((c) => (
+                  <tr key={c.quantity} title={[c.source, c.note].filter(Boolean).join(". ")}>
+                    <td>{c.quantity}</td>
+                    <td className="num">{rangeText(c.model, c.unit)}</td>
+                    <td className="num">{c.measured === null || c.error === null ? "none" : `${c.measured} ± ${c.error}`}</td>
+                    <td>{c.verdict}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="muted heave-note">
+              The ridge spacing is {observables.derived.wavelength_over_layer_range[0].toFixed(1)} to {observables.derived.wavelength_over_layer_range[1].toFixed(1)} times
+              the freezing layer's thickness, measured on the model as on {observables.survey.images} HiRISE images. The measured{" "}
+              {observables.survey.wavelength_m.median.toFixed(0)} m needs a layer of {observables.derived.layer_m.median.toFixed(0)} m (
+              {observables.derived.layer_m.p10.toFixed(0)} to {observables.derived.layer_m.p90.toFixed(0)} m across images). Ten times more sorting, from wetter ground
+              or more cycles, widens the spacing by {((observables.derived.wavelength_gain_per_tenfold_sorting - 1) * 100).toFixed(0)}%; one image measures it to{" "}
+              {(observables.derived.image_wavelength_error * 100).toFixed(0)}%. Hover a row for its source.
             </p>
           </section>
         )}

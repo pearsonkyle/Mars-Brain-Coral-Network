@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ends, type RockClassifier, edgeSummary, median, nearest, siteAt, surveySummary, type MarsInputs, type RockEdges } from "./mars";
+import { rangeText, type Observables, ends, type RockClassifier, edgeSummary, median, nearest, siteAt, surveySummary, type MarsInputs, type RockEdges } from "./mars";
 
 const inputs = JSON.parse(readFileSync(new URL("../../public/data/heave/mars_inputs.json", import.meta.url), "utf8")) as MarsInputs;
 
@@ -88,5 +88,26 @@ describe("Mars inputs", () => {
     const shallow = runs.sizes.grip_1_5_m.share;
     expect(Math.abs(deep[4] - deep[0])).toBeLessThan(0.06);
     expect(shallow[4]).toBeLessThan(deep[4] - 0.03);
+  });
+
+  it("sets the model's numbers against the measurements", () => {
+    const o = JSON.parse(readFileSync(new URL("../../public/data/heave/observables.json", import.meta.url), "utf8")) as Observables;
+    expect(rangeText([0.161, 0.224], "ratio")).toBe("0.16 to 0.22");
+    expect(rangeText([-2.52, -1.92], "m")).toBe("-2.52 to -1.92 m");
+    expect(rangeText([0, 10], "°")).toBe("0 to 10°");
+    expect(rangeText([0.5, 0.501], "share")).toBe("0.50");
+    // The Fourier wavelength is 1.3 to 1.9 freezing layers, so 20 m ridges need a layer near 12 m.
+    expect(o.derived.wavelength_over_layer_range[0]).toBeGreaterThan(1.2);
+    expect(o.derived.wavelength_over_layer_range[1]).toBeLessThan(2);
+    expect(o.derived.layer_m.median).toBeGreaterThan(10);
+    expect(o.derived.layer_m.median).toBeLessThan(14);
+    // Ten times more sorting moves the wavelength by under a third: it does not record moisture well.
+    expect(o.derived.wavelength_gain_per_tenfold_sorting).toBeLessThan(1.35);
+    const verdict = (start: string) => (o.comparison.find((c) => c.quantity.startsWith(start)) as { verdict: string }).verdict;
+    expect(verdict("Rocks on high ground inside brain coral, early")).toBe("agrees");
+    expect(verdict("Rocks on high ground, finished")).toBe("differs");
+    expect(verdict("Relief ÷ wavelength")).toBe("differs");
+    expect(verdict("Rock density")).toBe("differs");
+    expect(verdict("Slope of brain coral")).toBe("agrees");
   });
 });

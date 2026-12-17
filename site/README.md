@@ -60,6 +60,8 @@ by a few percent from the table in that repository's README).
 | Rank correlation | scipy's value for a five-point case | 0.8208 |
 | Processes on the size spectrum: thinning, shrinking, splitting, a cover | closed forms for an exponential spectrum; splitting also against 400,000 drawn rocks | exact; drawn rocks within 0.05 |
 | The fit finds the numbers that made a curve | a curve made with 0.7 kept and 0.3 split | 0.7 and 0.3, misfit 0 |
+| Model fields are measured in freezing layers | stripes of 32 and 64 cells on a 10-cell layer | 3.2 and 6.4 layers, exact; the survey's estimator on the same stripes within 5% |
+| Coarsening exponent, layer from a wavelength, verdicts | a power law of exponent 0.25; 20 m at 2.5 layers; ranges with known errors | 0.25; 8 m; agrees, within 2 errors, differs |
 
 ### Not validated
 
@@ -290,6 +292,53 @@ and 2.5 to 4 m. Each process acts on the survey's own size spectrum (numbers fal
 - Not validated: no per-cycle cracking rate is computed; the share split is fitted. The spectrum's detection rate is
   taken to depend on size alone, the same on both sides.
 
+### The model as numbers to measure
+
+`npx tsx site/scripts/heave_observables.mts --fields DIR` sweeps stone share (10 to 50%), free and confined
+squeezing, slope (0 to 20°) and run length (3 to 600 iterations) on a 256 grid, two seeds each.
+`python site/scripts/heave_wavelength.py --fields DIR --cellsize <checkout with cellsize/>` measures every field
+with the estimator the cell size survey ran on 119 HiRISE images (`cellsize.measure.measure_wavelength`, PR 5) and
+writes `public/data/heave/observables.json`. The model has one length, the thickness of the layer that freezes and
+thaws, so every length below is in layers.
+
+| Number | Model | Measured (error) | Result |
+| --- | --- | --- | --- |
+| Ridge spacing ÷ freezing layer | 1.3 to 1.9 (net at 20% stones: 1.7) | 20 m (image median; 16 to 25 m) | a layer of 12 m (9 to 15 m) |
+| Spread of spacing between images, 90th ÷ 10th percentile | 1.0 to 1.4 from stone share alone | 1.57 (0.10) | within 2 errors; the rest needs layers of different thickness |
+| Spacing gained by ten times more sorting | 24% (exponent 0.09) | one image measures spacing to 6% | sorting must differ 1.9 times to show in one image |
+| Pattern direction on level ground (0 labyrinth, 1 stripes) | 0.02 to 0.17 | 0.50 (0.1), from images | differs |
+| Pattern direction at 2°, 5°, 10°, 20° | 0.11, 0.65, 0.84, 0.96 | not measured on steep brain coral | |
+| Relief ÷ spacing from sorting alone | 0.16 to 0.22 | 0.067 (0.02), 11 terrain models | differs: the model is 2.6 times too tall |
+| Rocks on high ground, 10 iterations | 59% | 59% (3%) | agrees |
+| Rocks on high ground, finished net | 99% | 59% (3%) | differs |
+| Rock density inside ÷ outside | 0.9 to 1 | 0.51 (0.07) | differs |
+| Height step at the edge after 3 m of ice loss | −2.2 m | −0.1 m (0.2) | differs |
+| Slope where cells form, not stripes | under 10° | 1.3° | agrees |
+
+- **Spacing reads the layer, not the moisture.** In this model moisture enters only through the heave per cycle,
+  which sets how fast a pattern forms. Ten times more heave, or ten times more cycles, widens the spacing by a
+  quarter. The spread between images (1.57) would take 130 times more sorting but only 1.6 times more layer. So the
+  survey's finer cells where ice lies within 1 m (16 m in Arcadia against 21 m) read as a thinner freezing layer
+  there, 9 m against 12 m, capped by the ice.
+- **What would show ground still forming.** Two numbers change fast early and stop late: the net closes
+  (connectivity 0.74 at 30 iterations, 0.30 at 100, 0.23 at 600) and rocks move to high ground (59% at 10
+  iterations, 99% at 300). A site with rocks near 50% on high ground and open, unjoined ridges is young or dry; the
+  rock survey can measure the first to 3% per site. All 11 surveyed sites sit at the early end.
+- **Two misfits point away from sorting alone.** Real brain coral is more directional than the model allows on
+  1.3° ground (0.5 against under 0.2; the model reaches 0.65 only at 5°), and its ridges are lower than sorted
+  ridges on a 12 m layer would be (1.4 m against 3.5 m). The first favours a directional agent such as flow of the
+  ice-rich fill, which a 2026 wavelet study reads as buckle folds; the second repeats Zhang et al. (2026) in
+  reverse: they find sorting too low and add 3 m of sublimation, we find it too high for a layer this thick.
+- **The layer is the problem.** 250 K reaches 5.9 cm at 40°N at 35° obliquity. A 12 m freezing layer is 200 times
+  that, and deeper than the annual thermal wave. Sorting by seasonal freeze-thaw cannot set a 20 m spacing unless
+  the layer was set by something else, such as the thickness of a debris cover over ice (6 to 8 m in the buckle
+  fold reading).
+- Not validated: 0.3 m of relief per metre of layer is one number from Kessler et al. (2001) for sorted circles;
+  the direction measured on images is raised by oblique sunlight and should be repeated on terrain model heights;
+  which of stone and soil domains stands high is assumed. Earlier sections quote a 6 to 7 m layer for 12.3 m
+  ridges: that used a transect count of the model's spacing and the literature's spacing, and this section's
+  estimator and the survey's 20 m replace it.
+
 ### References
 
 - Kessler & Werner 2003, Science 299, 380, doi:10.1126/science.1077309 (sorting rules).
@@ -298,7 +347,10 @@ and 2.5 to 4 m. Each process acts on the survey's own size spectrum (numbers fal
 - Levy, Head & Marchant 2009, Icarus 202, 462, doi:10.1016/j.icarus.2009.02.018 (brain terrain, ice loss).
 - Noe Dobrea et al. 2007, Seventh International Conference on Mars, abstract 3358 (brain coral as sorted ground).
 - Meyer et al. 2022, LPSC 53, abstract 1737 (ridge spacing 12.3 m).
-- arXiv:2601.22606, 2026 (phase-field sorting model of brain terrain).
+- Zhang, Zhang, Ke & Zhang 2026, arXiv:2601.22606 (sorting model of brain terrain; depression share, spacing, width).
+- "Wavelet analysis of concentric crater fill surface ridges", Icarus, 2026, pii S0019103525003458 (buckle folds).
+- Luzzi et al. 2025, J. Geophys. Res. Planets, doi:10.1029/2024JE008724 (brain coral beside shallow ice, Arcadia).
+- Lange et al. 2024, J. Geophys. Res. Planets, doi:10.1029/2024JE008489 (frost and near-surface humidity, THEMIS).
 - "Mapping 'Brain Terrain' Regions on Mars Using Deep Learning", Planet. Sci. J. 5, 2024, doi:10.3847/PSJ/ad5673 (masks).
 - "Crater Retention Timescales of Brain Coral Terrain Record Past Climatic Change on Mars", Planet. Sci. J., 2025,
   doi:10.3847/PSJ/adf1aa (surface ages).
