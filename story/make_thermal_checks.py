@@ -107,6 +107,17 @@ def summarize_groups(points: dict[str, list[Any]]) -> list[dict[str, Any]]:
     return rows
 
 
+def _finite(x: Any) -> Any:
+    """Non-finite numbers become null, so the file is valid JSON for the browser."""
+    if isinstance(x, float):
+        return x if math.isfinite(x) else None
+    if isinstance(x, dict):
+        return {k: _finite(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_finite(v) for v in x]
+    return x
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -158,7 +169,9 @@ def main() -> None:
     if seasons.exists():
         out["candidate_seasons"] = json.loads(seasons.read_text())
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(out, separators=(",", ":")))
+    args.out.write_text(
+        json.dumps(_finite(out), separators=(",", ":"), allow_nan=False)
+    )
     print(f"wrote {args.out} ({len(points['id'])} images, climate commit {commit})")
 
 

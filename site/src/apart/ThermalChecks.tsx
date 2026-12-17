@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { ThermalChecks as Checks } from "../map/thermal";
+import type { CandidateSeasons, ThermalChecks as Checks } from "../map/thermal";
 
 const BASE = import.meta.env.BASE_URL;
 const CLIMATE_PR = "https://github.com/pearsonkyle/mars-liquid-water-climatology/pull/9";
@@ -101,6 +101,39 @@ function DepthChart({ c, measured }: { c: Checks; measured: { label: string; rel
   );
 }
 
+/** Strong candidates through the year, north and south: measured night contrast against the model's templates. */
+function CandidateSeasonsTable({ s }: { s: CandidateSeasons }) {
+  const k = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(2)}`;
+  const rows = Object.entries(s.hemispheres).flatMap(([hemi, g]) => (g["candidate strong"]?.groups ?? []).map((x) => ({ hemi, ...x })));
+  const fits = Object.entries(s.hemispheres).map(([hemi, g]) => {
+    const e = g["candidate strong"];
+    const c = e?.group_chi2;
+    if (!e || !c) return null;
+    const ice = Object.entries(c).filter(([n]) => n.startsWith("ice")).map(([, v]) => v.chi2);
+    return `${hemi}: ${e.n_images.toLocaleString()} images at ${e.n_sites} sites, median ${k(e.median_difference)} K; finer surface χ² ${c.fine.chi2.toFixed(1)}, ice under the patch ${Math.min(...ice).toFixed(1)}–${Math.max(...ice).toFixed(1)} (${c.fine.dof} dof)`;
+  }).filter(Boolean);
+  return (
+    <>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Hemisphere</th><th>Night</th><th>Ls</th><th>Images</th><th>Measured (K)</th><th>Finer surface</th><th>Ice 10 cm</th><th>Ice 30 cm</th></tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={`${r.hemi}${r.time}${r.ls[0]}`}>
+                <td>{r.hemi}</td><td>{r.time === "dawn" ? "before dawn" : "after dusk"}</td><td>{r.ls[0]}–{r.ls[1]}</td><td>{r.n}</td>
+                <td>{k(r.median)}</td><td>{k(r.templates.fine)}</td><td>{k(r.templates["ice_0.1"])}</td><td>{k(r.templates["ice_0.3"])}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="muted">One scale factor per template. {fits.join("; ")}.</p>
+    </>
+  );
+}
+
 export function ThermalChecksSection() {
   const [c, setC] = useState<Checks | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -154,6 +187,19 @@ export function ThermalChecksSection() {
         night inertia by {fmtSigned(at(0.25)?.excess)}, 0.7 m by {fmtSigned(at(0.7)?.excess)}. Those are the depths the craters
         bracket in the brain coral band.
       </p>
+      {c.candidate_seasons && (
+        <>
+          <p>
+            <strong>Candidates through the year, north and south.</strong> THEMIS night images over the unvetted candidates at 25–60° (the
+            south has far more of them than vetted sites): the strong candidates are colder than the rest of their image in nearly every
+            season and time of night, in both hemispheres. Ice under the patches alone does not fit the pattern: in the north, ice 5–10 cm
+            down would make them warmer after dusk in northern autumn, where they are colder; in the south, ice even 30 cm down would make
+            them about 3 K warmer before dawn in southern winter, where they are half a kelvin colder. A slightly finer, dry surface fits
+            best (not perfectly in the north). Ice under the patch and its surroundings alike would cancel in this difference.
+          </p>
+          <CandidateSeasonsTable s={c.candidate_seasons} />
+        </>
+      )}
       <p className="muted">
         Reading: the maps would have shown ice within about 10 cm (as at Phoenix) and do not show it under brain coral; ice deeper than about
         20 cm, where the craters find it, is invisible to them. Brain coral being dry at the top and holding residual ice deeper is

@@ -65,3 +65,11 @@ def test_summarize_groups_by_hemisphere() -> None:
     ] == pytest.approx(-0.1)
     assert s[("g", "north")]["share_lower"] == pytest.approx(2 / 3, abs=1e-3)
     assert s[("g", "south")]["median_rel"] == pytest.approx(-0.04)
+
+
+def test_finite_replaces_nan_for_json() -> None:
+    assert mtc._finite({"a": [1.0, float("nan")], "b": float("inf"), "c": "x"}) == {
+        "a": [1.0, None],
+        "b": None,
+        "c": "x",
+    }
