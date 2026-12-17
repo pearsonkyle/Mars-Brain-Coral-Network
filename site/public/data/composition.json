@@ -2460,6 +2460,79 @@
    }
   }
  },
+ "mms": {
+  "what": "Tianwen-1 MMS Level 2B, 23 visible bands (0.38 to 1.08 um, about 0.7 km a pixel): what a pixel of pure brain coral reads against one with none. No band beyond 1.1 um, so nothing on water, ice or clays. Band wavelengths are not published with the data: bands are counted by index.",
+  "images": [
+   {
+    "image": "ESP_040351_2210",
+    "orbit": 1073,
+    "incidence": 57.8,
+    "pixels": 431,
+    "moved_lines": 2,
+    "moved_samples": 0,
+    "registration_r": 0.971,
+    "brightness": 0.0748,
+    "brightness_moved_outline": [
+     -0.0717,
+     0.0319
+    ],
+    "blue_bands_colour": -0.0121,
+    "bands_outside_moved_outline": 20,
+    "bands_outside_strip_blocks": 0
+   },
+   {
+    "image": "ESP_055027_2250",
+    "orbit": 1073,
+    "incidence": 61.7,
+    "pixels": 503,
+    "moved_lines": 4,
+    "moved_samples": -1,
+    "registration_r": 0.862,
+    "brightness": 0.0539,
+    "brightness_moved_outline": [
+     -0.0392,
+     0.0213
+    ],
+    "blue_bands_colour": -0.0136,
+    "bands_outside_moved_outline": 13,
+    "bands_outside_strip_blocks": 0
+   },
+   {
+    "image": "ESP_050473_2200",
+    "orbit": 950,
+    "incidence": 62.8,
+    "pixels": 478,
+    "moved_lines": 3,
+    "moved_samples": -4,
+    "registration_r": 0.912,
+    "brightness": 0.0361,
+    "brightness_moved_outline": [
+     -0.0601,
+     0.0553
+    ],
+    "blue_bands_colour": 0.00248,
+    "bands_outside_moved_outline": 0,
+    "bands_outside_strip_blocks": 2
+   },
+   {
+    "image": "ESP_046180_2225",
+    "orbit": 5210,
+    "incidence": 24.5,
+    "pixels": 338,
+    "moved_lines": 11,
+    "moved_samples": -3,
+    "registration_r": 0.758,
+    "brightness": 0.0288,
+    "brightness_moved_outline": [
+     -0.0339,
+     0.0358
+    ],
+    "blue_bands_colour": -0.0166,
+    "bands_outside_moved_outline": 1,
+    "bands_outside_strip_blocks": 0
+   }
+  ]
+ },
  "omega": {
   "summary": [
    {

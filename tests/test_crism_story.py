@@ -101,3 +101,13 @@ def test_site_composition_file_is_the_tables() -> None:
     assert built == published
     assert len(built["crism"]["images"]) == 18
     assert built["crism"]["archive_check_max"] < 2e-5
+
+
+def test_mms_tables_hold_four_registered_images() -> None:
+    """Tianwen-1 MMS: every image registered to HiRISE, 23 bands each, colour differences of a few percent at most."""
+    s = pd.read_csv(ROOT / "story" / "data" / "mms" / "sites.csv")
+    b = pd.read_csv(ROOT / "story" / "data" / "mms" / "bands.csv")
+    assert len(s) == 4 and s["registered"].all() and (s["reg_r"] > s["reg_r_elsewhere"]).all()
+    assert (b.groupby("name")["band"].count() == 23).all()
+    assert b["colour"].abs().max() < 0.05 and (s["brightness"] > 0).all()
+    assert (s["work_modes"] == "0x36").all()

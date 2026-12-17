@@ -37,6 +37,27 @@ def _hemispheres(sites: pd.DataFrame) -> list[dict]:
     return [{**r, "median": _r(r["median"], 4)} for r in g.to_dict("records")]
 
 
+def _mms() -> dict:
+    """Tianwen-1 MMS (visible bands only) at the four images a released strip crosses."""
+    s = pd.read_csv(ROOT / "story" / "data" / "mms" / "sites.csv")
+    b = pd.read_csv(ROOT / "story" / "data" / "mms" / "bands.csv")
+    blue = b[b["band"] <= 4].groupby("name")["colour"].mean()
+    return {
+        "what": "Tianwen-1 MMS Level 2B, 23 visible bands (0.38 to 1.08 um, about 0.7 km a pixel): what a pixel of "
+                "pure brain coral reads against one with none. No band beyond 1.1 um, so nothing on water, ice or "
+                "clays. Band wavelengths are not published with the data: bands are counted by index.",
+        "images": [{
+            "image": r["name"], "orbit": int(r["orbit"]), "incidence": _r(r["incidence"], 3), "pixels": int(r["pixels"]),
+            "moved_lines": int(r["dline"]), "moved_samples": int(r["dsample"]), "registration_r": _r(r["reg_r"], 3),
+            "brightness": _r(r["brightness"], 3),
+            "brightness_moved_outline": [_r(r["brightness_lo"], 3), _r(r["brightness_hi"], 3)],
+            "blue_bands_colour": _r(float(blue[r["name"]]), 3),
+            "bands_outside_moved_outline": int(r["bands_outside_null"]),
+            "bands_outside_strip_blocks": int(r["bands_outside_strip"]),
+        } for r in s.to_dict("records")],
+    }
+
+
 def build() -> dict:
     t = pd.read_csv(mc.TABLE)
     s = mc.summary_table(mc.places(t))
@@ -80,6 +101,7 @@ def build() -> dict:
             "type_location_band_depths": {m: {k: _r(depths.loc[m, k], 3) for k in ("bd1500", "bd1930", "bd2300")}
                                           for m in ("h2o_ice", "gypsum", "poly_hyd_sulf", "mg_smectite", "hydrated_silica")},
         },
+        "mms": _mms(),
         "omega": {
             "summary": [{k: (_r(v, 4) if isinstance(v, float) else v) for k, v in r.items()} for r in om.to_dict("records")],
             "latitude_bands": pd.read_csv(OMEGA / "bands.csv").round(4).to_dict("records"),

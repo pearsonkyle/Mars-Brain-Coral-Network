@@ -212,6 +212,45 @@ export const DATASETS: Dataset[] = [
     ],
   },
   {
+    id: "mms",
+    title: "Tianwen-1 MMS visible spectra",
+    what: "The Mars Mineralogical Spectrometer on China's Tianwen-1 orbiter, Level 2B: radiance in 23 bands from 0.38 to 1.08 µm, 207 samples across the track, about 0.7 km a sample and 0.2 km a line.",
+    source: { label: "Lunar and Planetary Data Release System (NAOC; a free account is needed)", url: "https://moon.bao.ac.cn/" },
+    steps: [
+      "Per orbit there are three files: SCI (the cube: time × 23 bands × 207 samples, 4-byte reals), GEO (longitude, latitude and angles at every line and every 16th sample) and AUX (a row per line, with its line number). Lines can be missing, so each cube row is placed by the AUX line number, not by its position.",
+      "Each 128 m classifier tile is given its strip pixel by a plane fitted through the GEO grid points near the image (scatter 0.2 to 1.2 lines, 0.4 to 0.7 samples).",
+      "The strip is then moved by the whole-pixel shift that best matches HiRISE brightness averaged to its pixels: 2 to 11 lines and 0 to 4 samples at the four images, with correlations of 0.76 to 0.97.",
+      "A strip pixel holds some thirty tiles, so the comparison is a line through all pixels of an image: each band against the share of the pixel that is brain coral. Brightness is the mean over bands; colour is each spectrum divided by its own mean, which removes shading.",
+      "Two nulls: the same outline moved elsewhere in the image (200 times), and blocks the size of the image along the same samples of the strip.",
+    ],
+    pitfalls: [
+      "Only the visible detector is released. There is no band beyond 1.1 µm, so these files say nothing about water, ice or clays.",
+      "The table of band wavelengths is named in the labels but not served by the archive. Bands are counted by index, and that band 1 is the blue end is read off the radiance spectrum, not off a document. Not validated.",
+      "Radiance is not converted to reflectance. Ratios within one image at one time of day do not need it; nothing here compares one orbit with another.",
+      "Smoother ground has fewer shadows, and shadows are blue (they are lit by the sky). Brighter and redder can therefore be texture as well as dust.",
+      "One image (ESP_046180_2225) lies at the edge of its strip, 7 samples wide.",
+    ],
+    python:
+      "from brainterrain import mms\n" +
+      "geo = mms.parse_geo(open(geo_file).read())\n" +
+      "lines, modes = mms.aux_lines(open(aux_file).read())\n" +
+      "fit = mms.fit_affine(hirise_line, hirise_sample, geo[\"line\"][near], geo[\"sample\"][near])\n" +
+      "px = mms.pixel_shares(*map(np.rint, fit.apply(tile_y, tile_x)), brain, valid, first_line, n_lines)\n" +
+      "print(mms.share_slope(px[\"share\"], spectra))   # brightness and colour, pure brain coral against none",
+    figures: [
+      {
+        src: "data/crism/fig_mms_sites.png",
+        alt: "Per image, the colour difference of brain coral against the rest across 23 visible bands, and of the image against its strip, each with a grey null range.",
+        caption: "Top: what a pixel of pure brain coral reads against one with none, band by band, after shading is removed. Bottom: each image against blocks along its own strip. Brain coral is brighter at all four images and redder at three, beyond the moved outline at two; none of the images differs from its strip.",
+      },
+    ],
+    check: "The readers against rows of a real GEO and AUX file and the label's sizes; a planted mapping, shift and 2% band difference are recovered (tests/test_mms.py). Four confirmed images: brain coral brighter by 3 to 8% (outside the moved outline at two), the four bluest bands 1 to 2% lower at three; HiRISE's own brightness agrees in sign at all four.",
+    code: [
+      { label: "brainterrain/mms.py", url: `${KIT}/mms.py` },
+      { label: "make_mms.py", url: `${REPO}/blob/main/story/make_mms.py` },
+    ],
+  },
+  {
     id: "ctx",
     title: "CTX images and craters",
     what: "MRO CTX, 6 m a pixel (12.5 m in the iMars mosaic): crater counts over wider areas than HiRISE.",

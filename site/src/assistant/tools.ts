@@ -12,6 +12,7 @@ export interface Composition {
   crism: { summary_by_vetting: unknown[]; registration: unknown; archive_check_max: number; images: Record<string, unknown> };
   references: unknown;
   omega: unknown;
+  mms?: unknown;
 }
 
 export interface Context {
@@ -40,9 +41,9 @@ export const TOOL_SPECS = [
     elev_max: { type: "number" },
   }),
   fn("find_image", "One HiRISE observation of the search: position, status, segmented share, tier, links.", { id: { type: "string" } }),
-  fn("composition", "Near-infrared composition (CRISM at 18-36 m, OMEGA at 1.5 km): is brain coral different from its surroundings in water, ice, clays, sulfates, pyroxene, olivine or dust? No arguments: the summary by vetting group. image: that HiRISE image's CRISM numbers and registration. part: crism, references (fits of 31 reference spectra) or omega.", {
+  fn("composition", "Near-infrared composition (CRISM at 18-36 m, OMEGA at 1.5 km): is brain coral different from its surroundings in water, ice, clays, sulfates, pyroxene, olivine or dust? No arguments: the summary by vetting group. image: that HiRISE image's CRISM numbers and registration. part: crism, references (fits of 31 reference spectra), omega, or mms (Tianwen-1 visible bands at four images: brightness and colour only).", {
     image: { type: "string" },
-    part: { type: "string", enum: ["crism", "references", "omega"] },
+    part: { type: "string", enum: ["crism", "references", "omega", "mms"] },
   }),
   fn("validation", "Rows of the validation table: what each component was checked against and the result. Optional search text.", { query: { type: "string" } }),
   fn("references", "The site's references. Optional search text.", { query: { type: "string" } }),
@@ -117,11 +118,12 @@ export function makeTools(c: Context): Tools {
         return JSON.stringify(row ? { image, ...(row as object) } : { error: `${image} has no CRISM targeted scene with a classifier mask (18 images do)`, images: Object.keys(comp.crism.images) });
       }
       const part = String(a.part ?? "");
-      if (part && !["crism", "references", "omega"].includes(part)) throw new RangeError("part must be crism, references or omega");
+      if (part && !["crism", "references", "omega", "mms"].includes(part)) throw new RangeError("part must be crism, references, omega or mms");
+      if (part === "mms") return JSON.stringify(comp.mms ?? { error: "no Tianwen-1 results in this build" });
       if (part === "references") return JSON.stringify(comp.references);
       if (part === "omega") return JSON.stringify(comp.omega);
       const { images, ...crism } = comp.crism;
-      return JSON.stringify(part === "crism" ? { ...crism, images: Object.keys(images) } : { what: comp.what, crism: { ...crism, images: Object.keys(images) }, omega: comp.omega });
+      return JSON.stringify(part === "crism" ? { ...crism, images: Object.keys(images) } : { what: comp.what, crism: { ...crism, images: Object.keys(images) }, omega: comp.omega, mms: comp.mms });
     },
     async validation(a) {
       const q = String(a.query ?? "").toLowerCase();
