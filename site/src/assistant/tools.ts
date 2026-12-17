@@ -6,10 +6,19 @@ import { REFERENCES, VALIDATION } from "../story/content";
 import type { Story } from "../story/data";
 import type { Tools } from "./agent";
 
+/** composition.json (story/make_composition.py): CRISM and OMEGA at the vetted images. */
+export interface Composition {
+  what: string;
+  crism: { summary_by_vetting: unknown[]; registration: unknown; archive_check_max: number; images: Record<string, unknown> };
+  references: unknown;
+  omega: unknown;
+}
+
 export interface Context {
   results: Results;
   env: Env;
   story: Story;
+  composition?: Composition;
 }
 
 const fn = (name: string, description: string, properties: Record<string, unknown> = {}) => ({
@@ -31,6 +40,10 @@ export const TOOL_SPECS = [
     elev_max: { type: "number" },
   }),
   fn("find_image", "One HiRISE observation of the search: position, status, segmented share, tier, links.", { id: { type: "string" } }),
+  fn("composition", "Near-infrared composition (CRISM at 18-36 m, OMEGA at 1.5 km): is brain coral different from its surroundings in water, ice, clays, sulfates, pyroxene, olivine or dust? No arguments: the summary by vetting group. image: that HiRISE image's CRISM numbers and registration. part: crism, references (fits of 31 reference spectra) or omega.", {
+    image: { type: "string" },
+    part: { type: "string", enum: ["crism", "references", "omega"] },
+  }),
   fn("validation", "Rows of the validation table: what each component was checked against and the result. Optional search text.", { query: { type: "string" } }),
   fn("references", "The site's references. Optional search text.", { query: { type: "string" } }),
 ];
@@ -93,6 +106,22 @@ export function makeTools(c: Context): Tools {
         title: c.results.title[i],
         links: { map: `#/explore?id=${id}`, hirise: pdsPaths(id).page },
       });
+    },
+    async composition(a) {
+      const comp = c.composition;
+      if (!comp) return JSON.stringify({ error: "the composition file did not load" });
+      const image = String(a.image ?? "").trim().toUpperCase();
+      if (image) {
+        if (!/^(ESP|PSP)_\d{6}_\d{4}$/.test(image)) throw new RangeError("image must look like ESP_016782_2205");
+        const row = comp.crism.images[image];
+        return JSON.stringify(row ? { image, ...(row as object) } : { error: `${image} has no CRISM targeted scene with a classifier mask (18 images do)`, images: Object.keys(comp.crism.images) });
+      }
+      const part = String(a.part ?? "");
+      if (part && !["crism", "references", "omega"].includes(part)) throw new RangeError("part must be crism, references or omega");
+      if (part === "references") return JSON.stringify(comp.references);
+      if (part === "omega") return JSON.stringify(comp.omega);
+      const { images, ...crism } = comp.crism;
+      return JSON.stringify(part === "crism" ? { ...crism, images: Object.keys(images) } : { what: comp.what, crism: { ...crism, images: Object.keys(images) }, omega: comp.omega });
     },
     async validation(a) {
       const q = String(a.query ?? "").toLowerCase();
