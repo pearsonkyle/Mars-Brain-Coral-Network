@@ -178,8 +178,9 @@ def build(cases: list[dict[str, Any]], survey: dict[str, Any]) -> dict[str, Any]
     comparison = [
         row("Spread of wavelength between images, 90th ÷ 10th percentile", (1.0, max(all_lam) / min(all_lam)), round(spread, 2), round(spread * window_error, 2), "ratio",
             "cell size survey, 119 images", "model: stone share 10 to 50% and both squeezing rules at one layer thickness; a thicker layer scales the wavelength directly"),
-        row("Pattern anisotropy on level ground (0 labyrinth, 1 stripes)", (min(flat_aniso), max(flat_aniso)), survey["anisotropy_median"], 0.1, "",
-            "cell size survey, images, same estimator", "oblique sunlight makes an image more directional than its relief; to be repeated on terrain model heights"),
+        row("Pattern anisotropy on level ground (0 labyrinth, 1 stripes)", (min(flat_aniso), max(flat_aniso)), survey["anisotropy_heights"], survey["anisotropy_heights_error"], "",
+            "cell size survey, terrain model heights, 11 sites, same estimator",
+            f"images under oblique light read {survey['anisotropy_median']}; windows hold about 13 wavelengths, the model's about 15"),
         row("Pattern anisotropy on slopes of 10 to 20°", (min(steep_aniso), max(steep_aniso)), None, None, "", "not measured on steep brain coral (0.9% of it is steeper than 5°)", ""),
         row("Relief ÷ wavelength from sorting alone", (RELIEF_PER_LAYER / max(all_lam), RELIEF_PER_LAYER / min(all_lam)), survey["relief_over_wavelength"], survey["relief_over_wavelength_error"], "ratio",
             survey["relief_source"], "terrain models smooth below about 3 m, so the measured value is a lower bound on fine cells"),
@@ -206,10 +207,14 @@ def main() -> None:
     # Defaults: the cell size survey's 11 HiRISE terrain models, 167 windows of 256 m (cellsize/results/dtm_summary.json).
     parser.add_argument("--relief-over-wavelength", type=float, default=0.067, help="measured crest-to-trough relief over wavelength")
     parser.add_argument("--relief-error", type=float, default=0.02, help="its scatter between windows (half the 10th to 90th percentile range over 1.28)")
+    parser.add_argument("--anisotropy-heights", type=float, default=0.244, help="median anisotropy of the estimator on terrain model heights")
+    parser.add_argument("--anisotropy-error", type=float, default=0.05, help="scatter of the site medians")
     parser.add_argument("--relief-m", type=float, default=1.36, help="measured crest-to-trough relief, metres")
     parser.add_argument("--relief-source", default="cell size survey, 11 HiRISE terrain models, 167 windows")
     parser.add_argument("--out", type=Path, default=DATA / "observables.json")
     args = parser.parse_args()
+    if not (0 <= args.anisotropy_heights <= 1 and 0 < args.anisotropy_error < 1):
+        parser.error("anisotropy must be between 0 and 1 and its error between 0 and 1")
     if not (0 < args.relief_over_wavelength < 1 and 0 < args.relief_error < 1 and 0 < args.relief_m < 100):
         parser.error("relief over wavelength and its error must be between 0 and 1, relief between 0 and 100 m")
     if not (args.fields / "manifest.json").is_file():
@@ -228,6 +233,8 @@ def main() -> None:
         "windows_per_image": windows["valid"] / images["n"],
         "window_scatter": 0.174,  # spectral against hand-counted wavelength, 22 windows (docs/CELLSIZE.md)
         "anisotropy_median": summary["anisotropy_median"],
+        "anisotropy_heights": args.anisotropy_heights,
+        "anisotropy_heights_error": args.anisotropy_error,
         "relief_over_wavelength": args.relief_over_wavelength,
         "relief_over_wavelength_error": args.relief_error,
         "relief_m": args.relief_m,

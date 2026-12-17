@@ -306,7 +306,7 @@ thaws, so every length below is in layers.
 | Ridge spacing ÷ freezing layer | 1.3 to 1.9 (net at 20% stones: 1.7) | 20 m (image median; 16 to 25 m) | a layer of 12 m (9 to 15 m) |
 | Spread of spacing between images, 90th ÷ 10th percentile | 1.0 to 1.4 from stone share alone | 1.57 (0.10) | within 2 errors; the rest needs layers of different thickness |
 | Spacing gained by ten times more sorting | 24% (exponent 0.09) | one image measures spacing to 6% | sorting must differ 1.9 times to show in one image |
-| Pattern direction on level ground (0 labyrinth, 1 stripes) | 0.02 to 0.17 | 0.50 (0.1), from images | differs |
+| Pattern direction on level ground (0 labyrinth, 1 stripes) | 0.02 to 0.17 | 0.24 (0.05) on terrain heights, 11 sites; 0.50 on images | within 2 errors |
 | Pattern direction at 2°, 5°, 10°, 20° | 0.11, 0.65, 0.84, 0.96 | not measured on steep brain coral | |
 | Relief ÷ spacing from sorting alone | 0.16 to 0.22 | 0.067 (0.02), 11 terrain models | differs: the model is 2.6 times too tall |
 | Rocks on high ground, 10 iterations | 59% | 59% (3%) | agrees |
@@ -324,17 +324,19 @@ thaws, so every length below is in layers.
   (connectivity 0.74 at 30 iterations, 0.30 at 100, 0.23 at 600) and rocks move to high ground (59% at 10
   iterations, 99% at 300). A site with rocks near 50% on high ground and open, unjoined ridges is young or dry; the
   rock survey can measure the first to 3% per site. All 11 surveyed sites sit at the early end.
-- **Two misfits point away from sorting alone.** Real brain coral is more directional than the model allows on
-  1.3° ground (0.5 against under 0.2; the model reaches 0.65 only at 5°), and its ridges are lower than sorted
-  ridges on a 12 m layer would be (1.4 m against 3.5 m). The first favours a directional agent such as flow of the
-  ice-rich fill, which a 2026 wavelet study reads as buckle folds; the second repeats Zhang et al. (2026) in
-  reverse: they find sorting too low and add 3 m of sublimation, we find it too high for a layer this thick.
+- **One misfit points away from sorting alone: the ridges are too low.** Sorted ridges on a 12 m layer would stand
+  3.5 m; the terrain models give 1.4 m (and 2.3 times the relief of the ground beside, higher inside at 11 of 11
+  sites). Zhang et al. (2026) find the reverse, sorting too low, and add 3 m of sublimation. The pattern's
+  direction is not a misfit: on terrain heights it is 0.24 (site medians 0.08 to 0.39), a little above the model's
+  level ground (up to 0.17) and its 2° case (0.11), and far below its 5° case (0.65). Images under oblique light
+  read 0.50, twice the heights. A 2026 wavelet study reads crater fill ridges as buckle folds in a 6 to 8 m debris
+  layer; the directions measured here do not call for it.
 - **The layer is the problem.** 250 K reaches 5.9 cm at 40°N at 35° obliquity. A 12 m freezing layer is 200 times
   that, and deeper than the annual thermal wave. Sorting by seasonal freeze-thaw cannot set a 20 m spacing unless
   the layer was set by something else, such as the thickness of a debris cover over ice (6 to 8 m in the buckle
   fold reading).
 - Not validated: 0.3 m of relief per metre of layer is one number from Kessler et al. (2001) for sorted circles;
-  the direction measured on images is raised by oblique sunlight and should be repeated on terrain model heights;
+  a 256 m window holds about 13 wavelengths, so even a labyrinth with no direction reads above 0 (the model's fields hold about 15);
   which of stone and soil domains stands high is assumed. Earlier sections quote a 6 to 7 m layer for 12.3 m
   ridges: that used a transect count of the model's spacing and the literature's spacing, and this section's
   estimator and the survey's 20 m replace it.

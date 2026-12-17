@@ -10,6 +10,8 @@
   "windows_per_image": 7.647058823529412,
   "window_scatter": 0.174,
   "anisotropy_median": 0.497,
+  "anisotropy_heights": 0.244,
+  "anisotropy_heights_error": 0.05,
   "relief_over_wavelength": 0.067,
   "relief_over_wavelength_error": 0.02,
   "relief_m": 1.36,
@@ -1436,11 +1438,11 @@
     0.018,
     0.174
    ],
-   "measured": 0.497,
-   "error": 0.1,
-   "verdict": "differs",
-   "source": "cell size survey, images, same estimator",
-   "note": "oblique sunlight makes an image more directional than its relief; to be repeated on terrain model heights"
+   "measured": 0.244,
+   "error": 0.05,
+   "verdict": "within 2 errors",
+   "source": "cell size survey, terrain model heights, 11 sites, same estimator",
+   "note": "images under oblique light read 0.497; windows hold about 13 wavelengths, the model's about 15"
   },
   {
    "quantity": "Pattern anisotropy on slopes of 10 to 20\u00b0",
