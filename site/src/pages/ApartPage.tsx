@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { CONTROL_LABEL, type Control, type ContrastFile, type ContrastRow, fmtP, LOCAL_ROWS, type MatchedSize, separation } from "../apart/contrast";
+import { ThermalChecksSection } from "../apart/ThermalChecks";
 import { CRATER_SITE, CRISM_PR, FROST_PR, ICE_PR, ROCK_CORRECTED, DEFICIT_FITS, HEAVE_PR, ROCK_PR, SITES_PR } from "../story/content";
 
 const BASE = import.meta.env.BASE_URL;
@@ -340,6 +341,8 @@ export function ApartPage() {
           </>
         );
       })()}
+
+      <ThermalChecksSection />
 
       <h3>What could make the rock deficit</h3>
       <p>
