@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import numpy as np
 import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python" / "src"))
+
 from brainterrain import cassis
 
 LABEL = (Path(__file__).parent / "fixtures" / "cas_cal_sc_20221018T025745-PAN-850086452-sti__4_0.xml").read_text()
