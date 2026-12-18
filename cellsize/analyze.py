@@ -903,6 +903,70 @@ def heave_section(s: dict) -> list[str]:  # type: ignore[type-arg]
     return rows
 
 
+def ice_depth_section(s: dict) -> list[str]:  # type: ignore[type-arg]
+    """Cell size against the climate model's ice-table depth at each place (cellsize/ice_depth.py)."""
+    d = s.get("ice_depth")
+    if not d:
+        return []
+    full = [c for c in d["cases"] if "rho" in c]
+    lo, hi = d["mellon_20m_depth_m"]
+    best = [c for c in full if c["median_in_mellon_20m_range"]]
+    rows = [
+        "## Against the climate model's ice-table depth",
+        "",
+        (
+            f"`cellsize/ice_depth.py` reads the equilibrium ice-table depth of the climate repository ({d['source']}) at each image's "
+            f"latitude and MOLA elevation, for every obliquity of its grid, and joins images within {d['place_km']:g} km into one place "
+            f"({d['images']} images, {d['places']} places). Mellon et al. (2008) put about 20 m polygons over ice {lo * 100:g}–{hi * 100:g} cm "
+            "down, smaller ones over shallower ice. Only cases with ice stable at nine places in ten or more are listed."
+        ),
+        "",
+        (
+            f"Two shuffles say where the relation lives: depth shuffled only among places in the same {d['lat_band_deg']:g}° band of "
+            f"latitude (what depth adds beyond latitude), and only within the same {d['elev_band_m']:g} m band of elevation."
+        ),
+        "",
+        "| Perihelion Ls | Obliquity | Depth, median (p10–p90) | ρ (places) | p | p, within latitude bands | p, within elevation bands | ρ, Mensae only | d ln λ / d ln depth (95%) |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for c in full:
+        L = c["loglog"]
+        rows.append(
+            f"| {c['ls_perihelion']:g}° | {c['obliquity']:g}° | {c['depth_median_m'] * 100:.1f} cm ({c['depth_p10_m'] * 100:.1f}–"
+            f"{c['depth_p90_m'] * 100:.1f}) | {c['rho']} | {fmt_p(c['p'])} | {fmt_p(c['p_within_lat_bands'])} | "
+            f"{fmt_p(c['p_within_elev_bands'])} | {c['rho_mensae']} ({c['places_mensae']}) | "
+            f"{L['slope']} ({L['lo']} to {L['hi']}) |"
+        )
+    rows.append("")
+    if best:
+        b = best[0]
+        rows.append(
+            f"* At {b['obliquity']:g}° obliquity (perihelion at Ls {b['ls_perihelion']:g}°) the model puts the ice {b['depth_median_m'] * 100:.0f} cm down "
+            f"at the median place, inside Mellon's range for 20 m polygons, and cells are wider where it is deeper (ρ = {b['rho']}, "
+            f"{b['rho_mensae']} in the Mensae alone): the sign contraction cracking predicts."
+        )
+    rows += [
+        (
+            f"* The depth at a place follows its elevation (thinner air, less vapour, deeper ice); latitude spans too little to matter. "
+            f"So this is the elevation correlation (ρ = {d['rho_elevation_places']} over places; latitude {d['rho_latitude_places']}) "
+            "given a mechanism, not a second, independent test: it survives shuffling within latitude bands and vanishes within "
+            f"elevation bands (p ≥ {min(c['p_within_elev_bands'] for c in full):.2f} in every case). The model's depth adds nothing "
+            "that elevation alone does not."
+        ),
+        (
+            "* The size changes less than Mellon's numbers imply: from 3–6 m polygons at 2–6 cm to 20 m at about 12 cm is a slope near "
+            "1.4 in log–log, against the measured 0.1–0.5 where the depths fall in that range. Errors in the model's depth at each "
+            "place would flatten the measured slope, so this is a weak tension, not a contradiction."
+        ),
+        (
+            "* At today's orbit (25.19°) the model has no stable ice under any of these places: ice is stable there only at "
+            "obliquities of about 30° and more, so the comparison is with the ice of a past, higher obliquity."
+        ),
+        "",
+    ]
+    return rows
+
+
 def junction_section(s: dict) -> list[str]:  # type: ignore[type-arg]
     """Cracks or labyrinth, from how the DTM troughs meet (cellsize/junctions.py)."""
     j = s.get("junctions")
@@ -1105,6 +1169,7 @@ def write_doc(s: dict, path: Path) -> None:  # type: ignore[type-arg]
         *dtm_section(s),
         *heave_section(s),
         *junction_section(s),
+        *ice_depth_section(s),
         "## Checks",
         "",
         "| Check | Reference | Result |",
@@ -1308,6 +1373,8 @@ def main() -> None:
     s["controls"] = controls(args.results)
     dtm = args.results / "dtm_summary.json"
     s["dtm"] = json.loads(dtm.read_text()) if dtm.exists() else None
+    ipath = args.results / "ice_depth_summary.json"
+    s["ice_depth"] = json.loads(ipath.read_text()) if ipath.exists() else None
     jpath = args.results / "junctions_summary.json"
     s["junctions"] = json.loads(jpath.read_text()) if jpath.exists() else None
     s["heave"] = (
