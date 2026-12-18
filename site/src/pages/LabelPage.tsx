@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } fr
 import { pdsPaths } from "../hirise";
 import { loadResults, type Results } from "../map/data";
 import {
-  cleanLabeler, type Item, type Label, LABELS, type LabelRow, labelsToCsv, parseLabelsCsv, stratifiedSample, summarise,
+  cleanLabeler, isSetName, type Item, type Label, LABELS, type LabelRow, type LabelSet, labelsToCsv, parseLabelsCsv, setItems,
+  stratifiedSample, summarise,
 } from "../label/sample";
 
 const BASE = import.meta.env.BASE_URL;
@@ -62,16 +63,30 @@ function Zoomable({ srcs, alt }: { srcs: string[]; alt: string }) {
   );
 }
 
-export function LabelPage() {
+/** `set`: the name of a fixed list in data/label_sets/ (e.g. "south-thermal") instead of the stratified sample. */
+export function LabelPage({ set }: { set?: string } = {}) {
   const [r, setR] = useState<Results | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [labelSet, setLabelSet] = useState<LabelSet | null>(null);
   const [saved, setSaved] = useState<Saved>(load);
   const [at, setAt] = useState(0);
   const [blind, setBlind] = useState(true);
   const [note, setNote] = useState<string | null>(null);
   useEffect(() => { loadResults(`${BASE}data/results.json`).then(setR, (e: Error) => setError(e.message)); }, []);
+  useEffect(() => {
+    setLabelSet(null);
+    if (set === undefined) return;
+    if (!isSetName(set)) { setError(`No labelling set called "${set.slice(0, 40)}".`); return; }
+    fetch(`${BASE}data/label_sets/${set}.json`)
+      .then((res) => { if (!res.ok) throw new Error(`No labelling set called "${set}".`); return res.json() as Promise<LabelSet>; })
+      .then(setLabelSet, (e: Error) => setError(e.message));
+  }, [set]);
   useEffect(() => { localStorage.setItem(STORE, JSON.stringify(saved)); }, [saved]);
-  const items: Item[] = useMemo(() => (r ? stratifiedSample(r, saved.per, saved.seed) : []), [r, saved.per, saved.seed]);
+  const items: Item[] = useMemo(() => {
+    if (!r) return [];
+    if (set !== undefined) return labelSet ? setItems(r, labelSet) : [];
+    return stratifiedSample(r, saved.per, saved.seed);
+  }, [r, set, labelSet, saved.per, saved.seed]);
   useEffect(() => {
     // Open on the first image not yet labelled.
     const k = items.findIndex((x) => !saved.labels[x.id]);
@@ -121,23 +136,35 @@ export function LabelPage() {
   const done = rows.length;
   return (
     <article className="about story label">
-      <h1>Label images</h1>
-      <p className="lede">
-        The classifier's precision was measured almost only at 30–50°N, and nobody has looked for brain coral it missed. This draws a
-        fixed sample: unchecked images from every latitude zone and confidence tier, plus images at 30–50° the classifier did not flag.
-        Labels stay in this browser until you download them. Send the CSV (or open a pull request adding it to{" "}
-        <code>story/data/labels/</code>) and the story's precision and recall take it in.
-      </p>
+      <h1>{labelSet ? labelSet.title : "Label images"}</h1>
+      {labelSet ? (
+        <p className="lede">
+          {labelSet.description} Labels stay in this browser until you download them, and count in the general sample too.{" "}
+          <a href="#/analyze/label">Back to the general sample</a>.
+        </p>
+      ) : (
+        <p className="lede">
+          The classifier's precision was measured almost only at 30–50°N, and nobody has looked for brain coral it missed. This draws a
+          fixed sample: unchecked images from every latitude zone and confidence tier, plus images at 30–50° the classifier did not flag.
+          Labels stay in this browser until you download them. Send the CSV (or open a pull request adding it to{" "}
+          <code>story/data/labels/</code>) and the story's precision and recall take it in. A set for one question:{" "}
+          <a href="#/analyze/label?set=south-thermal">southern candidates for the thermal tests</a> (30 images).
+        </p>
+      )}
       <div className="estimate-controls">
         <label className="slider">Your name or initials<input value={saved.labeler} maxLength={40} onChange={(e) => setSaved({ ...saved, labeler: e.target.value })} placeholder="for the CSV" /></label>
-        <label className="slider">Sample seed (everyone with the same seed sees the same images)
-          <input inputMode="numeric" value={saved.seed} onChange={(e) => { const v = Math.floor(Number(e.target.value)); if (Number.isFinite(v) && v >= 0 && v < 1e9) setSaved({ ...saved, seed: v }); }} />
-        </label>
-        <label className="slider">Images per group
-          <select value={saved.per} onChange={(e) => setSaved({ ...saved, per: Number(e.target.value) })}>
-            {[5, 10, 20, 40].map((v) => <option key={v} value={v}>{v}</option>)}
-          </select>
-        </label>
+        {!labelSet && (
+          <>
+            <label className="slider">Sample seed (everyone with the same seed sees the same images)
+              <input inputMode="numeric" value={saved.seed} onChange={(e) => { const v = Math.floor(Number(e.target.value)); if (Number.isFinite(v) && v >= 0 && v < 1e9) setSaved({ ...saved, seed: v }); }} />
+            </label>
+            <label className="slider">Images per group
+              <select value={saved.per} onChange={(e) => setSaved({ ...saved, per: Number(e.target.value) })}>
+                {[5, 10, 20, 40].map((v) => <option key={v} value={v}>{v}</option>)}
+              </select>
+            </label>
+          </>
+        )}
         <label className="toggle"><input type="checkbox" checked={blind} onChange={(e) => setBlind(e.target.checked)} />Blind (hide latitude and the classifier's tier)</label>
       </div>
       {item && p && (
@@ -177,7 +204,7 @@ export function LabelPage() {
         ) : <p className="muted">Nothing yet. Keys: Y yes, M maybe, N no, S can't tell, ← → to move.</p>}
         <p className="muted">Precision per group is the share called brain coral (maybe counts ½); "Not flagged" estimates what the classifier misses. The range is Wilson's score interval.</p>
         <div className="label-buttons">
-          <button className="button" disabled={!done} onClick={() => download(`brain-coral-labels-${cleanLabeler(saved.labeler).replace(/ /g, "_") || "anon"}-seed${saved.seed}.csv`, labelsToCsv(rows))}>Download CSV</button>
+          <button className="button" disabled={!done} onClick={() => download(`brain-coral-labels-${cleanLabeler(saved.labeler).replace(/ /g, "_") || "anon"}-${labelSet ? labelSet.name : `seed${saved.seed}`}.csv`, labelsToCsv(rows))}>Download CSV</button>
           <label className="button secondary">Add labels from a CSV<input type="file" accept=".csv,text/csv" hidden onChange={(e) => importCsv(e.target.files?.[0])} /></label>
         </div>
         {note && <p className="muted" role="status">{note}</p>}

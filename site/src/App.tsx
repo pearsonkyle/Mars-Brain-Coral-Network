@@ -90,7 +90,7 @@ export function App() {
             {route.page === "story" && <StoryPage />}
             {route.page === "analyze" && route.tab === "classify" && <ClassifyPage key={id ?? "classify"} initialId={id} />}
             {route.page === "analyze" && route.tab === "estimate" && <EstimatePage />}
-            {route.page === "analyze" && route.tab === "label" && <LabelPage />}
+            {route.page === "analyze" && route.tab === "label" && <LabelPage key={route.params.get("set") ?? "sample"} set={route.params.get("set") ?? undefined} />}
             {route.page === "analyze" && route.tab === "heave" && <HeavePage />}
             {route.page === "analyze" && route.tab === "rebuild" && <RebuildPage />}
             {route.page === "analyze" && route.tab === "process" && <DataPage />}
