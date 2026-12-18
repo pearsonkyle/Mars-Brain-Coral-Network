@@ -1,0 +1,337 @@
+{
+ "source": "ice_table_elevation.npz (Mars-Liquid-Water-Climatology); cellsize/results/images.csv",
+ "images": 119,
+ "places": 106,
+ "place_km": 5.0,
+ "rho_elevation_places": 0.448,
+ "rho_latitude_places": 0.103,
+ "mellon_20m_depth_m": [
+  0.1,
+  0.2
+ ],
+ "lat_band_deg": 2.5,
+ "elev_band_m": 500.0,
+ "cases": [
+  {
+   "ls_perihelion": 71.0,
+   "obliquity": 15.0,
+   "places_with_ice": 0,
+   "places": 106
+  },
+  {
+   "ls_perihelion": 71.0,
+   "obliquity": 17.5,
+   "places_with_ice": 0,
+   "places": 106
+  },
+  {
+   "ls_perihelion": 71.0,
+   "obliquity": 20.0,
+   "places_with_ice": 0,
+   "places": 106
+  },
+  {
+   "ls_perihelion": 71.0,
+   "obliquity": 22.5,
+   "places_with_ice": 0,
+   "places": 106
+  },
+  {
+   "ls_perihelion": 71.0,
+   "obliquity": 25.19,
+   "places_with_ice": 0,
+   "places": 106
+  },
+  {
+   "ls_perihelion": 71.0,
+   "obliquity": 27.5,
+   "places_with_ice": 1,
+   "places": 106
+  },
+  {
+   "ls_perihelion": 71.0,
+   "obliquity": 30.0,
+   "places_with_ice": 28,
+   "places": 106
+  },
+  {
+   "ls_perihelion": 71.0,
+   "obliquity": 32.5,
+   "places": 106,
+   "places_with_ice": 98,
+   "depth_median_m": 0.898,
+   "depth_p10_m": 0.763,
+   "depth_p90_m": 1.304,
+   "rho": -0.067,
+   "p": 0.5041,
+   "p_within_lat_bands": 0.9928,
+   "p_within_elev_bands": 0.6785,
+   "rho_mensae": -0.049,
+   "places_mensae": 80,
+   "loglog": {
+    "slope": -0.022,
+    "lo": -0.175,
+    "hi": 0.129
+   },
+   "median_in_mellon_20m_range": false
+  },
+  {
+   "ls_perihelion": 71.0,
+   "obliquity": 35.0,
+   "places": 106,
+   "places_with_ice": 106,
+   "depth_median_m": 0.606,
+   "depth_p10_m": 0.541,
+   "depth_p90_m": 0.762,
+   "rho": 0.153,
+   "p": 0.1152,
+   "p_within_lat_bands": 0.0576,
+   "p_within_elev_bands": 0.6425,
+   "rho_mensae": 0.105,
+   "places_mensae": 85,
+   "loglog": {
+    "slope": 0.277,
+    "lo": 0.029,
+    "hi": 0.549
+   },
+   "median_in_mellon_20m_range": false
+  },
+  {
+   "ls_perihelion": 71.0,
+   "obliquity": 37.5,
+   "places": 106,
+   "places_with_ice": 106,
+   "depth_median_m": 0.464,
+   "depth_p10_m": 0.425,
+   "depth_p90_m": 0.525,
+   "rho": 0.265,
+   "p": 0.009,
+   "p_within_lat_bands": 0.0004,
+   "p_within_elev_bands": 0.5085,
+   "rho_mensae": 0.185,
+   "places_mensae": 85,
+   "loglog": {
+    "slope": 0.733,
+    "lo": 0.337,
+    "hi": 1.16
+   },
+   "median_in_mellon_20m_range": false
+  },
+  {
+   "ls_perihelion": 71.0,
+   "obliquity": 40.0,
+   "places": 106,
+   "places_with_ice": 106,
+   "depth_median_m": 0.357,
+   "depth_p10_m": 0.328,
+   "depth_p90_m": 0.392,
+   "rho": 0.374,
+   "p": 0.0002,
+   "p_within_lat_bands": 0.0002,
+   "p_within_elev_bands": 0.5061,
+   "rho_mensae": 0.308,
+   "places_mensae": 85,
+   "loglog": {
+    "slope": 1.132,
+    "lo": 0.652,
+    "hi": 1.77
+   },
+   "median_in_mellon_20m_range": false
+  },
+  {
+   "ls_perihelion": 71.0,
+   "obliquity": 42.5,
+   "places": 106,
+   "places_with_ice": 106,
+   "depth_median_m": 0.29,
+   "depth_p10_m": 0.26,
+   "depth_p90_m": 0.314,
+   "rho": 0.44,
+   "p": 0.0002,
+   "p_within_lat_bands": 0.0002,
+   "p_within_elev_bands": 0.245,
+   "rho_mensae": 0.414,
+   "places_mensae": 85,
+   "loglog": {
+    "slope": 0.66,
+    "lo": 0.309,
+    "hi": 1.745
+   },
+   "median_in_mellon_20m_range": false
+  },
+  {
+   "ls_perihelion": 71.0,
+   "obliquity": 45.0,
+   "places": 106,
+   "places_with_ice": 106,
+   "depth_median_m": 0.23,
+   "depth_p10_m": 0.203,
+   "depth_p90_m": 0.255,
+   "rho": 0.393,
+   "p": 0.0002,
+   "p_within_lat_bands": 0.0002,
+   "p_within_elev_bands": 0.2747,
+   "rho_mensae": 0.338,
+   "places_mensae": 85,
+   "loglog": {
+    "slope": 0.313,
+    "lo": 0.129,
+    "hi": 1.091
+   },
+   "median_in_mellon_20m_range": false
+  },
+  {
+   "ls_perihelion": 251.0,
+   "obliquity": 15.0,
+   "places_with_ice": 0,
+   "places": 106
+  },
+  {
+   "ls_perihelion": 251.0,
+   "obliquity": 17.5,
+   "places_with_ice": 0,
+   "places": 106
+  },
+  {
+   "ls_perihelion": 251.0,
+   "obliquity": 20.0,
+   "places_with_ice": 0,
+   "places": 106
+  },
+  {
+   "ls_perihelion": 251.0,
+   "obliquity": 22.5,
+   "places_with_ice": 0,
+   "places": 106
+  },
+  {
+   "ls_perihelion": 251.0,
+   "obliquity": 25.19,
+   "places_with_ice": 0,
+   "places": 106
+  },
+  {
+   "ls_perihelion": 251.0,
+   "obliquity": 27.5,
+   "places_with_ice": 0,
+   "places": 106
+  },
+  {
+   "ls_perihelion": 251.0,
+   "obliquity": 30.0,
+   "places_with_ice": 1,
+   "places": 106
+  },
+  {
+   "ls_perihelion": 251.0,
+   "obliquity": 32.5,
+   "places_with_ice": 66,
+   "places": 106
+  },
+  {
+   "ls_perihelion": 251.0,
+   "obliquity": 35.0,
+   "places": 106,
+   "places_with_ice": 106,
+   "depth_median_m": 0.513,
+   "depth_p10_m": 0.418,
+   "depth_p90_m": 0.7,
+   "rho": 0.218,
+   "p": 0.0264,
+   "p_within_lat_bands": 0.0064,
+   "p_within_elev_bands": 0.5647,
+   "rho_mensae": 0.158,
+   "places_mensae": 85,
+   "loglog": {
+    "slope": 0.252,
+    "lo": 0.093,
+    "hi": 0.427
+   },
+   "median_in_mellon_20m_range": false
+  },
+  {
+   "ls_perihelion": 251.0,
+   "obliquity": 37.5,
+   "places": 106,
+   "places_with_ice": 106,
+   "depth_median_m": 0.287,
+   "depth_p10_m": 0.234,
+   "depth_p90_m": 0.369,
+   "rho": 0.338,
+   "p": 0.001,
+   "p_within_lat_bands": 0.0002,
+   "p_within_elev_bands": 0.6161,
+   "rho_mensae": 0.249,
+   "places_mensae": 85,
+   "loglog": {
+    "slope": 0.358,
+    "lo": 0.175,
+    "hi": 0.624
+   },
+   "median_in_mellon_20m_range": false
+  },
+  {
+   "ls_perihelion": 251.0,
+   "obliquity": 40.0,
+   "places": 106,
+   "places_with_ice": 106,
+   "depth_median_m": 0.137,
+   "depth_p10_m": 0.096,
+   "depth_p90_m": 0.177,
+   "rho": 0.445,
+   "p": 0.0002,
+   "p_within_lat_bands": 0.0002,
+   "p_within_elev_bands": 0.2318,
+   "rho_mensae": 0.411,
+   "places_mensae": 85,
+   "loglog": {
+    "slope": 0.278,
+    "lo": 0.132,
+    "hi": 0.527
+   },
+   "median_in_mellon_20m_range": true
+  },
+  {
+   "ls_perihelion": 251.0,
+   "obliquity": 42.5,
+   "places": 106,
+   "places_with_ice": 106,
+   "depth_median_m": 0.075,
+   "depth_p10_m": 0.058,
+   "depth_p90_m": 0.097,
+   "rho": 0.397,
+   "p": 0.0002,
+   "p_within_lat_bands": 0.0002,
+   "p_within_elev_bands": 0.2302,
+   "rho_mensae": 0.33,
+   "places_mensae": 85,
+   "loglog": {
+    "slope": 0.173,
+    "lo": 0.061,
+    "hi": 0.455
+   },
+   "median_in_mellon_20m_range": false
+  },
+  {
+   "ls_perihelion": 251.0,
+   "obliquity": 45.0,
+   "places": 106,
+   "places_with_ice": 106,
+   "depth_median_m": 0.052,
+   "depth_p10_m": 0.043,
+   "depth_p90_m": 0.063,
+   "rho": 0.359,
+   "p": 0.0002,
+   "p_within_lat_bands": 0.0002,
+   "p_within_elev_bands": 0.2496,
+   "rho_mensae": 0.291,
+   "places_mensae": 85,
+   "loglog": {
+    "slope": 0.122,
+    "lo": 0.025,
+    "hi": 0.467
+   },
+   "median_in_mellon_20m_range": false
+  }
+ ]
+}
