@@ -86,6 +86,9 @@ describe("tools over the published data", () => {
     expect(JSON.parse(await tools.composition({ image: "ESP_000001_0001" })).error).toMatch(/no CRISM/);
     await expect(tools.composition({ image: "<script>" })).rejects.toThrow(/must look like/);
     expect(JSON.parse(await tools.composition({ part: "mms" })).by_vetting.yes.images).toBeGreaterThan(30);
+    const compare = JSON.parse(await tools.composition({ part: "compare" }));
+    const pair = compare.pairs.confirmed.find((x: { a: string; b: string }) => x.a === "crism_survey_bright" && x.b === "mms_bright");
+    expect(pair.rho).toBeGreaterThan(0.8);
     const cassis = JSON.parse(await tools.composition({ part: "cassis" }));
     expect(cassis.images_placed).toBeGreaterThan(8);
     expect(cassis.by_vetting.yes.colour.above_null + cassis.by_vetting.yes.colour.below_null).toBe(0);

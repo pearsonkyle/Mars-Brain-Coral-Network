@@ -22,12 +22,13 @@ brainterrain estimate --maybe 0.3 --unvetted hemisphere
 | `omega` | OMEGA global map labels and scaling, the map grid, medians of a disc at a place and of the ring around it, distance to the nearest catalogued detection | a real archive label; planted discs and rings; great-circle distances (`tests/test_omega.py`) |
 | `mms` | Tianwen-1 MMS Level 2B (visible, 23 bands): GEO and AUX tables, cube rows by line number, classifier tiles to strip pixels, registration by a whole-pixel shift, each band against the share of brain coral in a pixel | rows of real GEO and AUX files; a planted mapping, shift and band difference (`tests/test_mms.py`). Band wavelengths are not published: not validated |
 | `cassis` | ExoMars TGO CaSSIS calibrated stitched images: PDS4 label, the eight ways an unprojected strip can lie on the ground, placement on a reference image by masked correlation (numpy only), tile averages, and the two comparisons a per-image display stretch cannot change (difference in image scatters, colour beyond a line) |
+| `agree` | Do two instruments agree image by image: Spearman rank correlation with ties (equal to scipy's), a p value by shuffling, and the count of images with the same sign |
 | `tiles`, `classify` | The classifier's tiles, isolated-tile removal, valid tiles (image data over 95%); the ONNX tile classifier (`brainterrain[classify]`) | against `scipy.ndimage.label` (`tests/test_tiles.py`); the search's mask for ESP_016287_2205 |
 | `ages` | Poisson crater ages through the crater component | the 5 fresh-crater ages of Morgan et al. (2025) within 5% |
 | `data` | `results.json`, `env.json`, `story.json` from a checkout or GitHub (the only module that uses the network) | |
 | `components` | The component repositories, pinned by commit, with install hints | |
 
-Examples in `examples/` (07 to 11 are the spectral ones: a CRISM targeted scene, an OMEGA map at a place, the CRISM survey over an image, a Tianwen-1 strip, CaSSIS colour images): your own estimate, cell spacing of a patch, crack scale and its timing under the model's
+Examples in `examples/` (07 to 12 are the spectral ones: a CRISM targeted scene, an OMEGA map at a place, the CRISM survey over an image, a Tianwen-1 strip, CaSSIS colour images, one instrument against another or against your own numbers): your own estimate, cell spacing of a patch, crack scale and its timing under the model's
 ice-depth bias, crater ages from your own count, a HiRISE image classified from its streamed reduced
 resolution (05), THEMIS night temperature over brain coral against the rest of the image (06; equals the
 thermal survey within 0.04 K), CRISM composition over an image, every step of the reduction (07; needs

@@ -233,3 +233,25 @@ def test_brightness_of_flagged_ground_with_roughness_allowed_for() -> None:
     assert len(t) == 6 and (t["rough_ratio"] > 1.1).all()  # flagged ground is rougher at every scene
     signs = np.sign(t["share_with_roughness"])
     assert 0 < (signs > 0).sum() < len(t)  # and brighter at some, darker at others: no consistent brightening
+
+
+def test_instruments_compared_image_by_image() -> None:
+    """story/make_instrument_comparison.py: the table is the other tables side by side, and what the pairs say."""
+    d = ROOT / "story" / "data"
+    t, p = pd.read_csv(d / "compare" / "by_image.csv"), pd.read_csv(d / "compare" / "pairs.csv")
+    assert t["name"].is_unique and len(p) == 22
+    sv = pd.read_csv(d / "crism" / "survey_inside_outside.csv")
+    one = sv[sv["registered"] & (sv["factor"] == "R770")].iloc[0]
+    assert t.set_index("name").loc[one["name"], "crism_survey_bright"] == pytest.approx(one["difference"] / one["around"], abs=1e-5)
+    cs = pd.read_csv(d / "cassis" / "sites.csv")
+    assert t["cassis_bright"].notna().sum() == cs[cs["kind"] == "brightness"]["name"].nunique()
+    c = p[p["images"] == "confirmed"].set_index(["a", "b"])
+    # two spectrometers on the same ground rank the images alike
+    assert c.loc[("crism_survey_bright", "mms_bright"), "rho"] > 0.8 and c.loc[("crism_survey_bright", "mms_bright"), "n"] >= 20
+    # CRISM and CaSSIS share too few images for a verdict
+    assert c.loc[("crism_survey_bright", "cassis_bright"), "n"] < 10 and c.loc[("crism_survey_bright", "cassis_bright"), "p"] > 0.05
+    # brightness against the night temperature: the dust coat's sign, short of significance
+    for b in ("mms_bright", "crism_survey_bright"):
+        assert c.loc[("themis_night", b), "rho"] < 0 and c.loc[("themis_night", b), "p"] > 0.05
+    comp = json.loads((ROOT / "site" / "public" / "data" / "composition.json").read_text())["compare"]
+    assert len(comp["pairs"]["confirmed"]) == 11 and comp["images_measured"]["mms_bright"] == t["mms_bright"].notna().sum()

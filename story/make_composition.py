@@ -109,6 +109,24 @@ def _cassis() -> dict:
     }
 
 
+def _compare() -> dict:
+    """Agreement between instruments, image by image (story/make_instrument_comparison.py)."""
+    p = pd.read_csv(ROOT / "story" / "data" / "compare" / "pairs.csv")
+    t = pd.read_csv(ROOT / "story" / "data" / "compare" / "by_image.csv")
+    cols = [c for c in t.columns if c not in ("name", "lat", "lon", "vetting")]
+    return {
+        "what": "Per HiRISE image, flagged ground minus the rest of the image in each instrument; for a pair of "
+                "instruments the images both measured, Spearman rank correlation (p by shuffling) and how many "
+                "agree in sign. Ranks, because units and pixel sizes differ. Eleven pairs: one p near 0.05 is "
+                "expected by chance. Agreement shows the instruments see the same ground alike, not that the "
+                "difference is brain coral.",
+        "images_measured": {c: int(t[c].notna().sum()) for c in cols},
+        "pairs": {g: [{"a": r["a"], "b": r["b"], "images": int(r["n"]), "rho": _r(r["rho"], 3), "p": _r(r["p"], 3),
+                       "same_sign": int(r["same_sign"]), "expectation": r["expectation"]} for r in x.to_dict("records")]
+                  for g, x in p.groupby("images")},
+    }
+
+
 def build() -> dict:
     t = pd.read_csv(mc.TABLE)
     s = mc.summary_table(mc.places(t))
@@ -155,6 +173,7 @@ def build() -> dict:
         "survey": _survey(),
         "mms": _mms(),
         "cassis": _cassis(),
+        "compare": _compare(),
         "omega": {
             "summary": [{k: (_r(v, 4) if isinstance(v, float) else v) for k, v in r.items()} for r in om.to_dict("records")],
             "latitude_bands": pd.read_csv(OMEGA / "bands.csv").round(4).to_dict("records"),
