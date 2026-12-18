@@ -227,8 +227,10 @@ by distance from the mask's edge. Median of the 13 scenes (for the far bands, th
   The rock survey's own test against random patches of the mask's shape does not establish the gain on high ground
   (higher inside at 6 of 13 scenes), so read this agreement as allowed, not shown.
 - **Sorting does not explain how few there are.** The model keeps every boulder (0.91 active to inactive); the
-  survey has 0.53, and 0.69 ± 0.06 when inside and outside ground are matched in slope (site median of 11; lower
-  inside at 10). Rock sizes do not change across the edge.
+  survey counts 0.53. Matched in slope it is 0.74 (11 sites, lower inside at 10), and divided by each site's own
+  detector recovery 0.90 (95% range 0.77 to 1.06, lower at 6 of 11; the rock survey's `injection_recovery.json`,
+  `corrected.across_sites`). So a deficit beyond what the detector misses is not established, and conserving
+  rocks, as sorting does, is allowed by the data. Rock sizes do not change across the edge.
 - Not validated: the share on high ground uses each rock's height above a 100 m plane and assumes half the ground
   lies above it; the survey's tables do not hold the ground's own height distribution by distance.
 
@@ -252,8 +254,10 @@ model's sorting by rock size. Medians of 13 scenes (detector 1.3):
 | Same, model after 10 iterations | 57% to 59% if the whole 6.6 m layer moves a rock; 57% to 53% if only the top 1.5 m does | the survey does not tell the two apart |
 | Deficit against gain in rocks on high ground, scene by scene | rank correlation −0.15 | scenes with more sorting do not have fewer rocks |
 
-- **The deficit is real as far as the classifier can tell**, and about a third, not a half: 0.65 to 0.69 in every
-  size class to 2 m once the detector's recovery is divided out, the same as the slope-matched 0.69 ± 0.06.
+- **A deficit is not established.** The row above divides unmatched scene ratios by one median recovery curve and
+  leaves 0.65 to 0.69. The rock survey's stricter test, slope-matched ground and each site's own recovery, gives
+  0.90 (0.77 to 1.06, p 0.18). That number stands: slope and detection together account for most or all of the
+  missing rocks. This section's by-size numbers show only that no size class behaves differently below 2 m.
 - **Most of the size trend was the detector.** The earlier version of this section (ten scenes, detector 1.0) read
   0.64 falling to 0.44 as "fewer large rocks". Planted rocks show the detector itself loses large rocks on brain
   coral. What is left is the 2 to 4 m class at 0.52, where the correction is largest and least sure.
@@ -289,9 +293,10 @@ the file). Each process acts on the survey's own size spectrum (numbers falling 
   that their shadows count as one, hides under 1% of any size class after 10 iterations, and after 300 it hides
   small rocks (16%) more than large ones (2%), the wrong way round.
 - **A cover cannot.** It removes the smallest rocks and nearly halves the shadows of the rest.
-- **One number does most of it**: ground that holds 0.60 of the rocks of every size fits to 0.09. A second process
-  that removes large rocks halves the misfit, but all of that gain comes from the bins above 1.75 m, where the
-  detector's recovery is half and its correction least sure. Frost cracking is no longer needed by the data.
+- **One number does most of it**: ground that holds 0.60 of the rocks of every size fits to 0.09, and frost cracking
+  is not needed. But this target is unmatched in slope and uses one recovery curve; with slope-matched ground and
+  per-site recovery the rock survey finds 0.90 (0.77 to 1.06), so there may be no deficit to explain. Read the table
+  as which shapes of loss the size spectrum allows, not as evidence of a loss.
 - Not validated: no per-cycle cracking rate is computed; the share split is fitted. The recovery correction is one
   median curve for all scenes.
 
@@ -314,7 +319,7 @@ thaws, so every length below is in layers.
 | Relief ÷ spacing from sorting alone | 0.16 to 0.22 | 0.067 (0.02), 11 terrain models | differs: the model is 2.6 times too tall |
 | Rocks on high ground, 10 iterations | 57 to 61% | 60% (3%), 13 scenes | agrees; against random patches the gain is not established (6 of 13) |
 | Rocks on high ground, finished net | 99% | 60% (3%) | differs |
-| Rock density inside ÷ outside | 0.9 to 1 | 0.69 (0.06), slope-matched, 11 sites (0.53 unmatched) | differs |
+| Rock density inside ÷ outside | 0.9 to 1 | 0.90 (0.07), slope-matched and corrected for detection, 11 sites (0.53 as counted) | agrees: no deficit established |
 | Height step at the edge after 3 m of ice loss | −2.2 m | −0.1 m (0.2) | differs |
 | Slope where cells form, not stripes | under 10° | 1.3° | agrees |
 

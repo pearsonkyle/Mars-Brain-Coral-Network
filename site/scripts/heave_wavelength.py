@@ -190,7 +190,7 @@ def build(cases: list[dict[str, Any]], survey: dict[str, Any]) -> dict[str, Any]
             "rock survey, 13 scenes", "higher inside at 6 of 13 scenes against random patches: not established"),
         row("Rocks on high ground, finished net (300 iterations)", (highs["late"]["active"] - 0.01, 1.0), round(measured_highs, 3), 0.03, "share", "rock survey, 13 scenes", ""),
         row("Rock density inside ÷ outside from sorting", (runs["edge"]["boulder_density_active_over_inactive"] - 0.05, 1.0), survey["density_ratio"], survey["density_ratio_error"], "ratio",
-            "rock survey, slope-matched, 11 sites; lower inside at 10", f"sorting conserves rocks; unmatched ratio {rocks['summary']['ratio_by_min_score']['median'][0]:.2f} over {rocks['summary']['scenes']} scenes"),
+            "rock survey, slope-matched and divided by each site's detector recovery, 11 sites; lower inside at 6", f"sorting conserves rocks; a deficit is not established; as counted {rocks['summary']['ratio_by_min_score']['median'][0]:.2f} over {rocks['summary']['scenes']} scenes"),
         row("Height step at the edge if 3 m of ice were lost inside", (runs["edge"]["height_step_m"] - 0.3, runs["edge"]["height_step_m"] + 0.3), slopes["edge"]["median_m"], 0.2, "m",
             "HiRISE terrain models, 5,444 tile pairs", ""),
         row("Slope of brain coral ground where cells, not stripes, form", (0.0, 10.0), slopes["pooled"]["brain_coral"]["slope_median_deg"], 0.1, "°", "HiRISE terrain models, 7 scenes", "model turns cells to stripes near 10°"),
@@ -210,8 +210,8 @@ def main() -> None:
     parser.add_argument("--anisotropy-heights", type=float, default=0.244, help="median anisotropy of the estimator on terrain model heights")
     parser.add_argument("--anisotropy-error", type=float, default=0.05, help="scatter of the site medians")
     # Median over sites of the rock survey's slope-matched ratio (rock-survey/matched_ratios.csv, vs_outside_ge_0.75m).
-    parser.add_argument("--density-ratio", type=float, default=0.69, help="rock density inside over outside brain coral, slope-matched")
-    parser.add_argument("--density-error", type=float, default=0.06, help="its error over sites")
+    parser.add_argument("--density-ratio", type=float, default=0.90, help="rock density inside over outside brain coral, slope-matched and divided by each site's detector recovery")
+    parser.add_argument("--density-error", type=float, default=0.07, help="its error over sites (95% range 0.77 to 1.06)")
     parser.add_argument("--relief-m", type=float, default=1.36, help="measured crest-to-trough relief, metres")
     parser.add_argument("--relief-source", default="cell size survey, 11 HiRISE terrain models, 167 windows")
     parser.add_argument("--out", type=Path, default=DATA / "observables.json")

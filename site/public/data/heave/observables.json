@@ -12,8 +12,8 @@
   "anisotropy_median": 0.497,
   "anisotropy_heights": 0.244,
   "anisotropy_heights_error": 0.05,
-  "density_ratio": 0.69,
-  "density_ratio_error": 0.06,
+  "density_ratio": 0.9,
+  "density_ratio_error": 0.07,
   "relief_over_wavelength": 0.067,
   "relief_over_wavelength_error": 0.02,
   "relief_m": 1.36,
@@ -1518,11 +1518,11 @@
     0.86,
     1.0
    ],
-   "measured": 0.69,
-   "error": 0.06,
-   "verdict": "differs",
-   "source": "rock survey, slope-matched, 11 sites; lower inside at 10",
-   "note": "sorting conserves rocks; unmatched ratio 0.53 over 13 scenes"
+   "measured": 0.9,
+   "error": 0.07,
+   "verdict": "agrees",
+   "source": "rock survey, slope-matched and divided by each site's detector recovery, 11 sites; lower inside at 6",
+   "note": "sorting conserves rocks; a deficit is not established; as counted 0.53 over 13 scenes"
   },
   {
    "quantity": "Height step at the edge if 3 m of ice were lost inside",

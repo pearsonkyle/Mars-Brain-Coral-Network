@@ -625,7 +625,7 @@ export function HeavePage() {
             <p className="muted heave-note">
               Survey: rocks of 0.75 m and more in 13 scenes, by distance from the brain coral edge. The edge is known to{" "}
               {realEdge.cellM} m. Model: the "Edge" setting after {sceneRuns.edge.share_on_highs.early_iterations} iterations. Sorting
-              reproduces where the rocks sit, not how few there are.
+              reproduces where the rocks sit. How few there are is mostly slope and detection: matched and corrected, the rock survey finds 0.90 (0.77 to 1.06).
             </p>
           </section>
         )}
@@ -662,7 +662,7 @@ export function HeavePage() {
             <p className="muted heave-note">
               Median of {detector.scenes} scenes, more than a mask cell from the edge. The missing rocks are not faint detections and are not half buried: confident detections are missing as often and
               shadows are as tall. Large rocks look rarer, but the detector finds fewer planted large rocks on brain coral, which accounts
-              for most of that.
+              for most of that. On slope-matched ground with each site's own recovery the rock survey finds 0.90 (0.77 to 1.06): a deficit is not established.
             </p>
           </section>
         )}
@@ -786,7 +786,7 @@ export function HeavePage() {
               Inside ÷ outside rock density, median of {deficit.scenes} scenes; misfit is the root mean square difference (the sliders give{" "}
               {tried.rms.toFixed(2)}). The survey's ratios are divided by the detector's recovery of planted rocks inside against outside. Sorting keeps
               every rock, so the model as built cannot make the deficit. Ground with about 0.6 of the rocks of every size nearly does; the fall
-              above 2 m, where the detector finds half as many planted rocks inside, is the least certain part.
+              above 2 m, where the detector finds half as many planted rocks inside, is the least certain part. These ratios are not matched in slope; matched, and with each site's own recovery, the rock survey finds 0.90 (0.77 to 1.06), so there may be no deficit to make.
             </p>
           </section>
         )}
