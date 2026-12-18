@@ -107,6 +107,87 @@ def summarize_groups(points: dict[str, list[Any]]) -> list[dict[str, Any]]:
     return rows
 
 
+LOCATION_DEG = 0.1  # about 6 km: repeat images of one place fall in one cell
+
+
+def _median(v: list[float]) -> float:
+    w = sorted(v)
+    m = len(w)
+    return w[m // 2] if m % 2 else 0.5 * (w[m // 2 - 1] + w[m // 2])
+
+
+def _spearman(
+    x: list[float], y: list[float], n_perm: int = 5000, seed: int = 0
+) -> tuple[float, float]:
+    """Spearman's rank correlation and its two-sided permutation p-value (no ties correction needed here)."""
+    import numpy as np
+
+    rx = np.argsort(np.argsort(x)).astype(float)
+    ry = np.argsort(np.argsort(y)).astype(float)
+    rho = float(np.corrcoef(rx, ry)[0, 1])
+    rng = np.random.default_rng(seed)
+    hits = sum(
+        abs(np.corrcoef(rx, rng.permutation(ry))[0, 1]) >= abs(rho) - 1e-12
+        for _ in range(n_perm)
+    )
+    return rho, (hits + 1) / (n_perm + 1)
+
+
+def contrast_by_latitude(
+    points: dict[str, list[Any]], width: float = 5.0, min_n: int = 5
+) -> list[dict[str, Any]]:
+    """Median relative contrast in latitude bins (|lat|, per hemisphere) for confirmed images and candidates,
+    with Spearman's correlation of contrast against |lat|.
+
+    Repeat images of one place (HiRISE monitors some slopes dozens of times) would count that place many
+    times, so images are first joined into locations (``LOCATION_DEG`` cells) and each location gives one
+    value, the median of its images."""
+    groups = {
+        "confirmed": lambda g: g == "confirmed",
+        "candidate strong": lambda g: g == "candidate strong",
+        "candidates (all)": lambda g: g.startswith("candidate"),
+    }
+    out = []
+    for name, keep in groups.items():
+        for hemi, sign in (("north", 1), ("south", -1)):
+            cells: dict[tuple[int, int], list[tuple[float, float]]] = {}
+            for lat, lon, r, g in zip(
+                points["lat"],
+                points["lon"],
+                points["rel"],
+                points["group"],
+                strict=True,
+            ):
+                if keep(g) and sign * lat > 0:
+                    key = (round(lat / LOCATION_DEG), round(lon / LOCATION_DEG))
+                    cells.setdefault(key, []).append((abs(lat), r))
+            sel = [
+                (sum(a for a, _ in v) / len(v), _median([r for _, r in v]))
+                for v in cells.values()
+            ]
+            if len(sel) < max(min_n, 4):
+                continue
+            bins = []
+            for lat0 in sorted({int(a // width * width) for a, _ in sel}):
+                v = [r for a, r in sel if lat0 <= a < lat0 + width]
+                if len(v) >= min_n:
+                    bins.append(
+                        {"lat0": lat0, "n": len(v), "median_rel": round(_median(v), 4)}
+                    )
+            rho, p = _spearman([a for a, _ in sel], [r for _, r in sel])
+            out.append(
+                {
+                    "group": name,
+                    "hemisphere": hemi,
+                    "n_locations": len(sel),
+                    "spearman": round(rho, 3),
+                    "p": round(p, 4),
+                    "bins": bins,
+                }
+            )
+    return out
+
+
 def _finite(x: Any) -> Any:
     """Non-finite numbers become null, so the file is valid JSON for the browser."""
     if isinstance(x, float):
@@ -164,6 +245,7 @@ def main() -> None:
         "ice_signature": json.loads((res / "ice_signature.json").read_text()),
         "contrast": points,
         "contrast_groups": summarize_groups(points),
+        "contrast_by_latitude": contrast_by_latitude(points),
     }
     seasons = res / "season_signature_candidates.json"
     if seasons.exists():

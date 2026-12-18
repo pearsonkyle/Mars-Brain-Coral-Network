@@ -49,6 +49,7 @@ export interface ThermalChecks {
     depths: { ice_depth_m: number; apparent_ti_median: number; apparent_ti_5: number; apparent_ti_95: number; excess_median: number }[];
   };
   candidate_seasons?: CandidateSeasons;
+  contrast_by_latitude?: { group: string; hemisphere: string; n_locations: number; spearman: number; p: number; bins: { lat0: number; n: number; median_rel: number }[] }[];
 }
 
 export interface SeasonGroup {

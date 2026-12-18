@@ -200,6 +200,19 @@ export function ThermalChecksSection() {
           <CandidateSeasonsTable s={c.candidate_seasons} />
         </>
       )}
+      {c.contrast_by_latitude && (() => {
+        const row = (g: string, h: string) => c.contrast_by_latitude!.find((x) => x.group === g && x.hemisphere === h);
+        const fmt = (r?: { bins: { lat0: number; n: number; median_rel: number }[]; n_locations: number; spearman: number; p: number }) =>
+          r ? `${r.bins.map((b) => `${b.lat0}–${b.lat0 + 5}° ${(100 * b.median_rel).toFixed(1)}% (${b.n})`).join(", ")}; Spearman ${r.spearman.toFixed(2)}, p ${r.p.toFixed(3)}, ${r.n_locations} places` : "–";
+        return (
+          <p>
+            <strong>By latitude.</strong> One value per place (repeat images of one place are joined: one monitored slope at 29.8°S has
+            16 images), all candidates. North: {fmt(row("candidates (all)", "north"))}. South: {fmt(row("candidates (all)", "south"))}.
+            In both hemispheres the contrast fades poleward of about 40–45°, where the model puts the ice table nearest the surface. It
+            is a pattern to test, not a result: the classifier's picks may change with latitude too.
+          </p>
+        );
+      })()}
       <p className="muted">
         Reading: the maps would have shown ice within about 10 cm (as at Phoenix) and do not show it under brain coral; ice deeper than about
         20 cm, where the craters find it, is invisible to them. Brain coral being dry at the top and holding residual ice deeper is
