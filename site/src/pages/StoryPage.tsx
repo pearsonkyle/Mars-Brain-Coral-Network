@@ -130,14 +130,16 @@ export function StoryPage() {
             steeper and where SWIM finds ice nearer the surface, but within its own region none of these sets it apart, and
             regional thermal inertia does not either. Its northern band (35.0–44.4°N for 90% of images) ends at the
             low-latitude edge of ice exposed by new impacts (35.1°N), and radar, neutrons and icy craters place it in icy
-            ground, but no icier than the rest of its region. Within its own images it is rougher, 1.7 times at 8 m (the
+            ground, but no icier than the rest of its region. Within its own images it is rougher, 1.76 times at 8 m (the
             cells themselves), at all 11 DTM sites, the most consistent difference, and 1.4 times rougher than textured
             look-alike ground; fewer rocks are detected on it, but after correcting for detection a
             rock deficit is not established;
-            THEMIS inertia is about 4% lower and nights about 0.6 K colder under it. Part of the inertia drop is where the
+            THEMIS inertia is about 4% lower and nights about 0.6 K colder under it (across 129 images; at the 11 DTM
+            sites, with slope and facing matched, colder at 8, p 0.05, so suggestive there). Part of the inertia drop is where the
             classifier looks, since its tiles in rejected images are lower too, and day images rule out an emissivity difference above
             0.24%. Repeat CTX images hint that it darkens more than the ground beside it in the cold season at 2 of 4
-            sites, a candidate frost signal, not a detection. CRISM sees the same surface material inside and out (
+            sites, a candidate frost signal, not a detection. CRISM, OMEGA, Tianwen-1 and CaSSIS see the same material inside and out, only slightly brighter (0.3–1.4%),
+            as a finer or dustier surface would be (
             <a href="#/analyze/apart">what sets it apart</a>; click any image on the <a href="#/explore">map</a> for its
             layers).
           </li>
@@ -256,7 +258,8 @@ export function StoryPage() {
           <li>
             <strong>Caveat on these absolute numbers.</strong> Against THEMIS, the climate model reads about 10 K warm at night
             with the mapped thermal inertia. Calibrated to THEMIS (inertia × 0.63), shallow ice is stable over much more of the
-            band, so the thaw shares and the date thaw ended may move; the ice thread is re-running the band edge. Contrasts
+            band: the 1 m ice edge reaches the band's equatorward edge at 31–33° obliquity instead of 35–36°, so the thaw
+            shares and the date thaw ended may move. Contrasts
             within one image (inertia, night temperature) do not depend on this (<a href={SITES_PR}>thermal audit</a>).
           </li>
           <li>

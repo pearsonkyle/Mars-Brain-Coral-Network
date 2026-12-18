@@ -164,9 +164,9 @@ export const LOCAL_ROWS: LocalRow[] = [
   },
   {
     label: "Roughness at 8 m (RMS height, slope-matched)",
-    inside: "1.68 × the rest of the image (geometric mean)",
-    outside: "random layouts on control scenes 0.85–1.23",
-    test: "HiRISE DTMs, 11 sites: rougher at all 11 (sign test p 0.001), above the null at 9; peaks at 8 m, the cells themselves",
+    inside: "1.76 × the rest of the image (geometric mean, slope and facing matched)",
+    outside: "fake patches on 15 DTMs without brain coral: 0.87–1.14",
+    test: "HiRISE DTMs, 11 vetted sites: rougher at all 11 (sign flips p 0.001; never reached in the null's 20,000 draws); peaks at 8 m, the cells themselves",
     distinguishes: true,
     source: "ice",
   },
@@ -208,6 +208,14 @@ export const LOCAL_ROWS: LocalRow[] = [
     outside: "same",
     test: "nothing survives the correction for 14 parameters (CRISM registered to HiRISE); OMEGA at 143 places against the ground 60–180 km around: no ferric or pyroxene difference; the near-infrared sees only the dusty top millimetre",
     distinguishes: false,
+    source: "crism",
+  },
+  {
+    label: "Brightness and colour (CRISM survey, Tianwen-1, CaSSIS)",
+    inside: "slightly brighter: +0.3% (CRISM survey, 108 places), +1.4% (Tianwen-1, 23 of 33), CaSSIS brighter at 5 of 7",
+    outside: "rejected images show nothing; colour the same in every instrument",
+    test: "each instrument registered to HiRISE, against moved outlines; a brighter, finer or dustier surface, no composition difference",
+    distinguishes: "candidate",
     source: "crism",
   },
   {

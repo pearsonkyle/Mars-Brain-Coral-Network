@@ -195,6 +195,13 @@ export const VALIDATION: ValidationRow[] = [
     where: { label: "climate PR 8, docs/SITES.md", url: CRISM_PR },
   },
   {
+    component: "Rock detector",
+    check: "Labelled rock windows, preprocessing and models compared on held-out label sets",
+    result: "AUC 0.946 (average precision 0.84) for z-scored windows with 8 shadow features and boosted trees; scaling each window matters most (raw pixels 0.849). Planted rocks are found 0.82× as often inside brain coral, which the rock deficit is corrected for.",
+    kind: "internal",
+    where: { label: "Mars-Rock-Detector PR 2, README", url: ROCK_PR },
+  },
+  {
     component: "Rock deficit by size",
     check: "Rocks per area inside over outside brain coral, by diameter and classifier score, ten HiRISE scenes",
     result: "Medians 0.64 (0.75–1 m) to 0.44 (2–4 m); complete only from about 1.5 m, above which the ratio falls with size in 5 scenes and is flat in 5; 0.54 at scores of 0.95 and up; shadow height over width 1.03 times outside. Detector v1.3, checked by planting synthetic rocks: inside brain coral it finds 0.82× as many 1–1.5 m rocks as outside (0.63× at 2 m, 0.55× at 3 m), so the slope-matched 0.74 (≥ 1 m) and 0.62 (≥ 2 m) become 0.90 (95% 0.77–1.06) after correction: a deficit beyond detection is not established.",
