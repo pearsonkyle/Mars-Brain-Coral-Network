@@ -86,6 +86,7 @@ describe("tools over the published data", () => {
     expect(JSON.parse(await tools.composition({ image: "ESP_000001_0001" })).error).toMatch(/no CRISM/);
     await expect(tools.composition({ image: "<script>" })).rejects.toThrow(/must look like/);
     expect(JSON.parse(await tools.composition({ part: "mms" })).by_vetting.yes.images).toBeGreaterThan(30);
+    expect(JSON.parse(await tools.composition({ part: "survey" })).registration.images).toBeGreaterThan(150);
     await expect(tools.composition({ part: "gamma" })).rejects.toThrow(/part must be/);
     expect(JSON.parse(await makeTools({ ...ctx, composition: undefined }).composition({})).error).toMatch(/did not load/);
   });

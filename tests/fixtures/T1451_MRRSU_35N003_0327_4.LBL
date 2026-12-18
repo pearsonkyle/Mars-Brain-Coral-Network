@@ -1,0 +1,129 @@
+PDS_VERSION_ID                 = PDS3
+
+RECORD_TYPE                    = UNDEFINED
+LABEL_REVISION_NOTE            = "2003-11-19, S. Slavney (GEO);
+                                  2005-09-25, S. Murchie (JHU/APL);
+                                  2007-03-09, E. Malaret (ACT Corp.);
+                                  2007-09-14, C. Hash (ACT Corp);
+                                  2022-04-28  G. Romeo, F. Seelos, K. Hancock,
+                                              R. Poffenbarger (JHU/APL);"
+
+^ENVI_HEADER                   = "T1451_MRRSU_35N003_0327_4.HDR"
+
+^IMAGE                         = "T1451_MRRSU_35N003_0327_4.IMG"
+
+
+/* Multispectral Reduced Data Record (MRDR) Product Identification */
+
+DATA_SET_ID                    = "MRO-M-CRISM-5-RDR-MULTISPECTRAL-V1.0"
+PRODUCT_ID                     = "T1451_MRRSU_35N003_0327_4"
+                               /*( TNNNN_MRRss_yydxxx_rrrr_v                  )*/
+                               /*( NNNN = tile number                         )*/
+                               /*( ss = subtype of image product              )*/
+                               /*( yy = latitude of upper left corner         )*/
+                               /*( d = N or S for north or south latitude     )*/
+                               /*( xxx = east longitude of upper left corner  )*/
+                               /*( rrrr = resolution in pixels/degree         )*/
+                               /*( v = version number                         )*/
+
+INSTRUMENT_HOST_NAME           = "MARS RECONNAISSANCE ORBITER"
+SPACECRAFT_ID                  = MRO
+INSTRUMENT_NAME                = "COMPACT RECONNAISSANCE IMAGING
+                                  SPECTROMETER FOR MARS"
+INSTRUMENT_ID                  = CRISM
+TARGET_NAME                    = MARS
+PRODUCT_TYPE                   = MAP_PROJECTED_MULTISPECTRAL_RDR
+PRODUCT_CREATION_TIME          = 2023-03-14T21:41:14
+START_TIME                     = "N/A"
+STOP_TIME                      = "N/A"
+SPACECRAFT_CLOCK_START_COUNT   = "N/A"
+SPACECRAFT_CLOCK_STOP_COUNT    = "N/A"
+PRODUCT_VERSION_ID             = "4"
+PRODUCER_INSTITUTION_NAME      = "JOHNS HOPKINS UNIVERSITY
+                                   APPLIED PHYSICS LABORATORY"
+SOFTWARE_NAME                  = "crism_mapping_execute_flow"
+SOFTWARE_VERSION_ID            = "1.03.94"
+MRO:WAVELENGTH_FILE_NAME       = "N/A"
+
+/* This Map Projected Multispectral RDR label describes one data file:               */
+/*   1. A multiple-band image file of calibrated RDR data in radiance,               */
+/*    reflectance, or quantities derived therein, or related ancillary information.  */
+/* This RDR represents one latitude-longitude bin in a global map.                   */
+/* See the Map Projection Object below for bin coordinates and resolution.           */
+/* See the CRISM Data Products SIS for more detailed description.                    */
+
+/* Description of MAP PROJECTED MULTISPECTRAL RDR REFLECTANCE IMAGE file */
+
+/* MRO:PHOTOMETRIC_CORR_FLAG        = "ON"   */
+/* MRO:ATMOSPHERIC_CORR_FLAG        = "ON"   */
+/* MRO:RATIO_SHIFT_CORR_FLAG        = "ON"   */
+/* MRO:EMPIRICAL_GEOM_NORM_FLAG     = "OFF"   */
+/* MRO:EMPIRICAL_SMILE_CORR_FLAG    = "ON"   */
+/* MRO:SENSOR_SPACE_TRANSFORM_FLAG  = "ON"   */
+
+/* ENVI header description                                           */
+/* The ENVI header is a separate ASCII file that includes basic      */
+/* image data file characteristics and allows the image data to be   */
+/* loaded directly into the ENVI image processing software available */
+/* bands list.                                                       */
+
+OBJECT                    = ENVI_HEADER 
+  HEADER_TYPE             = "ENVI" 
+  INTERCHANGE_FORMAT      = "ASCII" 
+  BYTES                   = 1729
+  DESCRIPTION             = "This text file can be used by ENVI image 
+      processing software to read in the image."
+END_OBJECT                = ENVI_HEADER
+
+
+OBJECT              = IMAGE
+  LINES             = 1636
+  LINE_SAMPLES      = 1341
+  SAMPLE_TYPE       = PC_REAL
+  SAMPLE_BITS       = 32
+  BANDS             = 60
+  BAND_STORAGE_TYPE = BAND_SEQUENTIAL
+  BAND_NAME            = ( "R770", "RBR", "BD530_2", "SH600_2", "SH770", "BD640_2",
+                           "BD860_2", "BD920_2", "RPEAK1", "BDI1000VIS", "R440", "IRR1",
+                           "R530", "R600", "BDI1000IR", "OLINDEX3", "R1330", "BD1300",
+                           "LCPINDEX2", "HCPINDEX2", "VAR", "ISLOPE1", "BD1400", "BD1435",
+                           "BD1500_2", "ICER1_2", "BD1750_2", "BD1900_2", "BD1900R2",
+                           "BDI2000", "BD2100_2", "BD2165", "BD2190", "MIN2200", "BD2210_2",
+                           "D2200", "BD2230", "BD2250", "MIN2250", "BD2265", "BD2290",
+                           "D2300", "BD2355", "SINDEX2", "ICER2_2", "MIN2295_2480",
+                           "MIN2345_2537", "BD2500_2", "BD3000", "BD3100", "BD3200",
+                           "BD3400_2", "CINDEX2", "BD2600", "IRR2", "IRR3", "R1080",
+                           "R1506", "R2529", "R3920")
+  MISSING_CONSTANT  = 65535
+END_OBJECT = IMAGE
+
+/* Map projection information about this RDR is in the IMAGE_MAP_PROJECTION */
+/* object below.                                                            */
+
+OBJECT                         = IMAGE_MAP_PROJECTION
+  ^DATA_SET_MAP_PROJECTION     = "MRR_MAP.CAT"
+  MAP_PROJECTION_TYPE          = "EQUIRECTANGULAR"
+  A_AXIS_RADIUS                =  3389.574300000000 <KILOMETER>
+  B_AXIS_RADIUS                =  3389.574300000000 <KILOMETER>
+  C_AXIS_RADIUS                =  3389.574300000000 <KILOMETER>
+  POSITIVE_LONGITUDE_DIRECTION = EAST
+  CENTER_LATITUDE              =  35.0000000 <DEGREE>
+  CENTER_LONGITUDE             =   2.5000000 <DEGREE>
+  LINE_FIRST_PIXEL             =    1        <PIXEL>
+  LINE_LAST_PIXEL              = 1636        <PIXEL>
+  SAMPLE_FIRST_PIXEL           =    1        <PIXEL>
+  SAMPLE_LAST_PIXEL            = 1341        <PIXEL>
+  MAP_PROJECTION_ROTATION      =   0.0000000 <DEGREE>
+  MAP_RESOLUTION               = 326.9999673 
+  MAP_SCALE                    =   0.1809151 
+  MINIMUM_LATITUDE             =  32.5000000 <DEGREE>
+  MAXIMUM_LATITUDE             =  37.5000000 <DEGREE>
+  WESTERNMOST_LONGITUDE        =   0.0000000 <DEGREE>
+  EASTERNMOST_LONGITUDE        =   5.0000000 <DEGREE>
+  LINE_PROJECTION_OFFSET       = 12262.0465951 <PIXEL>
+  SAMPLE_PROJECTION_OFFSET     =  669.3955897 <PIXEL>
+  COORDINATE_SYSTEM_TYPE       = "BODY-FIXED ROTATING"
+  COORDINATE_SYSTEM_NAME       = "PLANETOCENTRIC"
+END_OBJECT                     = IMAGE_MAP_PROJECTION
+
+END

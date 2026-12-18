@@ -26,7 +26,7 @@ brainterrain estimate --maybe 0.3 --unvetted hemisphere
 | `data` | `results.json`, `env.json`, `story.json` from a checkout or GitHub (the only module that uses the network) | |
 | `components` | The component repositories, pinned by commit, with install hints | |
 
-Examples in `examples/`: your own estimate, cell spacing of a patch, crack scale and its timing under the model's
+Examples in `examples/` (07 to 10 are the spectral ones: a CRISM targeted scene, an OMEGA map at a place, the CRISM survey over an image, a Tianwen-1 strip): your own estimate, cell spacing of a patch, crack scale and its timing under the model's
 ice-depth bias, crater ages from your own count, a HiRISE image classified from its streamed reduced
 resolution (05), THEMIS night temperature over brain coral against the rest of the image (06; equals the
 thermal survey within 0.04 K), CRISM composition over an image, every step of the reduction (07; needs

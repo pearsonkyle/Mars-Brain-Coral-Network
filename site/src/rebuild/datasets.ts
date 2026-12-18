@@ -177,6 +177,45 @@ export const DATASETS: Dataset[] = [
     ],
   },
   {
+    id: "crism-survey",
+    title: "CRISM multispectral survey",
+    what: "CRISM's survey of most of Mars in 72 channels, as map tiles (MRDR version 4, 2023): 5° bins at 181 m a pixel with the same 60 summary parameters as the targeted scenes. It reaches 178 vetted images where the targeted scenes reach 18.",
+    source: { label: "PDS Geosciences Node (MRO-M-CRISM-5-RDR-MULTISPECTRAL-V1.0)", url: "https://pds-geosciences.wustl.edu/missions/mro/crism.htm" },
+    steps: [
+      "Find the tile whose bin holds the image: the tiles are named for their centre latitude and longitude, and the label gives the bin's limits.",
+      "A tile's summary file is 500 MB (60 planes of 4-byte reals). Read only the rows that cross the image, one byte range per parameter: about 0.5 MB each.",
+      "Give every 128 m classifier tile the survey pixel it lies in, and every survey pixel the share of its tiles that is brain coral. Pixels at half or more count as brain coral.",
+      "Move the survey by the whole-pixel shift that best matches HiRISE brightness. The median shift is 2 samples and 1 line: the survey lies about 330 m from HiRISE, the same size as the targeted scenes.",
+      "Compare the two medians, and the same outline moved elsewhere in the image (200 times). Then take the median over places, with images of the same ground counted once.",
+      "Several band depths follow brightness whatever the mineral. A line through the places gives each parameter's difference where brain coral is as bright as the rest.",
+    ],
+    pitfalls: [
+      "The tiles are mosaics of strips taken in different years and seasons; a seam across an image adds scatter. The moved outline crosses the same seams, so it is the fair null.",
+      "At 181 m a pixel mixes brain coral with its neighbours, which shrinks any difference.",
+      "24 images are crossed by too few strips, and 6 show no match with HiRISE and are left out of the summary.",
+      "With 14 parameters, a difference at p 0.01 in one of them is expected by chance about once in seven such tables.",
+    ],
+    python:
+      "from brainterrain import crism, mms\n" +
+      "lab = crism.parse_mtrdr_label(open(\"t1605_mrrsu_45n053_0327_4.lbl\").read())\n" +
+      "assert crism.tile_covers(lab, 44.77, 54.18)\n" +
+      "rows = crism.read_rows(fetch, lab[\"bands\"].index(\"BD1900R2\"), lab[\"LINES\"], lab[\"LINE_SAMPLES\"], row0, row1)\n" +
+      "px = mms.pixel_shares(line, sample, brain, valid, row0 + 1, row1 - row0, samples=lab[\"LINE_SAMPLES\"])",
+    example: "09_crism_survey.py",
+    figures: [
+      {
+        src: "data/crism/fig_crism_survey.png",
+        alt: "Median difference between brain coral and the rest of each image for six CRISM survey parameters, for confirmed, maybe and rejected images.",
+        caption: "100 confirmed places. No water, ice or clay band is stronger on brain coral; the 1.9 µm band is weaker by 0.03% band depth, far below what a hydrated mineral shows (1% or more). Brain coral is slightly brighter: 10 places lie above the moved outline's range and none below.",
+      },
+    ],
+    check: "A real tile label and a planted cube for the row reader (tests/test_crism.py); the tables in tests/test_crism_story.py. Where an image has both, the survey and the targeted scene agree on the brightness difference (13 images, rank correlation 0.84). Confirmed: 1.9 µm band −0.0003 (95% −0.0005 to −0.0001; −0.0002 ± 0.0001 at equal brightness), 3 µm and 1.5 µm ice bands at zero, brightness +0.4% (p 0.05). Rejected images: nothing.",
+    code: [
+      { label: "brainterrain/crism.py", url: `${KIT}/crism.py` },
+      { label: "make_crism_survey.py", url: `${REPO}/blob/main/story/make_crism_survey.py` },
+    ],
+  },
+  {
     id: "omega",
     title: "OMEGA regional maps",
     what: "Mars Express OMEGA (ESA) global maps of Ody et al. (2012): albedo at 1.08 µm, the 0.53 µm ferric band, nanophase ferric oxide (dust) and the 2 µm pyroxene band, 40 pixels a degree (about 1.5 km).",
@@ -198,6 +237,7 @@ export const DATASETS: Dataset[] = [
       "values = scale(raw.reshape(lab[\"LINES\"], lab[\"LINE_SAMPLES\"]), lab)   # raw: numpy.fromfile(..., \"<i2\")\n" +
       "grid = MapGrid(lab[\"LINES\"], lab[\"LINE_SAMPLES\"], lab[\"MAP_RESOLUTION\"])\n" +
       "print(disc_median(values, grid, 40.1, 182.4, 0.25) - ring_median(values, grid, 40.1, 182.4, 1.0, 3.0))",
+    example: "08_omega_region.py",
     figures: [
       {
         src: "data/crism/fig_omega_regions.png",
@@ -219,7 +259,7 @@ export const DATASETS: Dataset[] = [
     steps: [
       "Per orbit there are three files: SCI (the cube: time × 23 bands × 207 samples, 4-byte reals), GEO (longitude, latitude and angles at every line and every 16th sample) and AUX (a row per line, with its line number). Lines can be missing, so each cube row is placed by the AUX line number, not by its position.",
       "Each 128 m classifier tile is given its strip pixel by a plane fitted through the GEO grid points near the image (scatter 0.2 to 1.2 lines, 0.4 to 0.7 samples).",
-      "The strip is then moved by the whole-pixel shift that best matches HiRISE brightness averaged to its pixels: typically 3 lines (0.6 km) and 1 sample (0.7 km), with a median correlation of 0.84. A pair without a clear match is not interpreted.",
+      "The strip is then moved by the whole-pixel shift that best matches HiRISE brightness averaged to its pixels: typically 3 lines (0.6 km) and 1 sample (0.7 km), with a median correlation of 0.85. A pair without a clear match within 3 km of where the GEO file puts the image is not interpreted.",
       "A strip pixel holds some thirty tiles, so the comparison is a line through all pixels of an image: each band against the share of the pixel that is brain coral. Brightness is the mean over bands; colour is each spectrum divided by its own mean, which removes shading.",
       "Per image the null is the same outline moved elsewhere in the image (200 times). Across images it is the median with its bootstrap range, and the same number for images a person rejected, where the classifier's flags are false.",
     ],
@@ -228,7 +268,7 @@ export const DATASETS: Dataset[] = [
       "The table of band wavelengths is named in the labels but not served by the archive. Bands are counted by index, and that band 1 is the blue end is read off the radiance spectrum, not off a document. Not validated.",
       "Radiance is not converted to reflectance. Ratios within one image at one time of day do not need it; nothing here compares one orbit with another.",
       "Smoother ground has fewer shadows, and shadows are blue (they are lit by the sky). Brighter and redder can therefore be texture as well as dust.",
-      "An image the GEO file puts partly off the strip is not interpreted: the shift that brings it on is then chosen among shifts that also change how much of it is covered. 50 of 72 image and strip pairs are interpreted.",
+      "An image the GEO file puts partly off the strip is not interpreted: the shift that brings it on is then chosen among shifts that also change how much of it is covered. 45 of 72 image and strip pairs are interpreted.",
     ],
     python:
       "from brainterrain import mms\n" +
@@ -237,14 +277,15 @@ export const DATASETS: Dataset[] = [
       "fit = mms.fit_affine(hirise_line, hirise_sample, geo[\"line\"][near], geo[\"sample\"][near])\n" +
       "px = mms.pixel_shares(*map(np.rint, fit.apply(tile_y, tile_x)), brain, valid, first_line, n_lines)\n" +
       "print(mms.share_slope(px[\"share\"], spectra))   # brightness and colour, pure brain coral against none",
+    example: "10_tianwen_mms.py",
     figures: [
       {
         src: "data/crism/fig_mms_sites.png",
         alt: "Left: brightness difference of flagged ground per image, for confirmed and rejected images. Right: median colour difference across 23 visible bands with its 95% range, for both groups.",
-        caption: "36 confirmed images well inside a strip. Flagged ground is 1.3% brighter in the median (25 of 36 images; 95% range 0.1 to 2.1%), and no band's colour differs from zero. Rejected images, where the flags are false, read the same.",
+        caption: "32 confirmed images well inside a strip. Flagged ground is 1.3% brighter in the median (22 of 32 images; 95% range 0.0 to 2.2%), and no band's colour differs from zero. Rejected images, where the flags are false, read the same.",
       },
     ],
-    check: "The readers against rows of a real GEO and AUX file and the label's sizes; a planted mapping, shift and 2% band difference are recovered (tests/test_mms.py). 36 confirmed images on 23 strips: brightness +1.3% (Wilcoxon p 0.12), the four bluest bands −0.4% (p 0.6), neither different from 9 rejected images (p 0.9). Brighter images are redder (ρ −0.70): images differ along one dust or shadow axis, in both directions.",
+    check: "The readers against rows of a real GEO and AUX file and the label's sizes; a planted mapping, shift and 2% band difference are recovered (tests/test_mms.py). 32 confirmed images on 23 strips: brightness +1.3% (Wilcoxon p 0.12), the four bluest bands −0.4% (p 0.5), neither different from 9 rejected images (p 0.9). Brighter images are redder (ρ −0.70): images differ along one dust or shadow axis, in both directions.",
     code: [
       { label: "brainterrain/mms.py", url: `${KIT}/mms.py` },
       { label: "make_mms.py", url: `${REPO}/blob/main/story/make_mms.py` },

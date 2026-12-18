@@ -37,6 +37,27 @@ def _hemispheres(sites: pd.DataFrame) -> list[dict]:
     return [{**r, "median": _r(r["median"], 4)} for r in g.to_dict("records")]
 
 
+def _survey() -> dict:
+    """CRISM multispectral survey tiles (181 m) at every vetted image with a mask that the strips cover."""
+    d = ROOT / "story" / "data" / "crism"
+    m, log = pd.read_csv(d / "survey_summary.csv"), pd.read_csv(d / "survey_log.csv")
+    eq = pd.read_csv(d / "survey_equal_brightness.csv")
+    t = pd.read_csv(d / "survey_inside_outside.csv")
+    one = t[t["registered"]].drop_duplicates("name")
+    return {
+        "what": "CRISM multispectral survey map tiles (MRDR version 4, 181 m pixels, 60 summary parameters): pixels "
+                "mostly brain coral against the rest of each image, over places; lo and hi are the 95% bootstrap "
+                "range of the median; above_range and below_range count places outside the moved outline's range.",
+        "outcomes": log["outcome"].value_counts().to_dict(),
+        "registration": {"images": len(one), "median_moved_samples": float(one["dsample"].median()),
+                         "median_moved_lines": float(one["dline"].median()), "pixel_m": 181},
+        "summary_by_vetting": [{k: (_r(v) if isinstance(v, float) else v) for k, v in r.items()} for r in m.to_dict("records")],
+        "confirmed_at_equal_brightness": [{k: (_r(v) if isinstance(v, float) else v) for k, v in r.items()}
+                                          for r in eq.to_dict("records")],
+        "images": sorted(one["name"]),
+    }
+
+
 def _mms() -> dict:
     """Tianwen-1 MMS (visible bands only) at the vetted images a released strip crosses."""
     s = pd.read_csv(ROOT / "story" / "data" / "mms" / "sites.csv")
@@ -107,6 +128,7 @@ def build() -> dict:
             "type_location_band_depths": {m: {k: _r(depths.loc[m, k], 3) for k in ("bd1500", "bd1930", "bd2300")}
                                           for m in ("h2o_ice", "gypsum", "poly_hyd_sulf", "mg_smectite", "hydrated_silica")},
         },
+        "survey": _survey(),
         "mms": _mms(),
         "omega": {
             "summary": [{k: (_r(v, 4) if isinstance(v, float) else v) for k, v in r.items()} for r in om.to_dict("records")],

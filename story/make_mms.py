@@ -36,8 +36,10 @@ import make_crism as mc
 from brainterrain import mms, pds
 
 OUT = ROOT / "story" / "data" / "mms"
+SITE = ROOT / "site" / "public" / "data" / "mms"
 VETTED = ROOT / "story" / "data" / "vetted_sites_thermal_inertia.csv"
 NEAR_KM = 3.0  # an image is tried on a strip when a GEO grid point lies this close to its centre
+MAX_SHIFT = (15, 4)  # lines and samples: about 3 km each way
 MIN_PIXELS = 60  # and interpreted only with this many strip pixels
 REF_BAND = 9  # a band in the middle of the range, for registration
 N_NULL = 200
@@ -104,7 +106,10 @@ def site(obs: str, orbit: dict[str, Any], cache: Path, ex: Any, rng: np.random.G
     mean_bright = np.bincount(idx[ok], bright[ok], minlength=len(px["line"])) / np.maximum(px["tiles"], 1)
     full = px["tiles"] >= 0.5 * np.median(px["tiles"])
     reg = mms.best_shift(ref["line"][full], ref["sample"][full], mean_bright[full], block[:, REF_BAND, :], first)
-    used = reg["r"] >= 0.3 and reg["r"] >= reg["r_elsewhere"] + 0.05
+    # A match is taken when it is clear and within MAX_SHIFT_KM of where the GEO file puts the image: a peak
+    # further off, or at the end of the search, is another piece of ground that happens to look alike.
+    near_label = abs(reg["dline"]) <= MAX_SHIFT[0] and abs(reg["dsample"]) <= MAX_SHIFT[1]
+    used = reg["r"] >= 0.3 and reg["r"] >= reg["r_elsewhere"] + 0.05 and near_label
     dl, ds = (reg["dline"], reg["dsample"]) if used else (0, 0)
 
     def spectra_for(mask: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -161,7 +166,15 @@ def site(obs: str, orbit: dict[str, Any], cache: Path, ex: Any, rng: np.random.G
     })
     row["bands_outside_null"] = int(((bands["colour"] < bands["null_lo"]) | (bands["colour"] > bands["null_hi"])).sum())
     row["bands_outside_strip"] = int(((rel < spread[0]) | (rel > spread[1])).sum())
-    return {"row": row, "bands": bands}
+    # each classifier tile's own strip pixel, relative to the image's median, for the map's image panel
+    r, c = ml + dl - first, ms + ds - 1
+    on = v & (r >= 0) & (r < len(block)) & (c >= 0) & (c < mms.SAMPLES)
+    spx = np.full((v.size, mms.BANDS), np.nan)
+    spx[on] = block[r[on], :, c[on]]
+    mean = spx.mean(axis=1)
+    blue = spx[:, :4].mean(axis=1) / mean
+    grids = {"BRIGHT": (mean / np.nanmedian(mean)).reshape(shape), "BLUE": (blue / np.nanmedian(blue)).reshape(shape)}
+    return {"row": row, "bands": bands, "grids": grids}
 
 
 def crossings(geo: dict[str, np.ndarray], sites: pd.DataFrame) -> list[str]:
@@ -187,13 +200,13 @@ def vetted_with_masks() -> pd.DataFrame:
     return t[has][["name", "lat", "lon", "vetting"]]
 
 
-def run(data: Path, cache: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+def run(data: Path, cache: Path) -> tuple[pd.DataFrame, pd.DataFrame, dict[tuple[str, str], dict[str, np.ndarray]]]:
     cache.mkdir(parents=True, exist_ok=True)
     ex = mc.example()
     rng = np.random.default_rng(0)
     sites = vetted_with_masks()
     vet = dict(zip(sites["name"], sites["vetting"], strict=True))
-    rows, bands = [], []
+    rows, bands, grids = [], [], {}
     for folder in sorted(p for p in data.iterdir() if p.is_dir()):
         orbit = load_orbit(folder, cache)
         for obs in crossings(orbit["geo"], sites):
@@ -207,11 +220,12 @@ def run(data: Path, cache: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
             r["bands"].insert(1, "orbit", folder.name)
             rows.append(r["row"])
             bands.append(r["bands"])
+            grids[obs, folder.name] = r["grids"]
             print(f"{folder.name} {obs} ({vet[obs]}): {r['row']['pixels']} pixels, shift {r['row']['dline']} lines "
                   f"{r['row']['dsample']} samples (r {r['row']['reg_r']:.2f}), brightness "
                   f"{100 * r['row']['brightness']:+.1f}%, {'interpreted' if r['row']['interpreted'] else 'not interpreted'}",
                   flush=True)
-    return pd.DataFrame(rows), pd.concat(bands, ignore_index=True)
+    return pd.DataFrame(rows), pd.concat(bands, ignore_index=True), grids
 
 
 def summary(sites: pd.DataFrame, bands: pd.DataFrame, n_boot: int = 2000, seed: int = 0) -> pd.DataFrame:
@@ -279,6 +293,29 @@ def figure(sites: pd.DataFrame, summ: pd.DataFrame) -> None:
     plt.close(fig)
 
 
+def write_overlays(sites: pd.DataFrame, grids: dict[tuple[str, str], dict[str, np.ndarray]]) -> None:
+    """For each image its best-matched interpreted strip, on the tile grid."""
+    import overlays
+
+    use = sites[sites["interpreted"]].sort_values("reg_r", ascending=False).drop_duplicates("name")
+    images = {}
+    for r in use.to_dict("records"):
+        images[r["name"]] = {
+            "grids": grids[r["name"], r["orbit"]], "vetting": r["vetting"], "orbit": r["orbit"],
+            "caption": f"Tianwen-1 MMS orbit {r['orbit']}, visible bands only, about 0.7 km pixels (each holds some "
+                       f"thirty tiles), sun {r['incidence']:.0f}° from overhead. Values are relative to the image's "
+                       f"median. Over this image a pixel of pure flagged ground reads {100 * r['brightness']:+.1f}% in "
+                       "brightness against one with none. White line: brain coral.",
+        }
+    overlays.write(SITE, {
+        "generated_by": "story/make_mms.py",
+        "source": "Tianwen-1 Mars Mineralogical Spectrometer, Level 2B, visible detector (NAOC Lunar and Planetary "
+                  "Data Release System)",
+        "grid": "the classifier's tile grid (site/public/data/masks/<image>.png), one overlay pixel per tile",
+    }, {"BRIGHT": "Brightness, mean of 23 visible bands (1 = image median)",
+        "BLUE": "Blue share: four bluest bands over all (1 = image median)"}, images)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--data", type=Path, required=True, help="folder with a subfolder of Level 2B files per orbit")
@@ -286,13 +323,14 @@ def main() -> None:
     a = ap.parse_args()
     if not a.data.is_dir():
         raise SystemExit(f"{a.data} is not a folder")
-    sites, bands = run(a.data, a.cache)
+    sites, bands, grids = run(a.data, a.cache)
     OUT.mkdir(parents=True, exist_ok=True)
     sites.round(5).to_csv(OUT / "sites.csv", index=False)
     bands.round(6).to_csv(OUT / "bands.csv", index=False)
     summ = summary(sites, bands)
     summ.round(6).to_csv(OUT / "summary.csv", index=False)
     figure(sites, summ)
+    write_overlays(sites.assign(orbit=sites["orbit"].astype(str)), grids)
     print(f"wrote {OUT}")
 
 

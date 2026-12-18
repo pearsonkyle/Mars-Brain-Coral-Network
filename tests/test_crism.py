@@ -309,3 +309,41 @@ def test_ratio_spectrum_is_inside_over_outside_per_channel() -> None:
     null = crism.moved_ratio_spectra(tiles, brain, valid, n=20, seed=1)
     assert null.shape[1] == 5 and len(null) >= 10
     assert np.abs(null[:, 2] / null[:, 1] - 1).max() < 0.1  # the moved outline catches less of the band
+
+
+# ---------------------------------------------------------------- multispectral survey tiles (MRDR)
+
+MRDR_LABEL = (Path(__file__).parent / "fixtures" / "T1451_MRRSU_35N003_0327_4.LBL").read_text(encoding="latin-1")
+
+
+def test_survey_tile_label_and_bounds() -> None:
+    """A real MRDR summary-product label: 60 parameters, 181 m pixels, and the 5 degree bin it covers."""
+    lab = crism.parse_mtrdr_label(MRDR_LABEL)
+    assert (lab["LINES"], lab["LINE_SAMPLES"], lab["BANDS"]) == (1636, 1341, 60)
+    assert lab["bands"].index("BD1900R2") == 28 and "BD3000" in lab["bands"]
+    assert crism.pixel_size_m(lab) == pytest.approx(180.9, abs=0.1)
+    assert crism.tile_covers(lab, 35.0, 2.5) and crism.tile_covers(lab, 32.6, 364.9)
+    assert not crism.tile_covers(lab, 37.6, 2.5) and not crism.tile_covers(lab, 35.0, 5.1)
+    # the first and last pixels lie at the bin's corners, to within two pixels (0.003 degrees each)
+    g = crism.geometry(lab)
+    lat, lon = g.pixel_to_latlon(1.0, 1.0)
+    assert lat == pytest.approx(37.5, abs=0.006) and lon == pytest.approx(0.0, abs=0.006)
+    lat, lon = g.pixel_to_latlon(1636.0, 1341.0)
+    assert lat == pytest.approx(32.5, abs=0.006) and lon == pytest.approx(5.0, abs=0.01)
+
+
+def test_read_rows_returns_the_same_rows_as_the_whole_band() -> None:
+    rng = np.random.default_rng(0)
+    cube = rng.normal(size=(3, 7, 5)).astype("<f4")
+    raw = cube.tobytes()
+    asked: list[tuple[int, int]] = []
+
+    def fetch(a: int, b: int) -> bytes:
+        asked.append((a, b))
+        return raw[a:b]
+
+    rows = crism.read_rows(fetch, band=2, lines=7, samples=5, row0=2, row1=6)
+    assert np.array_equal(rows, cube[2, 2:6])
+    assert asked == [(2 * 7 * 5 * 4 + 2 * 5 * 4, 2 * 7 * 5 * 4 + 6 * 5 * 4)]  # only those rows are requested
+    with pytest.raises(ValueError, match="rows"):
+        crism.read_rows(fetch, 0, 7, 5, 5, 9)

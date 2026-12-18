@@ -10,6 +10,6 @@ Modules: ``rates`` (tiers, precision, rates by latitude), ``estimate`` (the site
 ``ice`` (distances, map rings and ice exposures), ``roughness`` (terrain-model roughness against lag).
 """
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 __all__ = ["__version__"]

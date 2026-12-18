@@ -116,5 +116,42 @@ def test_mms_tables_show_no_colour_difference_over_the_confirmed_images() -> Non
     assert pair["ESP_040351_2210", 1073] and not pair["ESP_046180_2225", 5210]  # well inside a strip; at an edge
     yes = m[m["vetting"] == "yes"]
     assert yes["images"].iloc[0] == use[use["vetting"] == "yes"]["name"].nunique() >= 30
+    assert (use["dline"].abs() <= 15).all() and (use["dsample"].abs() <= 4).all()  # no far-off matches
     colour = yes[yes["band"] > 0]
     assert colour["median"].abs().max() < 0.01 and ((colour["lo"] <= 0) & (colour["hi"] >= 0)).all()
+
+
+def test_overlay_writer_round_trips_values(tmp_path: Path) -> None:
+    """The shared overlay writer: a value comes back from its byte to within half a step; NaN is 255."""
+    import overlays
+    from PIL import Image
+
+    g = np.array([[0.1, 0.2, np.nan], [0.3, 0.4, 0.5]])
+    idx = overlays.write(tmp_path, {"source": "test"}, {"X": "A value"}, {"ESP_000001_0001": {"grids": {"X": g}, "caption": "c"}})
+    p = idx["params"]["X"]
+    b = np.array(Image.open(tmp_path / idx["images"]["ESP_000001_0001"]["files"]["X"]))
+    assert b[0, 2] == 255 and idx["sub"] == 1 and idx["images"]["ESP_000001_0001"]["shape"] == [2, 3]
+    back = p["lo"] + b[1, 0] / 254 * (p["hi"] - p["lo"])
+    assert back == pytest.approx(0.3, abs=(p["hi"] - p["lo"]) / 254)
+    with pytest.raises(ValueError, match="no finite"):
+        overlays.value_range([np.full((2, 2), np.nan)])
+
+
+def test_survey_tables_show_no_water_excess_over_a_hundred_places() -> None:
+    """CRISM multispectral survey: 100 confirmed places; no water, ice or clay band is stronger on brain coral."""
+    t = pd.read_csv(ROOT / "story" / "data" / "crism" / "survey_inside_outside.csv")
+    m = pd.read_csv(ROOT / "story" / "data" / "crism" / "survey_summary.csv").set_index(["factor", "vetting"])
+    log = pd.read_csv(ROOT / "story" / "data" / "crism" / "survey_log.csv")
+    assert len(log) == 287 and (log["outcome"] == "measured").sum() == t[t["registered"]]["name"].nunique() >= 170
+    assert m.loc[("R770", "yes"), "places"] >= 100
+    for band in ("BD1900R2", "BD1500_2", "BD3000", "BD1900_2"):
+        r = m.loc[(band, "yes")]
+        assert r["hi"] < 0.001 and abs(r["median_difference"]) < 0.0005, band  # under a tenth of a percent
+        assert r["above_range"] <= 3, band
+    # the survey lies about two pixels (330 m) from HiRISE, the size found for the targeted scenes
+    one = t[t["registered"]].drop_duplicates("name")
+    assert one["dsample"].median() == 2 and abs(one["dline"].median()) <= 1
+    # where an image has both, the survey and the targeted scene agree on the brightness difference
+    tt = pd.read_csv(mc.TABLE)
+    both = t[t["registered"] & (t["factor"] == "R770")].merge(tt[tt["factor"] == "R770"], on="name", suffixes=("_s", "_t"))
+    assert len(both) >= 10 and both["difference_s"].corr(both["difference_t"], method="spearman") > 0.7

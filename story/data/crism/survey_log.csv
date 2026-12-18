@@ -1,0 +1,288 @@
+name,vetting,outcome
+ESP_047346_1365,maybe,measured
+ESP_047180_1375,no,measured
+ESP_057263_1375,yes,measured
+ESP_046422_1385,no,measured
+ESP_065193_1390,no,no classifier mask
+ESP_032458_1395,no,measured
+ESP_050447_1395,no,measured
+ESP_046897_1400,no,no classifier mask
+ESP_047136_1400,no,measured
+ESP_064281_1400,maybe,measured
+ESP_057053_1405,no,no classifier mask
+ESP_057012_1405,maybe,survey strips miss the image
+ESP_064686_1405,maybe,no classifier mask
+ESP_047177_1410,no,no classifier mask
+ESP_024380_1420,yes,survey strips miss the image
+ESP_064461_1425,maybe,measured
+ESP_029022_1440,yes,no classifier mask
+ESP_037883_1490,no,measured
+ESP_062968_1505,no,no classifier mask
+ESP_044829_1575,no,no classifier mask
+ESP_064701_1745,no,no classifier mask
+ESP_019710_1775,no,no classifier mask
+ESP_019637_1790,no,no classifier mask
+ESP_043326_1795,no,no classifier mask
+ESP_023817_1800,no,no classifier mask
+ESP_045264_1870,no,no classifier mask
+ESP_037576_1980,no,no classifier mask
+ESP_040117_2025,no,no classifier mask
+ESP_064768_2070,no,no classifier mask
+ESP_037529_2085,yes,no classifier mask
+ESP_013267_2085,no,no classifier mask
+ESP_029895_2085,no,no classifier mask
+ESP_065235_2085,no,no classifier mask
+ESP_028246_2090,no,measured
+ESP_037674_2090,no,too few pixels with data on one side
+ESP_047164_2100,maybe,too few pixels with data on one side
+ESP_039384_2100,maybe,measured
+ESP_016181_2105,yes,no classifier mask
+ESP_028431_2110,no,no classifier mask
+ESP_063930_2125,no,measured
+ESP_046904_2125,no,measured
+ESP_019555_2130,no,measured
+ESP_046521_2125,no,no classifier mask
+ESP_020188_2130,no,survey strips miss the image
+ESP_014307_2130,maybe,survey strips miss the image
+ESP_058650_2130,no,measured
+ESP_013160_2135,no,measured
+ESP_020597_2135,no,no classifier mask
+ESP_019938_2135,no,no classifier mask
+ESP_023816_2135,no,no classifier mask
+ESP_063334_2140,no,measured
+ESP_046600_2140,yes,measured
+ESP_046049_2140,no,no classifier mask
+ESP_046020_2140,no,measured
+ESP_057318_2140,maybe,measured
+ESP_046260_2145,yes,no classifier mask
+ESP_045546_2145,no,measured
+ESP_046708_2145,no,no classifier mask
+ESP_045337_2145,yes,measured
+ESP_049841_2150,maybe,no classifier mask
+ESP_046799_2150,maybe,no classifier mask
+ESP_046484_2145,yes,no classifier mask
+ESP_036615_2150,yes,measured
+ESP_016155_2155,maybe,measured
+ESP_062830_2155,maybe,no classifier mask
+ESP_025280_2155,yes,measured
+ESP_034439_2160,no,no classifier mask
+ESP_058584_2155,no,no classifier mask
+ESP_059507_2155,no,no classifier mask
+ESP_058795_2155,no,no classifier mask
+ESP_046893_2155,yes,measured
+ESP_064531_2155,no,no classifier mask
+ESP_064465_2155,no,no classifier mask
+ESP_046927_2160,maybe,no classifier mask
+ESP_016102_2160,yes,measured
+ESP_044044_2160,yes,measured
+ESP_060773_2160,no,no classifier mask
+ESP_060707_2160,no,no classifier mask
+ESP_016682_2160,no,too few pixels with data on one side
+ESP_046616_2160,yes,no classifier mask
+ESP_037247_2160,yes,measured
+ESP_017798_2160,no,no classifier mask
+ESP_054508_2160,no,too few pixels with data on one side
+ESP_057515_2160,no,no classifier mask
+ESP_017231_2160,yes,no classifier mask
+ESP_058874_2160,no,no classifier mask
+ESP_046463_2160,no,no classifier mask
+ESP_035684_2160,yes,measured
+ESP_062540_2165,maybe,measured
+ESP_062751_2165,maybe,measured
+ESP_047091_2165,no,no classifier mask
+ESP_036759_2170,no,no classifier mask
+ESP_061195_2170,maybe,measured
+ESP_036235_2170,no,measured
+ESP_065230_2170,yes,measured
+ESP_019354_2170,maybe,measured
+ESP_022629_2170,yes,too few pixels with data on one side
+ESP_042238_2170,yes,measured
+ESP_037675_2170,yes,measured
+ESP_046221_2170,no,measured
+ESP_045944_2170,no,measured
+ESP_056961_2170,no,no classifier mask
+ESP_065710_2170,yes,measured
+ESP_053868_2175,yes,measured
+ESP_036884_2175,yes,measured
+ESP_029354_2175,yes,measured
+ESP_037292_2175,maybe,measured
+ESP_046021_2175,maybe,measured
+ESP_045098_2175,yes,measured
+ESP_054936_2180,yes,measured
+ESP_026994_2180,yes,no classifier mask
+ESP_020203_2180,yes,no classifier mask
+ESP_038097_2180,yes,too few pixels with data on one side
+ESP_016128_2180,maybe,measured
+ESP_046654_2185,yes,measured
+ESP_054798_2180,maybe,no classifier mask
+ESP_018856_2185,no,measured
+ESP_030541_2185,yes,"measured, not registered"
+ESP_055220_2185,no,no classifier mask
+ESP_049568_2185,yes,measured
+ESP_045937_2190,yes,measured
+ESP_059234_2185,maybe,measured
+ESP_018097_2190,no,no classifier mask
+ESP_029230_2190,maybe,measured
+ESP_046839_2190,yes,measured
+ESP_045508_2190,yes,too few pixels with data on one side
+ESP_046061_2190,yes,measured
+ESP_023617_2190,yes,measured
+ESP_048851_2190,yes,measured
+ESP_050255_2195,yes,survey strips miss the image
+ESP_055278_2195,no,no classifier mask
+ESP_046497_2195,yes,measured
+ESP_046483_2195,no,too few pixels with data on one side
+ESP_061075_2195,yes,measured
+ESP_061141_2195,maybe,measured
+ESP_051264_2195,yes,measured
+ESP_035697_2195,yes,survey strips miss the image
+ESP_035341_2195,yes,measured
+ESP_026071_2195,yes,measured
+ESP_028469_2195,yes,measured
+ESP_055212_2195,no,no classifier mask
+ESP_029328_2200,yes,measured
+ESP_050473_2200,yes,measured
+ESP_052569_2200,yes,measured
+ESP_029045_2200,maybe,no classifier mask
+ESP_046926_2200,yes,no classifier mask
+ESP_037147_2200,yes,measured
+ESP_026951_2200,no,measured
+ESP_019359_2200,yes,measured
+ESP_055068_2200,yes,measured
+ESP_044717_2205,yes,measured
+ESP_017085_2200,no,measured
+ESP_060429_2200,yes,measured
+ESP_060363_2200,yes,measured
+ESP_023605_2205,yes,measured
+ESP_032743_2205,yes,measured
+ESP_016287_2205,yes,measured
+ESP_028287_2205,yes,measured
+ESP_016782_2205,yes,"measured, not registered"
+ESP_055080_2205,yes,measured
+ESP_046761_2205,yes,measured
+ESP_052385_2205,yes,measured
+ESP_028800_2205,yes,measured
+ESP_018707_2205,yes,measured
+ESP_020052_2205,yes,measured
+ESP_062526_2205,yes,measured
+ESP_034694_2210,yes,measured
+ESP_062730_2210,yes,measured
+ESP_062519_2210,yes,measured
+ESP_019122_2205,yes,measured
+ESP_062796_2210,yes,measured
+ESP_051942_2210,yes,measured
+ESP_045640_2210,yes,measured
+ESP_019018_2210,no,no classifier mask
+ESP_034768_2210,maybe,measured
+ESP_027639_2210,yes,measured
+ESP_019385_2210,yes,measured
+ESP_015956_2210,yes,measured
+ESP_040351_2210,yes,measured
+ESP_037845_2210,yes,survey strips miss the image
+ESP_025029_2210,yes,no classifier mask
+ESP_041222_2210,no,too few pixels with data on one side
+ESP_018936_2210,maybe,measured
+ESP_046294_2215,yes,measured
+ESP_035643_2215,yes,measured
+ESP_057317_2210,yes,measured
+ESP_045608_2205,yes,measured
+ESP_019503_2210,no,measured
+ESP_063823_2210,no,measured
+ESP_050769_2210,maybe,measured
+ESP_042725_2210,yes,measured
+ESP_042435_2210,yes,measured
+ESP_018725_2215,yes,measured
+ESP_036245_2215,maybe,measured
+ESP_026732_2215,no,no classifier mask
+ESP_020558_2215,yes,measured
+ESP_061015_2210,yes,measured
+ESP_035934_2215,maybe,"measured, not registered"
+ESP_023815_2215,maybe,measured
+ESP_043524_2220,maybe,measured
+ESP_051256_2220,yes,measured
+ESP_060698_2220,yes,measured
+ESP_056966_2220,yes,measured
+ESP_055146_2220,yes,measured
+ESP_046707_2220,yes,measured
+ESP_053483_2220,yes,measured
+ESP_057797_2220,maybe,measured
+ESP_049291_2220,maybe,measured
+ESP_046219_2225,yes,measured
+ESP_019768_2220,maybe,measured
+ESP_060856_2220,yes,survey strips miss the image
+ESP_054526_2220,yes,measured
+ESP_054935_2220,yes,measured
+ESP_046127_2220,yes,measured
+ESP_042812_2220,maybe,measured
+ESP_064733_2220,yes,measured
+ESP_036475_2225,yes,measured
+ESP_046786_2220,yes,measured
+ESP_046747_2220,yes,measured
+ESP_045917_2220,yes,"measured, not registered"
+ESP_020769_2225,yes,measured
+ESP_040826_2225,maybe,measured
+ESP_057357_2225,yes,measured
+ESP_042778_2225,yes,at a tile's edge
+ESP_046180_2225,yes,measured
+ESP_033363_2225,maybe,measured
+ESP_033653_2225,maybe,measured
+ESP_049555_2225,yes,measured
+ESP_064812_2225,yes,measured
+ESP_018515_2225,maybe,measured
+ESP_016180_2225,yes,measured
+ESP_018857_2225,yes,measured
+ESP_019358_2225,yes,measured
+ESP_015944_2225,maybe,measured
+ESP_028721_2225,yes,measured
+ESP_044690_2225,yes,too few pixels with data on one side
+ESP_045191_2225,yes,too few pixels with data on one side
+ESP_046444_2225,no,measured
+ESP_064588_2225,no,no classifier mask
+ESP_025938_2230,yes,measured
+ESP_058641_2230,yes,measured
+ESP_049502_2230,yes,measured
+ESP_061616_2230,no,measured
+ESP_053954_2230,no,measured
+ESP_037054_2225,yes,measured
+ESP_062877_2230,no,no classifier mask
+ESP_046821_2230,yes,"measured, not registered"
+ESP_048949_2230,yes,"measured, not registered"
+ESP_017169_2235,yes,measured
+ESP_064021_2235,no,measured
+ESP_064193_2235,yes,too few pixels with data on one side
+ESP_037740_2235,yes,measured
+ESP_046704_2235,yes,measured
+ESP_053870_2235,no,no classifier mask
+ESP_053936_2235,yes,survey strips miss the image
+ESP_045349_2235,yes,too few pixels with data on one side
+ESP_020070_2240,yes,measured
+ESP_037234_2240,maybe,too few pixels with data on one side
+ESP_046264_2240,no,no classifier mask
+ESP_027821_2245,maybe,measured
+ESP_046849_2245,yes,measured
+ESP_037556_2245,yes,measured
+ESP_046976_2245,no,no classifier mask
+ESP_027508_2245,yes,measured
+ESP_046549_2245,yes,measured
+ESP_046514_2250,yes,measured
+ESP_027262_2250,no,measured
+ESP_046488_2250,no,no classifier mask
+ESP_055027_2250,yes,measured
+ESP_019094_2255,yes,measured
+ESP_019173_2255,maybe,measured
+ESP_036949_2255,no,measured
+ESP_018831_2255,maybe,no classifier mask
+ESP_058153_2255,yes,measured
+ESP_026912_2260,no,no classifier mask
+ESP_062432_2260,no,measured
+ESP_046355_2260,no,measured
+ESP_046065_2260,no,measured
+ESP_046496_2260,maybe,no classifier mask
+ESP_046430_2260,no,no classifier mask
+ESP_055014_2265,yes,no classifier mask
+ESP_028488_2265,yes,too few pixels with data on one side
+ESP_046338_2270,yes,measured
+ESP_019600_2270,no,no classifier mask
+ESP_036940_2270,no,no classifier mask
+ESP_016765_2270,no,measured
+ESP_064212_2280,no,no classifier mask

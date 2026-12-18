@@ -102,6 +102,30 @@ def read_band(fetch: Callable[[int, int], bytes], band: int, lines: int, samples
     return np.frombuffer(raw, dtype="<f4").reshape(lines, samples)
 
 
+def read_rows(
+    fetch: Callable[[int, int], bytes], band: int, lines: int, samples: int, row0: int, row1: int
+) -> np.ndarray:
+    """Rows [row0, row1) of plane ``band`` of a band-sequential float32 cube, by one byte range.
+
+    A multispectral survey tile is 500 MB; an image needs a hundred rows of a few of its 60 planes.
+    """
+    if not 0 <= row0 < row1 <= lines:
+        raise ValueError(f"rows {row0} to {row1} are not inside 0 to {lines}")
+    start = (band * lines + row0) * samples * 4
+    raw = fetch(start, start + (row1 - row0) * samples * 4)
+    if len(raw) != (row1 - row0) * samples * 4:
+        raise ValueError(f"short read: {len(raw)} bytes")
+    return np.frombuffer(raw, dtype="<f4").reshape(row1 - row0, samples)
+
+
+def tile_covers(label: dict[str, Any], lat: float, lon: float) -> bool:
+    """Whether a map-projected product's bin (its label's latitude and longitude limits) holds a point."""
+    west, east = float(label["WESTERNMOST_LONGITUDE"]) % 360.0, float(label["EASTERNMOST_LONGITUDE"]) % 360.0
+    x = float(lon) % 360.0
+    in_lon = west <= x <= east if west <= east else (x >= west or x <= east)
+    return bool(float(label["MINIMUM_LATITUDE"]) <= lat <= float(label["MAXIMUM_LATITUDE"]) and in_lon)
+
+
 def clean(a: ArrayLike) -> np.ndarray:
     """CRISM's null (65535) and non-finite values as NaN, as float64."""
     out = np.array(a, dtype=float)

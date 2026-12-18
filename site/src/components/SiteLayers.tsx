@@ -39,28 +39,41 @@ export function useSite(id: string): { entry: SiteEntry | null; layers: SiteLaye
   return { entry, layers };
 }
 
-export type LayerChoice = "mask" | "inertia" | "night" | "crism" | "valid" | "none";
+export type LayerChoice = "mask" | "inertia" | "night" | "crism" | "survey" | "mms" | "valid" | "none";
 
+/** An overlay set on the classifier's tile grid (story/overlays.py and make_crism.py write them). */
 export interface CrismIndex {
   sub: number;
   params: Record<string, { label: string; lo: number; hi: number }>;
-  images: Record<string, { vetting: string; product: string; ls: number; pixel_m: number; share_of_image: number; shape: [number, number];
-    files: Record<string, string>; stats: Record<string, { inside: number; around: number; random_lo: number; random_hi: number }> }>;
+  images: Record<string, { vetting: string; product?: string; ls?: number; pixel_m?: number; share_of_image?: number; shape: [number, number];
+    caption?: string; files: Record<string, string>; stats?: Record<string, { inside: number; around: number; random_lo: number; random_hi: number }> }>;
 }
 
-let crismPromise: Promise<CrismIndex | null> | null = null;
-export function useCrism(id: string): CrismIndex | null {
+/** The overlay sets the image panel offers: folder under data/, button label and the parameter shown first. */
+export const OVERLAY_SETS = {
+  crism: { dir: "crism", label: "CRISM", first: "BD1900R2" },
+  survey: { dir: "survey", label: "CRISM survey", first: "BD1900R2" },
+  mms: { dir: "mms", label: "Tianwen-1", first: "BRIGHT" },
+} as const;
+export type OverlaySet = keyof typeof OVERLAY_SETS;
+
+const overlayPromises = new Map<string, Promise<CrismIndex | null>>();
+/** The index of one overlay set, if it holds this image. */
+export function useOverlays(set: OverlaySet, id: string): CrismIndex | null {
   const [idx, setIdx] = useState<CrismIndex | null>(null);
+  const dir = OVERLAY_SETS[set].dir;
   useEffect(() => {
-    crismPromise ??= fetch(`${BASE}data/crism/index.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (!overlayPromises.has(dir))
+      overlayPromises.set(dir, fetch(`${BASE}data/${dir}/index.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null));
     let cancelled = false;
-    crismPromise.then((d) => !cancelled && setIdx(d));
+    overlayPromises.get(dir)!.then((d) => !cancelled && setIdx(d));
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [dir, id]);
   return idx && idx.images[id] ? idx : null;
 }
+export const useCrism = (id: string) => useOverlays("crism", id);
 
 export const CRISM_DEFAULT = "BD1900R2";
 
@@ -80,10 +93,10 @@ export function byteStretch(v: Uint8Array): [number, number] | null {
 }
 
 /** One CRISM summary parameter over the image, on the mask's tiles split sub x sub, with the brain coral outline. */
-export function CrismLayer({ id, crism, param }: { id: string; crism: CrismIndex; param: string }) {
+export function CrismLayer({ id, crism, param, dir = "crism" }: { id: string; crism: CrismIndex; param: string; dir?: string }) {
   const im = crism.images[id];
   const p = crism.params[param];
-  const g = usePngGrid(im.files[param] ? `${BASE}data/crism/${im.files[param]}` : null);
+  const g = usePngGrid(im.files[param] ? `${BASE}data/${dir}/${im.files[param]}` : null);
   const mask = useMaskGrid(`${BASE}data/masks/${id}.png`);
   const stretch = useMemo(() => (g ? byteStretch(g.v) : null), [g]);
   const color = useCallback(
@@ -99,11 +112,11 @@ export function CrismLayer({ id, crism, param }: { id: string; crism: CrismIndex
   );
 }
 
-export function CrismControls({ id, crism, param, setParam }: { id: string; crism: CrismIndex; param: string; setParam: (p: string) => void }) {
+export function CrismControls({ id, crism, param, setParam, dir = "crism" }: { id: string; crism: CrismIndex; param: string; setParam: (p: string) => void; dir?: string }) {
   const im = crism.images[id];
   const p = crism.params[param];
-  const st = im.stats[param];
-  const g = usePngGrid(im.files[param] ? `${BASE}data/crism/${im.files[param]}` : null);
+  const st = im.stats?.[param];
+  const g = usePngGrid(im.files[param] ? `${BASE}data/${dir}/${im.files[param]}` : null);
   const stretch = useMemo(() => (g ? byteStretch(g.v) : null), [g]);
   const val = (b: number) => fmt(p.lo + (b / 254) * (p.hi - p.lo));
   return (
@@ -121,11 +134,15 @@ export function CrismControls({ id, crism, param, setParam }: { id: string; cris
           Brain coral {fmt(st.inside)}, rest {fmt(st.around)}, moved outlines {fmt(st.random_lo)} to {fmt(st.random_hi)}.
         </p>
       )}
-      <p className="muted">
-        CRISM {im.product} ({im.pixel_m} m pixels, Ls {im.ls.toFixed(0)}, {Math.round(im.share_of_image * 100)}% of the image),
-        averaged over quarter tiles. White line: brain coral. Across 9 places CRISM finds no hydration, mineral, dust or grain
-        size difference; it sees only the top millimetre.
-      </p>
+      {im.caption ? (
+        <p className="muted">{im.caption}</p>
+      ) : (
+        <p className="muted">
+          CRISM {im.product} ({im.pixel_m} m pixels, Ls {im.ls?.toFixed(0)}, {Math.round((im.share_of_image ?? 0) * 100)}% of the image),
+          averaged over quarter tiles. White line: brain coral. Across 9 places CRISM finds no hydration, mineral, dust or grain
+          size difference; it sees only the top millimetre.
+        </p>
+      )}
     </div>
   );
 }
