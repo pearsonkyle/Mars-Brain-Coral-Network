@@ -7,16 +7,29 @@
  "params": {
   "BRIGHT": {
    "label": "Brightness, mean of 23 visible bands (1 = image median)",
-   "lo": 0.8305,
-   "hi": 1.183
+   "lo": 0.8388,
+   "hi": 1.181
   },
   "BLUE": {
    "label": "Blue share: four bluest bands over all (1 = image median)",
-   "lo": 0.9412,
-   "hi": 1.074
+   "lo": 0.9386,
+   "hi": 1.079
   }
  },
  "images": {
+  "ESP_013267_2085": {
+   "vetting": "no",
+   "orbit": "01115",
+   "caption": "Tianwen-1 MMS orbit 01115, visible bands only, about 0.7 km pixels (each holds some thirty tiles), sun 46\u00b0 from overhead. Values are relative to the image's median. Over this image a pixel of pure flagged ground reads -0.3% in brightness against one with none. White line: brain coral.",
+   "shape": [
+    50,
+    52
+   ],
+   "files": {
+    "BRIGHT": "ESP_013267_2085_BRIGHT.png",
+    "BLUE": "ESP_013267_2085_BLUE.png"
+   }
+  },
   "ESP_016128_2180": {
    "vetting": "maybe",
    "orbit": "05106",
@@ -108,6 +121,19 @@
     "BLUE": "ESP_019359_2200_BLUE.png"
    }
   },
+  "ESP_019938_2135": {
+   "vetting": "no",
+   "orbit": "00986",
+   "caption": "Tianwen-1 MMS orbit 00986, visible bands only, about 0.7 km pixels (each holds some thirty tiles), sun 56\u00b0 from overhead. Values are relative to the image's median. Over this image a pixel of pure flagged ground reads -1.6% in brightness against one with none. White line: brain coral.",
+   "shape": [
+    62,
+    30
+   ],
+   "files": {
+    "BRIGHT": "ESP_019938_2135_BRIGHT.png",
+    "BLUE": "ESP_019938_2135_BLUE.png"
+   }
+  },
   "ESP_020070_2240": {
    "vetting": "yes",
    "orbit": "00920",
@@ -119,6 +145,45 @@
    "files": {
     "BRIGHT": "ESP_020070_2240_BRIGHT.png",
     "BLUE": "ESP_020070_2240_BLUE.png"
+   }
+  },
+  "ESP_020597_2135": {
+   "vetting": "no",
+   "orbit": "05216",
+   "caption": "Tianwen-1 MMS orbit 05216, visible bands only, about 0.7 km pixels (each holds some thirty tiles), sun 16\u00b0 from overhead. Values are relative to the image's median. Over this image a pixel of pure flagged ground reads +1.9% in brightness against one with none. White line: brain coral.",
+   "shape": [
+    90,
+    33
+   ],
+   "files": {
+    "BRIGHT": "ESP_020597_2135_BRIGHT.png",
+    "BLUE": "ESP_020597_2135_BLUE.png"
+   }
+  },
+  "ESP_025029_2210": {
+   "vetting": "yes",
+   "orbit": "00962",
+   "caption": "Tianwen-1 MMS orbit 00962, visible bands only, about 0.7 km pixels (each holds some thirty tiles), sun 63\u00b0 from overhead. Values are relative to the image's median. Over this image a pixel of pure flagged ground reads +21.1% in brightness against one with none. White line: brain coral.",
+   "shape": [
+    98,
+    54
+   ],
+   "files": {
+    "BRIGHT": "ESP_025029_2210_BRIGHT.png",
+    "BLUE": "ESP_025029_2210_BLUE.png"
+   }
+  },
+  "ESP_028431_2110": {
+   "vetting": "no",
+   "orbit": "05210",
+   "caption": "Tianwen-1 MMS orbit 05210, visible bands only, about 0.7 km pixels (each holds some thirty tiles), sun 14\u00b0 from overhead. Values are relative to the image's median. Over this image a pixel of pure flagged ground reads -0.2% in brightness against one with none. White line: brain coral.",
+   "shape": [
+    94,
+    52
+   ],
+   "files": {
+    "BRIGHT": "ESP_028431_2110_BRIGHT.png",
+    "BLUE": "ESP_028431_2110_BLUE.png"
    }
   },
   "ESP_028721_2225": {
@@ -158,6 +223,19 @@
    "files": {
     "BRIGHT": "ESP_029354_2175_BRIGHT.png",
     "BLUE": "ESP_029354_2175_BLUE.png"
+   }
+  },
+  "ESP_029895_2085": {
+   "vetting": "no",
+   "orbit": "01115",
+   "caption": "Tianwen-1 MMS orbit 01115, visible bands only, about 0.7 km pixels (each holds some thirty tiles), sun 46\u00b0 from overhead. Values are relative to the image's median. Over this image a pixel of pure flagged ground reads -0.9% in brightness against one with none. White line: brain coral.",
+   "shape": [
+    59,
+    35
+   ],
+   "files": {
+    "BRIGHT": "ESP_029895_2085_BRIGHT.png",
+    "BLUE": "ESP_029895_2085_BLUE.png"
    }
   },
   "ESP_036615_2150": {
@@ -407,6 +485,19 @@
     "BLUE": "ESP_046839_2190_BLUE.png"
    }
   },
+  "ESP_047091_2165": {
+   "vetting": "no",
+   "orbit": "01070",
+   "caption": "Tianwen-1 MMS orbit 01070, visible bands only, about 0.7 km pixels (each holds some thirty tiles), sun 55\u00b0 from overhead. Values are relative to the image's median. Over this image a pixel of pure flagged ground reads +0.7% in brightness against one with none. White line: brain coral.",
+   "shape": [
+    121,
+    57
+   ],
+   "files": {
+    "BRIGHT": "ESP_047091_2165_BRIGHT.png",
+    "BLUE": "ESP_047091_2165_BLUE.png"
+   }
+  },
   "ESP_050447_1395": {
    "vetting": "no",
    "orbit": "01103",
@@ -431,6 +522,19 @@
    "files": {
     "BRIGHT": "ESP_053483_2220_BRIGHT.png",
     "BLUE": "ESP_053483_2220_BLUE.png"
+   }
+  },
+  "ESP_054798_2180": {
+   "vetting": "maybe",
+   "orbit": "00950",
+   "caption": "Tianwen-1 MMS orbit 00950, visible bands only, about 0.7 km pixels (each holds some thirty tiles), sun 62\u00b0 from overhead. Values are relative to the image's median. Over this image a pixel of pure flagged ground reads +2.1% in brightness against one with none. White line: brain coral.",
+   "shape": [
+    74,
+    51
+   ],
+   "files": {
+    "BRIGHT": "ESP_054798_2180_BRIGHT.png",
+    "BLUE": "ESP_054798_2180_BLUE.png"
    }
   },
   "ESP_054935_2220": {
@@ -550,6 +654,19 @@
     "BLUE": "ESP_064193_2235_BLUE.png"
    }
   },
+  "ESP_064212_2280": {
+   "vetting": "no",
+   "orbit": "01040",
+   "caption": "Tianwen-1 MMS orbit 01040, visible bands only, about 0.7 km pixels (each holds some thirty tiles), sun 64\u00b0 from overhead. Values are relative to the image's median. Over this image a pixel of pure flagged ground reads +1.7% in brightness against one with none. White line: brain coral.",
+   "shape": [
+    75,
+    53
+   ],
+   "files": {
+    "BRIGHT": "ESP_064212_2280_BRIGHT.png",
+    "BLUE": "ESP_064212_2280_BLUE.png"
+   }
+  },
   "ESP_064733_2220": {
    "vetting": "yes",
    "orbit": "01007",
@@ -574,6 +691,19 @@
    "files": {
     "BRIGHT": "ESP_065230_2170_BRIGHT.png",
     "BLUE": "ESP_065230_2170_BLUE.png"
+   }
+  },
+  "ESP_065235_2085": {
+   "vetting": "no",
+   "orbit": "01115",
+   "caption": "Tianwen-1 MMS orbit 01115, visible bands only, about 0.7 km pixels (each holds some thirty tiles), sun 46\u00b0 from overhead. Values are relative to the image's median. Over this image a pixel of pure flagged ground reads +0.6% in brightness against one with none. White line: brain coral.",
+   "shape": [
+    58,
+    26
+   ],
+   "files": {
+    "BRIGHT": "ESP_065235_2085_BRIGHT.png",
+    "BLUE": "ESP_065235_2085_BLUE.png"
    }
   },
   "ESP_065710_2170": {

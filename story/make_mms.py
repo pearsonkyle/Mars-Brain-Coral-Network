@@ -196,7 +196,8 @@ def vetted_with_masks() -> pd.DataFrame:
     t = pd.read_csv(VETTED)
     if not {"name", "lat", "lon", "vetting"} <= set(t.columns):
         raise SystemExit(f"{VETTED.name}: needs name, lat, lon, vetting")
-    has = [(ROOT / "output" / f"{n}_RED" / f"{n}_RED_classifier_mask.png").exists() for n in t["name"]]
+    ex = mc.example()
+    has = [ex.mask_path(n) is not None for n in t["name"]]
     return t[has][["name", "lat", "lon", "vetting"]]
 
 

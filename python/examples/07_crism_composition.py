@@ -203,14 +203,25 @@ def valid_from_thumbnail(thumb: np.ndarray, shape: tuple[int, int], min_fraction
     return out
 
 
+KIT_MASKS = ROOT / "story" / "data" / "kit_masks"  # masks made with example 05 for images the search left out
+
+
+def mask_path(obs: str) -> Path | None:
+    """The search's own mask if this checkout has one, else the one story/make_kit_masks.py made, else None."""
+    for f in (ROOT / "output" / f"{obs}_RED" / f"{obs}_RED_classifier_mask.png", KIT_MASKS / f"{obs}.png"):
+        if f.exists():
+            return f
+    return None
+
+
 def repo_mask(obs: str, cache: Path | None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """The search's tile mask from this checkout, valid tiles and the thumbnail (needs pillow)."""
     from PIL import Image
 
-    f = ROOT / "output" / f"{obs}_RED" / f"{obs}_RED_classifier_mask.png"
-    if not f.exists():
+    f = mask_path(obs)
+    if f is None:
         raise SystemExit(f"{obs}: no mask in this checkout; make one with example 05 and pass --mask")
-    brain = np.array(Image.open(f)) > 0
+    brain = np.array(Image.open(f)) == 255  # a kit mask also marks image data as 128
     thumb = hirise_thumb(obs, cache)
     return brain, valid_from_thumbnail(thumb.astype(float), brain.shape), thumb
 

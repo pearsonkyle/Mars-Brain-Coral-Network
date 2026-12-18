@@ -7,33 +7,33 @@
  "params": {
   "BD1900R2": {
    "label": "1.9 \u00b5m bound water",
-   "lo": -0.02525,
-   "hi": 0.01854
+   "lo": -0.02491,
+   "hi": 0.01902
   },
   "BD3000": {
    "label": "3 \u00b5m water (any form)",
    "lo": -467.4,
-   "hi": 1.218
+   "hi": 1.381
   },
   "BD1500_2": {
    "label": "1.5 \u00b5m water ice",
-   "lo": -0.03848,
-   "hi": 0.00147
+   "lo": -0.03845,
+   "hi": 0.001314
   },
   "D2300": {
    "label": "2.3 \u00b5m Fe/Mg clays",
    "lo": -0.01677,
-   "hi": 0.008966
+   "hi": 0.008842
   },
   "R770": {
    "label": "Brightness at 0.77 \u00b5m",
-   "lo": 0.1619,
-   "hi": 0.3673
+   "lo": 0.1631,
+   "hi": 0.3654
   },
   "RBR": {
    "label": "Red / blue ratio",
-   "lo": 4.233,
-   "hi": 7.205
+   "lo": 4.18,
+   "hi": 7.225
   }
  },
  "images": {
@@ -96,6 +96,67 @@
     "D2300": "ESP_013160_2135_D2300.png",
     "R770": "ESP_013160_2135_R770.png",
     "RBR": "ESP_013160_2135_RBR.png"
+   }
+  },
+  "ESP_013267_2085": {
+   "vetting": "no",
+   "product": "t1384_mrrsu_30n028_0327_4",
+   "stats": {
+    "R770": {
+     "inside": 0.32659,
+     "around": 0.327,
+     "difference": -0.0004033,
+     "random_lo": 0.32635,
+     "random_hi": 0.32735
+    },
+    "RBR": {
+     "inside": 6.8298,
+     "around": 6.822,
+     "difference": 0.0078239,
+     "random_lo": 6.8009,
+     "random_hi": 6.8425
+    },
+    "BD1500_2": {
+     "inside": -0.016061,
+     "around": -0.015904,
+     "difference": -0.00015654,
+     "random_lo": -0.016607,
+     "random_hi": -0.015345
+    },
+    "BD1900R2": {
+     "inside": -0.007137,
+     "around": -0.0068231,
+     "difference": -0.00031387,
+     "random_lo": -0.007571,
+     "random_hi": -0.0062068
+    },
+    "BD3000": {
+     "inside": 0.80615,
+     "around": 0.80529,
+     "difference": 0.00085726,
+     "random_lo": 0.80249,
+     "random_hi": 0.80968
+    },
+    "D2300": {
+     "inside": -0.00049823,
+     "around": -0.00056327,
+     "difference": 6.504e-05,
+     "random_lo": -0.0011035,
+     "random_hi": -0.00027111
+    }
+   },
+   "caption": "CRISM multispectral survey tile T1384, 181 m pixels: each 128 m tile shows the survey pixel it lies in, moved 1 lines and 1 samples to match HiRISE. Strips of different dates meet at seams. White line: brain coral.",
+   "shape": [
+    50,
+    52
+   ],
+   "files": {
+    "BD1900R2": "ESP_013267_2085_BD1900R2.png",
+    "BD3000": "ESP_013267_2085_BD3000.png",
+    "BD1500_2": "ESP_013267_2085_BD1500_2.png",
+    "D2300": "ESP_013267_2085_D2300.png",
+    "R770": "ESP_013267_2085_R770.png",
+    "RBR": "ESP_013267_2085_RBR.png"
    }
   },
   "ESP_015944_2225": {
@@ -708,6 +769,60 @@
     "RBR": "ESP_017169_2235_RBR.png"
    }
   },
+  "ESP_017231_2160": {
+   "vetting": "yes",
+   "product": "t1483_mrrsu_35n163_0327_4",
+   "stats": {
+    "R770": {
+     "inside": 0.31686,
+     "around": 0.30767,
+     "difference": 0.0091911,
+     "random_lo": 0.30163,
+     "random_hi": 0.31848
+    },
+    "RBR": {
+     "inside": 6.5815,
+     "around": 6.4966,
+     "difference": 0.084916,
+     "random_lo": 6.4395,
+     "random_hi": 6.5783
+    },
+    "BD1500_2": {
+     "inside": -0.016152,
+     "around": -0.016207,
+     "difference": 5.5509e-05,
+     "random_lo": -0.01827,
+     "random_hi": -0.015503
+    },
+    "BD1900R2": {
+     "inside": -0.0086177,
+     "around": -0.0084378,
+     "difference": -0.00017988,
+     "random_lo": -0.0097115,
+     "random_hi": -0.0066945
+    },
+    "D2300": {
+     "inside": -0.0029898,
+     "around": -0.0019315,
+     "difference": -0.0010583,
+     "random_lo": -0.0032789,
+     "random_hi": -0.00010372
+    }
+   },
+   "caption": "CRISM multispectral survey tile T1483, 181 m pixels: each 128 m tile shows the survey pixel it lies in, moved 2 lines and 1 samples to match HiRISE. Strips of different dates meet at seams. White line: brain coral.",
+   "shape": [
+    94,
+    34
+   ],
+   "files": {
+    "BD1900R2": "ESP_017231_2160_BD1900R2.png",
+    "BD3000": "ESP_017231_2160_BD3000.png",
+    "BD1500_2": "ESP_017231_2160_BD1500_2.png",
+    "D2300": "ESP_017231_2160_D2300.png",
+    "R770": "ESP_017231_2160_R770.png",
+    "RBR": "ESP_017231_2160_RBR.png"
+   }
+  },
   "ESP_018515_2225": {
    "vetting": "maybe",
    "product": "t1528_mrrsu_40n028_0327_4",
@@ -889,6 +1004,67 @@
     "D2300": "ESP_018725_2215_D2300.png",
     "R770": "ESP_018725_2215_R770.png",
     "RBR": "ESP_018725_2215_RBR.png"
+   }
+  },
+  "ESP_018831_2255": {
+   "vetting": "maybe",
+   "product": "t1602_mrrsu_45n038_0327_4",
+   "stats": {
+    "R770": {
+     "inside": 0.29757,
+     "around": 0.29561,
+     "difference": 0.0019562,
+     "random_lo": 0.28292,
+     "random_hi": 0.33651
+    },
+    "RBR": {
+     "inside": 6.0119,
+     "around": 5.9219,
+     "difference": 0.089952,
+     "random_lo": 5.7993,
+     "random_hi": 6.2191
+    },
+    "BD1500_2": {
+     "inside": -0.014598,
+     "around": -0.014632,
+     "difference": 3.3802e-05,
+     "random_lo": -0.016398,
+     "random_hi": -0.013436
+    },
+    "BD1900R2": {
+     "inside": -0.00083732,
+     "around": 0.00017817,
+     "difference": -0.0010155,
+     "random_lo": -0.0019858,
+     "random_hi": 0.0020589
+    },
+    "BD3000": {
+     "inside": 0.82734,
+     "around": 0.8259,
+     "difference": 0.0014445,
+     "random_lo": 0.81029,
+     "random_hi": 0.83934
+    },
+    "D2300": {
+     "inside": -0.00378,
+     "around": -0.0040079,
+     "difference": 0.00022795,
+     "random_lo": -0.0053498,
+     "random_hi": -0.0024774
+    }
+   },
+   "caption": "CRISM multispectral survey tile T1602, 181 m pixels: each 128 m tile shows the survey pixel it lies in, moved 0 lines and 2 samples to match HiRISE. Strips of different dates meet at seams. White line: brain coral.",
+   "shape": [
+    61,
+    30
+   ],
+   "files": {
+    "BD1900R2": "ESP_018831_2255_BD1900R2.png",
+    "BD3000": "ESP_018831_2255_BD3000.png",
+    "BD1500_2": "ESP_018831_2255_BD1500_2.png",
+    "D2300": "ESP_018831_2255_D2300.png",
+    "R770": "ESP_018831_2255_R770.png",
+    "RBR": "ESP_018831_2255_RBR.png"
    }
   },
   "ESP_018856_2185": {
@@ -1616,6 +1792,128 @@
     "RBR": "ESP_019555_2130_RBR.png"
    }
   },
+  "ESP_019637_1790": {
+   "vetting": "no",
+   "product": "t0947_mrrsu_00n003_0327_4",
+   "stats": {
+    "R770": {
+     "inside": 0.20694,
+     "around": 0.20723,
+     "difference": -0.00029539,
+     "random_lo": 0.18072,
+     "random_hi": 0.21106
+    },
+    "RBR": {
+     "inside": 4.334,
+     "around": 4.3605,
+     "difference": -0.02654,
+     "random_lo": 4.0153,
+     "random_hi": 4.6193
+    },
+    "BD1500_2": {
+     "inside": -0.029332,
+     "around": -0.030801,
+     "difference": 0.001469,
+     "random_lo": -0.034305,
+     "random_hi": -0.028408
+    },
+    "BD1900R2": {
+     "inside": 0.0018436,
+     "around": 0.0033743,
+     "difference": -0.0015306,
+     "random_lo": -0.00063434,
+     "random_hi": 0.012835
+    },
+    "BD3000": {
+     "inside": 0.78014,
+     "around": 0.78059,
+     "difference": -0.00045016,
+     "random_lo": 0.7536,
+     "random_hi": 0.79362
+    },
+    "D2300": {
+     "inside": -0.0089315,
+     "around": -0.0087039,
+     "difference": -0.00022765,
+     "random_lo": -0.011089,
+     "random_hi": -0.0057003
+    }
+   },
+   "caption": "CRISM multispectral survey tile T0947, 181 m pixels: each 128 m tile shows the survey pixel it lies in, moved 0 lines and 2 samples to match HiRISE. Strips of different dates meet at seams. White line: brain coral.",
+   "shape": [
+    201,
+    69
+   ],
+   "files": {
+    "BD1900R2": "ESP_019637_1790_BD1900R2.png",
+    "BD3000": "ESP_019637_1790_BD3000.png",
+    "BD1500_2": "ESP_019637_1790_BD1500_2.png",
+    "D2300": "ESP_019637_1790_D2300.png",
+    "R770": "ESP_019637_1790_R770.png",
+    "RBR": "ESP_019637_1790_RBR.png"
+   }
+  },
+  "ESP_019710_1775": {
+   "vetting": "no",
+   "product": "t0980_mrrsu_00n168_0327_4",
+   "stats": {
+    "R770": {
+     "inside": 0.29578,
+     "around": 0.30009,
+     "difference": -0.0043062,
+     "random_lo": 0.29636,
+     "random_hi": 0.30257
+    },
+    "RBR": {
+     "inside": 6.4333,
+     "around": 6.4804,
+     "difference": -0.047161,
+     "random_lo": 6.4369,
+     "random_hi": 6.5234
+    },
+    "BD1500_2": {
+     "inside": -0.010462,
+     "around": -0.012837,
+     "difference": 0.002375,
+     "random_lo": -0.014579,
+     "random_hi": -0.010808
+    },
+    "BD1900R2": {
+     "inside": -0.007586,
+     "around": -0.0088761,
+     "difference": 0.0012901,
+     "random_lo": -0.01108,
+     "random_hi": -0.0067528
+    },
+    "BD3000": {
+     "inside": 0.76007,
+     "around": 0.76189,
+     "difference": -0.0018254,
+     "random_lo": 0.75691,
+     "random_hi": 0.76818
+    },
+    "D2300": {
+     "inside": -0.0044652,
+     "around": -0.0039603,
+     "difference": -0.00050491,
+     "random_lo": -0.0056469,
+     "random_hi": -0.0026528
+    }
+   },
+   "caption": "CRISM multispectral survey tile T0980, 181 m pixels: each 128 m tile shows the survey pixel it lies in, moved 1 lines and 3 samples to match HiRISE. Strips of different dates meet at seams. White line: brain coral.",
+   "shape": [
+    67,
+    49
+   ],
+   "files": {
+    "BD1900R2": "ESP_019710_1775_BD1900R2.png",
+    "BD3000": "ESP_019710_1775_BD3000.png",
+    "BD1500_2": "ESP_019710_1775_BD1500_2.png",
+    "D2300": "ESP_019710_1775_D2300.png",
+    "R770": "ESP_019710_1775_R770.png",
+    "RBR": "ESP_019710_1775_RBR.png"
+   }
+  },
   "ESP_019768_2220": {
    "vetting": "maybe",
    "product": "t1526_mrrsu_40n018_0327_4",
@@ -1675,6 +1973,67 @@
     "D2300": "ESP_019768_2220_D2300.png",
     "R770": "ESP_019768_2220_R770.png",
     "RBR": "ESP_019768_2220_RBR.png"
+   }
+  },
+  "ESP_019938_2135": {
+   "vetting": "no",
+   "product": "t1463_mrrsu_35n063_0327_4",
+   "stats": {
+    "R770": {
+     "inside": 0.28476,
+     "around": 0.29156,
+     "difference": -0.0068028,
+     "random_lo": 0.26561,
+     "random_hi": 0.3535
+    },
+    "RBR": {
+     "inside": 6.1899,
+     "around": 6.2663,
+     "difference": -0.076366,
+     "random_lo": 6.1113,
+     "random_hi": 6.581
+    },
+    "BD1500_2": {
+     "inside": -0.014293,
+     "around": -0.013552,
+     "difference": -0.00074165,
+     "random_lo": -0.015877,
+     "random_hi": -0.011973
+    },
+    "BD1900R2": {
+     "inside": -0.0075234,
+     "around": -0.004396,
+     "difference": -0.0031274,
+     "random_lo": -0.0070113,
+     "random_hi": -0.002426
+    },
+    "BD3000": {
+     "inside": 0.79558,
+     "around": 0.80539,
+     "difference": -0.0098109,
+     "random_lo": 0.78961,
+     "random_hi": 0.83103
+    },
+    "D2300": {
+     "inside": -0.0039806,
+     "around": -0.0043067,
+     "difference": 0.00032605,
+     "random_lo": -0.0054025,
+     "random_hi": -0.0029918
+    }
+   },
+   "caption": "CRISM multispectral survey tile T1463, 181 m pixels: each 128 m tile shows the survey pixel it lies in, moved 1 lines and 3 samples to match HiRISE. Strips of different dates meet at seams. White line: brain coral.",
+   "shape": [
+    62,
+    30
+   ],
+   "files": {
+    "BD1900R2": "ESP_019938_2135_BD1900R2.png",
+    "BD3000": "ESP_019938_2135_BD3000.png",
+    "BD1500_2": "ESP_019938_2135_BD1500_2.png",
+    "D2300": "ESP_019938_2135_D2300.png",
+    "R770": "ESP_019938_2135_R770.png",
+    "RBR": "ESP_019938_2135_RBR.png"
    }
   },
   "ESP_020052_2205": {
@@ -2102,6 +2461,128 @@
     "D2300": "ESP_023815_2215_D2300.png",
     "R770": "ESP_023815_2215_R770.png",
     "RBR": "ESP_023815_2215_RBR.png"
+   }
+  },
+  "ESP_023816_2135": {
+   "vetting": "no",
+   "product": "t1455_mrrsu_35n023_0327_4",
+   "stats": {
+    "R770": {
+     "inside": 0.31247,
+     "around": 0.31147,
+     "difference": 0.00099462,
+     "random_lo": 0.30212,
+     "random_hi": 0.33138
+    },
+    "RBR": {
+     "inside": 6.5775,
+     "around": 6.6092,
+     "difference": -0.031705,
+     "random_lo": 6.5421,
+     "random_hi": 6.9724
+    },
+    "BD1500_2": {
+     "inside": -0.013544,
+     "around": -0.013571,
+     "difference": 2.731e-05,
+     "random_lo": -0.014158,
+     "random_hi": -0.012849
+    },
+    "BD1900R2": {
+     "inside": -0.0061656,
+     "around": -0.0055823,
+     "difference": -0.00058327,
+     "random_lo": -0.0064764,
+     "random_hi": -0.0047
+    },
+    "BD3000": {
+     "inside": 0.80378,
+     "around": 0.80977,
+     "difference": -0.0059854,
+     "random_lo": 0.80295,
+     "random_hi": 0.81659
+    },
+    "D2300": {
+     "inside": -0.0046433,
+     "around": -0.0045887,
+     "difference": -5.4636e-05,
+     "random_lo": -0.0053894,
+     "random_hi": -0.0041034
+    }
+   },
+   "caption": "CRISM multispectral survey tile T1455, 181 m pixels: each 128 m tile shows the survey pixel it lies in, moved 1 lines and 3 samples to match HiRISE. Strips of different dates meet at seams. White line: brain coral.",
+   "shape": [
+    89,
+    63
+   ],
+   "files": {
+    "BD1900R2": "ESP_023816_2135_BD1900R2.png",
+    "BD3000": "ESP_023816_2135_BD3000.png",
+    "BD1500_2": "ESP_023816_2135_BD1500_2.png",
+    "D2300": "ESP_023816_2135_D2300.png",
+    "R770": "ESP_023816_2135_R770.png",
+    "RBR": "ESP_023816_2135_RBR.png"
+   }
+  },
+  "ESP_025029_2210": {
+   "vetting": "yes",
+   "product": "t1528_mrrsu_40n028_0327_4",
+   "stats": {
+    "R770": {
+     "inside": 0.23251,
+     "around": 0.21203,
+     "difference": 0.020483,
+     "random_lo": 0.19359,
+     "random_hi": 0.23381
+    },
+    "RBR": {
+     "inside": 5.0124,
+     "around": 4.3611,
+     "difference": 0.65131,
+     "random_lo": 3.9851,
+     "random_hi": 5.0781
+    },
+    "BD1500_2": {
+     "inside": -0.0089801,
+     "around": -0.0083811,
+     "difference": -0.00059903,
+     "random_lo": -0.011741,
+     "random_hi": -0.0052576
+    },
+    "BD1900R2": {
+     "inside": 0.010371,
+     "around": 0.0079082,
+     "difference": 0.0024627,
+     "random_lo": 0.003197,
+     "random_hi": 0.012911
+    },
+    "BD3000": {
+     "inside": 0.78164,
+     "around": 0.77665,
+     "difference": 0.0049904,
+     "random_lo": 0.72988,
+     "random_hi": 0.80483
+    },
+    "D2300": {
+     "inside": -0.0031124,
+     "around": -0.0024572,
+     "difference": -0.0006552,
+     "random_lo": -0.0046926,
+     "random_hi": 0.00041511
+    }
+   },
+   "caption": "CRISM multispectral survey tile T1528, 181 m pixels: each 128 m tile shows the survey pixel it lies in, moved 1 lines and 2 samples to match HiRISE. Strips of different dates meet at seams. White line: brain coral.",
+   "shape": [
+    98,
+    54
+   ],
+   "files": {
+    "BD1900R2": "ESP_025029_2210_BD1900R2.png",
+    "BD3000": "ESP_025029_2210_BD3000.png",
+    "BD1500_2": "ESP_025029_2210_BD1500_2.png",
+    "D2300": "ESP_025029_2210_D2300.png",
+    "R770": "ESP_025029_2210_R770.png",
+    "RBR": "ESP_025029_2210_RBR.png"
    }
   },
   "ESP_025280_2155": {
@@ -2714,6 +3195,67 @@
     "RBR": "ESP_028287_2205_RBR.png"
    }
   },
+  "ESP_028431_2110": {
+   "vetting": "no",
+   "product": "t1385_mrrsu_30n033_0327_4",
+   "stats": {
+    "R770": {
+     "inside": 0.31901,
+     "around": 0.31895,
+     "difference": 5.357e-05,
+     "random_lo": 0.31785,
+     "random_hi": 0.32022
+    },
+    "RBR": {
+     "inside": 6.9886,
+     "around": 7.0342,
+     "difference": -0.04554,
+     "random_lo": 6.9288,
+     "random_hi": 7.1768
+    },
+    "BD1500_2": {
+     "inside": -0.012816,
+     "around": -0.013256,
+     "difference": 0.00043997,
+     "random_lo": -0.015219,
+     "random_hi": -0.011931
+    },
+    "BD1900R2": {
+     "inside": -0.0066163,
+     "around": -0.0072728,
+     "difference": 0.00065652,
+     "random_lo": -0.0081078,
+     "random_hi": -0.0064143
+    },
+    "BD3000": {
+     "inside": 0.80176,
+     "around": 0.80065,
+     "difference": 0.0011077,
+     "random_lo": 0.79464,
+     "random_hi": 0.8042
+    },
+    "D2300": {
+     "inside": -0.0025927,
+     "around": -0.0027689,
+     "difference": 0.00017619,
+     "random_lo": -0.0030703,
+     "random_hi": -0.0023167
+    }
+   },
+   "caption": "CRISM multispectral survey tile T1385, 181 m pixels: each 128 m tile shows the survey pixel it lies in, moved 1 lines and 1 samples to match HiRISE. Strips of different dates meet at seams. White line: brain coral.",
+   "shape": [
+    94,
+    52
+   ],
+   "files": {
+    "BD1900R2": "ESP_028431_2110_BD1900R2.png",
+    "BD3000": "ESP_028431_2110_BD3000.png",
+    "BD1500_2": "ESP_028431_2110_BD1500_2.png",
+    "D2300": "ESP_028431_2110_D2300.png",
+    "R770": "ESP_028431_2110_R770.png",
+    "RBR": "ESP_028431_2110_RBR.png"
+   }
+  },
   "ESP_028469_2195": {
    "vetting": "yes",
    "product": "t1538_mrrsu_40n078_0327_4",
@@ -2897,6 +3439,67 @@
     "RBR": "ESP_028800_2205_RBR.png"
    }
   },
+  "ESP_029022_1440": {
+   "vetting": "yes",
+   "product": "t0464_mrrsu_35s108_0327_4",
+   "stats": {
+    "R770": {
+     "inside": 0.22593,
+     "around": 0.23279,
+     "difference": -0.0068656,
+     "random_lo": 0.22376,
+     "random_hi": 0.25259
+    },
+    "RBR": {
+     "inside": 5.7303,
+     "around": 5.7457,
+     "difference": -0.015398,
+     "random_lo": 5.6772,
+     "random_hi": 5.9371
+    },
+    "BD1500_2": {
+     "inside": -0.018383,
+     "around": -0.017928,
+     "difference": -0.00045517,
+     "random_lo": -0.019343,
+     "random_hi": -0.016393
+    },
+    "BD1900R2": {
+     "inside": -0.0075002,
+     "around": -0.007929,
+     "difference": 0.00042872,
+     "random_lo": -0.010038,
+     "random_hi": -0.0058757
+    },
+    "BD3000": {
+     "inside": 0.82951,
+     "around": 0.83762,
+     "difference": -0.0081132,
+     "random_lo": 0.82849,
+     "random_hi": 0.8528
+    },
+    "D2300": {
+     "inside": -0.0029589,
+     "around": -0.0035623,
+     "difference": 0.00060339,
+     "random_lo": -0.0052172,
+     "random_hi": -0.0019113
+    }
+   },
+   "caption": "CRISM multispectral survey tile T0464, 181 m pixels: each 128 m tile shows the survey pixel it lies in, moved 1 lines and 2 samples to match HiRISE. Strips of different dates meet at seams. White line: brain coral.",
+   "shape": [
+    112,
+    49
+   ],
+   "files": {
+    "BD1900R2": "ESP_029022_1440_BD1900R2.png",
+    "BD3000": "ESP_029022_1440_BD3000.png",
+    "BD1500_2": "ESP_029022_1440_BD1500_2.png",
+    "D2300": "ESP_029022_1440_D2300.png",
+    "R770": "ESP_029022_1440_R770.png",
+    "RBR": "ESP_029022_1440_RBR.png"
+   }
+  },
   "ESP_029230_2190": {
    "vetting": "maybe",
    "product": "t1559_mrrsu_40n183_0327_4",
@@ -3078,6 +3681,67 @@
     "D2300": "ESP_029354_2175_D2300.png",
     "R770": "ESP_029354_2175_R770.png",
     "RBR": "ESP_029354_2175_RBR.png"
+   }
+  },
+  "ESP_029895_2085": {
+   "vetting": "no",
+   "product": "t1384_mrrsu_30n028_0327_4",
+   "stats": {
+    "R770": {
+     "inside": 0.32661,
+     "around": 0.3269,
+     "difference": -0.00029364,
+     "random_lo": 0.32541,
+     "random_hi": 0.32821
+    },
+    "RBR": {
+     "inside": 6.8457,
+     "around": 6.8076,
+     "difference": 0.038091,
+     "random_lo": 6.7427,
+     "random_hi": 6.885
+    },
+    "BD1500_2": {
+     "inside": -0.015768,
+     "around": -0.01607,
+     "difference": 0.00030191,
+     "random_lo": -0.017617,
+     "random_hi": -0.014133
+    },
+    "BD1900R2": {
+     "inside": -0.006208,
+     "around": -0.0069187,
+     "difference": 0.00071074,
+     "random_lo": -0.0087331,
+     "random_hi": -0.0049782
+    },
+    "BD3000": {
+     "inside": 0.79768,
+     "around": 0.80384,
+     "difference": -0.0061537,
+     "random_lo": 0.7968,
+     "random_hi": 0.81158
+    },
+    "D2300": {
+     "inside": -0.0013773,
+     "around": -0.00065246,
+     "difference": -0.00072488,
+     "random_lo": -0.0023629,
+     "random_hi": 0.00033154
+    }
+   },
+   "caption": "CRISM multispectral survey tile T1384, 181 m pixels: each 128 m tile shows the survey pixel it lies in, moved 1 lines and 2 samples to match HiRISE. Strips of different dates meet at seams. White line: brain coral.",
+   "shape": [
+    59,
+    35
+   ],
+   "files": {
+    "BD1900R2": "ESP_029895_2085_BD1900R2.png",
+    "BD3000": "ESP_029895_2085_BD3000.png",
+    "BD1500_2": "ESP_029895_2085_BD1500_2.png",
+    "D2300": "ESP_029895_2085_D2300.png",
+    "R770": "ESP_029895_2085_R770.png",
+    "RBR": "ESP_029895_2085_RBR.png"
    }
   },
   "ESP_032458_1395": {
@@ -4237,6 +4901,67 @@
     "D2300": "ESP_037292_2175_D2300.png",
     "R770": "ESP_037292_2175_R770.png",
     "RBR": "ESP_037292_2175_RBR.png"
+   }
+  },
+  "ESP_037529_2085": {
+   "vetting": "yes",
+   "product": "t1388_mrrsu_30n048_0327_4",
+   "stats": {
+    "R770": {
+     "inside": 0.31974,
+     "around": 0.30039,
+     "difference": 0.019351,
+     "random_lo": 0.28791,
+     "random_hi": 0.32163
+    },
+    "RBR": {
+     "inside": 6.7355,
+     "around": 6.8643,
+     "difference": -0.12884,
+     "random_lo": 6.459,
+     "random_hi": 7.1156
+    },
+    "BD1500_2": {
+     "inside": -0.015074,
+     "around": -0.016433,
+     "difference": 0.0013589,
+     "random_lo": -0.017403,
+     "random_hi": -0.014681
+    },
+    "BD1900R2": {
+     "inside": -0.0070581,
+     "around": -0.0072234,
+     "difference": 0.00016532,
+     "random_lo": -0.0091879,
+     "random_hi": -0.0057519
+    },
+    "BD3000": {
+     "inside": 0.81063,
+     "around": 0.80259,
+     "difference": 0.0080444,
+     "random_lo": 0.79193,
+     "random_hi": 0.81537
+    },
+    "D2300": {
+     "inside": -0.0043225,
+     "around": -0.0042502,
+     "difference": -7.2312e-05,
+     "random_lo": -0.0052834,
+     "random_hi": -0.0032768
+    }
+   },
+   "caption": "CRISM multispectral survey tile T1388, 181 m pixels: each 128 m tile shows the survey pixel it lies in, moved 0 lines and 2 samples to match HiRISE. Strips of different dates meet at seams. White line: brain coral.",
+   "shape": [
+    115,
+    34
+   ],
+   "files": {
+    "BD1900R2": "ESP_037529_2085_BD1900R2.png",
+    "BD3000": "ESP_037529_2085_BD3000.png",
+    "BD1500_2": "ESP_037529_2085_BD1500_2.png",
+    "D2300": "ESP_037529_2085_D2300.png",
+    "R770": "ESP_037529_2085_R770.png",
+    "RBR": "ESP_037529_2085_RBR.png"
    }
   },
   "ESP_037556_2245": {
@@ -5628,6 +6353,67 @@
     "RBR": "ESP_046021_2175_RBR.png"
    }
   },
+  "ESP_046049_2140": {
+   "vetting": "no",
+   "product": "t1453_mrrsu_35n013_0327_4",
+   "stats": {
+    "R770": {
+     "inside": 0.2949,
+     "around": 0.29891,
+     "difference": -0.00401,
+     "random_lo": 0.28959,
+     "random_hi": 0.316
+    },
+    "RBR": {
+     "inside": 6.237,
+     "around": 6.3026,
+     "difference": -0.065611,
+     "random_lo": 6.2048,
+     "random_hi": 6.4474
+    },
+    "BD1500_2": {
+     "inside": -0.01554,
+     "around": -0.015337,
+     "difference": -0.00020343,
+     "random_lo": -0.01662,
+     "random_hi": -0.014072
+    },
+    "BD1900R2": {
+     "inside": -0.0044881,
+     "around": -0.0047283,
+     "difference": 0.00024013,
+     "random_lo": -0.007006,
+     "random_hi": -0.002699
+    },
+    "BD3000": {
+     "inside": 0.74428,
+     "around": 0.7386,
+     "difference": 0.0056792,
+     "random_lo": 0.73181,
+     "random_hi": 0.74756
+    },
+    "D2300": {
+     "inside": -0.0037172,
+     "around": -0.0035042,
+     "difference": -0.00021306,
+     "random_lo": -0.0046391,
+     "random_hi": -0.0024276
+    }
+   },
+   "caption": "CRISM multispectral survey tile T1453, 181 m pixels: each 128 m tile shows the survey pixel it lies in, moved 1 lines and 2 samples to match HiRISE. Strips of different dates meet at seams. White line: brain coral.",
+   "shape": [
+    142,
+    61
+   ],
+   "files": {
+    "BD1900R2": "ESP_046049_2140_BD1900R2.png",
+    "BD3000": "ESP_046049_2140_BD3000.png",
+    "BD1500_2": "ESP_046049_2140_BD1500_2.png",
+    "D2300": "ESP_046049_2140_D2300.png",
+    "R770": "ESP_046049_2140_R770.png",
+    "RBR": "ESP_046049_2140_RBR.png"
+   }
+  },
   "ESP_046061_2190": {
    "vetting": "yes",
    "product": "t1532_mrrsu_40n048_0327_4",
@@ -5994,6 +6780,67 @@
     "RBR": "ESP_046221_2170_RBR.png"
    }
   },
+  "ESP_046260_2145": {
+   "vetting": "yes",
+   "product": "t1453_mrrsu_35n013_0327_4",
+   "stats": {
+    "R770": {
+     "inside": 0.27609,
+     "around": 0.279,
+     "difference": -0.002907,
+     "random_lo": 0.25892,
+     "random_hi": 0.31505
+    },
+    "RBR": {
+     "inside": 6.0403,
+     "around": 6.1528,
+     "difference": -0.11243,
+     "random_lo": 5.9916,
+     "random_hi": 6.4935
+    },
+    "BD1500_2": {
+     "inside": -0.015352,
+     "around": -0.015531,
+     "difference": 0.00017926,
+     "random_lo": -0.016142,
+     "random_hi": -0.015108
+    },
+    "BD1900R2": {
+     "inside": -0.003769,
+     "around": -0.0040218,
+     "difference": 0.00025287,
+     "random_lo": -0.0054546,
+     "random_hi": -0.0023753
+    },
+    "BD3000": {
+     "inside": 0.75426,
+     "around": 0.75949,
+     "difference": -0.0052313,
+     "random_lo": 0.74719,
+     "random_hi": 0.77395
+    },
+    "D2300": {
+     "inside": -0.0030404,
+     "around": -0.0031182,
+     "difference": 7.7762e-05,
+     "random_lo": -0.0036296,
+     "random_hi": -0.002471
+    }
+   },
+   "caption": "CRISM multispectral survey tile T1453, 181 m pixels: each 128 m tile shows the survey pixel it lies in, moved 0 lines and 2 samples to match HiRISE. Strips of different dates meet at seams. White line: brain coral.",
+   "shape": [
+    81,
+    31
+   ],
+   "files": {
+    "BD1900R2": "ESP_046260_2145_BD1900R2.png",
+    "BD3000": "ESP_046260_2145_BD3000.png",
+    "BD1500_2": "ESP_046260_2145_BD1500_2.png",
+    "D2300": "ESP_046260_2145_D2300.png",
+    "R770": "ESP_046260_2145_R770.png",
+    "RBR": "ESP_046260_2145_RBR.png"
+   }
+  },
   "ESP_046294_2215": {
    "vetting": "yes",
    "product": "t1555_mrrsu_40n163_0327_4",
@@ -6299,6 +7146,67 @@
     "RBR": "ESP_046444_2225_RBR.png"
    }
   },
+  "ESP_046484_2145": {
+   "vetting": "yes",
+   "product": "t1454_mrrsu_35n018_0327_4",
+   "stats": {
+    "R770": {
+     "inside": 0.29674,
+     "around": 0.29677,
+     "difference": -2.2113e-05,
+     "random_lo": 0.29007,
+     "random_hi": 0.30453
+    },
+    "RBR": {
+     "inside": 6.383,
+     "around": 6.4674,
+     "difference": -0.08436,
+     "random_lo": 6.363,
+     "random_hi": 6.5104
+    },
+    "BD1500_2": {
+     "inside": -0.014954,
+     "around": -0.016079,
+     "difference": 0.0011246,
+     "random_lo": -0.016794,
+     "random_hi": -0.014632
+    },
+    "BD1900R2": {
+     "inside": -0.0029783,
+     "around": -0.0028911,
+     "difference": -8.7184e-05,
+     "random_lo": -0.0037958,
+     "random_hi": -0.0017501
+    },
+    "BD3000": {
+     "inside": 0.81052,
+     "around": 0.80903,
+     "difference": 0.0014915,
+     "random_lo": 0.80379,
+     "random_hi": 0.81375
+    },
+    "D2300": {
+     "inside": -0.0056438,
+     "around": -0.0047969,
+     "difference": -0.00084686,
+     "random_lo": -0.0059664,
+     "random_hi": -0.0039876
+    }
+   },
+   "caption": "CRISM multispectral survey tile T1454, 181 m pixels: each 128 m tile shows the survey pixel it lies in, moved 0 lines and 2 samples to match HiRISE. Strips of different dates meet at seams. White line: brain coral.",
+   "shape": [
+    86,
+    54
+   ],
+   "files": {
+    "BD1900R2": "ESP_046484_2145_BD1900R2.png",
+    "BD3000": "ESP_046484_2145_BD3000.png",
+    "BD1500_2": "ESP_046484_2145_BD1500_2.png",
+    "D2300": "ESP_046484_2145_D2300.png",
+    "R770": "ESP_046484_2145_R770.png",
+    "RBR": "ESP_046484_2145_RBR.png"
+   }
+  },
   "ESP_046497_2195": {
    "vetting": "yes",
    "product": "t1527_mrrsu_40n023_0327_4",
@@ -6421,6 +7329,67 @@
     "RBR": "ESP_046514_2250_RBR.png"
    }
   },
+  "ESP_046521_2125": {
+   "vetting": "no",
+   "product": "t1396_mrrsu_30n088_0327_4",
+   "stats": {
+    "R770": {
+     "inside": 0.27394,
+     "around": 0.27449,
+     "difference": -0.00055048,
+     "random_lo": 0.27352,
+     "random_hi": 0.27595
+    },
+    "RBR": {
+     "inside": 6.2592,
+     "around": 6.2506,
+     "difference": 0.008533,
+     "random_lo": 6.1661,
+     "random_hi": 6.2872
+    },
+    "BD1500_2": {
+     "inside": -0.017459,
+     "around": -0.017617,
+     "difference": 0.00015789,
+     "random_lo": -0.018077,
+     "random_hi": -0.016984
+    },
+    "BD1900R2": {
+     "inside": -0.0043665,
+     "around": -0.0046658,
+     "difference": 0.00029926,
+     "random_lo": -0.0050561,
+     "random_hi": -0.0037744
+    },
+    "BD3000": {
+     "inside": 0.82317,
+     "around": 0.82058,
+     "difference": 0.0025917,
+     "random_lo": 0.8171,
+     "random_hi": 0.82542
+    },
+    "D2300": {
+     "inside": -0.0037999,
+     "around": -0.0035647,
+     "difference": -0.00023526,
+     "random_lo": -0.0040648,
+     "random_hi": -0.003142
+    }
+   },
+   "caption": "CRISM multispectral survey tile T1396, 181 m pixels: each 128 m tile shows the survey pixel it lies in, moved 0 lines and 2 samples to match HiRISE. Strips of different dates meet at seams. White line: brain coral.",
+   "shape": [
+    119,
+    57
+   ],
+   "files": {
+    "BD1900R2": "ESP_046521_2125_BD1900R2.png",
+    "BD3000": "ESP_046521_2125_BD3000.png",
+    "BD1500_2": "ESP_046521_2125_BD1500_2.png",
+    "D2300": "ESP_046521_2125_D2300.png",
+    "R770": "ESP_046521_2125_R770.png",
+    "RBR": "ESP_046521_2125_RBR.png"
+   }
+  },
   "ESP_046549_2245": {
    "vetting": "yes",
    "product": "t1603_mrrsu_45n043_0327_4",
@@ -6541,6 +7510,67 @@
     "D2300": "ESP_046600_2140_D2300.png",
     "R770": "ESP_046600_2140_R770.png",
     "RBR": "ESP_046600_2140_RBR.png"
+   }
+  },
+  "ESP_046616_2160": {
+   "vetting": "yes",
+   "product": "t1453_mrrsu_35n013_0327_4",
+   "stats": {
+    "R770": {
+     "inside": 0.28516,
+     "around": 0.29499,
+     "difference": -0.0098254,
+     "random_lo": 0.28052,
+     "random_hi": 0.31283
+    },
+    "RBR": {
+     "inside": 6.0866,
+     "around": 6.2081,
+     "difference": -0.12152,
+     "random_lo": 6.0788,
+     "random_hi": 6.3186
+    },
+    "BD1500_2": {
+     "inside": -0.013079,
+     "around": -0.01301,
+     "difference": -6.8425e-05,
+     "random_lo": -0.014294,
+     "random_hi": -0.011785
+    },
+    "BD1900R2": {
+     "inside": -0.0013574,
+     "around": -0.002065,
+     "difference": 0.00070757,
+     "random_lo": -0.0031672,
+     "random_hi": -0.00058071
+    },
+    "BD3000": {
+     "inside": 1.4258,
+     "around": 1.4232,
+     "difference": 0.002582,
+     "random_lo": 1.4174,
+     "random_hi": 1.4295
+    },
+    "D2300": {
+     "inside": -0.002605,
+     "around": -0.0035418,
+     "difference": 0.00093673,
+     "random_lo": -0.0049789,
+     "random_hi": -0.0025555
+    }
+   },
+   "caption": "CRISM multispectral survey tile T1453, 181 m pixels: each 128 m tile shows the survey pixel it lies in, moved 1 lines and 2 samples to match HiRISE. Strips of different dates meet at seams. White line: brain coral.",
+   "shape": [
+    74,
+    49
+   ],
+   "files": {
+    "BD1900R2": "ESP_046616_2160_BD1900R2.png",
+    "BD3000": "ESP_046616_2160_BD3000.png",
+    "BD1500_2": "ESP_046616_2160_BD1500_2.png",
+    "D2300": "ESP_046616_2160_D2300.png",
+    "R770": "ESP_046616_2160_R770.png",
+    "RBR": "ESP_046616_2160_RBR.png"
    }
   },
   "ESP_046654_2185": {
@@ -6724,6 +7754,67 @@
     "D2300": "ESP_046707_2220_D2300.png",
     "R770": "ESP_046707_2220_R770.png",
     "RBR": "ESP_046707_2220_RBR.png"
+   }
+  },
+  "ESP_046708_2145": {
+   "vetting": "no",
+   "product": "t1455_mrrsu_35n023_0327_4",
+   "stats": {
+    "R770": {
+     "inside": 0.30078,
+     "around": 0.29783,
+     "difference": 0.0029572,
+     "random_lo": 0.28833,
+     "random_hi": 0.30343
+    },
+    "RBR": {
+     "inside": 6.6287,
+     "around": 6.6067,
+     "difference": 0.021955,
+     "random_lo": 6.5276,
+     "random_hi": 6.6572
+    },
+    "BD1500_2": {
+     "inside": -0.015492,
+     "around": -0.016331,
+     "difference": 0.00083944,
+     "random_lo": -0.018036,
+     "random_hi": -0.01436
+    },
+    "BD1900R2": {
+     "inside": -0.0055411,
+     "around": -0.0041391,
+     "difference": -0.001402,
+     "random_lo": -0.0063468,
+     "random_hi": -0.0026065
+    },
+    "BD3000": {
+     "inside": 0.81565,
+     "around": 0.81857,
+     "difference": -0.0029122,
+     "random_lo": 0.81357,
+     "random_hi": 0.82458
+    },
+    "D2300": {
+     "inside": -0.0051624,
+     "around": -0.0049423,
+     "difference": -0.00022016,
+     "random_lo": -0.00619,
+     "random_hi": -0.0035901
+    }
+   },
+   "caption": "CRISM multispectral survey tile T1455, 181 m pixels: each 128 m tile shows the survey pixel it lies in, moved 0 lines and 1 samples to match HiRISE. Strips of different dates meet at seams. White line: brain coral.",
+   "shape": [
+    95,
+    54
+   ],
+   "files": {
+    "BD1900R2": "ESP_046708_2145_BD1900R2.png",
+    "BD3000": "ESP_046708_2145_BD3000.png",
+    "BD1500_2": "ESP_046708_2145_BD1500_2.png",
+    "D2300": "ESP_046708_2145_D2300.png",
+    "R770": "ESP_046708_2145_R770.png",
+    "RBR": "ESP_046708_2145_RBR.png"
    }
   },
   "ESP_046747_2220": {
@@ -8373,6 +9464,67 @@
     "RBR": "ESP_054526_2220_RBR.png"
    }
   },
+  "ESP_054798_2180": {
+   "vetting": "maybe",
+   "product": "t1560_mrrsu_40n188_0327_4",
+   "stats": {
+    "R770": {
+     "inside": 0.29413,
+     "around": 0.29154,
+     "difference": 0.0025906,
+     "random_lo": 0.28761,
+     "random_hi": 0.29875
+    },
+    "RBR": {
+     "inside": 5.926,
+     "around": 5.9127,
+     "difference": 0.013333,
+     "random_lo": 5.8886,
+     "random_hi": 5.9575
+    },
+    "BD1500_2": {
+     "inside": -0.0152,
+     "around": -0.015369,
+     "difference": 0.00016927,
+     "random_lo": -0.018086,
+     "random_hi": -0.012995
+    },
+    "BD1900R2": {
+     "inside": -0.0011101,
+     "around": -0.00044058,
+     "difference": -0.00066954,
+     "random_lo": -0.0034337,
+     "random_hi": 0.0019904
+    },
+    "BD3000": {
+     "inside": 0.84081,
+     "around": 0.84399,
+     "difference": -0.0031835,
+     "random_lo": 0.83582,
+     "random_hi": 0.85423
+    },
+    "D2300": {
+     "inside": -0.00072439,
+     "around": -0.0013546,
+     "difference": 0.00063018,
+     "random_lo": -0.0028597,
+     "random_hi": 0.00045281
+    }
+   },
+   "caption": "CRISM multispectral survey tile T1560, 181 m pixels: each 128 m tile shows the survey pixel it lies in, moved 0 lines and 2 samples to match HiRISE. Strips of different dates meet at seams. White line: brain coral.",
+   "shape": [
+    74,
+    51
+   ],
+   "files": {
+    "BD1900R2": "ESP_054798_2180_BD1900R2.png",
+    "BD3000": "ESP_054798_2180_BD3000.png",
+    "BD1500_2": "ESP_054798_2180_BD1500_2.png",
+    "D2300": "ESP_054798_2180_D2300.png",
+    "R770": "ESP_054798_2180_R770.png",
+    "RBR": "ESP_054798_2180_RBR.png"
+   }
+  },
   "ESP_054935_2220": {
    "vetting": "yes",
    "product": "t1532_mrrsu_40n048_0327_4",
@@ -8493,6 +9645,67 @@
     "D2300": "ESP_054936_2180_D2300.png",
     "R770": "ESP_054936_2180_R770.png",
     "RBR": "ESP_054936_2180_RBR.png"
+   }
+  },
+  "ESP_055014_2265": {
+   "vetting": "yes",
+   "product": "t1604_mrrsu_45n048_0327_4",
+   "stats": {
+    "R770": {
+     "inside": 0.30007,
+     "around": 0.29922,
+     "difference": 0.00085017,
+     "random_lo": 0.29605,
+     "random_hi": 0.30379
+    },
+    "RBR": {
+     "inside": 6.0626,
+     "around": 6.0607,
+     "difference": 0.0018878,
+     "random_lo": 6.015,
+     "random_hi": 6.103
+    },
+    "BD1500_2": {
+     "inside": -0.017493,
+     "around": -0.016968,
+     "difference": -0.00052451,
+     "random_lo": -0.018176,
+     "random_hi": -0.015588
+    },
+    "BD1900R2": {
+     "inside": -0.00095647,
+     "around": -0.0010027,
+     "difference": 4.6189e-05,
+     "random_lo": -0.0029332,
+     "random_hi": 0.00063071
+    },
+    "BD3000": {
+     "inside": 0.81913,
+     "around": 0.82212,
+     "difference": -0.0029847,
+     "random_lo": 0.81554,
+     "random_hi": 0.8275
+    },
+    "D2300": {
+     "inside": -0.0060545,
+     "around": -0.004604,
+     "difference": -0.0014505,
+     "random_lo": -0.0062195,
+     "random_hi": -0.0034936
+    }
+   },
+   "caption": "CRISM multispectral survey tile T1604, 181 m pixels: each 128 m tile shows the survey pixel it lies in, moved 0 lines and 2 samples to match HiRISE. Strips of different dates meet at seams. White line: brain coral.",
+   "shape": [
+    119,
+    35
+   ],
+   "files": {
+    "BD1900R2": "ESP_055014_2265_BD1900R2.png",
+    "BD3000": "ESP_055014_2265_BD3000.png",
+    "BD1500_2": "ESP_055014_2265_BD1500_2.png",
+    "D2300": "ESP_055014_2265_D2300.png",
+    "R770": "ESP_055014_2265_R770.png",
+    "RBR": "ESP_055014_2265_RBR.png"
    }
   },
   "ESP_055027_2250": {
@@ -10623,6 +11836,67 @@
     "RBR": "ESP_064461_1425_RBR.png"
    }
   },
+  "ESP_064686_1405": {
+   "vetting": "maybe",
+   "product": "t0423_mrrsu_40s263_0327_4",
+   "stats": {
+    "R770": {
+     "inside": 0.18383,
+     "around": 0.18509,
+     "difference": -0.0012644,
+     "random_lo": 0.18089,
+     "random_hi": 0.18738
+    },
+    "RBR": {
+     "inside": 4.8651,
+     "around": 4.8758,
+     "difference": -0.010742,
+     "random_lo": 4.8033,
+     "random_hi": 4.9289
+    },
+    "BD1500_2": {
+     "inside": -0.014634,
+     "around": -0.014867,
+     "difference": 0.00023264,
+     "random_lo": -0.017399,
+     "random_hi": -0.011397
+    },
+    "BD1900R2": {
+     "inside": -0.0086978,
+     "around": -0.0072112,
+     "difference": -0.0014866,
+     "random_lo": -0.01142,
+     "random_hi": -0.004358
+    },
+    "BD3000": {
+     "inside": 0.69206,
+     "around": 0.70336,
+     "difference": -0.011303,
+     "random_lo": 0.68434,
+     "random_hi": 0.71642
+    },
+    "D2300": {
+     "inside": -0.0089002,
+     "around": -0.0089744,
+     "difference": 7.4151e-05,
+     "random_lo": -0.011045,
+     "random_hi": -0.0068909
+    }
+   },
+   "caption": "CRISM multispectral survey tile T0423, 181 m pixels: each 128 m tile shows the survey pixel it lies in, moved 1 lines and 1 samples to match HiRISE. Strips of different dates meet at seams. White line: brain coral.",
+   "shape": [
+    61,
+    44
+   ],
+   "files": {
+    "BD1900R2": "ESP_064686_1405_BD1900R2.png",
+    "BD3000": "ESP_064686_1405_BD3000.png",
+    "BD1500_2": "ESP_064686_1405_BD1500_2.png",
+    "D2300": "ESP_064686_1405_D2300.png",
+    "R770": "ESP_064686_1405_R770.png",
+    "RBR": "ESP_064686_1405_RBR.png"
+   }
+  },
   "ESP_064733_2220": {
    "vetting": "yes",
    "product": "t1532_mrrsu_40n048_0327_4",
@@ -10804,6 +12078,67 @@
     "D2300": "ESP_065230_2170_D2300.png",
     "R770": "ESP_065230_2170_R770.png",
     "RBR": "ESP_065230_2170_RBR.png"
+   }
+  },
+  "ESP_065235_2085": {
+   "vetting": "no",
+   "product": "t1384_mrrsu_30n028_0327_4",
+   "stats": {
+    "R770": {
+     "inside": 0.3276,
+     "around": 0.3269,
+     "difference": 0.00070456,
+     "random_lo": 0.32525,
+     "random_hi": 0.32821
+    },
+    "RBR": {
+     "inside": 6.7896,
+     "around": 6.8088,
+     "difference": -0.019206,
+     "random_lo": 6.7564,
+     "random_hi": 6.8603
+    },
+    "BD1500_2": {
+     "inside": -0.016606,
+     "around": -0.015932,
+     "difference": -0.00067398,
+     "random_lo": -0.018198,
+     "random_hi": -0.013803
+    },
+    "BD1900R2": {
+     "inside": -0.0091905,
+     "around": -0.0069187,
+     "difference": -0.0022718,
+     "random_lo": -0.0096741,
+     "random_hi": -0.0052517
+    },
+    "BD3000": {
+     "inside": 0.79548,
+     "around": 0.80032,
+     "difference": -0.0048469,
+     "random_lo": 0.79256,
+     "random_hi": 0.80603
+    },
+    "D2300": {
+     "inside": -0.0012342,
+     "around": -0.0011243,
+     "difference": -0.0001099,
+     "random_lo": -0.002439,
+     "random_hi": 0.0003059
+    }
+   },
+   "caption": "CRISM multispectral survey tile T1384, 181 m pixels: each 128 m tile shows the survey pixel it lies in, moved 0 lines and 1 samples to match HiRISE. Strips of different dates meet at seams. White line: brain coral.",
+   "shape": [
+    58,
+    26
+   ],
+   "files": {
+    "BD1900R2": "ESP_065235_2085_BD1900R2.png",
+    "BD3000": "ESP_065235_2085_BD3000.png",
+    "BD1500_2": "ESP_065235_2085_BD1500_2.png",
+    "D2300": "ESP_065235_2085_D2300.png",
+    "R770": "ESP_065235_2085_R770.png",
+    "RBR": "ESP_065235_2085_RBR.png"
    }
   },
   "ESP_065710_2170": {

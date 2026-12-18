@@ -155,3 +155,15 @@ def test_survey_tables_show_no_water_excess_over_a_hundred_places() -> None:
     tt = pd.read_csv(mc.TABLE)
     both = t[t["registered"] & (t["factor"] == "R770")].merge(tt[tt["factor"] == "R770"], on="name", suffixes=("_s", "_t"))
     assert len(both) >= 10 and both["difference_s"].corr(both["difference_t"], method="spearman") > 0.7
+
+
+def test_kit_mask_encoding_and_agreement() -> None:
+    import make_kit_masks as km
+
+    mask = np.array([[1, 0, 0], [0, 1, 0]], bool)
+    valid = np.array([[1, 1, 0], [1, 1, 1]], bool)
+    assert km.encode(mask, valid).tolist() == [[255, 128, 0], [128, 255, 128]]
+    out = km.agreement(mask, np.array([[1, 1, 0], [0, 0, 0]], bool))
+    assert out["agree"] == pytest.approx(4 / 6) and out["iou"] == pytest.approx(1 / 3)
+    with pytest.raises(ValueError, match="shapes differ"):
+        km.agreement(mask, mask[:1])

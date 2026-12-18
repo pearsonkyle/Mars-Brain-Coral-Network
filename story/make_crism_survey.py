@@ -195,7 +195,7 @@ def run(cache: Path, only: list[str] | None = None, workers: int = 5) -> tuple[p
         t = t[t["name"].isin(only)]
 
     def one(s: Any) -> tuple[list[dict[str, Any]], dict[str, str], dict[str, np.ndarray] | None]:
-        if not (ROOT / "output" / f"{s.name}_RED" / f"{s.name}_RED_classifier_mask.png").exists():
+        if ex.mask_path(s.name) is None:
             return [], {"name": s.name, "vetting": s.vetting, "outcome": "no classifier mask"}, None
         ex.check_obs(s.name)
         rng = np.random.default_rng(int(re.sub(r"\D", "", s.name)))  # the same moved outlines whatever the order
@@ -208,6 +208,7 @@ def run(cache: Path, only: list[str] | None = None, workers: int = 5) -> tuple[p
         rows, grids = got
         for r in rows:
             r["vetting"] = s.vetting
+            r["mask"] = "search" if ex.mask_path(s.name).parent != ex.KIT_MASKS else "kit"
         outcome = "measured" if rows[0]["registered"] else "measured, not registered"
         print(f"{s.name} ({s.vetting}): {outcome}", flush=True)
         return rows, {"name": s.name, "vetting": s.vetting, "outcome": outcome}, grids
