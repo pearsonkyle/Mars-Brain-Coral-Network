@@ -85,11 +85,12 @@ export const STEPS: Step[] = [
   {
     id: "cells",
     title: "The shape: cells about 20 m apart",
-    question: "How far apart are the ridges, and does that change?",
-    answer: "Median 20 m over 119 images, no trend in latitude, finer in Arcadia (16 m) and where ice is shallower.",
+    question: "How far apart are the ridges, how tall are they, and does that change?",
+    answer: "Median 20 m over 119 images, no trend in latitude, finer in Arcadia (16 m) and where ice is shallower; 1.4 m crest to trough in 11 DTMs (height ÷ spacing 0.067).",
+    browser: { label: "Cell size", href: "#/analyze/cells" },
     python: "from brainterrain.cells import measure_wavelength  # see python/examples/02_cell_spacing.py",
-    reproduce: "python cellsize/survey.py --workers 4\npython cellsize/resolution.py --workers 4\npython cellsize/analyze.py",
-    check: "Synthetic patterns within 2–8%; 24 hand counts; spacing moves 0.2% at 0.5 m and 1.2% at 1 m pixels.",
+    reproduce: "python cellsize/survey.py --workers 4\npython cellsize/resolution.py --workers 4\npython cellsize/dtm.py --dtm-dir <DTMs>\npython cellsize/analyze.py",
+    check: "Synthetic patterns within 2–8%; hand counts; spacing moves 0.2% at 0.5 m and 1.2% at 1 m pixels; DTM wavelength 0.95× the image's at 1 m; browser port equals Python.",
     code: { label: "cellsize/", url: `${REPO}/tree/main/cellsize` },
   },
   {
