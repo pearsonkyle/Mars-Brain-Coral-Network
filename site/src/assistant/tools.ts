@@ -41,7 +41,7 @@ export const TOOL_SPECS = [
     elev_max: { type: "number" },
   }),
   fn("find_image", "One HiRISE observation of the search: position, status, segmented share, tier, links.", { id: { type: "string" } }),
-  fn("composition", "Near-infrared composition (CRISM at 18-36 m, OMEGA at 1.5 km): is brain coral different from its surroundings in water, ice, clays, sulfates, pyroxene, olivine or dust? No arguments: the summary by vetting group. image: that HiRISE image's CRISM numbers and registration. part: crism, references (fits of 31 reference spectra), omega, or mms (Tianwen-1 visible bands at four images: brightness and colour only).", {
+  fn("composition", "Near-infrared composition (CRISM at 18-36 m, OMEGA at 1.5 km): is brain coral different from its surroundings in water, ice, clays, sulfates, pyroxene, olivine or dust? No arguments: the summary by vetting group. image: that HiRISE image's CRISM numbers and registration. part: crism, references (fits of 31 reference spectra), omega, or mms (Tianwen-1 visible bands at the images a strip crosses: brightness and colour only).", {
     image: { type: "string" },
     part: { type: "string", enum: ["crism", "references", "omega", "mms"] },
   }),

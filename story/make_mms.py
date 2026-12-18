@@ -1,7 +1,8 @@
 """Tianwen-1 MMS (visible, 23 bands) at brain coral images: brain coral against the rest, and against the strip.
 
-Reads the Level 2B files of four orbits (China's Lunar and Planetary Data Release System; downloaded by hand,
-see the README beside them) and, per HiRISE image a strip crosses:
+Reads the Level 2B files in a folder of orbits (China's Lunar and Planetary Data Release System; downloaded by
+hand, see the README beside them), finds every vetted image with a classifier mask that a strip crosses and, per
+image and strip:
 
 1. maps every classifier tile to a strip pixel (a plane through the GEO grid points near the image),
 2. moves the strip by the whole-pixel shift that best matches HiRISE brightness,
@@ -9,7 +10,8 @@ see the README beside them) and, per HiRISE image a strip crosses:
    with the same outline moved elsewhere in the image as the null,
 4. compares the image's mean colour with blocks of the same size along the same samples of the strip.
 
-Writes story/data/mms/sites.csv, bands.csv and fig_mms_sites.png. Bands are counted by index: the archive does
+Then the images well inside a strip are summarised by vetting group (make "summary" and the figure).
+Writes story/data/mms/sites.csv, bands.csv, summary.csv and fig_mms_sites.png. Bands are counted by index: the archive does
 not serve the table of their wavelengths (0.378 to 1.076 µm over 23 bands). That band 1 is the blue end is read
 off the radiance spectrum (lowest at band 1, peak near band 8, as sunlight off Mars), not off a document.
 
@@ -34,8 +36,9 @@ import make_crism as mc
 from brainterrain import mms, pds
 
 OUT = ROOT / "story" / "data" / "mms"
-# orbit: the vetted (confirmed) images its strip crosses
-SITES = {"01073": ["ESP_040351_2210", "ESP_055027_2250"], "00950": ["ESP_050473_2200"], "05210": ["ESP_046180_2225"]}
+VETTED = ROOT / "story" / "data" / "vetted_sites_thermal_inertia.csv"
+NEAR_KM = 3.0  # an image is tried on a strip when a GEO grid point lies this close to its centre
+MIN_PIXELS = 60  # and interpreted only with this many strip pixels
 REF_BAND = 9  # a band in the middle of the range, for registration
 N_NULL = 200
 MIN_SAMPLES = 6  # fewer samples across the image than this: reported, not interpreted
@@ -139,10 +142,12 @@ def site(obs: str, orbit: dict[str, Any], cache: Path, ex: Any, rng: np.random.G
 
     n_samples = int(np.unique(samples).size)
     row = {
-        "name": obs, "orbit": None, "incidence": float(np.median(geo["incidence"][near])),
+        "name": obs, "incidence": float(np.median(geo["incidence"][near])),
         "tile_m": tile * hg.label["MAP_SCALE"], "pixels": len(share), "samples_across": n_samples,
         "at_edge": bool(ms.min() < 1 or ms.max() > mms.SAMPLES),  # by the GEO file, part of the image is off the strip
-        "interpreted": n_samples >= MIN_SAMPLES and used and not (ms.min() < 1 or ms.max() > mms.SAMPLES),
+        "interpreted": bool(n_samples >= MIN_SAMPLES and used and len(share) >= MIN_PIXELS
+                            and not (ms.min() < 1 or ms.max() > mms.SAMPLES)),
+        "brain_share": float(brain[valid].mean()),
         "fit_rms_line": fit.rms_line, "fit_rms_sample": fit.rms_sample,
         "registered": used, "dline": dl, "dsample": ds, "reg_r": reg["r"], "reg_r_zero": reg["r_zero"],
         "reg_r_elsewhere": reg["r_elsewhere"],
@@ -159,53 +164,118 @@ def site(obs: str, orbit: dict[str, Any], cache: Path, ex: Any, rng: np.random.G
     return {"row": row, "bands": bands}
 
 
+def crossings(geo: dict[str, np.ndarray], sites: pd.DataFrame) -> list[str]:
+    """Vetted images whose centre has a GEO grid point within NEAR_KM (the strip passes over them)."""
+    out = []
+    lat, lon = np.radians(geo["lat"]), np.radians(geo["lon"])
+    for s in sites.itertuples():
+        band = np.abs(geo["lat"] - s.lat) < 0.1
+        if not band.any():
+            continue
+        dlon = (lon[band] - np.radians(s.lon) + np.pi) % (2 * np.pi) - np.pi
+        d = 3389.5 * np.hypot(lat[band] - np.radians(s.lat), dlon * np.cos(np.radians(s.lat)))
+        if d.min() < NEAR_KM:
+            out.append(s.name)
+    return out
+
+
+def vetted_with_masks() -> pd.DataFrame:
+    t = pd.read_csv(VETTED)
+    if not {"name", "lat", "lon", "vetting"} <= set(t.columns):
+        raise SystemExit(f"{VETTED.name}: needs name, lat, lon, vetting")
+    has = [(ROOT / "output" / f"{n}_RED" / f"{n}_RED_classifier_mask.png").exists() for n in t["name"]]
+    return t[has][["name", "lat", "lon", "vetting"]]
+
+
 def run(data: Path, cache: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     cache.mkdir(parents=True, exist_ok=True)
     ex = mc.example()
     rng = np.random.default_rng(0)
+    sites = vetted_with_masks()
+    vet = dict(zip(sites["name"], sites["vetting"], strict=True))
     rows, bands = [], []
-    for orb, images in SITES.items():
-        orbit = load_orbit(data / orb, cache)
-        for obs in images:
+    for folder in sorted(p for p in data.iterdir() if p.is_dir()):
+        orbit = load_orbit(folder, cache)
+        for obs in crossings(orbit["geo"], sites):
             ex.check_obs(obs)
-            r = site(obs, orbit, cache, ex, rng)
-            r["row"]["orbit"] = orb
-            r["row"]["work_modes"] = " ".join(sorted(orbit["modes"]))
+            try:
+                r = site(obs, orbit, cache, ex, rng)
+            except (ValueError, IndexError) as e:  # too few pixels on the strip to fit anything
+                print(f"{folder.name} {obs}: skipped ({e})")
+                continue
+            r["row"].update(orbit=folder.name, vetting=vet[obs], work_modes=" ".join(sorted(orbit["modes"])))
+            r["bands"].insert(1, "orbit", folder.name)
             rows.append(r["row"])
             bands.append(r["bands"])
-            print(f"{obs}: {r['row']['pixels']} pixels, shift {r['row']['dline']} lines {r['row']['dsample']} samples "
-                  f"(r {r['row']['reg_r']:.2f}), brightness {100 * r['row']['brightness']:+.1f}%, "
-                  f"{r['row']['bands_outside_null']} of 23 bands outside the moved outline")
+            print(f"{folder.name} {obs} ({vet[obs]}): {r['row']['pixels']} pixels, shift {r['row']['dline']} lines "
+                  f"{r['row']['dsample']} samples (r {r['row']['reg_r']:.2f}), brightness "
+                  f"{100 * r['row']['brightness']:+.1f}%, {'interpreted' if r['row']['interpreted'] else 'not interpreted'}",
+                  flush=True)
     return pd.DataFrame(rows), pd.concat(bands, ignore_index=True)
 
 
-def figure(sites: pd.DataFrame, bands: pd.DataFrame) -> None:
+def summary(sites: pd.DataFrame, bands: pd.DataFrame, n_boot: int = 2000, seed: int = 0) -> pd.DataFrame:
+    """Per vetting group, over images (strips of one image averaged first): median brightness and colour per band.
+
+    Band 0 is brightness. The range is the 95% bootstrap range of the median over images.
+    """
+    rng = np.random.default_rng(seed)
+    use = sites[sites["interpreted"]]
+    key = use[["name", "orbit"]].merge(bands, on=["name", "orbit"])
+    wide = key.groupby(["name", "band"])["colour"].mean().unstack("band")
+    wide.insert(0, 0, use.groupby("name")["brightness"].mean())
+    vet = use.groupby("name")["vetting"].first()
+    rows = []
+    for g in ("yes", "maybe", "no"):
+        a = wide[vet.reindex(wide.index) == g].to_numpy()
+        if len(a) < 3:
+            continue
+        boot = np.median(a[rng.integers(0, len(a), (n_boot, len(a)))], axis=1)
+        lo, hi = np.percentile(boot, [2.5, 97.5], axis=0)
+        for k, b in enumerate(wide.columns):
+            rows.append({"vetting": g, "band": int(b), "images": len(a), "median": float(np.median(a[:, k])),
+                         "lo": float(lo[k]), "hi": float(hi[k]), "positive": int((a[:, k] > 0).sum())})
+    return pd.DataFrame(rows)
+
+
+def figure(sites: pd.DataFrame, summ: pd.DataFrame) -> None:
     import matplotlib.pyplot as plt
 
     mc._style()
-    fig, axes = plt.subplots(2, len(sites), figsize=(7.2, 3.9), sharex=True, sharey="row", constrained_layout=True)
-    for j, s in enumerate(sites.itertuples()):
-        b = bands[bands["name"] == s.name]
-        for i, (val, lo, hi, colour) in enumerate([("colour", "null_lo", "null_hi", mc.BLUE),
-                                                   ("image_vs_strip", "strip_lo", "strip_hi", mc.AQUA)]):
-            ax = axes[i, j]
-            ax.fill_between(b["band"], 100 * b[lo], 100 * b[hi], color="#c2c2c2", lw=0)
-            ax.axhline(0, color="#8a8a8a", lw=0.6)
-            ax.plot(b["band"], 100 * b[val], color=colour, lw=1.4, alpha=1 if s.interpreted else 0.45)
-            ax.tick_params(labelsize=6.5, length=0)
-            ax.grid(axis="y", color=mc.GRID, lw=0.5)
-        note = "" if s.interpreted else "\n(at the strip's edge: not interpreted)"
-        axes[0, j].set_title(f"{s.name}\nincidence {s.incidence:.0f}°, brightness {100 * s.brightness:+.1f}%{note}",
-                             fontsize=6.5, loc="left", color=mc.INK)
-        axes[1, j].set_xlabel("Band (blue to near-infrared)", fontsize=6.5)
-    axes[0, 0].set_ylabel("Pure brain coral against none\n(colour, %)", fontsize=6.5)
-    axes[1, 0].set_ylabel("Image against its strip\n(colour, %)", fontsize=6.5)
-    axes[0, 0].set_ylim(-4, 4)
-    axes[1, 0].set_ylim(-6, 6)
-    fig.suptitle("Tianwen-1 MMS, visible bands: brain coral colour against its surroundings\n"
-                 "Grey: the same outline moved within the image (top); blocks along the same strip (bottom), 95%",
+    groups = [g for g in ("yes", "no") if g in set(summ["vetting"])]
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.0), constrained_layout=True, gridspec_kw={"width_ratios": [1, 1.5]})
+    use = sites[sites["interpreted"]].groupby("name").agg(brightness=("brightness", "mean"), vetting=("vetting", "first"))
+    ax = axes[0]
+    ax.axhline(0, color="#8a8a8a", lw=0.6)
+    rng = np.random.default_rng(1)
+    for i, g in enumerate(groups):
+        v = 100 * use[use["vetting"] == g]["brightness"].to_numpy()
+        ax.plot(i + rng.uniform(-0.16, 0.16, len(v)), v, "o", ms=3.2, color=mc.COLOR[g], mec="white", mew=0.5, alpha=0.9)
+        r = summ[(summ["vetting"] == g) & (summ["band"] == 0)].iloc[0]
+        ax.plot([i - 0.3, i + 0.3], [100 * r["median"]] * 2, color=mc.INK, lw=1.2)
+        ax.text(i, ax.get_ylim()[1], "", fontsize=6)
+    ax.set_xticks(range(len(groups)), [f"{mc.VETTING[g]}\n({int(summ[summ['vetting'] == g]['images'].iloc[0])} images)"
+                                       for g in groups], fontsize=6.5)
+    ax.set_xlim(-0.6, len(groups) - 0.4)
+    ax.set_ylabel("Brightness, flagged against not (%)", fontsize=6.5)
+    ax.set_title("Brightness (line: median)", fontsize=7.5, loc="left", color=mc.INK)
+    ax = axes[1]
+    ax.axhline(0, color="#8a8a8a", lw=0.6)
+    for g in groups:
+        b = summ[(summ["vetting"] == g) & (summ["band"] > 0)]
+        ax.fill_between(b["band"], 100 * b["lo"], 100 * b["hi"], color=mc.COLOR[g], alpha=0.18, lw=0)
+        ax.plot(b["band"], 100 * b["median"], color=mc.COLOR[g], lw=1.5, label=mc.VETTING[g])
+    ax.set_xlabel("Band (blue to near-infrared)", fontsize=6.5)
+    ax.set_ylabel("Colour, flagged against not (%)", fontsize=6.5)
+    ax.set_title("Colour with shading removed (median, 95% range)", fontsize=7.5, loc="left", color=mc.INK)
+    ax.legend(fontsize=6.5, frameon=False, loc="lower right")
+    for ax in axes:
+        ax.tick_params(labelsize=6.5, length=0)
+        ax.grid(axis="y", color=mc.GRID, lw=0.5)
+    fig.suptitle("Tianwen-1 MMS, visible bands: ground the classifier flags against the rest of each image\n"
+                 "A line through the strip pixels of each image: pure flagged ground against none",
                  fontsize=8.5, x=0.01, ha="left")
-    mc._save(fig, "fig_mms_sites", bands)
+    mc._save(fig, "fig_mms_sites", summ)
     plt.close(fig)
 
 
@@ -216,14 +286,13 @@ def main() -> None:
     a = ap.parse_args()
     if not a.data.is_dir():
         raise SystemExit(f"{a.data} is not a folder")
-    missing = [o for o in SITES if not (a.data / o).is_dir()]
-    if missing:
-        raise SystemExit(f"{a.data} has no folder for orbit(s) {', '.join(missing)}")
     sites, bands = run(a.data, a.cache)
     OUT.mkdir(parents=True, exist_ok=True)
     sites.round(5).to_csv(OUT / "sites.csv", index=False)
     bands.round(6).to_csv(OUT / "bands.csv", index=False)
-    figure(sites, bands)
+    summ = summary(sites, bands)
+    summ.round(6).to_csv(OUT / "summary.csv", index=False)
+    figure(sites, summ)
     print(f"wrote {OUT}")
 
 

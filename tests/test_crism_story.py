@@ -103,15 +103,18 @@ def test_site_composition_file_is_the_tables() -> None:
     assert built["crism"]["archive_check_max"] < 2e-5
 
 
-def test_mms_tables_hold_four_registered_images() -> None:
-    """Tianwen-1 MMS: every image registered to HiRISE, 23 bands each, colour differences of a few percent at most."""
+def test_mms_tables_show_no_colour_difference_over_the_confirmed_images() -> None:
+    """Tianwen-1 MMS: interpreted images are registered and off the strip's edge; the median colour is flat."""
     s = pd.read_csv(ROOT / "story" / "data" / "mms" / "sites.csv")
     b = pd.read_csv(ROOT / "story" / "data" / "mms" / "bands.csv")
-    assert len(s) == 4 and s["registered"].all() and (s["reg_r"] > s["reg_r_elsewhere"]).all()
-    assert (b.groupby("name")["band"].count() == 23).all()
-    assert b["colour"].abs().max() < 0.05 and (s["brightness"] > 0).all()
+    m = pd.read_csv(ROOT / "story" / "data" / "mms" / "summary.csv")
+    assert (b.groupby(["name", "orbit"])["band"].count() == 23).all()
+    use = s[s["interpreted"]]
+    assert use["registered"].all() and not use["at_edge"].any() and (use["pixels"] >= 60).all()
     assert (s["work_modes"] == "0x36").all()
-    # two images lie well inside their strip; the two at its edge are reported but not interpreted
-    assert s.set_index("name")["interpreted"].to_dict() == {
-        "ESP_040351_2210": True, "ESP_055027_2250": True, "ESP_050473_2200": False, "ESP_046180_2225": False}
-    assert (s["at_edge"] == ~s["interpreted"]).all()
+    pair = s.set_index(["name", "orbit"])["interpreted"]
+    assert pair["ESP_040351_2210", 1073] and not pair["ESP_046180_2225", 5210]  # well inside a strip; at an edge
+    yes = m[m["vetting"] == "yes"]
+    assert yes["images"].iloc[0] == use[use["vetting"] == "yes"]["name"].nunique() >= 30
+    colour = yes[yes["band"] > 0]
+    assert colour["median"].abs().max() < 0.01 and ((colour["lo"] <= 0) & (colour["hi"] >= 0)).all()

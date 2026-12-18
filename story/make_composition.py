@@ -38,24 +38,29 @@ def _hemispheres(sites: pd.DataFrame) -> list[dict]:
 
 
 def _mms() -> dict:
-    """Tianwen-1 MMS (visible bands only) at the four images a released strip crosses."""
+    """Tianwen-1 MMS (visible bands only) at the vetted images a released strip crosses."""
     s = pd.read_csv(ROOT / "story" / "data" / "mms" / "sites.csv")
-    b = pd.read_csv(ROOT / "story" / "data" / "mms" / "bands.csv")
-    blue = b[b["band"] <= 4].groupby("name")["colour"].mean()
+    m = pd.read_csv(ROOT / "story" / "data" / "mms" / "summary.csv")
+    use = s[s["interpreted"]]
+
+    def group(g: pd.DataFrame) -> dict:
+        b = g[g["band"] == 0].iloc[0]
+        blue = g[g["band"].between(1, 4)]
+        return {"images": int(b["images"]), "brightness_median": _r(b["median"], 3),
+                "brightness_95": [_r(b["lo"], 3), _r(b["hi"], 3)], "brighter_in": int(b["positive"]),
+                "blue_bands_median": _r(blue["median"].mean(), 3),
+                "bands_whose_95_range_excludes_zero": int(((g["band"] > 0) & ((g["lo"] > 0) | (g["hi"] < 0))).sum())}
+
     return {
         "what": "Tianwen-1 MMS Level 2B, 23 visible bands (0.38 to 1.08 um, about 0.7 km a pixel): what a pixel of "
-                "pure brain coral reads against one with none. No band beyond 1.1 um, so nothing on water, ice or "
-                "clays. Band wavelengths are not published with the data: bands are counted by index.",
-        "images": [{
-            "image": r["name"], "orbit": int(r["orbit"]), "incidence": _r(r["incidence"], 3), "pixels": int(r["pixels"]),
-            "at_strip_edge": bool(r["at_edge"]), "interpreted": bool(r["interpreted"]),
-            "moved_lines": int(r["dline"]), "moved_samples": int(r["dsample"]), "registration_r": _r(r["reg_r"], 3),
-            "brightness": _r(r["brightness"], 3),
-            "brightness_moved_outline": [_r(r["brightness_lo"], 3), _r(r["brightness_hi"], 3)],
-            "blue_bands_colour": _r(float(blue[r["name"]]), 3),
-            "bands_outside_moved_outline": int(r["bands_outside_null"]),
-            "bands_outside_strip_blocks": int(r["bands_outside_strip"]),
-        } for r in s.to_dict("records")],
+                "pure flagged ground reads against one with none, per image, then the median over images. No band "
+                "beyond 1.1 um, so nothing on water, ice or clays. Band wavelengths are not published with the "
+                "data: bands are counted by index.",
+        "pairs_of_image_and_strip": len(s), "interpreted_pairs": len(use),
+        "not_interpreted": "at a strip's edge, too few pixels, or no clear match to HiRISE brightness",
+        "by_vetting": {k: group(g) for k, g in m.groupby("vetting")},
+        "images": {n: {"vetting": g["vetting"].iloc[0], "strips": len(g), "incidence": _r(g["incidence"].mean(), 3),
+                       "brightness": _r(g["brightness"].mean(), 3)} for n, g in use.groupby("name")},
     }
 
 
