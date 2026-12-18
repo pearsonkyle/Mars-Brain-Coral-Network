@@ -220,9 +220,9 @@ export const LOCAL_ROWS: LocalRow[] = [
   },
   {
     label: "Crater density and age",
-    inside: "not measured",
-    outside: "not measured",
-    test: "the crater counter's HiRISE counts pass every crater but are 6–17% craters; waiting on a model trained on new labels",
+    inside: "CTX, 70–130 m craters on 102 km² of brain coral: about 30 Ma (16–84%: 22–41), an upper limit (degraded craters included)",
+    outside: "50–105 m craters 3–5× scarcer north of 41°N than south, on and around brain coral alike",
+    test: "Kyle's CTX labels; latitude and place are confounded until Erebus Montes is counted; the fresh age (Morgan ~3 Ma) waits on crater grades",
     distinguishes: null,
     source: "craters",
   },

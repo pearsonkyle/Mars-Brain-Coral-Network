@@ -265,7 +265,9 @@ export function StoryPage() {
           <li>
             Fresh craters on brain coral record the end of resurfacing at{" "}
             {young.map((r) => `${r.age_ma} ± ${r.age_err_ma} Ma (${r.landform}, ${r.region})`).join("; ")}. Their older
-            fits (22–33 Ma) mark when deflation of about 10 m began <Cite k="Morgan2025" />.
+            fits (22–33 Ma) mark when deflation of about 10 m began <Cite k="Morgan2025" />. Our own CTX count of 70–130 m
+            craters on 102 km² of brain coral gives about 30 Ma (16–84%: 22–41), consistent with those older fits; it counts
+            degraded craters too, so it is an upper limit, not a confirmation (<a href={CRATER_REPO}>crater counting</a>).
           </li>
           <li>
             The open-cell Arcadia apron (4.6 Ma) cannot be told apart from the closed-cell Ismenius surfaces (2.6–3.3 Ma)
