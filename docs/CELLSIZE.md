@@ -141,6 +141,21 @@ The frost heave thread measured its model's stone fields with this estimator (10
 * Where the ring is strongest (cleanest pattern) the troughs move toward the labyrinth: junctions per cell 0.665 → 0.5, ends per junction 0.87 → 1.13.
 * **Not validated:** DTMs smooth below about 3 m, so cracks narrower than that (a crack inside each trough, or cutting the ridges) would not be seen and their ends would look free. The test that could see them is the 0.25 m images, where oblique light makes troughs and shadows hard to tell apart; it has not been run. 2 windows of the 2 m DTM were skipped (wavelength under 6 posts).
 
+## Cracks finer than the DTM sees: the 0.25 m images
+
+A 1 m DTM misses cracks narrower than about 3 m. `cellsize/thin_cracks.py` takes the central 128 m of up to two brain coral windows and two windows of the ground beside it in every 0.25 m image, downloading only those JPEG 2000 packets, and the Phoenix landing site as the positive control: polygons 3–6 m across over ice a few centimetres down (Mellon et al. 2008, 2009), in four images of the same season and a similar sun. Two measures: the window's strongest ring (2–40 m, the survey's estimator) and a ring of its own between 1.5 and 7 m (`brainterrain.cells.fine_ring`: a peak at least two bins inside the band, so the flank of a larger ring does not count; `tests/test_fine_ring.py`). A thin-line detector (`brainterrain.lineaments`, Hessian valleys, `tests/test_lineaments.py`) was tried first: it finds synthetic crack nets but not the Phoenix polygons, whose troughs show as tone and texture, not dark lines, so its closed-net count is listed but not used.
+
+| Set | Windows (images) | Incidence | Strongest ring, median | Strongest ring at 7 m or less | Ring of 1.5–7 m | of these under 5.5 m | Closed line net |
+|---|---|---|---|---|---|---|---|
+| Phoenix site | 22 (4) | 49.9° | 4.01 m | 22 (100%) | 100% | 22 | 0% |
+| Brain coral | 198 (101) | 51.7° | 17.2 m | 6 (3%) | 37% | 27 | 0% |
+| Ground beside | 88 (79) | 52.5° | 8.49 m | 24 (27%) | 44% | 27 | 0% |
+
+* The control works: at Phoenix the small polygons are the strongest pattern in every window (4.01 m median).
+* In brain coral the strongest ring is the cells (17.2 m) in all but 6 windows. A finer ring shows in 37%, mostly at 5.7–6.2 m just inside the band's top (only 27 under 5.5 m), 37% of them within 10% of a half, third or quarter of the cell wavelength. A sharp-edged labyrinth makes such harmonics with no finer pattern at all (`test_a_sharp_labyrinths_harmonics_can_pass_for_a_fine_ring`), and the strongest cases look like small cells or fine lineations, not polygons.
+* The ground beside brain coral has the fine scale more often than brain coral itself (27% dominant, 44% present): a small-scale texture of the region, not of brain coral.
+* So brain coral shows no Phoenix-like net of 3–6 m polygons at 0.25 m, under a similar sun (incidence near 50°). Cracks narrower than a pixel or two, without troughs, could still be there; HiRISE cannot see them.
+
 ## Against the climate model's ice-table depth
 
 `cellsize/ice_depth.py` reads the equilibrium ice-table depth of the climate repository (ice_table_elevation.npz (Mars-Liquid-Water-Climatology); cellsize/results/images.csv) at each image's latitude and MOLA elevation, for every obliquity of its grid, and joins images within 5 km into one place (119 images, 106 places). Mellon et al. (2008) put about 20 m polygons over ice 10–20 cm down, smaller ones over shallower ice. Only cases with ice stable at nine places in ten or more are listed.

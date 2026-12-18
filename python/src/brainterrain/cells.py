@@ -379,7 +379,9 @@ def ring_relief(z: np.ndarray, pixel_m: float, wavelength_m: float) -> ReliefRes
     """
     a = _detrend(_check(z, pixel_m))
     n = a.shape[0]
-    if not (math.isfinite(wavelength_m) and 4 * pixel_m <= wavelength_m <= n * pixel_m / 3):
+    if not (
+        math.isfinite(wavelength_m) and 4 * pixel_m <= wavelength_m <= n * pixel_m / 3
+    ):
         raise ValueError(
             f"wavelength {wavelength_m!r} m must lie between 4 pixels and a third of the patch"
         )
@@ -396,4 +398,58 @@ def ring_relief(z: np.ndarray, pixel_m: float, wavelength_m: float) -> ReliefRes
     c = band[q : n - q, q : n - q]
     rms = float(np.sqrt(np.mean(c**2)))
     lo, hi = np.percentile(c, [5, 95])
-    return ReliefResult(rms_m=rms, relief_m=2 * math.sqrt(2) * rms, p95_p5_m=float(hi - lo))
+    return ReliefResult(
+        rms_m=rms, relief_m=2 * math.sqrt(2) * rms, p95_p5_m=float(hi - lo)
+    )
+
+
+@dataclass(frozen=True)
+class FineRing:
+    """A second ring finer than the cells (small polygons inside larger ones), or its absence."""
+
+    found: bool  # significant and a peak inside the band, not the main ring's flank at its top edge
+    wavelength_m: float  # nan unless found
+    peak_ratio: float
+    significance: float
+    ring: WavelengthResult  # the band's own measurement, for its anisotropy and orientation
+
+
+FINE_BAND_M = (
+    1.5,
+    7.0,
+)  # Mellon et al. (2008): 3-6 m polygons over ice a few centimetres down
+EDGE_BINS = (
+    2  # a peak this close to the band's edge is the flank of something outside it
+)
+
+
+def fine_ring(
+    img: np.ndarray,
+    pixel_m: float,
+    lam_min: float = FINE_BAND_M[0],
+    lam_max: float = FINE_BAND_M[1],
+) -> FineRing:
+    """Look for a ring between ``lam_min`` and ``lam_max`` metres that is a peak of its own.
+
+    The band's maximum is taken (``measure_wavelength`` restricted to the band); it counts only when it lies at
+    least ``EDGE_BINS`` frequency bins inside both ends, since a larger pattern's ring leaks into the band's top
+    end and the falling background into its bottom end.
+    """
+    if not (0 < lam_min < lam_max):
+        raise ValueError(
+            f"band must satisfy 0 < lam_min < lam_max, got {lam_min}, {lam_max}"
+        )
+    a = _check(img, pixel_m)
+    r = measure_wavelength(a, pixel_m, lam_min, lam_max)
+    dk = 1.0 / (a.shape[0] * pixel_m)
+    inside = (
+        (1.0 / lam_max + EDGE_BINS * dk) <= r.peak_k <= (1.0 / lam_min - EDGE_BINS * dk)
+    )
+    found = bool(r.significant and inside)
+    return FineRing(
+        found=found,
+        wavelength_m=1.0 / r.peak_k if found else float("nan"),
+        peak_ratio=r.peak_ratio,
+        significance=r.significance,
+        ring=r,
+    )

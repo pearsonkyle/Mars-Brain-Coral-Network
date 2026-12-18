@@ -967,6 +967,67 @@ def ice_depth_section(s: dict) -> list[str]:  # type: ignore[type-arg]
     return rows
 
 
+def thin_crack_section(s: dict) -> list[str]:  # type: ignore[type-arg]
+    """Cracks finer than the DTM sees, in the 0.25 m images (cellsize/thin_cracks.py)."""
+    c = s.get("thin_cracks")
+    if not c:
+        return []
+    S = c["sets"]
+    ph, ins, out = S["phoenix"], S["inside"], S["outside"]
+
+    def line(name: str, d: dict, below: int) -> str:  # type: ignore[type-arg]
+        return (
+            f"| {name} | {d['windows']} ({d['images']}) | {d['incidence_deg_median']}° | {d['main_wavelength_m_median']} m | "
+            f"{d['fine_dominant_windows']} ({d['fine_dominant_share'] * 100:.0f}%) | {d['fine_ring_share'] * 100:.0f}% | "
+            f"{below} | {d['closed_net_share'] * 100:.0f}% |"
+        )
+
+    return [
+        "## Cracks finer than the DTM sees: the 0.25 m images",
+        "",
+        (
+            f"A 1 m DTM misses cracks narrower than about 3 m. `cellsize/thin_cracks.py` takes the central {c['crop_m']:g} m of up to two "
+            "brain coral windows and two windows of the ground beside it in every 0.25 m image, downloading only those JPEG 2000 "
+            "packets, and the Phoenix landing site as the positive control: polygons 3–6 m across over ice a few centimetres down "
+            "(Mellon et al. 2008, 2009), in four images of the same season and a similar sun. Two measures: the window's strongest "
+            "ring (2–40 m, the survey's estimator) and a ring of its own between 1.5 and 7 m (`brainterrain.cells.fine_ring`: a "
+            "peak at least two bins inside the band, so the flank of a larger ring does not count; `tests/test_fine_ring.py`). "
+            "A thin-line detector (`brainterrain.lineaments`, Hessian valleys, `tests/test_lineaments.py`) was tried first: it "
+            "finds synthetic crack nets but not the Phoenix polygons, whose troughs show as tone and texture, not dark lines, so "
+            "its closed-net count is listed but not used."
+        ),
+        "",
+        "| Set | Windows (images) | Incidence | Strongest ring, median | Strongest ring at 7 m or less | Ring of 1.5–7 m | of these under 5.5 m | Closed line net |",
+        "|---|---|---|---|---|---|---|---|",
+        line("Phoenix site", ph, c["phoenix_fine_below_5_5m"]),
+        line("Brain coral", ins, c["inside_fine_below_5_5m"]),
+        line("Ground beside", out, c["outside_fine_below_5_5m"]),
+        "",
+        (
+            f"* The control works: at Phoenix the small polygons are the strongest pattern in every window "
+            f"({ph['fine_wavelength_m_median']} m median)."
+        ),
+        (
+            f"* In brain coral the strongest ring is the cells ({ins['main_wavelength_m_median']} m) in all but "
+            f"{ins['fine_dominant_windows']} windows. A finer ring shows in {ins['fine_ring_share'] * 100:.0f}%, mostly at 5.7–6.2 m "
+            f"just inside the band's top (only {c['inside_fine_below_5_5m']} under 5.5 m), {c['inside_fine_near_harmonic_share'] * 100:.0f}% "
+            "of them within 10% of a half, third or quarter of the cell wavelength. A sharp-edged labyrinth makes such harmonics "
+            "with no finer pattern at all (`test_a_sharp_labyrinths_harmonics_can_pass_for_a_fine_ring`), and the strongest cases "
+            "look like small cells or fine lineations, not polygons."
+        ),
+        (
+            f"* The ground beside brain coral has the fine scale more often than brain coral itself "
+            f"({out['fine_dominant_share'] * 100:.0f}% dominant, {out['fine_ring_share'] * 100:.0f}% present): a small-scale texture "
+            "of the region, not of brain coral."
+        ),
+        (
+            "* So brain coral shows no Phoenix-like net of 3–6 m polygons at 0.25 m, under a similar sun (incidence near 50°). Cracks "
+            "narrower than a pixel or two, without troughs, could still be there; HiRISE cannot see them."
+        ),
+        "",
+    ]
+
+
 def junction_section(s: dict) -> list[str]:  # type: ignore[type-arg]
     """Cracks or labyrinth, from how the DTM troughs meet (cellsize/junctions.py)."""
     j = s.get("junctions")
@@ -1169,6 +1230,7 @@ def write_doc(s: dict, path: Path) -> None:  # type: ignore[type-arg]
         *dtm_section(s),
         *heave_section(s),
         *junction_section(s),
+        *thin_crack_section(s),
         *ice_depth_section(s),
         "## Checks",
         "",
@@ -1375,6 +1437,8 @@ def main() -> None:
     s["dtm"] = json.loads(dtm.read_text()) if dtm.exists() else None
     ipath = args.results / "ice_depth_summary.json"
     s["ice_depth"] = json.loads(ipath.read_text()) if ipath.exists() else None
+    tpath = args.results / "thin_cracks_summary.json"
+    s["thin_cracks"] = json.loads(tpath.read_text()) if tpath.exists() else None
     jpath = args.results / "junctions_summary.json"
     s["junctions"] = json.loads(jpath.read_text()) if jpath.exists() else None
     s["heave"] = (

@@ -1056,6 +1056,77 @@
    }
   ]
  },
+ "thin_cracks": {
+  "crop_m": 128.0,
+  "sets": {
+   "inside": {
+    "windows": 198,
+    "images": 101,
+    "spacing_m_median": 25.5,
+    "spacing_m_q25": 19.94,
+    "spacing_m_q75": 33.97,
+    "junctions_per_cell_median": 1.5,
+    "ends_per_junction": 8.76,
+    "sun_alignment_median": 0.406,
+    "fine_ring_share": 0.369,
+    "fine_ring_images": 56,
+    "fine_wavelength_m_median": 5.74,
+    "fine_peak_ratio_median": 7.42,
+    "main_wavelength_m_median": 17.2,
+    "fine_dominant_share": 0.03,
+    "fine_dominant_windows": 6,
+    "fine_dominant_images": 6,
+    "incidence_deg_median": 51.7,
+    "closed_net_share": 0.0
+   },
+   "outside": {
+    "windows": 88,
+    "images": 79,
+    "spacing_m_median": 28.15,
+    "spacing_m_q25": 20.96,
+    "spacing_m_q75": 41.87,
+    "junctions_per_cell_median": 1.15,
+    "ends_per_junction": 16.73,
+    "sun_alignment_median": 0.43,
+    "fine_ring_share": 0.443,
+    "fine_ring_images": 36,
+    "fine_wavelength_m_median": 5.11,
+    "fine_peak_ratio_median": 9.68,
+    "main_wavelength_m_median": 8.49,
+    "fine_dominant_share": 0.273,
+    "fine_dominant_windows": 24,
+    "fine_dominant_images": 22,
+    "incidence_deg_median": 52.5,
+    "closed_net_share": 0.0
+   },
+   "phoenix": {
+    "windows": 22,
+    "images": 4,
+    "spacing_m_median": 57.17,
+    "spacing_m_q25": 38.68,
+    "spacing_m_q75": 227.9,
+    "junctions_per_cell_median": 0.15,
+    "ends_per_junction": 129.54,
+    "sun_alignment_median": 0.538,
+    "fine_ring_share": 1.0,
+    "fine_ring_images": 4,
+    "fine_wavelength_m_median": 4.01,
+    "fine_peak_ratio_median": 13.41,
+    "main_wavelength_m_median": 4.01,
+    "fine_dominant_share": 1.0,
+    "fine_dominant_windows": 22,
+    "fine_dominant_images": 4,
+    "incidence_deg_median": 49.9,
+    "closed_net_share": 0.0
+   }
+  },
+  "inside_cell_over_fine": 3.68,
+  "inside_fine_below_5_5m": 27,
+  "inside_fine_near_harmonic_share": 0.37,
+  "outside_fine_below_5_5m": 27,
+  "phoenix_fine_below_5_5m": 22,
+  "inside_spacing_over_cell": 1.347
+ },
  "junctions": {
   "source": "cellsize/junctions.py on cellsize/results/dtm_windows.csv",
   "skipped": [
