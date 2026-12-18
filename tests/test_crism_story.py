@@ -193,3 +193,65 @@ def test_cassis_tables_use_only_tested_placements_and_show_no_colour_difference(
     assert comp["files_placed"] == len(used) and comp["by_vetting"]["yes"]["brightness"]["images"] == yes["images"]
     idx = json.loads((ROOT / "site" / "public" / "data" / "cassis" / "index.json").read_text())
     assert set(idx["images"]) == set(used["name"]) and "COLOUR" in idx["params"]
+
+
+def test_spectral_difference_follows_neither_ice_nor_latitude() -> None:
+    """story/make_spectral_trends.py: its correlation against scipy on planted data, and what the table says."""
+    sys.path.insert(0, str(ROOT / "story"))
+    import make_spectral_trends as tr
+
+    x = np.arange(30.0)
+    y = x**3
+    y[4] = np.nan
+    got = tr.trend(x, y)
+    assert got["places"] == 29 and got["rho"] == pytest.approx(1.0) and got["p"] < 1e-10
+    assert np.isnan(tr.trend(x[:5], x[:5])["rho"]) and np.isnan(tr.trend(x, np.ones(30))["rho"])
+    t = pd.read_csv(ROOT / "story" / "data" / "crism" / "survey_trends.csv")
+    assert len(t) == 36 and (t["places"] >= 80).all() and not t["passes_bonferroni"].any()
+    ice = t[t["property"].isin(["abs_lat", "ci_0_1", "ci_1_5", "ci_5"])]
+    assert (ice["rho"].abs() < 0.2).all() and (ice["p"] > 0.05).all()
+    # a dust coat predicts brighter where colder at night: the sign is right, the trend is not significant
+    cold = t[(t["factor"] == "R770") & (t["property"] == "themis_night_dt")].iloc[0]
+    assert cold["rho"] < 0 and cold["p"] > 0.05
+
+
+def test_brightness_of_flagged_ground_with_roughness_allowed_for() -> None:
+    """story/make_spectral_trends.py: a planted share effect comes back when roughness also darkens the ground."""
+    sys.path.insert(0, str(ROOT / "story"))
+    import make_spectral_trends as tr
+
+    rng = np.random.default_rng(2)
+    share = (rng.random(4000) < 0.4).astype(float)
+    rough = np.exp(rng.normal(0, 0.3, 4000) + 0.5 * share)  # flagged ground is rougher
+    bright = 0.2 * (1 + 0.02 * share - 0.03 * (np.log(rough) - np.log(rough).mean()) / np.log(rough).std()) + rng.normal(0, 1e-4, 4000)
+    got = tr.share_slopes(bright, share, rough)
+    assert got["share_with_roughness"] == pytest.approx(0.02, abs=0.002) and got["per_sd_of_log_roughness"] == pytest.approx(-0.03, abs=0.002)
+    assert got["share_alone"] < 0.005  # without roughness the shadows hide the brightening
+    with pytest.raises(ValueError, match="too few"):
+        tr.share_slopes(bright[:5], share[:5], rough[:5])
+    t = pd.read_csv(ROOT / "story" / "data" / "crism" / "survey_roughness.csv")
+    assert len(t) == 6 and (t["rough_ratio"] > 1.1).all()  # flagged ground is rougher at every scene
+    signs = np.sign(t["share_with_roughness"])
+    assert 0 < (signs > 0).sum() < len(t)  # and brighter at some, darker at others: no consistent brightening
+
+
+def test_instruments_compared_image_by_image() -> None:
+    """story/make_instrument_comparison.py: the table is the other tables side by side, and what the pairs say."""
+    d = ROOT / "story" / "data"
+    t, p = pd.read_csv(d / "compare" / "by_image.csv"), pd.read_csv(d / "compare" / "pairs.csv")
+    assert t["name"].is_unique and len(p) == 22
+    sv = pd.read_csv(d / "crism" / "survey_inside_outside.csv")
+    one = sv[sv["registered"] & (sv["factor"] == "R770")].iloc[0]
+    assert t.set_index("name").loc[one["name"], "crism_survey_bright"] == pytest.approx(one["difference"] / one["around"], abs=1e-5)
+    cs = pd.read_csv(d / "cassis" / "sites.csv")
+    assert t["cassis_bright"].notna().sum() == cs[cs["kind"] == "brightness"]["name"].nunique()
+    c = p[p["images"] == "confirmed"].set_index(["a", "b"])
+    # two spectrometers on the same ground rank the images alike
+    assert c.loc[("crism_survey_bright", "mms_bright"), "rho"] > 0.8 and c.loc[("crism_survey_bright", "mms_bright"), "n"] >= 20
+    # CRISM and CaSSIS share too few images for a verdict
+    assert c.loc[("crism_survey_bright", "cassis_bright"), "n"] < 10 and c.loc[("crism_survey_bright", "cassis_bright"), "p"] > 0.05
+    # brightness against the night temperature: the dust coat's sign, short of significance
+    for b in ("mms_bright", "crism_survey_bright"):
+        assert c.loc[("themis_night", b), "rho"] < 0 and c.loc[("themis_night", b), "p"] > 0.05
+    comp = json.loads((ROOT / "site" / "public" / "data" / "composition.json").read_text())["compare"]
+    assert len(comp["pairs"]["confirmed"]) == 11 and comp["images_measured"]["mms_bright"] == t["mms_bright"].notna().sum()

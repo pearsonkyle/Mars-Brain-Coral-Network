@@ -1,0 +1,23 @@
+images,a,b,n,rho,p,same_sign,expectation
+confirmed,crism_survey_bright,crism_targeted_bright,8,0.6429,0.1008,8,the same instrument at two pixel sizes: should agree
+confirmed,crism_survey_bright,cassis_bright,6,0.2,0.7143,4,brightness from two cameras: should agree
+confirmed,crism_targeted_bright,cassis_bright,0,,,0,brightness from two cameras: should agree
+confirmed,crism_survey_bright,mms_bright,27,0.9225,0.0002,25,brightness from two spectrometers: should agree
+confirmed,cassis_bright,mms_bright,2,,,1,brightness from two instruments: should agree
+confirmed,crism_survey_water,crism_targeted_water,8,0.5714,0.1578,4,the 1.9 µm band at two pixel sizes: agrees only if there is a signal
+confirmed,themis_night,mms_bright,30,-0.1359,0.4777,10,a dust coat is brighter and colder at night: opposite signs expected
+confirmed,themis_night,crism_survey_bright,109,-0.1617,0.0872,40,a dust coat is brighter and colder at night: opposite signs expected
+confirmed,themis_night,cassis_bright,7,-0.5357,0.221,1,a dust coat is brighter and colder at night: opposite signs expected
+confirmed,themis_inertia,crism_survey_bright,84,-0.2936,0.0058,30,a dust coat is brighter with lower thermal inertia: opposite signs expected
+confirmed,themis_night,themis_inertia,97,0.5884,0.0002,84,colder nights and lower thermal inertia are one measurement seen twice: should agree
+all vetted,crism_survey_bright,crism_targeted_bright,13,0.8077,0.003,13,the same instrument at two pixel sizes: should agree
+all vetted,crism_survey_bright,cassis_bright,7,0.1071,0.8412,5,brightness from two cameras: should agree
+all vetted,crism_targeted_bright,cassis_bright,0,,,0,brightness from two cameras: should agree
+all vetted,crism_survey_bright,mms_bright,42,0.8648,0.0002,37,brightness from two spectrometers: should agree
+all vetted,cassis_bright,mms_bright,2,,,1,brightness from two instruments: should agree
+all vetted,crism_survey_water,crism_targeted_water,13,0.1538,0.6131,6,the 1.9 µm band at two pixel sizes: agrees only if there is a signal
+all vetted,themis_night,mms_bright,40,-0.2203,0.1768,12,a dust coat is brighter and colder at night: opposite signs expected
+all vetted,themis_night,crism_survey_bright,166,-0.154,0.0464,65,a dust coat is brighter and colder at night: opposite signs expected
+all vetted,themis_night,cassis_bright,7,-0.5357,0.221,1,a dust coat is brighter and colder at night: opposite signs expected
+all vetted,themis_inertia,crism_survey_bright,133,-0.2915,0.0008,48,a dust coat is brighter with lower thermal inertia: opposite signs expected
+all vetted,themis_night,themis_inertia,145,0.5674,0.0002,118,colder nights and lower thermal inertia are one measurement seen twice: should agree
