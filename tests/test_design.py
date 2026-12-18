@@ -134,3 +134,27 @@ def test_across_sites_counts_and_tests_against_zero() -> None:
     # neighbours that flip only the 0.25: 4 of 16
     assert r["p_sign_flip"] == pytest.approx(4 / 16)
     assert across_sites([])["sites"] == 0
+
+
+def test_rank_correlation_exact_p_against_scipy() -> None:
+    stats = pytest.importorskip("scipy.stats")
+    from brainterrain.design import rank_correlation
+
+    x = [1.0, 2.5, 3.0, 4.2, 5.1, 6.0, 7.7]
+    y = [2.0, 1.0, 4.0, 3.0, 7.0, 5.0, 6.5]
+    r = rank_correlation(x, y)
+    ref = stats.permutation_test(
+        (x,),
+        lambda a: stats.spearmanr(a, y).statistic,
+        permutation_type="pairings",
+        n_resamples=np.inf,
+    )
+    assert r["n"] == 7 and r["exact"]
+    assert r["rho"] == pytest.approx(stats.spearmanr(x, y).statistic)
+    assert r["p"] == pytest.approx(ref.pvalue)
+    # a perfect order of 5 values: only the identity and its reverse reach |rho| = 1, 2 of 120
+    assert rank_correlation(range(5), range(5))["p"] == pytest.approx(2 / 120)
+    # pairs with a missing value are dropped; too few left is refused
+    assert rank_correlation([1, 2, 3, 4, np.nan], [1, 3, 2, 4, 9])["n"] == 4
+    with pytest.raises(ValueError):
+        rank_correlation([1, 2, np.nan], [1, 2, 3])

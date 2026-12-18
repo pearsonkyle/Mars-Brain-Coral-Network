@@ -11,7 +11,7 @@ Modules: ``rates`` (tiers, precision, rates by latitude), ``estimate`` (the site
 ``texture`` (tile facing, Hurst exponent, fake-patch null), ``frost`` (CTX placement, registration, shading and cast shadows, seasonal excess),
 ``themis`` (THEMIS PBT labels and pixels, frost points, times of day),
 ``marci`` (MRO ground track by latitude, forward binning of swath pixels),
-``design`` (the shared comparison: slope x facing strata, edge buffer, matched difference, tests across sites).
+``design`` (the shared comparison: slope x facing strata, edge buffer, matched difference, tests and rank correlation across sites).
 """
 
 __version__ = "0.5.0"
