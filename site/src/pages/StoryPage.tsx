@@ -120,8 +120,10 @@ export function StoryPage() {
             sites). Planted synthetic rocks are found only 0.82× as often there (less for bigger rocks), and corrected for that
             brain coral holds 0.90× the rocks (95% 0.77–1.06): most or all of the deficit can be explained by rocks being harder
             to see on its rough surface, and a deficit beyond detection is not established. About a third of
-            the raw shortfall (0.60) comes from its gentler slopes. Whether the shortfall grows with size cannot be told until large rocks are detected reliably, and
-            the ridge preference of the Mensae does not hold in Arcadia or Amazonis. Its rocks are not half buried, so a
+            the raw shortfall (0.60) comes from its gentler slopes. Corrected for detection, the ratio does not change with size up to
+            2 m, so "fewer large rocks" is not claimed (correction is least certain for 2–3 m rocks, recovery about 0.5). Troughs
+            hold 0.70× the rocks of ridges, relative to the same contrast outside (8 of 11 sites, p 0.03), with no size
+            selectivity, so not frost sorting. Its rocks are not half buried, so a
             cover burying them is not favoured. If it does hold fewer rocks, how it lost or never had them, wet by freeze–thaw <Cite k="NoeDobrea2007" /> or dry by
             sublimation along cracks <Cite k="Mangold2003" />, is still open.
           </li>
@@ -333,9 +335,9 @@ export function StoryPage() {
             against measurement</a>).
           </li>
           <li>
-            <strong>Boulders on ridges, in the Mensae.</strong> Inside brain coral, ridges hold more rocks than troughs
-            in {ROCKS.ridgeScenes} Mensae scenes, but fewer in Arcadia and Amazonis (ridge ÷ trough 0.57 and 0.63), so this
-            is regional; and {pct(ROCKS.aboveInside, 0)} of rocks sit above the local surface
+            <strong>Rocks favour ridges, at every size.</strong> Relative to the same contrast outside, brain coral troughs
+            hold 0.70× the rocks of its ridges at 8 of 11 sites (p 0.03), with no size selectivity (large ÷ small 1.04), so this
+            is not sorting; and {pct(ROCKS.aboveInside, 0)} of rocks sit above the local surface
             against {pct(ROCKS.aboveOutside, 0)} outside (<a href={ROCK_PR}>rock survey</a>, 9.3 M rocks ≥ 0.75 m).
           </li>
           <li>
