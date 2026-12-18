@@ -64,6 +64,8 @@ by a few percent from the table in that repository's README).
 | Coarsening exponent, layer from a wavelength, verdicts | a power law of exponent 0.25; 20 m at 2.5 layers; ranges with known errors | 0.25; 8 m; agrees, within 2 errors, differs |
 | Depth a temperature reaches under the annual wave (`freeze_depth.py`) | the closed form inverted by hand (mean 210 K, peak 290 K, skin 2 m); the mean needed, put back in; skin depth of 1e-6 m²/s over a Mars year | exact; 4.35 m |
 | Detector recovery divided out of the size ratios (`rock_classifier.py`) | a known ratio per size multiplied by a known recovery curve | the known ratio back |
+| Stress of a viscoelastic solid under a yearly temperature wave (`crack_depth.py`) | elastic limit E α ΔT / (1 − ν); the closed form of a linear Maxwell solid at three relaxation times; Mellon et al. (2008) Table 2 at 210 K and 1 MPa | within 0.1%; within 1%; exact |
+| Relief from sublimation under a growing lag (`sublimation_relief.py`) | scipy's integration of the same equation; the limit; clean ice under a fixed lag | within 1e-6; exact |
 
 ### Not validated
 
@@ -389,6 +391,66 @@ The warmest yearly mean anywhere in the band at any obliquity is 218.9 K.
   250 K is not considered. Surface ages of 23 to 26 Ma mean obliquity before the reliable orbital solution (about
   20 Myr) also counts; the grid covers 15 to 45° whatever the date.
 
+### Contraction cracks and sublimation, modelled (December 2026)
+
+**Thermal contraction.** `python site/scripts/crack_depth.py --climate <Mars-Liquid-Water-Climatology checkout>`
+(about 10 minutes) runs that repo's thermal model with ice-cemented ground under a dry layer, takes the yearly mean
+and annual swing at every depth to 30 m, and integrates the stress of a Maxwell solid held at zero horizontal strain
+(Mellon 1997) with the stiffness, expansion and ice flow law of Mellon et al. (2008, Tables 2 and 3). It writes
+`public/data/heave/crack_depth.json`. Frozen soil breaks at 2 to 3 MPa. Peak tension, MPa, with the ice flow law:
+
+| Latitude, ice table depth | Obliquity 15° | 25.2° (today) | 35° | 45° |
+| --- | --- | --- | --- | --- |
+| 40°N, 0.05 m | 0.8 | 1.1 | 2.5 | 4.7 |
+| 40°N, 0.2 m | 0.5 | 0.7 | 0.9 | 1.3 |
+| 40°N, 1 m | 0.2 | 0.4 | 0.6 | 0.7 |
+| 45°N, 0.05 m | 1.0 | 2.0 | 4.5 | 6.0 |
+| 60°N, 0.05 m | 5.3 | 7.3 | 9.1 | 9.7 |
+| 60°N, 0.2 m | 3.4 | 5.4 | 5.9 | 5.8 |
+
+- **At 40°N the ground cracks only at obliquity 35° or more, and only with ice within about 5 cm of the surface.**
+  With the ice table at 20 cm or deeper, which is all the spectra and thermal surveys here allow today, tension stays
+  under 1.4 MPa at every obliquity. A dry layer of 20 cm cuts the annual swing at the ice from 12 K to 5 K today.
+- **Where it cracks, the tensile zone is shallow**: 2 MPa is exceeded down to 0.1 m at 35° and 1.8 m at 45° (1.0 m for
+  3 MPa). At 3 to 4 crack depths that is cells of 3 to 7 m, not 20 m. Without any creep (the upper bound) the zone at
+  45° is 4 to 5 m with ice at 20 cm, which would give 12 to 21 m.
+- **Against published values.** Today at 60°N the tensile zone is 6.6 to 8.4 m (ice at 5 cm), against crack depths of
+  6 to 7.5 m in El-Maarry et al. (2010); at 45°N stress just reaches 2 MPa, where Mellon (1997) puts the limit of
+  cracking. Mellon et al. (2008) find no cracking with ice deeper than 20 cm at 68°N; here 60°N still cracks at 20 cm
+  and is marginal at 1 m (1.0 to 2.0 MPa).
+- **The spacing rule may not hold near the threshold.** Mellon et al. (2008) find that barely sufficient stress gives
+  larger polygons, 20 m with ice near 10 cm, because only wide cells reach the strength at their centre. That
+  finite-element result is not reproduced here.
+- **The troughs do not look like a crack net.** The cell size survey's junction count (hub PR 10) finds about one
+  free end per junction and a third of a crack net's junctions, like a labyrinth, at the 1 m posts of the terrain
+  models. Cracks narrower than about 3 m would be missed.
+- Not validated: the temperature at each depth is a sinusoid of the model's yearly peak minus mean, so a long flat
+  winter under CO2 frost is not followed; the flow law is that of ice, and soil grains stiffen it; how far a crack runs
+  below the tensile zone is not computed (an edge-crack criterion with the toughness of ice set no limit within 30 m).
+
+**Sublimation.** `python site/scripts/sublimation_relief.py` writes `public/data/heave/sublimation_relief.json`.
+Dirty ice under a dry lag sinks at k / L; its dust thickens the lag. Ground that starts under a thinner lag loses
+more before the lag catches up. The relief stops at (1 − c) / c times the first difference in lag thickness, with c
+the lag made per metre of ice consumed. For the measured 1.36 m:
+
+| Dust in the ice, by volume | First lag difference needed | Time to 90% of the relief | Mean lowering by then | Lag by then |
+| --- | --- | --- | --- | --- |
+| 3% | 0.07 m | 1.1 Myr | 14 to 15 m | 0.9 m |
+| 10% | 0.27 m | 1.5 Myr | 8 to 9 m | 1.9 m |
+| 20% | 0.68 m | 3.3 Myr | 6 to 8 m | 3.9 m |
+| 30% | 1.36 m | 7.6 Myr | 6 to 7 m | 7.3 m |
+
+- **Sublimation makes the relief from small beginnings**, in 1 to 8 Myr, well inside surface ages of 23 to 26 Ma, and
+  then stops. The lowering of 6 to 15 m that comes with it is of the size of the 10 m of deflation ending about 3 Ma
+  in the crater retention study (doi:10.3847/PSJ/adf1aa).
+- **It does not set the 20 m spacing.** The model amplifies whatever unevenness the lag began with; the spacing has
+  to come from cracks, from buckling or from the debris itself.
+- **Two measurements stand against a large loss confined to brain coral**: the edge of brain coral is not a step down
+  (−0.1 ± 0.2 m), so the ground beside must have sunk as much; and a final lag of 1 m or more puts the ice below what
+  the thermal survey can test (its estimate is ice at 20 cm or deeper).
+- Not validated: k uses one vapour diffusivity and one vapour density difference (each uncertain by a factor of a
+  few, which scales the times and not the relief); no lateral flow of vapour or heat; the lag does not blow away.
+
 ### References
 
 - Kessler & Werner 2003, Science 299, 380, doi:10.1126/science.1077309 (sorting rules).
@@ -408,4 +470,5 @@ The warmest yearly mean anywhere in the band at any obliquity is 218.9 K.
 - Mellon et al. 2008, J. Geophys. Res., doi:10.1029/2007JE003039 (polygon size and ice table depth, Phoenix site).
 - El-Maarry et al. 2010, J. Geophys. Res., doi:10.1029/2010JE003609 (crack depths and polygon sizes by latitude).
 - Levy et al. 2008, Geophys. Res. Lett., doi:10.1029/2007GL032813 (Beacon Valley sublimation polygons).
+- Mellon 1997, J. Geophys. Res. 102, 25617, doi:10.1029/97JE02582 (viscoelastic stress in Martian permafrost).
 - HiRISE digital terrain models, University of Arizona, www.uahirise.org/dtm.
