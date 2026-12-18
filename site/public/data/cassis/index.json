@@ -1,0 +1,196 @@
+{
+ "generated_by": "story/make_cassis.py",
+ "source": "ExoMars Trace Gas Orbiter CaSSIS, calibrated stitched images (ESA Planetary Science Archive)",
+ "grid": "the classifier's tile grid (site/public/data/masks/<image>.png), one overlay pixel per tile",
+ "sub": 1,
+ "encoding": "8-bit grey PNG: value = lo + byte / 254 * (hi - lo) for bytes 0-254 (clipped); 255 = no data",
+ "params": {
+  "BLU": {
+   "label": "Blue filter, 0.50 \u00b5m (image scatters from its median)",
+   "lo": -4.529,
+   "hi": 3.988
+  },
+  "PAN": {
+   "label": "Panchromatic filter, 0.68 \u00b5m (image scatters from its median)",
+   "lo": -3.755,
+   "hi": 2.737
+  },
+  "RED": {
+   "label": "Red filter, 0.84 \u00b5m (image scatters from its median)",
+   "lo": -5.704,
+   "hi": 3.466
+  },
+  "NIR": {
+   "label": "Near-infrared filter, 0.94 \u00b5m (image scatters from its median)",
+   "lo": -4.028,
+   "hi": 4.002
+  },
+  "COLOUR": {
+   "label": "Colour: shortest filter beyond a line in the longest (scatters; positive is bluer)",
+   "lo": -2.717,
+   "hi": 2.39
+  }
+ },
+ "images": {
+  "ESP_019354_2170": {
+   "vetting": "maybe",
+   "observation": "1131024957",
+   "caption": "CaSSIS 2024-03-01, about 4.9 m pixels averaged over each tile, sun 50\u00b0 from overhead. The archive stretches each image, so values are in units of the image's scatter about its median, not reflectance. Flagged against not flagged here: BLU +0.58; PAN +1.11; RED +0.68; NIR +0.51; BLU beyond NIR -0.15. White line: brain coral.",
+   "shape": [
+    120,
+    60
+   ],
+   "files": {
+    "BLU": "ESP_019354_2170_BLU.png",
+    "PAN": "ESP_019354_2170_PAN.png",
+    "RED": "ESP_019354_2170_RED.png",
+    "NIR": "ESP_019354_2170_NIR.png",
+    "COLOUR": "ESP_019354_2170_COLOUR.png"
+   }
+  },
+  "ESP_020769_2225": {
+   "vetting": "yes",
+   "observation": "555202744",
+   "caption": "CaSSIS 2019-11-25, about 4.9 m pixels averaged over each tile, sun 19\u00b0 from overhead. The archive stretches each image, so values are in units of the image's scatter about its median, not reflectance. Flagged against not flagged here: RED +1.09. White line: brain coral.",
+   "shape": [
+    97,
+    58
+   ],
+   "files": {
+    "RED": "ESP_020769_2225_RED.png"
+   }
+  },
+  "ESP_022629_2170": {
+   "vetting": "yes",
+   "observation": "840165520",
+   "caption": "CaSSIS 2021-09-16, about 4.9 m pixels averaged over each tile, sun 18\u00b0 from overhead. The archive stretches each image, so values are in units of the image's scatter about its median, not reflectance. Too few tiles on one side to compare. White line: brain coral.",
+   "shape": [
+    97,
+    58
+   ],
+   "files": {
+    "PAN": "ESP_022629_2170_PAN.png"
+   }
+  },
+  "ESP_040351_2210": {
+   "vetting": "yes",
+   "observation": "850086452",
+   "caption": "CaSSIS 2022-10-18, about 4.9 m pixels averaged over each tile, sun 65\u00b0 from overhead. The archive stretches each image, so values are in units of the image's scatter about its median, not reflectance. Flagged against not flagged here: PAN +0.97. White line: brain coral.",
+   "shape": [
+    48,
+    26
+   ],
+   "files": {
+    "PAN": "ESP_040351_2210_PAN.png"
+   }
+  },
+  "ESP_042778_2225": {
+   "vetting": "yes",
+   "observation": "555280568",
+   "caption": "CaSSIS 2019-11-28, about 4.9 m pixels averaged over each tile, sun 20\u00b0 from overhead. The archive stretches each image, so values are in units of the image's scatter about its median, not reflectance. Flagged against not flagged here: NIR -0.05. White line: brain coral.",
+   "shape": [
+    74,
+    51
+   ],
+   "files": {
+    "NIR": "ESP_042778_2225_NIR.png"
+   }
+  },
+  "ESP_046761_2205": {
+   "vetting": "yes",
+   "observation": "1124741684",
+   "caption": "CaSSIS 2023-06-23, about 4.9 m pixels averaged over each tile, sun 22\u00b0 from overhead. The archive stretches each image, so values are in units of the image's scatter about its median, not reflectance. Flagged against not flagged here: BLU -0.87; PAN -0.46; RED -0.28; NIR -0.34; BLU beyond NIR -0.66. White line: brain coral.",
+   "shape": [
+    98,
+    53
+   ],
+   "files": {
+    "BLU": "ESP_046761_2205_BLU.png",
+    "PAN": "ESP_046761_2205_PAN.png",
+    "RED": "ESP_046761_2205_RED.png",
+    "NIR": "ESP_046761_2205_NIR.png",
+    "COLOUR": "ESP_046761_2205_COLOUR.png"
+   }
+  },
+  "ESP_046799_2150": {
+   "vetting": "maybe",
+   "observation": "850035272",
+   "caption": "CaSSIS 2022-10-16, about 4.9 m pixels averaged over each tile, sun 66\u00b0 from overhead. The archive stretches each image, so values are in units of the image's scatter about its median, not reflectance. Too few tiles on one side to compare. White line: brain coral.",
+   "shape": [
+    48,
+    27
+   ],
+   "files": {
+    "BLU": "ESP_046799_2150_BLU.png",
+    "NIR": "ESP_046799_2150_NIR.png",
+    "COLOUR": "ESP_046799_2150_COLOUR.png"
+   }
+  },
+  "ESP_049502_2230": {
+   "vetting": "yes",
+   "observation": "1126715576",
+   "caption": "CaSSIS 2023-09-10, about 5.0 m pixels averaged over each tile, sun 22\u00b0 from overhead. The archive stretches each image, so values are in units of the image's scatter about its median, not reflectance. Flagged against not flagged here: PAN +0.62. White line: brain coral.",
+   "shape": [
+    98,
+    57
+   ],
+   "files": {
+    "PAN": "ESP_049502_2230_PAN.png"
+   }
+  },
+  "ESP_052569_2200": {
+   "vetting": "yes",
+   "observation": "837097632",
+   "caption": "CaSSIS 2021-05-16, about 5.0 m pixels averaged over each tile, sun 46\u00b0 from overhead. The archive stretches each image, so values are in units of the image's scatter about its median, not reflectance. Flagged against not flagged here: BLU +4.02. White line: brain coral.",
+   "shape": [
+    49,
+    36
+   ],
+   "files": {
+    "BLU": "ESP_052569_2200_BLU.png",
+    "NIR": "ESP_052569_2200_NIR.png",
+    "COLOUR": "ESP_052569_2200_COLOUR.png"
+   }
+  },
+  "ESP_055027_2250": {
+   "vetting": "yes",
+   "observation": "834867384",
+   "caption": "CaSSIS 2021-02-16, about 5.0 m pixels averaged over each tile, sun 50\u00b0 from overhead. The archive stretches each image, so values are in units of the image's scatter about its median, not reflectance. Too few tiles on one side to compare. White line: brain coral.",
+   "shape": [
+    109,
+    58
+   ],
+   "files": {
+    "BLU": "ESP_055027_2250_BLU.png",
+    "NIR": "ESP_055027_2250_NIR.png",
+    "COLOUR": "ESP_055027_2250_COLOUR.png"
+   }
+  },
+  "ESP_057012_1405": {
+   "vetting": "maybe",
+   "observation": "1133976438",
+   "caption": "CaSSIS 2024-06-27, about 4.5 m pixels averaged over each tile, sun 15\u00b0 from overhead. The archive stretches each image, so values are in units of the image's scatter about its median, not reflectance. Flagged against not flagged here: RED +0.48. White line: brain coral.",
+   "shape": [
+    120,
+    50
+   ],
+   "files": {
+    "RED": "ESP_057012_1405_RED.png"
+   }
+  },
+  "ESP_057317_2210": {
+   "vetting": "yes",
+   "observation": "840179880",
+   "caption": "CaSSIS 2021-09-17, about 4.9 m pixels averaged over each tile, sun 21\u00b0 from overhead. The archive stretches each image, so values are in units of the image's scatter about its median, not reflectance. Flagged against not flagged here: BLU +0.33; NIR +0.40; BLU beyond NIR -0.32. White line: brain coral.",
+   "shape": [
+    110,
+    54
+   ],
+   "files": {
+    "BLU": "ESP_057317_2210_BLU.png",
+    "NIR": "ESP_057317_2210_NIR.png",
+    "COLOUR": "ESP_057317_2210_COLOUR.png"
+   }
+  }
+ }
+}

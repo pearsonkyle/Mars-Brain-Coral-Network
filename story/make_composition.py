@@ -85,6 +85,30 @@ def _mms() -> dict:
     }
 
 
+def _cassis() -> dict:
+    """CaSSIS colour images at the vetted sites with a calibrated image in ESA's archive."""
+    r = pd.read_csv(ROOT / "story" / "data" / "cassis" / "sites.csv")
+    p = pd.read_csv(ROOT / "story" / "data" / "cassis" / "placements.csv")
+    m = pd.read_csv(ROOT / "story" / "data" / "cassis" / "summary.csv")
+    return {
+        "what": "ExoMars TGO CaSSIS calibrated stitched images (BLU 0.50, PAN 0.68, RED 0.84, NIR 0.94 um, about "
+                "4.6 m a pixel), placed on HiRISE by matching brightness and averaged over the classifier's tiles: "
+                "flagged tiles against the image's other tiles. The archive stretches every image to 1-255 on its "
+                "own, so all numbers are in units of the image's scatter, never percent or reflectance, and colour "
+                "is the shortest filter's departure from a line in the longest. Nothing beyond 1 um: no water, ice "
+                "or clay bands.",
+        "images_tried": int(p["name"].nunique()), "images_placed": int(p[p["placed"]]["name"].nunique()),
+        "files_tried": len(p), "files_placed": int(p["placed"].sum()),
+        "not_placed": "no clear match to the HiRISE browse image (little overlap, or different lighting)",
+        "by_vetting": {v: {k: {c: (_r(x[c], 3) if c in ("median", "lowest", "highest") else int(x[c]))
+                               for c in ("images", "median", "lowest", "highest", "positive", "with_null", "above_null", "below_null")}
+                           for k, x in g.set_index("kind").iterrows()} for v, g in m.groupby("vetting")},
+        "images": {n: {"vetting": g["vetting"].iloc[0],
+                       "comparisons": {x["measure"]: {"z": _r(x["z"], 3), "null_95": [_r(x["null_lo"], 3), _r(x["null_hi"], 3)]}
+                                       for x in g.to_dict("records")}} for n, g in r.groupby("name")},
+    }
+
+
 def build() -> dict:
     t = pd.read_csv(mc.TABLE)
     s = mc.summary_table(mc.places(t))
@@ -130,6 +154,7 @@ def build() -> dict:
         },
         "survey": _survey(),
         "mms": _mms(),
+        "cassis": _cassis(),
         "omega": {
             "summary": [{k: (_r(v, 4) if isinstance(v, float) else v) for k, v in r.items()} for r in om.to_dict("records")],
             "latitude_bands": pd.read_csv(OMEGA / "bands.csv").round(4).to_dict("records"),

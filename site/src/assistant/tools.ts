@@ -13,6 +13,7 @@ export interface Composition {
   references: unknown;
   omega: unknown;
   mms?: unknown;
+  cassis?: unknown;
   survey?: unknown;
 }
 
@@ -42,9 +43,9 @@ export const TOOL_SPECS = [
     elev_max: { type: "number" },
   }),
   fn("find_image", "One HiRISE observation of the search: position, status, segmented share, tier, links.", { id: { type: "string" } }),
-  fn("composition", "Near-infrared composition (CRISM at 18-36 m, OMEGA at 1.5 km): is brain coral different from its surroundings in water, ice, clays, sulfates, pyroxene, olivine or dust? No arguments: the summary by vetting group. image: that HiRISE image's CRISM numbers and registration. part: crism (18 targeted scenes), survey (CRISM multispectral survey at 181 m: 100 confirmed places, the largest sample), references (fits of 31 reference spectra), omega, or mms (Tianwen-1 visible bands at the images a strip crosses: brightness and colour only).", {
+  fn("composition", "Near-infrared composition (CRISM at 18-36 m, OMEGA at 1.5 km): is brain coral different from its surroundings in water, ice, clays, sulfates, pyroxene, olivine or dust? No arguments: the summary by vetting group. image: that HiRISE image's CRISM numbers and registration. part: crism (18 targeted scenes), survey (CRISM multispectral survey at 181 m: 100 confirmed places, the largest sample), references (fits of 31 reference spectra), omega, mms (Tianwen-1 visible bands at the images a strip crosses: brightness and colour only), or cassis (ExoMars TGO colour images at 4.6 m over a dozen images: brightness and colour in units of each image's scatter).", {
     image: { type: "string" },
-    part: { type: "string", enum: ["crism", "survey", "references", "omega", "mms"] },
+    part: { type: "string", enum: ["crism", "survey", "references", "omega", "mms", "cassis"] },
   }),
   fn("validation", "Rows of the validation table: what each component was checked against and the result. Optional search text.", { query: { type: "string" } }),
   fn("references", "The site's references. Optional search text.", { query: { type: "string" } }),
@@ -119,13 +120,14 @@ export function makeTools(c: Context): Tools {
         return JSON.stringify(row ? { image, ...(row as object) } : { error: `${image} has no CRISM targeted scene with a classifier mask (18 images do)`, images: Object.keys(comp.crism.images) });
       }
       const part = String(a.part ?? "");
-      if (part && !["crism", "survey", "references", "omega", "mms"].includes(part)) throw new RangeError("part must be crism, survey, references, omega or mms");
+      if (part && !["crism", "survey", "references", "omega", "mms", "cassis"].includes(part)) throw new RangeError("part must be crism, survey, references, omega, mms or cassis");
       if (part === "survey") return JSON.stringify(comp.survey ?? { error: "no survey results in this build" });
       if (part === "mms") return JSON.stringify(comp.mms ?? { error: "no Tianwen-1 results in this build" });
+      if (part === "cassis") return JSON.stringify(comp.cassis ?? { error: "no CaSSIS results in this build" });
       if (part === "references") return JSON.stringify(comp.references);
       if (part === "omega") return JSON.stringify(comp.omega);
       const { images, ...crism } = comp.crism;
-      return JSON.stringify(part === "crism" ? { ...crism, images: Object.keys(images) } : { what: comp.what, crism: { ...crism, images: Object.keys(images) }, omega: comp.omega, mms: comp.mms, survey_note: "part: survey has the CRISM survey over 100 confirmed places" });
+      return JSON.stringify(part === "crism" ? { ...crism, images: Object.keys(images) } : { what: comp.what, crism: { ...crism, images: Object.keys(images) }, omega: comp.omega, mms: comp.mms, survey_note: "part: survey has the CRISM survey over 100 confirmed places; part: cassis has the CaSSIS colour images" });
     },
     async validation(a) {
       const q = String(a.query ?? "").toLowerCase();

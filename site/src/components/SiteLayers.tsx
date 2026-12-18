@@ -39,7 +39,7 @@ export function useSite(id: string): { entry: SiteEntry | null; layers: SiteLaye
   return { entry, layers };
 }
 
-export type LayerChoice = "mask" | "inertia" | "night" | "crism" | "survey" | "mms" | "valid" | "none";
+export type LayerChoice = "mask" | "inertia" | "night" | "crism" | "survey" | "mms" | "cassis" | "valid" | "none";
 
 /** An overlay set on the classifier's tile grid (story/overlays.py and make_crism.py write them). */
 export interface CrismIndex {
@@ -54,8 +54,14 @@ export const OVERLAY_SETS = {
   crism: { dir: "crism", label: "CRISM", first: "BD1900R2" },
   survey: { dir: "survey", label: "CRISM survey", first: "BD1900R2" },
   mms: { dir: "mms", label: "Tianwen-1", first: "BRIGHT" },
+  cassis: { dir: "cassis", label: "CaSSIS", first: "COLOUR" },
 } as const;
 export type OverlaySet = keyof typeof OVERLAY_SETS;
+
+/** The parameter to show: the one asked for when this image has it, else the first it does have (sets differ per image). */
+export function overlayParam(files: Record<string, string>, wanted: string): string {
+  return wanted in files ? wanted : (Object.keys(files)[0] ?? wanted);
+}
 
 const overlayPromises = new Map<string, Promise<CrismIndex | null>>();
 /** The index of one overlay set, if it holds this image. */

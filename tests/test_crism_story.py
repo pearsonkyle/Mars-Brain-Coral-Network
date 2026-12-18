@@ -167,3 +167,29 @@ def test_kit_mask_encoding_and_agreement() -> None:
     assert out["agree"] == pytest.approx(4 / 6) and out["iou"] == pytest.approx(1 / 3)
     with pytest.raises(ValueError, match="shapes differ"):
         km.agreement(mask, mask[:1])
+
+
+def test_cassis_tables_use_only_tested_placements_and_show_no_colour_difference() -> None:
+    """story/make_cassis.py: what the site quotes, and that nothing is built on a placement that failed its test."""
+    d = ROOT / "story" / "data" / "cassis"
+    p, r, m = pd.read_csv(d / "placements.csv"), pd.read_csv(d / "sites.csv"), pd.read_csv(d / "summary.csv")
+    used = p[p["placed"]]
+    assert len(p) == 49 and p["name"].nunique() == 19 and len(used) >= 20
+    alone = used[used["by"] == "alone"]
+    assert (alone["r"] >= 0.2).all() and (alone["r"] - alone["r_rival"] >= 0.05 - 1e-4).all() and (alone["apart_km"] <= 0.15).all()
+    assert (used[used["by"] == "pair"]["pair_r"] >= 0.8).all() and not used["at_edge"].any()
+    # the two arrangements searched are unmirrored, and one observation never mixes them
+    assert (used["line"] * used["sample"] == -1).all() and (used.groupby("uid")["line"].nunique() == 1).all()
+    # every comparison comes from a placed image of that filter
+    placed = set(zip(used["name"], used["uid"].astype(str), used["filter"], strict=True))
+    for x in r[r["kind"] == "brightness"].itertuples():
+        assert (x.name, str(x.uid), x.measure) in placed
+    assert (r[["flagged", "others"]].min(axis=1) >= 30).all()
+    colour = r[r["kind"] == "colour"]
+    assert len(colour) >= 3 and not ((colour["z"] < colour["null_lo"]) | (colour["z"] > colour["null_hi"])).any()
+    yes = m[(m["vetting"] == "yes") & (m["kind"] == "brightness")].iloc[0]
+    assert yes["images"] >= 6 and yes["below_null"] == 0 and yes["above_null"] <= 2
+    comp = json.loads((ROOT / "site" / "public" / "data" / "composition.json").read_text())["cassis"]
+    assert comp["files_placed"] == len(used) and comp["by_vetting"]["yes"]["brightness"]["images"] == yes["images"]
+    idx = json.loads((ROOT / "site" / "public" / "data" / "cassis" / "index.json").read_text())
+    assert set(idx["images"]) == set(used["name"]) and "COLOUR" in idx["params"]

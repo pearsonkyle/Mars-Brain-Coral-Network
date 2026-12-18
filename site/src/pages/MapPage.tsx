@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { pdsPaths } from "../hirise";
 import { findImage, latitudeBins, loadResults, STATUS, STATUS_LABEL, type Results } from "../map/data";
 import { MarsMap, STATUS_STYLE } from "../map/MarsMap";
-import { CrismControls, CrismLayer, ImageLayer, InertiaLegend, type LayerChoice, Measurements, NightLegend, OVERLAY_SETS, type OverlaySet, RockCropPanel, RocksPanel, useOverlays, useSite } from "../components/SiteLayers";
+import { CrismControls, CrismLayer, ImageLayer, InertiaLegend, type LayerChoice, Measurements, NightLegend, OVERLAY_SETS, overlayParam, type OverlaySet, RockCropPanel, RocksPanel, useOverlays, useSite } from "../components/SiteLayers";
 import { SITE_NOTES } from "../map/layers";
 
 const BASE = import.meta.env.BASE_URL;
@@ -44,13 +44,13 @@ function Detail({ results, i, onClose }: { results: Results; i: number; onClose:
   const p = pdsPaths(id);
   const [choice, setChoice] = useState<LayerChoice>("mask");
   const { entry, layers } = useSite(id);
-  const sets = { crism: useOverlays("crism", id), survey: useOverlays("survey", id), mms: useOverlays("mms", id) };
+  const sets = { crism: useOverlays("crism", id), survey: useOverlays("survey", id), mms: useOverlays("mms", id), cassis: useOverlays("cassis", id) };
   // An overlay chosen on one image may not exist for the next: fall back to the mask there.
   const set = choice in OVERLAY_SETS && sets[choice as OverlaySet] ? (choice as OverlaySet) : null;
   const shown: LayerChoice = set || !(choice in OVERLAY_SETS) ? choice : "mask";
   const overlay = set ? sets[set] : null;
   const [picked, setPicked] = useState<Partial<Record<OverlaySet, string>>>({});
-  const param = set ? (picked[set] ?? OVERLAY_SETS[set].first) : "";
+  const param = set && overlay ? overlayParam(overlay.images[id]?.files ?? {}, picked[set] ?? OVERLAY_SETS[set].first) : "";
   const setParam = (v: string) => set && setPicked((old) => ({ ...old, [set]: v }));
   const [thumbOk, setThumbOk] = useState(true);
   useEffect(() => setThumbOk(true), [id]);
@@ -71,7 +71,7 @@ function Detail({ results, i, onClose }: { results: Results; i: number; onClose:
         {thumbOk && !set && <ImageLayer id={id} choice={shown} layers={layers} hasMask={hasMask} />}
         {thumbOk && set && overlay && <CrismLayer id={id} crism={overlay} param={param} dir={OVERLAY_SETS[set].dir} />}
       </div>
-      {(hasMask || layers || sets.crism || sets.survey || sets.mms) && (
+      {(hasMask || layers || sets.crism || sets.survey || sets.mms || sets.cassis) && (
         <div className="seg layer-seg" role="group" aria-label="Layer over the image">
           {([
             ["mask", "Brain coral", hasMask],
@@ -80,6 +80,7 @@ function Detail({ results, i, onClose }: { results: Results; i: number; onClose:
             ["crism", OVERLAY_SETS.crism.label, !!sets.crism],
             ["survey", OVERLAY_SETS.survey.label, !!sets.survey],
             ["mms", OVERLAY_SETS.mms.label, !!sets.mms],
+            ["cassis", OVERLAY_SETS.cassis.label, !!sets.cassis],
             ["valid", "No-data tiles", !!layers?.layers.valid],
             ["none", "Image only", true],
           ] as [LayerChoice, string, boolean][]).filter(([, , ok]) => ok).map(([k, label]) => (

@@ -3699,6 +3699,240 @@
    }
   }
  },
+ "cassis": {
+  "what": "ExoMars TGO CaSSIS calibrated stitched images (BLU 0.50, PAN 0.68, RED 0.84, NIR 0.94 um, about 4.6 m a pixel), placed on HiRISE by matching brightness and averaged over the classifier's tiles: flagged tiles against the image's other tiles. The archive stretches every image to 1-255 on its own, so all numbers are in units of the image's scatter, never percent or reflectance, and colour is the shortest filter's departure from a line in the longest. Nothing beyond 1 um: no water, ice or clay bands.",
+  "images_tried": 19,
+  "images_placed": 12,
+  "files_tried": 49,
+  "files_placed": 22,
+  "not_placed": "no clear match to the HiRISE browse image (little overlap, or different lighting)",
+  "by_vetting": {
+   "maybe": {
+    "brightness": {
+     "images": 2,
+     "median": 0.553,
+     "lowest": 0.477,
+     "highest": 0.63,
+     "positive": 2,
+     "with_null": 1,
+     "above_null": 1,
+     "below_null": 0
+    },
+    "colour": {
+     "images": 1,
+     "median": -0.148,
+     "lowest": -0.148,
+     "highest": -0.148,
+     "positive": 0,
+     "with_null": 1,
+     "above_null": 0,
+     "below_null": 0
+    }
+   },
+   "yes": {
+    "brightness": {
+     "images": 7,
+     "median": 0.615,
+     "lowest": -0.402,
+     "highest": 4.02,
+     "positive": 5,
+     "with_null": 7,
+     "above_null": 1,
+     "below_null": 0
+    },
+    "colour": {
+     "images": 2,
+     "median": -0.494,
+     "lowest": -0.665,
+     "highest": -0.324,
+     "positive": 0,
+     "with_null": 2,
+     "above_null": 0,
+     "below_null": 0
+    }
+   }
+  },
+  "images": {
+   "ESP_019354_2170": {
+    "vetting": "maybe",
+    "comparisons": {
+     "BLU": {
+      "z": 0.582,
+      "null_95": [
+       -1.06,
+       0.767
+      ]
+     },
+     "PAN": {
+      "z": 1.11,
+      "null_95": [
+       -1.15,
+       0.997
+      ]
+     },
+     "RED": {
+      "z": 0.679,
+      "null_95": [
+       -0.882,
+       0.891
+      ]
+     },
+     "NIR": {
+      "z": 0.512,
+      "null_95": [
+       -0.963,
+       0.834
+      ]
+     },
+     "BLU beyond NIR": {
+      "z": -0.148,
+      "null_95": [
+       -1.28,
+       0.887
+      ]
+     }
+    }
+   },
+   "ESP_020769_2225": {
+    "vetting": "yes",
+    "comparisons": {
+     "RED": {
+      "z": 1.09,
+      "null_95": [
+       -3.23,
+       1.16
+      ]
+     }
+    }
+   },
+   "ESP_040351_2210": {
+    "vetting": "yes",
+    "comparisons": {
+     "PAN": {
+      "z": 0.967,
+      "null_95": [
+       -1.49,
+       1.47
+      ]
+     }
+    }
+   },
+   "ESP_042778_2225": {
+    "vetting": "yes",
+    "comparisons": {
+     "NIR": {
+      "z": -0.047,
+      "null_95": [
+       -1.72,
+       0.862
+      ]
+     }
+    }
+   },
+   "ESP_046761_2205": {
+    "vetting": "yes",
+    "comparisons": {
+     "BLU": {
+      "z": -0.867,
+      "null_95": [
+       -1.2,
+       0.99
+      ]
+     },
+     "PAN": {
+      "z": -0.46,
+      "null_95": [
+       -0.895,
+       0.942
+      ]
+     },
+     "RED": {
+      "z": -0.28,
+      "null_95": [
+       -0.905,
+       0.98
+      ]
+     },
+     "NIR": {
+      "z": -0.343,
+      "null_95": [
+       -0.773,
+       1.01
+      ]
+     },
+     "BLU beyond NIR": {
+      "z": -0.665,
+      "null_95": [
+       -0.781,
+       0.896
+      ]
+     }
+    }
+   },
+   "ESP_049502_2230": {
+    "vetting": "yes",
+    "comparisons": {
+     "PAN": {
+      "z": 0.615,
+      "null_95": [
+       -0.709,
+       0.667
+      ]
+     }
+    }
+   },
+   "ESP_052569_2200": {
+    "vetting": "yes",
+    "comparisons": {
+     "BLU": {
+      "z": 4.02,
+      "null_95": [
+       -0.489,
+       2.92
+      ]
+     }
+    }
+   },
+   "ESP_057012_1405": {
+    "vetting": "maybe",
+    "comparisons": {
+     "RED": {
+      "z": 0.477,
+      "null_95": [
+       null,
+       null
+      ]
+     }
+    }
+   },
+   "ESP_057317_2210": {
+    "vetting": "yes",
+    "comparisons": {
+     "BLU": {
+      "z": 0.328,
+      "null_95": [
+       -1.09,
+       0.908
+      ]
+     },
+     "NIR": {
+      "z": 0.397,
+      "null_95": [
+       -0.962,
+       1.34
+      ]
+     },
+     "BLU beyond NIR": {
+      "z": -0.324,
+      "null_95": [
+       -1.06,
+       0.664
+      ]
+     }
+    }
+   }
+  }
+ },
  "omega": {
   "summary": [
    {

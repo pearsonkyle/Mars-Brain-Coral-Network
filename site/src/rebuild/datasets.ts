@@ -292,6 +292,49 @@ export const DATASETS: Dataset[] = [
     ],
   },
   {
+    id: "cassis",
+    title: "CaSSIS colour images",
+    what: "The Colour and Stereo Surface Imaging System on ESA's ExoMars Trace Gas Orbiter: four filters (blue 0.50, panchromatic 0.68, red 0.84, near-infrared 0.94 µm) at about 4.6 m a pixel. The calibrated product is one stitched image per filter.",
+    source: { label: "ESA Planetary Science Archive, ExoMars 2016 CaSSIS (a free account is needed to download)", url: "https://archives.esac.esa.int/psa/" },
+    steps: [
+      "A calibrated image is the framelets of one pass stitched together in the camera's frame. It is not map projected: the label gives the position of the four corners of the first framelet only.",
+      "The strip is laid on the HiRISE browse image from those corners, in each arrangement the label allows (which end the first framelet is at, which way the axes run), and moved by up to 5 km for the best match of brightness after removing everything smoother than 0.6 km. Every clear match has the same two arrangements, so only those are searched.",
+      "A placement is used when two resolutions (37 m and 18 m) agree within 150 m and the correlation is at least 0.2 and 0.05 above anything else in the search. A second filter of the same pass is also used when its own best place agrees with such a filter tile by tile (correlation 0.8 or more).",
+      "Each placed image is averaged over the classifier's tiles, and flagged tiles are compared with the image's other tiles. The null is the same outline moved about the image 200 times.",
+      "Colour is the shortest filter's departure from a straight line in the longest one, tile by tile: positive is bluer than tiles of the same brightness.",
+    ],
+    pitfalls: [
+      "The archive stretches every image to 1 to 255 on its own, clipping 0.1% at each end. Gain and offset are unknown and differ between filters, so reflectance, percent differences and filter ratios cannot be had from these files. Every number here is in units of the image's own scatter.",
+      "Of 49 images over 19 sites, 22 could be placed (12 sites). The others overlap the HiRISE image too little or are lit too differently to match. A placement that fails the tests is not used, however plausible it looks.",
+      "The filters end at 0.94 µm: nothing here bears on water, ice or clays. Colour at these wavelengths is ferric dust against darker, less dusty or shadowed ground.",
+      "Shadows are blue and brain coral is rough. A colour difference could be texture as much as material, the same caution as for Tianwen-1.",
+      "Three sites have a colour pair. That is a look, not a sample.",
+    ],
+    python:
+      "from brainterrain import cassis\n" +
+      "lab = cassis.parse_label(open(xml_file).read())\n" +
+      "img = cassis.binned(np.memmap(dat_file, dtype=\"<u2\", mode=\"r\", shape=(lab.lines, lab.samples)), 4)\n" +
+      "frame = cassis.Frame.of(hirise_geometry)\n" +
+      "u, v = cassis.framelet_axes(lab.corners)\n" +
+      "best = cassis.search(img, km, frame.km(*lab.corners[\"UL\"]), u / np.hypot(*u), v / np.hypot(*v),\n" +
+      "                     frame.reference(browse, km), reach=270, smooth=32)[0]\n" +
+      "tiles = cassis.tile_means(img, best, brain.shape, frame.tile_km(brain.shape))\n" +
+      "print(cassis.standardised_difference(tiles, brain, ~brain))   # in image scatters",
+    example: "11_cassis_colour.py",
+    figures: [
+      {
+        src: "data/crism/fig_cassis_sites.png",
+        alt: "Left: per image and filter, the brightness of flagged tiles minus the others in units of the image's scatter, each with the range the moved outline gives. Right: the same for colour at three images.",
+        caption: "Seven confirmed images: flagged ground is brighter in five, by 0.6 of the image's scatter in the median, and one is above what its moved outline gives. Colour at the three images with two filters is inside the moved outline's range each time.",
+      },
+    ],
+    check: "The label reader against a real label; all eight arrangements of a planted strip put back on the ground; a planted 0.2 km error of the corners and a shift with two thirds of the reference missing recovered; the comparisons unchanged by any gain and offset (tests/test_cassis.py). On the data: no colour difference outside its null at 3 of 3 images; brightness above its null at 1 of 7 confirmed images and below at none, the same weak sign as the CRISM survey and Tianwen-1.",
+    code: [
+      { label: "brainterrain/cassis.py", url: `${KIT}/cassis.py` },
+      { label: "make_cassis.py", url: `${REPO}/blob/main/story/make_cassis.py` },
+    ],
+  },
+  {
     id: "ctx",
     title: "CTX images and craters",
     what: "MRO CTX, 6 m a pixel (12.5 m in the iMars mosaic): crater counts over wider areas than HiRISE.",
