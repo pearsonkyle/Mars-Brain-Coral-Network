@@ -90,7 +90,68 @@ def thermal(vetting: str = "yes") -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+ROUGH = "nu_8m"  # RMS height at an 8 m baseline, from the HiRISE terrain models (story/dtm_roughness.py)
+
+
+def decode(folder: Path, index: dict, obs: str, param: str) -> np.ndarray:
+    """An overlay PNG back to values (story/overlays.py: value = lo + byte / 254 * (hi - lo), 255 no data)."""
+    from PIL import Image
+
+    b = np.asarray(Image.open(folder / index["images"][obs]["files"][param]), float)
+    lo, hi = index["params"][param]["lo"], index["params"][param]["hi"]
+    return np.where(b == 255, np.nan, lo + b / 254 * (hi - lo))
+
+
+def share_slopes(bright: np.ndarray, share: np.ndarray, rough: np.ndarray) -> dict[str, float]:
+    """Brightness (relative to its median) on the brain coral share of a pixel, alone and with log roughness beside it."""
+    ok = np.isfinite(bright) & np.isfinite(share) & np.isfinite(rough) & (rough > 0)
+    if ok.sum() < 20:
+        raise ValueError("too few tiles with brightness and roughness")
+    y = bright[ok] / np.median(bright[ok]) - 1
+    lr = np.log(rough[ok])
+    lr = (lr - lr.mean()) / lr.std()
+    one = np.ones(ok.sum())
+    alone = np.linalg.lstsq(np.column_stack([one, share[ok]]), y, rcond=None)[0]
+    both = np.linalg.lstsq(np.column_stack([one, share[ok], lr]), y, rcond=None)[0]
+    return {"tiles": int(ok.sum()), "share_alone": float(alone[1]), "share_with_roughness": float(both[1]),
+            "per_sd_of_log_roughness": float(both[2])}
+
+
+def roughness() -> pd.DataFrame:
+    """Per terrain-model scene the CRISM survey covers: is flagged ground brighter once roughness is allowed for?
+
+    Rougher ground holds more shadow at CRISM's 181 m pixels, so it reads darker whatever it is made of. The overlay
+    gives each tile its survey pixel's brightness; slopes are fitted tile by tile.
+    """
+    import json
+
+    folder = ROOT / "site" / "public" / "data" / "survey"
+    index = json.loads((folder / "index.json").read_text())
+    d = pd.read_csv(DATA / "dtm_roughness_tiles.csv.gz")
+    d = d[d["kind"] == "brain_coral"]
+    rows = []
+    for obs, g in d.groupby("scene"):
+        if obs not in index["images"]:
+            continue
+        r770 = decode(folder, index, obs, "R770")
+        g = g.assign(bright=r770[g["row"].to_numpy(), g["col"].to_numpy()], brain=(g["region"] == "inside").astype(float))
+        px = g.dropna(subset=["bright"])  # tile by tile: tiles of one pixel repeat its value, so no p value is given
+        from scipy.stats import spearmanr
+
+        try:
+            got = share_slopes(px["bright"].to_numpy(), px["brain"].to_numpy(), px[ROUGH].to_numpy())
+        except ValueError:
+            continue
+        rho = spearmanr(px[ROUGH], px["bright"])
+        rows.append({"name": obs, **got, "rho_bright_rough": float(rho.statistic),
+                     "rough_ratio": float(g[g["brain"] == 1][ROUGH].median() / g[g["brain"] == 0][ROUGH].median())})
+    return pd.DataFrame(rows)
+
+
 def main() -> None:
+    rough = roughness()
+    rough.round(4).to_csv(DATA / "crism" / "survey_roughness.csv", index=False)
+    print(rough.round(3).to_string(index=False))
     out = pd.concat([run().drop(columns="passes_bonferroni"), thermal()], ignore_index=True)
     out["passes_bonferroni"] = out["p"] < 0.05 / len(out)
     out.round(4).to_csv(DATA / "crism" / "survey_trends.csv", index=False)

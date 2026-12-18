@@ -213,3 +213,23 @@ def test_spectral_difference_follows_neither_ice_nor_latitude() -> None:
     # a dust coat predicts brighter where colder at night: the sign is right, the trend is not significant
     cold = t[(t["factor"] == "R770") & (t["property"] == "themis_night_dt")].iloc[0]
     assert cold["rho"] < 0 and cold["p"] > 0.05
+
+
+def test_brightness_of_flagged_ground_with_roughness_allowed_for() -> None:
+    """story/make_spectral_trends.py: a planted share effect comes back when roughness also darkens the ground."""
+    sys.path.insert(0, str(ROOT / "story"))
+    import make_spectral_trends as tr
+
+    rng = np.random.default_rng(2)
+    share = (rng.random(4000) < 0.4).astype(float)
+    rough = np.exp(rng.normal(0, 0.3, 4000) + 0.5 * share)  # flagged ground is rougher
+    bright = 0.2 * (1 + 0.02 * share - 0.03 * (np.log(rough) - np.log(rough).mean()) / np.log(rough).std()) + rng.normal(0, 1e-4, 4000)
+    got = tr.share_slopes(bright, share, rough)
+    assert got["share_with_roughness"] == pytest.approx(0.02, abs=0.002) and got["per_sd_of_log_roughness"] == pytest.approx(-0.03, abs=0.002)
+    assert got["share_alone"] < 0.005  # without roughness the shadows hide the brightening
+    with pytest.raises(ValueError, match="too few"):
+        tr.share_slopes(bright[:5], share[:5], rough[:5])
+    t = pd.read_csv(ROOT / "story" / "data" / "crism" / "survey_roughness.csv")
+    assert len(t) == 6 and (t["rough_ratio"] > 1.1).all()  # flagged ground is rougher at every scene
+    signs = np.sign(t["share_with_roughness"])
+    assert 0 < (signs > 0).sum() < len(t)  # and brighter at some, darker at others: no consistent brightening
