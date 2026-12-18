@@ -43,7 +43,7 @@ export const TOOL_SPECS = [
     elev_max: { type: "number" },
   }),
   fn("find_image", "One HiRISE observation of the search: position, status, segmented share, tier, links.", { id: { type: "string" } }),
-  fn("composition", "Near-infrared composition (CRISM at 18-36 m, OMEGA at 1.5 km): is brain coral different from its surroundings in water, ice, clays, sulfates, pyroxene, olivine or dust? No arguments: the summary by vetting group. image: that HiRISE image's CRISM numbers and registration. part: crism (18 targeted scenes), survey (CRISM multispectral survey at 181 m: 100 confirmed places, the largest sample), references (fits of 31 reference spectra), omega, mms (Tianwen-1 visible bands at the images a strip crosses: brightness and colour only), or cassis (ExoMars TGO colour images at 4.6 m over a dozen images: brightness and colour in units of each image's scatter).", {
+  fn("composition", "Near-infrared composition (CRISM at 18-36 m, OMEGA at 1.5 km): is brain coral different from its surroundings in water, ice, clays, sulfates, pyroxene, olivine or dust? No arguments: the summary by vetting group. image: that HiRISE image's CRISM numbers and registration. part: crism (18 targeted scenes), survey (CRISM multispectral survey at 181 m: 108 confirmed places, the largest sample), references (fits of 31 reference spectra), omega, mms (Tianwen-1 visible bands at the images a strip crosses: brightness and colour only), or cassis (ExoMars TGO colour images at 4.6 m over a dozen images: brightness and colour in units of each image's scatter).", {
     image: { type: "string" },
     part: { type: "string", enum: ["crism", "survey", "references", "omega", "mms", "cassis"] },
   }),

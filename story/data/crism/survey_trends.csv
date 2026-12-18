@@ -1,0 +1,37 @@
+factor,what,property,against,places,rho,p,passes_bonferroni
+R770,brightness (0.77 µm),abs_lat,latitude from the equator (°),108,-0.08,0.4105,False
+R770,brightness (0.77 µm),albedo,TES albedo,108,-0.1234,0.2034,False
+R770,brightness (0.77 µm),thermal_inertia,thermal inertia,108,-0.1179,0.2241,False
+R770,brightness (0.77 µm),ci_0_1,"SWIM ice consistency, 0 to 1 m",108,0.0361,0.7106,False
+R770,brightness (0.77 µm),ci_1_5,"SWIM ice consistency, 1 to 5 m",108,-0.0498,0.6086,False
+R770,brightness (0.77 µm),ci_5,"SWIM ice consistency, below 5 m",108,-0.1433,0.139,False
+R770,brightness (0.77 µm),grs_h2o_2deg,GRS water-equivalent hydrogen (%),108,0.2264,0.0185,False
+ISLOPE1,infrared slope,abs_lat,latitude from the equator (°),108,-0.0434,0.6554,False
+ISLOPE1,infrared slope,albedo,TES albedo,108,0.1891,0.0501,False
+ISLOPE1,infrared slope,thermal_inertia,thermal inertia,108,-0.0626,0.5201,False
+ISLOPE1,infrared slope,ci_0_1,"SWIM ice consistency, 0 to 1 m",108,0.0561,0.5644,False
+ISLOPE1,infrared slope,ci_1_5,"SWIM ice consistency, 1 to 5 m",108,0.0221,0.8204,False
+ISLOPE1,infrared slope,ci_5,"SWIM ice consistency, below 5 m",108,0.0622,0.5224,False
+ISLOPE1,infrared slope,grs_h2o_2deg,GRS water-equivalent hydrogen (%),108,-0.0393,0.6866,False
+BD1900R2,1.9 µm bound water,abs_lat,latitude from the equator (°),108,-0.1421,0.1425,False
+BD1900R2,1.9 µm bound water,albedo,TES albedo,108,-0.2641,0.0058,False
+BD1900R2,1.9 µm bound water,thermal_inertia,thermal inertia,108,0.1489,0.124,False
+BD1900R2,1.9 µm bound water,ci_0_1,"SWIM ice consistency, 0 to 1 m",108,0.075,0.4404,False
+BD1900R2,1.9 µm bound water,ci_1_5,"SWIM ice consistency, 1 to 5 m",108,0.0793,0.4147,False
+BD1900R2,1.9 µm bound water,ci_5,"SWIM ice consistency, below 5 m",108,0.0972,0.3168,False
+BD1900R2,1.9 µm bound water,grs_h2o_2deg,GRS water-equivalent hydrogen (%),108,-0.1398,0.149,False
+BD3000,3 µm water,abs_lat,latitude from the equator (°),104,0.1386,0.1605,False
+BD3000,3 µm water,albedo,TES albedo,104,-0.2167,0.0271,False
+BD3000,3 µm water,thermal_inertia,thermal inertia,104,0.171,0.0827,False
+BD3000,3 µm water,ci_0_1,"SWIM ice consistency, 0 to 1 m",104,0.0166,0.8671,False
+BD3000,3 µm water,ci_1_5,"SWIM ice consistency, 1 to 5 m",104,-0.1466,0.1376,False
+BD3000,3 µm water,ci_5,"SWIM ice consistency, below 5 m",104,0.0347,0.7267,False
+BD3000,3 µm water,grs_h2o_2deg,GRS water-equivalent hydrogen (%),104,-0.0216,0.8281,False
+R770,brightness (0.77 µm),themis_night_dt,"night temperature, brain coral minus rest (K)",109,-0.1522,0.1141,False
+R770,brightness (0.77 µm),themis_ti,"thermal inertia, brain coral minus rest",84,-0.1684,0.1257,False
+ISLOPE1,infrared slope,themis_night_dt,"night temperature, brain coral minus rest (K)",109,0.2456,0.0101,False
+ISLOPE1,infrared slope,themis_ti,"thermal inertia, brain coral minus rest",84,0.2036,0.0632,False
+BD1900R2,1.9 µm bound water,themis_night_dt,"night temperature, brain coral minus rest (K)",109,-0.2457,0.01,False
+BD1900R2,1.9 µm bound water,themis_ti,"thermal inertia, brain coral minus rest",84,-0.1407,0.2017,False
+BD3000,3 µm water,themis_night_dt,"night temperature, brain coral minus rest (K)",105,-0.1607,0.1015,False
+BD3000,3 µm water,themis_ti,"thermal inertia, brain coral minus rest",80,-0.2106,0.0608,False

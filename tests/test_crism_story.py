@@ -193,3 +193,23 @@ def test_cassis_tables_use_only_tested_placements_and_show_no_colour_difference(
     assert comp["files_placed"] == len(used) and comp["by_vetting"]["yes"]["brightness"]["images"] == yes["images"]
     idx = json.loads((ROOT / "site" / "public" / "data" / "cassis" / "index.json").read_text())
     assert set(idx["images"]) == set(used["name"]) and "COLOUR" in idx["params"]
+
+
+def test_spectral_difference_follows_neither_ice_nor_latitude() -> None:
+    """story/make_spectral_trends.py: its correlation against scipy on planted data, and what the table says."""
+    sys.path.insert(0, str(ROOT / "story"))
+    import make_spectral_trends as tr
+
+    x = np.arange(30.0)
+    y = x**3
+    y[4] = np.nan
+    got = tr.trend(x, y)
+    assert got["places"] == 29 and got["rho"] == pytest.approx(1.0) and got["p"] < 1e-10
+    assert np.isnan(tr.trend(x[:5], x[:5])["rho"]) and np.isnan(tr.trend(x, np.ones(30))["rho"])
+    t = pd.read_csv(ROOT / "story" / "data" / "crism" / "survey_trends.csv")
+    assert len(t) == 36 and (t["places"] >= 80).all() and not t["passes_bonferroni"].any()
+    ice = t[t["property"].isin(["abs_lat", "ci_0_1", "ci_1_5", "ci_5"])]
+    assert (ice["rho"].abs() < 0.2).all() and (ice["p"] > 0.05).all()
+    # a dust coat predicts brighter where colder at night: the sign is right, the trend is not significant
+    cold = t[(t["factor"] == "R770") & (t["property"] == "themis_night_dt")].iloc[0]
+    assert cold["rho"] < 0 and cold["p"] > 0.05
