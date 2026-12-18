@@ -1,0 +1,325 @@
+{
+ "ESP_016287_2205": {
+  "n_rocks": 1795185,
+  "image_shape": [
+   60649,
+   28573
+  ],
+  "image_transform": [
+   0.25048807551563,
+   0.0,
+   -3467.506429362866,
+   0.0,
+   -0.25048807551563,
+   2375537.981018823
+  ],
+  "scale_m": 0.25048807551563,
+  "mask_file": "ESP_016287_2205_RED_A_01_ORTHO_classifier_mask.png",
+  "kind": "brain_coral",
+  "detector": "rockdetector 1.3.0 multiscale"
+ },
+ "ESP_028531_2205": {
+  "n_rocks": 892083,
+  "image_shape": [
+   62095,
+   29549
+  ],
+  "image_transform": [
+   0.25048807551563,
+   0.0,
+   -3877.0544328309215,
+   0.0,
+   -0.25048807551563,
+   2377128.580298322
+  ],
+  "scale_m": 0.25048807551563,
+  "mask_file": "ESP_028531_2205_RED_A_01_ORTHO_classifier_mask.png",
+  "kind": "brain_coral",
+  "detector": "rockdetector 1.3.0 multiscale"
+ },
+ "ESP_033165_2195": {
+  "n_rocks": 612780,
+  "image_shape": [
+   48719,
+   28503
+  ],
+  "image_transform": [
+   0.25066487726205,
+   0.0,
+   -3738.9173092407377,
+   0.0,
+   -0.25066487726205,
+   2333814.3370888326
+  ],
+  "scale_m": 0.25066487726205,
+  "mask_file": "ESP_033165_2195_RED_A_01_ORTHO_classifier_mask.png",
+  "kind": "brain_coral",
+  "detector": "rockdetector 1.3.0 multiscale"
+ },
+ "ESP_033653_2225": {
+  "n_rocks": 1333836,
+  "image_shape": [
+   53964,
+   28645
+  ],
+  "image_transform": [
+   0.25033464954019,
+   0.0,
+   -3671.9086394555075,
+   0.0,
+   -0.25033464954019,
+   2495613.1574082547
+  ],
+  "scale_m": 0.25033464954019,
+  "mask_file": "ESP_033653_2225_RED_A_01_ORTHO_classifier_mask.png",
+  "kind": "brain_coral",
+  "detector": "rockdetector 1.3.0 multiscale"
+ },
+ "ESP_035862_2195": {
+  "n_rocks": 344940,
+  "image_shape": [
+   42329,
+   27159
+  ],
+  "image_transform": [
+   0.25068894269114,
+   0.0,
+   -3256.073332143872,
+   0.0,
+   -0.25068894269114,
+   2317734.968126616
+  ],
+  "scale_m": 0.25068894269114,
+  "mask_file": "ESP_035862_2195_RED_A_01_ORTHO_classifier_mask.png",
+  "kind": "brain_coral",
+  "detector": "rockdetector 1.3.0 multiscale"
+ },
+ "ESP_035928_2195": {
+  "n_rocks": 323521,
+  "image_shape": [
+   42329,
+   27159
+  ],
+  "image_transform": [
+   0.25068894269114,
+   0.0,
+   -3256.073332143872,
+   0.0,
+   -0.25068894269114,
+   2317734.968126616
+  ],
+  "scale_m": 0.25068894269114,
+  "mask_file": "ESP_035928_2195_RED_A_01_ORTHO_classifier_mask.png",
+  "kind": "brain_coral",
+  "detector": "rockdetector 1.3.0 multiscale"
+ },
+ "ESP_046707_2220": {
+  "n_rocks": 186187,
+  "image_shape": [
+   29719,
+   14954
+  ],
+  "image_transform": [
+   0.25038081155788,
+   0.0,
+   -1994.78392568163,
+   0.0,
+   -0.25038081155788,
+   2454035.9155724803
+  ],
+  "scale_m": 0.25038081155788,
+  "mask_file": "ESP_046707_2220_RED_A_01_ORTHO_classifier_mask.png",
+  "kind": "brain_coral",
+  "detector": "rockdetector 1.3.0 multiscale"
+ },
+ "ESP_055146_2220": {
+  "n_rocks": 171815,
+  "image_shape": [
+   29719,
+   14954
+  ],
+  "image_transform": [
+   0.25038081155788,
+   0.0,
+   -1994.78392568163,
+   0.0,
+   -0.25038081155788,
+   2454035.9155724803
+  ],
+  "scale_m": 0.25038081155788,
+  "mask_file": "ESP_055146_2220_RED_A_01_ORTHO_classifier_mask.png",
+  "kind": "brain_coral",
+  "detector": "rockdetector 1.3.0 multiscale"
+ },
+ "ESP_062730_2210": {
+  "n_rocks": 724174,
+  "image_shape": [
+   36646,
+   24853
+  ],
+  "image_transform": [
+   0.25045750256808,
+   0.0,
+   -2978.691078042176,
+   0.0,
+   -0.25045750256808,
+   2394899.1843912075
+  ],
+  "scale_m": 0.25045750256808,
+  "mask_file": "ESP_062730_2210_RED_A_01_ORTHO_classifier_mask.png",
+  "kind": "brain_coral",
+  "detector": "rockdetector 1.3.0 multiscale"
+ },
+ "PSP_001410_2210": {
+  "n_rocks": 1205801,
+  "image_shape": [
+   42622,
+   28742
+  ],
+  "image_transform": [
+   0.25043325463479,
+   0.0,
+   -3766.3909330799243,
+   0.0,
+   -0.25043325463479,
+   2418108.7524270737
+  ],
+  "scale_m": 0.25043325463479,
+  "mask_file": "PSP_001410_2210_RED_A_01_ORTHO_classifier_mask.png",
+  "kind": "brain_coral",
+  "detector": "rockdetector 1.3.0 multiscale"
+ },
+ "ESP_035651_2210": {
+  "n_rocks": 216535,
+  "image_shape": [
+   33984,
+   20309
+  ],
+  "image_transform": [
+   0.25044984938522,
+   0.0,
+   -2429.3635390366094,
+   0.0,
+   -0.25044984938522,
+   2400138.7965617473
+  ],
+  "scale_m": 0.25044984938522,
+  "mask_file": "ESP_035651_2210_RED_A_01_ORTHO_classifier_mask.png",
+  "kind": "brain_coral",
+  "detector": "rockdetector 1.3.0 multiscale"
+ },
+ "ESP_036884_2175": {
+  "n_rocks": 372262,
+  "image_shape": [
+   34505,
+   22209
+  ],
+  "image_transform": [
+   0.30099707323571,
+   0.0,
+   -3101.473842620756,
+   0.0,
+   -0.30099707323571,
+   2202265.5541300224
+  ],
+  "scale_m": 0.30099707323571,
+  "mask_file": "ESP_036884_2175_RED_A_01_ORTHO_classifier_mask.png",
+  "kind": "brain_coral",
+  "detector": "rockdetector 1.3.0 multiscale"
+ },
+ "ESP_061075_2195": {
+  "n_rocks": 461393,
+  "image_shape": [
+   48157,
+   27391
+  ],
+  "image_transform": [
+   0.25068008238071,
+   0.0,
+   -3378.4154702448286,
+   0.0,
+   -0.25068008238071,
+   2323741.9443286187
+  ],
+  "scale_m": 0.25068008238071,
+  "mask_file": "ESP_061075_2195_RED_A_01_ORTHO_classifier_mask.png",
+  "kind": "brain_coral",
+  "detector": "rockdetector 1.3.0 multiscale"
+ },
+ "ESP_033963_2230": {
+  "n_rocks": 622162,
+  "image_shape": [
+   48190,
+   27617
+  ],
+  "image_transform": [
+   0.2503038259372,
+   0.0,
+   -3407.010526744198,
+   0.0,
+   -0.2503038259372,
+   2518522.930107866
+  ],
+  "scale_m": 0.2503038259372,
+  "mask_file": null,
+  "kind": "control",
+  "detector": "rockdetector 1.3.0 multiscale"
+ },
+ "ESP_042618_2210": {
+  "n_rocks": 1024087,
+  "image_shape": [
+   72572,
+   30228
+  ],
+  "image_transform": [
+   0.25043325464278,
+   0.0,
+   -3680.993193366902,
+   0.0,
+   -0.25043325464278,
+   2421112.1985270786
+  ],
+  "scale_m": 0.25043325464278,
+  "mask_file": null,
+  "kind": "control",
+  "detector": "rockdetector 1.3.0 multiscale"
+ },
+ "ESP_072039_2190": {
+  "n_rocks": 1947014,
+  "image_shape": [
+   36698,
+   26789
+  ],
+  "image_transform": [
+   0.25072683371631,
+   0.0,
+   -3447.995417266695,
+   0.0,
+   -0.25072683371631,
+   2285699.7805737783
+  ],
+  "scale_m": 0.25072683371631,
+  "mask_file": null,
+  "kind": "control",
+  "detector": "rockdetector 1.3.0 multiscale"
+ },
+ "ESP_080745_2240": {
+  "n_rocks": 1404009,
+  "image_shape": [
+   59928,
+   31258
+  ],
+  "image_transform": [
+   0.25020989859742,
+   0.0,
+   -3914.033443759441,
+   0.0,
+   -0.25020989859742,
+   2590243.9298916934
+  ],
+  "scale_m": 0.25020989859742,
+  "mask_file": null,
+  "kind": "control",
+  "detector": "rockdetector 1.3.0 multiscale"
+ }
+}

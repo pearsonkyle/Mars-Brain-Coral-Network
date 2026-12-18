@@ -1,10 +1,11 @@
 # Mars Brain Coral site (GitHub Pages)
 
-A Vite + React site with three parts:
+A Vite + React site with these parts:
 
 - **Map** (`#/map`): all 58,209 HiRISE images the pipeline searched, on a MOLA colour shaded-relief basemap. You can filter by result (searched, flagged by the classifier, checked by a reviewer). A chart shows the share of flagged images by latitude. Click a dot for the HiRISE thumbnail with the classifier mask on top, the reviewer's note, and links to the image.
 - **Classify an image** (`#/classify`): run the classifier on your own HiRISE RED `.JP2` in the browser, as described below. The viewer zooms and pans, and its scale bar shows 100 m when zoomed in. The map scale comes from the `.LBL` if you add it, otherwise from the JP2's GeoJP2 header.
 - **First-visit guide**: a three-step walkthrough pops up the first time each page is opened (remembered in `localStorage`), and the **?** button in the top bar shows it again.
+- **Frost heave** (`#/heave`): a simulation of stone sorting by freeze-thaw cycles, described below.
 - **Ice globe** (`globe/`): the ice-stability globe from `web/`, when that folder exists. The Pages workflow builds it separately, so the two build configs never mix.
 
 `.github/workflows/pages.yml` tests and builds the site on every PR that touches `site/` or `web/`, and deploys to GitHub Pages on pushes to `main`.
@@ -15,6 +16,71 @@ A Vite + React site with three parts:
 python site/scripts/export_results.py      # output/statevector.json + vetting CSV + masks -> public/data/
 python site/scripts/make_basemap.py Mars_MGS_MOLA_ClrShade_merge_global_463m.tif   # public/data/mars_basemap.jpg
 ```
+
+## Frost heave sorting (`#/heave`)
+
+A simulation of sorted patterned ground that runs in the page, after Kessler & Werner (2003, *Science* 299, 380):
+stones are points on a plane, and each freeze-thaw cycle moves them (1) towards higher stone concentration,
+(2) by a random step along the stone domain they sit in, and (3) downslope. The code is `src/heave/`:
+
+| File | What it holds |
+| --- | --- |
+| `model.ts` | the three rules, in cell units (no DOM; runs in Node) |
+| `metrics.ts` | pattern class, spacing, direction, ridge ÷ trough stone density |
+| `scales.ts` | bodies (Earth, Mars, a Titan placeholder) and the two numbers that turn cells and iterations into metres and cycles: the thickness of the layer that freezes and thaws, and the heave per cycle |
+| `mars.ts` | look-ups in `public/data/heave/mars_inputs.json` |
+| `scenes.ts` | an edge between ground that freezes and thaws and ground that does not; a crater floor whose slope grows to the wall |
+| `relief.ts` | the surface over the pattern, ice lost where stones do not cover the ground, wind and creep smoothing |
+| `boulders.ts` | survey-sized rocks tracked one by one: force averaged over the footprint, mobility min(1, layer ÷ diameter), contacts between rocks; they follow the fines and do not push them |
+
+`python site/scripts/export_heave_inputs.py --climate <Mars-Liquid-Water-Climatology> --rocks <Mars-Rock-Detector>`
+writes that JSON: ice table, depth reached by 250 K, freeze-thaw crossings per year and over the last 5 and 20 Myr
+by latitude, and the ten-scene rock survey (ridge ÷ trough recomputed from each scene's 100 m table, so it differs
+by a few percent from the table in that repository's README).
+
+### Checks (`npm test`, `pytest tests/`)
+
+| Claim | Check | Result |
+| --- | --- | --- |
+| Lateral sorting moves stones as written | growth rate of a ripple against the linear theory, K n₀ k² Ĝ(k) | within 5% |
+| Stones are conserved, stacks stay within the limit, runs repeat for a seed | recount from positions after 120 cycles | exact |
+| Pattern follows stone concentration (K&W Fig. 3A) | 20%, 50%, 75% stones | islands, labyrinth, circles. Our changes are near 43% and 62% stones; the paper's are near 35% and 50% |
+| Slope makes stripes (Fig. 3B) | 0° and 20° | islands, then stripes within 10° of downslope. The creep constant is not in the paper: it is set so the change falls near 10° |
+| Confinement makes a net (Fig. 3C, 4) | `csq` 0 and 1 | islands, then a net of narrow stone domains with closed cells |
+| Scales return the paper's constants | 1 m active layer, 1 cm heave | cell 0.1 m, D_ls 0.5 m, K_ls 0.005 m² per cycle, 1 iteration per cycle |
+| Ice lens pressure | water | 1.12 MPa per K (Dash et al. 2006) |
+| A boulder averages the field over its footprint | mean of a wave over a disc against 2 J₁(kR)/(kR) | within 0.03 |
+| A lone boulder moves by mobility × K × gradient | uniform field | exact |
+| Boulders do not overlap | 300 rocks on a periodic field; two rocks pushed apart by area | overlap under 0.05 cell |
+| Terrain model tiles: slope, downhill and ridge direction | planes of 3° to 12° carrying 12 m ridges at known angles, at 1 m and 2 m posts | slope within 0.1°, ridge axis within 3° |
+| Classifier masks are placed correctly on the terrain models | brain coral area per scene against the survey's | ESP_016287: 53 km² here, 54.8 km² in the survey |
+| Rock counts against distance from an edge | synthetic rocks, half as dense inside a straight edge, 70% on highs inside | ratio 0.5 within 5%, density within 5%, share within 0.02 |
+| The edge profile agrees with the survey's whole-area numbers | rocks inside ÷ outside beyond one mask cell | 0.54 here, 0.51 in the survey |
+
+### Not validated
+
+- The paper's supplement was not available. The uplift and axis rules of squeezing are our reading of its main
+  text, and the polygon angle and area distributions of its Figure 5 are not compared.
+- Heave per cycle on Mars is a free number. Nothing here computes it from film flow at 250 K.
+- The Titan entry is a placeholder (methane in organic sand): no thaw depth or cycle count exists for it.
+- Stones in the model are the clasts being sorted. The survey's rocks are 0.75 m and larger; whether such
+  boulders follow the sorted clasts is not modelled.
+- The terrain models enter as slope statistics; the page does not run on a terrain patch yet
+  (`HeaveState.slopeField` takes a gradient per cell).
+- Boulders follow the fines and do not push them, and a ridge in the model is a stone domain by construction.
+- Ridge directions in the terrain models show no steady pull towards downslope, and stereo artefacts and flow
+  lineations are not separated from brain coral ridges. Three scenes have no classifier mask on the site.
+
+### First results for Mars (40°N, obliquity 35°)
+
+- With the squeezed stones confined, the model draws a net of closed cells that looks like brain coral.
+- The climate model's 250 K reaches 5.9 cm down. A layer that thin gives cells 10 to 12 cm apart, a hundred times
+  smaller than the 12.3 m between brain terrain ridges (Meyer et al. 2022). Ridges 12.3 m apart need a layer of 6 to
+  7 m that freezes and thaws.
+- Time is not the limit: 54.8 million crossings in 20 Myr sort a 6.6 m layer if each heaves 0.4 µm. The 0.5 million
+  crossings of the last 5 Myr would need 38 µm each.
+- The model empties its troughs of stones. The survey finds only 1.39 times more rocks on ridges than in troughs
+  inside brain coral (0.97 outside), so the surveyed boulders are far less sorted than the model's stones.
 
 ## The in-browser classifier
 
@@ -88,3 +154,83 @@ python export_classifier_onnx.py      # writes public/models/*.onnx and checks i
 python site/scripts/make_test_fixtures.py
 ```
 
+
+### Boulders and real slopes
+
+`npx tsx site/scripts/heave_boulders.mts` carries rocks of the survey's sizes (0.75 to 3 m, numbers falling as
+exp(−D / 0.32 m)) through the polygon-net run and writes `public/data/heave/boulder_runs.json`.
+`python site/scripts/dtm_slopes.py --catalog <Mars-Rock-Detector>/benchmarks/catalog.json --dtm-dir <DTMs> --rdr-labels <labels>`
+cuts the HiRISE terrain models of the ten scenes into 128 m tiles and writes `public/data/heave/dtm_slopes.json`.
+
+- **Boulders sort too well.** For any freezing layer from 1 to 10 m thick the boulders' ridge ÷ trough ratio passes
+  the survey's 1.39 after about 7 iterations, is near 10 by 20 iterations and above 40 by 50, when the net is only
+  just formed. If freeze-thaw sorting had built ridges 12 m apart, rocks of 0.75 to 3 m would sit almost only on
+  ridges. The survey's rocks have moved about as far as the first 2% of a full sorting run (7 of 300 iterations).
+- **Brain coral is on flat ground.** In the seven scenes with a mask (18,782 tiles), brain coral tiles have a
+  median slope of 1.3° and 0.9% are steeper than 5°; outside, the median is 2.3° and 30% are steeper than 5°.
+  The model turns islands into stripes near 10°, so nearly all brain coral lies where it predicts cells, not
+  stripes. Because so little brain coral is on steep ground (40 tiles between 5° and 10°), the terrain models
+  cannot show whether its ridges turn downslope there.
+
+### Rock distributions, an edge, a crater and erosion
+
+`npx tsx site/scripts/heave_scenes.mts` writes `public/data/heave/scene_runs.json` (6.6 m layer, polygon net).
+Checks: diffusion damps a wave by exp(−k²L²/2) within 0.02; bare ground sinks by the ice lost and covered ground
+stays; no stone on inactive ground moves; the crater's gradient points to the centre and reaches the wall slope.
+
+- **What the rock distributions constrain.** Each scene's rock density by height (ten equal shares of the terrain,
+  lowest to highest) is compared with the boulders' curve at every stage of sorting. Five of ten brain coral areas
+  fit best at 8 to 12 iterations, with half the misfit of an unsorted curve; the other five fit best unsorted (0 or
+  1). Outside brain coral all ten fit at 0 to 3. A finished net takes about 300, so the rocks allow at most the
+  first 4% of a sorting run. Sizes add a second limit: the survey finds nearly the same size mix everywhere, and
+  the model sorts all sizes alike only when the freezing layer is thicker than the largest rock (about 3 m).
+  The curves do not fix the layer's thickness or the heave per cycle.
+- **Edge.** With ground ice on one side only, sorting keeps the number of boulders on both sides (0.91 active to
+  inactive) while the survey has 0.51 inside brain coral: sorting cannot make that deficit. Losing 3 m of ice on
+  the active side drops it 2.2 m below the other; the terrain models show no such step at the mask's edges
+  (median −0.1 m over 5,444 tile pairs, brain coral lower in 53%). The masks are 128 m tiles, not mapped contacts.
+- **Crater.** In a bowl, stone domains turn to run down the wall once it passes about 4° (radial share +0.25 to
+  +0.7) and the boulders are swept to the centre. In the terrain models, ridges on ground steeper than 5° run
+  downslope less often than chance (17 to 24% against 33%), so real ridges there tend to follow contours.
+- **Erosion.** Sorting alone leaves 2.0 m of relief with faces of 63° (using 0.3 m of relief per metre of layer,
+  from Kessler et al. 2001). Wind smoothing over 2 m gives 1.0 m and 20°; 3 m of ice loss then 2 m of smoothing
+  gives 2.6 m and 42°. The page's "Eroded surface" view shows this with two sliders.
+
+### Real rock positions at the brain coral edge
+
+`python site/scripts/rock_edges.py --survey <rock-survey folder>` reads the survey's per-rock tables (ten scenes,
+7.4 million rocks of 0.75 m and more within 1 km of an edge; `python -m rockdetector analyze` in Mars-Rock-Detector)
+and writes `public/data/heave/rock_edges.json`: density, median diameter and the share of rocks above the local
+100 m plane, by distance from the mask's edge. Median of the ten scenes:
+
+| Distance from the edge | Rocks relative to far outside | Share on high ground | Median diameter |
+| --- | --- | --- | --- |
+| 130 to 1,000 m outside | 0.97 | 46% | 1.37 m |
+| 0 to 130 m outside | 0.86 | 47% | 1.40 m |
+| 0 to 130 m inside | 0.65 | 54% | 1.35 m |
+| 130 to 1,000 m inside | 0.53 | 59% | 1.34 m |
+
+- **The change happens at the edge.** Both numbers step within one or two mask cells (129 m, the finest the masks
+  resolve) and are flat beyond. One scene of ten (ESP_033165) has more rocks inside.
+- **Sorting matches where the rocks sit.** The model's edge run after 10 iterations has 59% of its boulders on the
+  higher half of the active side and 48% on the inactive side; the survey has 59% and 46%. Run to a finished net
+  (300 iterations) the model puts 99% on highs, so the rocks again allow only the start of a sorting run.
+- **Sorting does not explain how few there are.** The model keeps every boulder (0.91 active to inactive); the
+  survey has 0.54. Rock sizes do not change across the edge. Something other than sorting removes or hides about
+  half the rocks inside brain coral, such as burial under a younger ice-rich deposit. That is not modelled.
+- Not validated: the share on high ground uses each rock's height above a 100 m plane and assumes half the ground
+  lies above it; the survey's tables do not hold the ground's own height distribution by distance.
+
+### References
+
+- Kessler & Werner 2003, Science 299, 380, doi:10.1126/science.1077309 (sorting rules).
+- Kessler, Murray, Werner & Hallet 2001, J. Geophys. Res. 106, 13287, doi:10.1029/2001JB000279 (relief of sorted ground).
+- Dash, Rempel & Wettlaufer 2006, Rev. Mod. Phys. 78, 695, doi:10.1103/RevModPhys.78.695 (ice lens pressure).
+- Levy, Head & Marchant 2009, Icarus 202, 462, doi:10.1016/j.icarus.2009.02.018 (brain terrain, ice loss).
+- Noe Dobrea et al. 2007, Seventh International Conference on Mars, abstract 3358 (brain coral as sorted ground).
+- Meyer et al. 2022, LPSC 53, abstract 1737 (ridge spacing 12.3 m).
+- arXiv:2601.22606, 2026 (phase-field sorting model of brain terrain).
+- "Mapping 'Brain Terrain' Regions on Mars Using Deep Learning", Planet. Sci. J. 5, 2024, doi:10.3847/PSJ/ad5673 (masks).
+- "Crater Retention Timescales of Brain Coral Terrain Record Past Climatic Change on Mars", Planet. Sci. J., 2025,
+  doi:10.3847/PSJ/adf1aa (surface ages).
+- HiRISE digital terrain models, University of Arizona, www.uahirise.org/dtm.

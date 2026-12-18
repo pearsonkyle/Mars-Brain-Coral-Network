@@ -83,7 +83,7 @@ export function reduceForScale(mapScale: number, targetScale = 1): number {
 }
 
 /** Direct links for an observation (downloads work in the browser; fetch() doesn't, because of CORS). */
-export function pdsPaths(id: string): { jp2: string; lbl: string; thumb: string; browse: string; page: string } {
+export function pdsPaths(id: string): { jp2: string; lbl: string; thumb: string; browse: string; nomap: string; page: string } {
   const red = redJp2Path(id);
   const extras = red.replace("/PDS/RDR/", "/PDS/EXTRAS/RDR/").replace(/_RED\.JP2$/, "_RED");
   const host = `https://${PDS_HOST}`;
@@ -92,6 +92,8 @@ export function pdsPaths(id: string): { jp2: string; lbl: string; thumb: string;
     lbl: `${host}${red.replace(/\.JP2$/, ".LBL")}`,
     thumb: `${host}${extras}.thumb.jpg`,
     browse: `${host}${extras}.browse.jpg`,
+    // Not map-projected: the full swath is 2048 px wide (about 3 m/px), so detail is finer than the browse image.
+    nomap: `${host}${extras}.NOMAP.browse.jpg`,
     page: `https://www.uahirise.org/${id}`,
   };
 }

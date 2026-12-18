@@ -1,0 +1,2683 @@
+{
+ "contrasts": {
+  "rejected": [
+   {
+    "factor": "n_site",
+    "label": "Neutron ice consistency",
+    "unit": "",
+    "source": "SWIM 2.0 C_N (Pathare et al. 2018, Odyssey NS)",
+    "scale": "~500 km",
+    "regional": true,
+    "auc": 0.676,
+    "p": 0.0007,
+    "auc_fine": 0.623,
+    "p_fine": 0.0227,
+    "median_brain_coral": -0.072,
+    "median_control": -0.316,
+    "n_brain_coral": 136,
+    "n_control": 90,
+    "n_strata": 10,
+    "auc_cells": 0.628,
+    "p_cells": 0.0317,
+    "n_cells": 84,
+    "p_holm": 0.0063,
+    "p_fine_holm": 0.1816,
+    "p_cells_holm": 0.1585,
+    "distinguishes": false
+   },
+   {
+    "factor": "grs_h2o_2deg",
+    "label": "GRS water, 2° bins",
+    "unit": "wt % H₂O",
+    "source": "Odyssey GRS (Boynton et al. 2007)",
+    "scale": "~500 km",
+    "regional": true,
+    "auc": 0.493,
+    "p": 0.8943,
+    "auc_fine": 0.47,
+    "p_fine": 0.5924,
+    "median_brain_coral": 4.018,
+    "median_control": 4.056,
+    "n_brain_coral": 136,
+    "n_control": 88,
+    "n_strata": 10,
+    "auc_cells": 0.512,
+    "p_cells": 0.8393,
+    "n_cells": 84,
+    "p_holm": 1.0,
+    "p_fine_holm": 1.0,
+    "p_cells_holm": 1.0,
+    "distinguishes": false
+   },
+   {
+    "factor": "grs_h2o_5deg_smooth",
+    "label": "GRS water, 10° smoothed",
+    "unit": "wt % H₂O",
+    "source": "Odyssey GRS (Boynton et al. 2007)",
+    "scale": "~600 km",
+    "regional": true,
+    "auc": 0.459,
+    "p": 0.4189,
+    "auc_fine": 0.474,
+    "p_fine": 0.6303,
+    "median_brain_coral": 4.337,
+    "median_control": 4.146,
+    "n_brain_coral": 136,
+    "n_control": 89,
+    "n_strata": 10,
+    "auc_cells": 0.508,
+    "p_cells": 0.9003,
+    "n_cells": 84,
+    "p_holm": 1.0,
+    "p_fine_holm": 1.0,
+    "p_cells_holm": 1.0,
+    "distinguishes": false
+   },
+   {
+    "factor": "rs_site",
+    "label": "SHARAD surface power consistency",
+    "unit": "",
+    "source": "SWIM 2.0 C_RS",
+    "scale": "~3–10 km",
+    "regional": false,
+    "auc": 0.609,
+    "p": 0.0295,
+    "auc_fine": 0.625,
+    "p_fine": 0.0195,
+    "median_brain_coral": 0.1,
+    "median_control": 0.0,
+    "n_brain_coral": 136,
+    "n_control": 90,
+    "n_strata": 10,
+    "p_holm": 0.2065,
+    "p_fine_holm": 0.1755,
+    "distinguishes": false
+   },
+   {
+    "factor": "rs_minus_ring",
+    "label": "SHARAD surface power consistency, image minus 10–30 km ring",
+    "unit": "",
+    "source": "SWIM 2.0 C_RS",
+    "scale": "~3–10 km",
+    "regional": false,
+    "auc": 0.536,
+    "p": 0.4931,
+    "auc_fine": 0.542,
+    "p_fine": 0.4591,
+    "median_brain_coral": -0.025,
+    "median_control": -0.067,
+    "n_brain_coral": 136,
+    "n_control": 90,
+    "n_strata": 10,
+    "p_holm": 1.0,
+    "p_fine_holm": 1.0,
+    "distinguishes": false
+   },
+   {
+    "factor": "rd_near",
+    "label": "Share of the 10–30 km ring over a SHARAD subsurface reflector",
+    "unit": "",
+    "source": "SWIM 2.0 C_RD coverage",
+    "scale": "~3–10 km",
+    "regional": false,
+    "auc": 0.616,
+    "p": 0.004,
+    "auc_fine": 0.586,
+    "p_fine": 0.0372,
+    "median_brain_coral": 0.0,
+    "median_control": 0.0,
+    "n_brain_coral": 136,
+    "n_control": 90,
+    "n_strata": 10,
+    "p_holm": 0.032,
+    "p_fine_holm": 0.2604,
+    "distinguishes": false
+   },
+   {
+    "factor": "g_ring_cover",
+    "label": "Share of the 10–30 km ring with mapped ice landforms",
+    "unit": "",
+    "source": "SWIM 2.0 C_G coverage",
+    "scale": "CTX units",
+    "regional": false,
+    "auc": 0.495,
+    "p": 0.5566,
+    "auc_fine": 0.494,
+    "p_fine": 0.4364,
+    "median_brain_coral": 1.0,
+    "median_control": 1.0,
+    "n_brain_coral": 136,
+    "n_control": 90,
+    "n_strata": 10,
+    "p_holm": 1.0,
+    "p_fine_holm": 1.0,
+    "distinguishes": false
+   },
+   {
+    "factor": "icy_km",
+    "label": "Distance to the nearest ice exposure (icy new crater or scarp)",
+    "unit": "km",
+    "source": "Dundas et al. 2021 data release; Dundas et al. 2023",
+    "scale": "point",
+    "regional": true,
+    "auc": 0.456,
+    "p": 0.3932,
+    "auc_fine": 0.494,
+    "p_fine": 0.9178,
+    "median_brain_coral": 308.481,
+    "median_control": 347.153,
+    "n_brain_coral": 136,
+    "n_control": 90,
+    "n_strata": 10,
+    "auc_cells": 0.413,
+    "p_cells": 0.1485,
+    "n_cells": 84,
+    "p_holm": 1.0,
+    "p_fine_holm": 1.0,
+    "p_cells_holm": 0.594,
+    "distinguishes": false
+   },
+   {
+    "factor": "icy_share_300km",
+    "label": "Share of new craters within 300 km that expose ice",
+    "unit": "",
+    "source": "Dundas et al. 2021 Table S4",
+    "scale": "point",
+    "regional": true,
+    "auc": 0.444,
+    "p": 0.3462,
+    "auc_fine": 0.409,
+    "p_fine": 0.195,
+    "median_brain_coral": 0.333,
+    "median_control": 0.429,
+    "n_brain_coral": 109,
+    "n_control": 48,
+    "n_strata": 6,
+    "auc_cells": 0.486,
+    "p_cells": 0.844,
+    "n_cells": 63,
+    "p_holm": 1.0,
+    "p_fine_holm": 1.0,
+    "p_cells_holm": 1.0,
+    "distinguishes": false
+   }
+  ],
+  "band": [
+   {
+    "factor": "n_site",
+    "label": "Neutron ice consistency",
+    "unit": "",
+    "source": "SWIM 2.0 C_N (Pathare et al. 2018, Odyssey NS)",
+    "scale": "~500 km",
+    "regional": true,
+    "auc": 0.604,
+    "p": 0.0002,
+    "auc_fine": 0.608,
+    "p_fine": 0.0002,
+    "median_brain_coral": -0.072,
+    "median_control": -0.272,
+    "n_brain_coral": 137,
+    "n_control": 10034,
+    "n_strata": 11,
+    "auc_cells": 0.603,
+    "p_cells": 0.002,
+    "n_cells": 85,
+    "p_holm": 0.0018,
+    "p_fine_holm": 0.0018,
+    "p_cells_holm": 0.006,
+    "distinguishes": true
+   },
+   {
+    "factor": "grs_h2o_2deg",
+    "label": "GRS water, 2° bins",
+    "unit": "wt % H₂O",
+    "source": "Odyssey GRS (Boynton et al. 2007)",
+    "scale": "~500 km",
+    "regional": true,
+    "auc": 0.505,
+    "p": 0.8245,
+    "auc_fine": 0.503,
+    "p_fine": 0.903,
+    "median_brain_coral": 4.006,
+    "median_control": 3.809,
+    "n_brain_coral": 137,
+    "n_control": 9656,
+    "n_strata": 11,
+    "auc_cells": 0.49,
+    "p_cells": 0.7563,
+    "n_cells": 85,
+    "p_holm": 1.0,
+    "p_fine_holm": 1.0,
+    "p_cells_holm": 1.0,
+    "distinguishes": false
+   },
+   {
+    "factor": "grs_h2o_5deg_smooth",
+    "label": "GRS water, 10° smoothed",
+    "unit": "wt % H₂O",
+    "source": "Odyssey GRS (Boynton et al. 2007)",
+    "scale": "~600 km",
+    "regional": true,
+    "auc": 0.495,
+    "p": 0.8595,
+    "auc_fine": 0.492,
+    "p_fine": 0.7708,
+    "median_brain_coral": 4.314,
+    "median_control": 4.323,
+    "n_brain_coral": 137,
+    "n_control": 9819,
+    "n_strata": 11,
+    "auc_cells": 0.487,
+    "p_cells": 0.7043,
+    "n_cells": 85,
+    "p_holm": 1.0,
+    "p_fine_holm": 1.0,
+    "p_cells_holm": 1.0,
+    "distinguishes": false
+   },
+   {
+    "factor": "rs_site",
+    "label": "SHARAD surface power consistency",
+    "unit": "",
+    "source": "SWIM 2.0 C_RS",
+    "scale": "~3–10 km",
+    "regional": false,
+    "auc": 0.62,
+    "p": 0.0002,
+    "auc_fine": 0.626,
+    "p_fine": 0.0002,
+    "median_brain_coral": 0.1,
+    "median_control": 0.0,
+    "n_brain_coral": 137,
+    "n_control": 10034,
+    "n_strata": 11,
+    "p_holm": 0.0018,
+    "p_fine_holm": 0.0018,
+    "distinguishes": true
+   },
+   {
+    "factor": "rs_minus_ring",
+    "label": "SHARAD surface power consistency, image minus 10–30 km ring",
+    "unit": "",
+    "source": "SWIM 2.0 C_RS",
+    "scale": "~3–10 km",
+    "regional": false,
+    "auc": 0.513,
+    "p": 0.5976,
+    "auc_fine": 0.522,
+    "p_fine": 0.4001,
+    "median_brain_coral": -0.025,
+    "median_control": -0.031,
+    "n_brain_coral": 137,
+    "n_control": 10034,
+    "n_strata": 11,
+    "p_holm": 1.0,
+    "p_fine_holm": 1.0,
+    "distinguishes": false
+   },
+   {
+    "factor": "rd_near",
+    "label": "Share of the 10–30 km ring over a SHARAD subsurface reflector",
+    "unit": "",
+    "source": "SWIM 2.0 C_RD coverage",
+    "scale": "~3–10 km",
+    "regional": false,
+    "auc": 0.59,
+    "p": 0.0002,
+    "auc_fine": 0.59,
+    "p_fine": 0.0002,
+    "median_brain_coral": 0.0,
+    "median_control": 0.0,
+    "n_brain_coral": 137,
+    "n_control": 10034,
+    "n_strata": 11,
+    "p_holm": 0.0018,
+    "p_fine_holm": 0.0018,
+    "distinguishes": true
+   },
+   {
+    "factor": "g_ring_cover",
+    "label": "Share of the 10–30 km ring with mapped ice landforms",
+    "unit": "",
+    "source": "SWIM 2.0 C_G coverage",
+    "scale": "CTX units",
+    "regional": false,
+    "auc": 0.58,
+    "p": 0.0002,
+    "auc_fine": 0.579,
+    "p_fine": 0.0002,
+    "median_brain_coral": 1.0,
+    "median_control": 1.0,
+    "n_brain_coral": 137,
+    "n_control": 10034,
+    "n_strata": 11,
+    "p_holm": 0.0018,
+    "p_fine_holm": 0.0018,
+    "distinguishes": true
+   },
+   {
+    "factor": "icy_km",
+    "label": "Distance to the nearest ice exposure (icy new crater or scarp)",
+    "unit": "km",
+    "source": "Dundas et al. 2021 data release; Dundas et al. 2023",
+    "scale": "point",
+    "regional": true,
+    "auc": 0.257,
+    "p": 0.0002,
+    "auc_fine": 0.263,
+    "p_fine": 0.0002,
+    "median_brain_coral": 311.174,
+    "median_control": 821.612,
+    "n_brain_coral": 137,
+    "n_control": 10034,
+    "n_strata": 11,
+    "auc_cells": 0.304,
+    "p_cells": 0.0002,
+    "n_cells": 85,
+    "p_holm": 0.0018,
+    "p_fine_holm": 0.0018,
+    "p_cells_holm": 0.001,
+    "distinguishes": true
+   },
+   {
+    "factor": "icy_share_300km",
+    "label": "Share of new craters within 300 km that expose ice",
+    "unit": "",
+    "source": "Dundas et al. 2021 Table S4",
+    "scale": "point",
+    "regional": true,
+    "auc": 0.652,
+    "p": 0.0002,
+    "auc_fine": 0.657,
+    "p_fine": 0.0002,
+    "median_brain_coral": 0.333,
+    "median_control": 0.0,
+    "n_brain_coral": 111,
+    "n_control": 2441,
+    "n_strata": 8,
+    "auc_cells": 0.646,
+    "p_cells": 0.0002,
+    "n_cells": 65,
+    "p_holm": 0.0018,
+    "p_fine_holm": 0.0018,
+    "p_cells_holm": 0.001,
+    "distinguishes": true
+   }
+  ],
+  "region": [
+   {
+    "factor": "n_site",
+    "label": "Neutron ice consistency",
+    "unit": "",
+    "source": "SWIM 2.0 C_N (Pathare et al. 2018, Odyssey NS)",
+    "scale": "~500 km",
+    "regional": true,
+    "auc": 0.433,
+    "p": 0.022,
+    "auc_fine": 0.453,
+    "p_fine": 0.1335,
+    "median_brain_coral": -0.072,
+    "median_control": -0.088,
+    "n_brain_coral": 137,
+    "n_control": 1054,
+    "n_strata": 42,
+    "auc_cells": 0.498,
+    "p_cells": 0.973,
+    "n_cells": 85,
+    "p_holm": 0.176,
+    "p_fine_holm": 0.9345,
+    "p_cells_holm": 1.0,
+    "distinguishes": false
+   },
+   {
+    "factor": "grs_h2o_2deg",
+    "label": "GRS water, 2° bins",
+    "unit": "wt % H₂O",
+    "source": "Odyssey GRS (Boynton et al. 2007)",
+    "scale": "~500 km",
+    "regional": true,
+    "auc": 0.529,
+    "p": 0.3564,
+    "auc_fine": 0.527,
+    "p_fine": 0.3852,
+    "median_brain_coral": 4.006,
+    "median_control": 4.006,
+    "n_brain_coral": 137,
+    "n_control": 1052,
+    "n_strata": 42,
+    "auc_cells": 0.462,
+    "p_cells": 0.3627,
+    "n_cells": 85,
+    "p_holm": 1.0,
+    "p_fine_holm": 1.0,
+    "p_cells_holm": 1.0,
+    "distinguishes": false
+   },
+   {
+    "factor": "grs_h2o_5deg_smooth",
+    "label": "GRS water, 10° smoothed",
+    "unit": "wt % H₂O",
+    "source": "Odyssey GRS (Boynton et al. 2007)",
+    "scale": "~600 km",
+    "regional": true,
+    "auc": 0.486,
+    "p": 0.5739,
+    "auc_fine": 0.474,
+    "p_fine": 0.3199,
+    "median_brain_coral": 4.314,
+    "median_control": 4.283,
+    "n_brain_coral": 137,
+    "n_control": 1054,
+    "n_strata": 42,
+    "auc_cells": 0.474,
+    "p_cells": 0.4646,
+    "n_cells": 85,
+    "p_holm": 1.0,
+    "p_fine_holm": 1.0,
+    "p_cells_holm": 1.0,
+    "distinguishes": false
+   },
+   {
+    "factor": "rs_site",
+    "label": "SHARAD surface power consistency",
+    "unit": "",
+    "source": "SWIM 2.0 C_RS",
+    "scale": "~3–10 km",
+    "regional": false,
+    "auc": 0.546,
+    "p": 0.1352,
+    "auc_fine": 0.527,
+    "p_fine": 0.3862,
+    "median_brain_coral": 0.1,
+    "median_control": 0.1,
+    "n_brain_coral": 137,
+    "n_control": 1054,
+    "n_strata": 42,
+    "p_holm": 0.8112,
+    "p_fine_holm": 1.0,
+    "distinguishes": false
+   },
+   {
+    "factor": "rs_minus_ring",
+    "label": "SHARAD surface power consistency, image minus 10–30 km ring",
+    "unit": "",
+    "source": "SWIM 2.0 C_RS",
+    "scale": "~3–10 km",
+    "regional": false,
+    "auc": 0.526,
+    "p": 0.4159,
+    "auc_fine": 0.518,
+    "p_fine": 0.5809,
+    "median_brain_coral": -0.025,
+    "median_control": -0.035,
+    "n_brain_coral": 137,
+    "n_control": 1054,
+    "n_strata": 42,
+    "p_holm": 1.0,
+    "p_fine_holm": 1.0,
+    "distinguishes": false
+   },
+   {
+    "factor": "rd_near",
+    "label": "Share of the 10–30 km ring over a SHARAD subsurface reflector",
+    "unit": "",
+    "source": "SWIM 2.0 C_RD coverage",
+    "scale": "~3–10 km",
+    "regional": false,
+    "auc": 0.534,
+    "p": 0.056,
+    "auc_fine": 0.534,
+    "p_fine": 0.1012,
+    "median_brain_coral": 0.0,
+    "median_control": 0.0,
+    "n_brain_coral": 137,
+    "n_control": 1054,
+    "n_strata": 42,
+    "p_holm": 0.392,
+    "p_fine_holm": 0.8096,
+    "distinguishes": false
+   },
+   {
+    "factor": "g_ring_cover",
+    "label": "Share of the 10–30 km ring with mapped ice landforms",
+    "unit": "",
+    "source": "SWIM 2.0 C_G coverage",
+    "scale": "CTX units",
+    "regional": false,
+    "auc": 0.509,
+    "p": 0.3599,
+    "auc_fine": 0.494,
+    "p_fine": 0.5024,
+    "median_brain_coral": 1.0,
+    "median_control": 1.0,
+    "n_brain_coral": 137,
+    "n_control": 1054,
+    "n_strata": 42,
+    "p_holm": 1.0,
+    "p_fine_holm": 1.0,
+    "distinguishes": false
+   },
+   {
+    "factor": "icy_km",
+    "label": "Distance to the nearest ice exposure (icy new crater or scarp)",
+    "unit": "km",
+    "source": "Dundas et al. 2021 data release; Dundas et al. 2023",
+    "scale": "point",
+    "regional": true,
+    "auc": 0.393,
+    "p": 0.0005,
+    "auc_fine": 0.405,
+    "p_fine": 0.0027,
+    "median_brain_coral": 311.174,
+    "median_control": 364.152,
+    "n_brain_coral": 137,
+    "n_control": 1054,
+    "n_strata": 42,
+    "auc_cells": 0.446,
+    "p_cells": 0.2084,
+    "n_cells": 85,
+    "p_holm": 0.0045,
+    "p_fine_holm": 0.0243,
+    "p_cells_holm": 1.0,
+    "distinguishes": false
+   },
+   {
+    "factor": "icy_share_300km",
+    "label": "Share of new craters within 300 km that expose ice",
+    "unit": "",
+    "source": "Dundas et al. 2021 Table S4",
+    "scale": "point",
+    "regional": true,
+    "auc": 0.531,
+    "p": 0.2619,
+    "auc_fine": 0.515,
+    "p_fine": 0.5586,
+    "median_brain_coral": 0.333,
+    "median_control": 0.25,
+    "n_brain_coral": 111,
+    "n_control": 606,
+    "n_strata": 32,
+    "auc_cells": 0.495,
+    "p_cells": 0.9045,
+    "n_cells": 65,
+    "p_holm": 1.0,
+    "p_fine_holm": 1.0,
+    "p_cells_holm": 1.0,
+    "distinguishes": false
+   }
+  ]
+ },
+ "inside_vs_ring": [
+  {
+   "class": "brain coral",
+   "n": 136,
+   "median": -0.023,
+   "higher_than_ring": 62,
+   "lower_than_ring": 74,
+   "p_sign": 0.3456
+  },
+  {
+   "class": "rejected",
+   "n": 85,
+   "median": -0.062,
+   "higher_than_ring": 30,
+   "lower_than_ring": 55,
+   "p_sign": 0.0088
+  },
+  {
+   "class": "searched, none found",
+   "n": 14446,
+   "median": -0.016,
+   "higher_than_ring": 6363,
+   "lower_than_ring": 8017,
+   "p_sign": 0.0
+  }
+ ],
+ "exposures": {
+  "brain_coral_north_lat": {
+   "p5": 35.01,
+   "median": 40.42,
+   "p95": 44.39,
+   "n": 134
+  },
+  "lowest_icy_impact_north_lat": 35.1,
+  "lowest_icy_impact_north_source": "Dundas et al. 2023; Posiolova et al. 2022",
+  "lowest_icy_impact_north_2021_release_lat": 39.11,
+  "lowest_nonicy_impact_north_lat": 35.16,
+  "new_craters_in_band": {
+   "no": 52,
+   "yes": 10,
+   "possible": 6
+  },
+  "catalogue_counts": {
+   "impact_no": 82,
+   "impact_possible": 23,
+   "impact_yes": 49,
+   "scarp_possible": 5,
+   "scarp_yes": 29
+  },
+  "scarps_abs_lat": [
+   50.1,
+   60.8
+  ],
+  "brain_coral_within_300km_of_ice_exposure": 66,
+  "brain_coral_n": 137,
+  "nearest_ice_exposure_km_median": 311.0,
+  "hirise_title_sites": {
+   "impact": 13,
+   "scarp": 11,
+   "impact_possible": 7
+  }
+ },
+ "crater_depths": [
+  {
+   "site": "Site N3",
+   "lat": 40.37,
+   "lon": 136.58,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    8.75,
+    6.0
+   ],
+   "nearest_brain_coral": "ESP_046704_2235",
+   "nearest_brain_coral_km": 332.0,
+   "ice_depth_min_m_0.1": 0.88,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.75,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N4",
+   "lat": 37.48,
+   "lon": 222.26,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    5.0
+   ],
+   "nearest_brain_coral": "ESP_052569_2200",
+   "nearest_brain_coral_km": 926.1,
+   "ice_depth_min_m_0.1": 0.5,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.0,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N5",
+   "lat": 38.94,
+   "lon": 123.71,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    6.0
+   ],
+   "nearest_brain_coral": "ESP_046704_2235",
+   "nearest_brain_coral_km": 390.3,
+   "ice_depth_min_m_0.1": 0.6,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.2,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N7",
+   "lat": 39.57,
+   "lon": 190.05,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    2.5
+   ],
+   "nearest_brain_coral": "ESP_046926_2200",
+   "nearest_brain_coral_km": 0.8,
+   "ice_depth_min_m_0.1": 0.25,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.5,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N9",
+   "lat": 38.43,
+   "lon": 293.8,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    2.0
+   ],
+   "nearest_brain_coral": "ESP_046514_2250",
+   "nearest_brain_coral_km": 843.7,
+   "ice_depth_min_m_0.1": 0.2,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.4,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N11",
+   "lat": 36.92,
+   "lon": 148.3,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    9.0
+   ],
+   "nearest_brain_coral": "ESP_036615_2150",
+   "nearest_brain_coral_km": 483.7,
+   "ice_depth_min_m_0.1": 0.9,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.8,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N12",
+   "lat": 35.52,
+   "lon": 36.35,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    6.0,
+    4.0
+   ],
+   "nearest_brain_coral": "ESP_029354_2175",
+   "nearest_brain_coral_km": 124.3,
+   "ice_depth_min_m_0.1": 0.6,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.2,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N13",
+   "lat": 39.3,
+   "lon": 293.79,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    3.0
+   ],
+   "nearest_brain_coral": "ESP_046514_2250",
+   "nearest_brain_coral_km": 818.2,
+   "ice_depth_min_m_0.1": 0.3,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.6,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N14",
+   "lat": 38.65,
+   "lon": 280.24,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    7.5,
+    2.5
+   ],
+   "nearest_brain_coral": "ESP_046514_2250",
+   "nearest_brain_coral_km": 382.7,
+   "ice_depth_min_m_0.1": 0.75,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.5,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N15",
+   "lat": 40.34,
+   "lon": 185.5,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    3.0
+   ],
+   "nearest_brain_coral": "ESP_062526_2205",
+   "nearest_brain_coral_km": 0.8,
+   "ice_depth_min_m_0.1": 0.3,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.6,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N17",
+   "lat": 46.61,
+   "lon": 133.71,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    2.75
+   ],
+   "nearest_brain_coral": "ESP_046704_2235",
+   "nearest_brain_coral_km": 242.5,
+   "ice_depth_min_m_0.1": 0.28,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.55,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N18",
+   "lat": 36.01,
+   "lon": 282.01,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    4.0
+   ],
+   "nearest_brain_coral": "ESP_046514_2250",
+   "nearest_brain_coral_km": 559.6,
+   "ice_depth_min_m_0.1": 0.4,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.8,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N20",
+   "lat": 49.35,
+   "lon": 189.67,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    1.75
+   ],
+   "nearest_brain_coral": "ESP_052385_2205",
+   "nearest_brain_coral_km": 561.8,
+   "ice_depth_min_m_0.1": 0.18,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.35,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N21",
+   "lat": 40.42,
+   "lon": 77.6,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    1.75
+   ],
+   "nearest_brain_coral": "ESP_053483_2220",
+   "nearest_brain_coral_km": 457.1,
+   "ice_depth_min_m_0.1": 0.18,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.35,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N22",
+   "lat": 35.32,
+   "lon": 201.37,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    6.0
+   ],
+   "nearest_brain_coral": "ESP_052569_2200",
+   "nearest_brain_coral_km": 255.4,
+   "ice_depth_min_m_0.1": 0.6,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.2,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N24",
+   "lat": 40.9,
+   "lon": 222.71,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    3.0
+   ],
+   "nearest_brain_coral": "ESP_052569_2200",
+   "nearest_brain_coral_km": 919.4,
+   "ice_depth_min_m_0.1": 0.3,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.6,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N25",
+   "lat": 38.68,
+   "lon": 210.41,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    4.75
+   ],
+   "nearest_brain_coral": "ESP_052569_2200",
+   "nearest_brain_coral_km": 370.6,
+   "ice_depth_min_m_0.1": 0.48,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.95,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N26",
+   "lat": 45.02,
+   "lon": 203.23,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    3.0
+   ],
+   "nearest_brain_coral": "ESP_052569_2200",
+   "nearest_brain_coral_km": 326.4,
+   "ice_depth_min_m_0.1": 0.3,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.6,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N27",
+   "lat": 46.8,
+   "lon": 149.51,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    3.5,
+    2.5
+   ],
+   "nearest_brain_coral": "ESP_046294_2215",
+   "nearest_brain_coral_km": 733.5,
+   "ice_depth_min_m_0.1": 0.35,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.7,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N29",
+   "lat": 39.12,
+   "lon": 21.38,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    5.5
+   ],
+   "nearest_brain_coral": "ESP_050255_2195",
+   "nearest_brain_coral_km": 45.5,
+   "ice_depth_min_m_0.1": 0.55,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.1,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N31",
+   "lat": 37.24,
+   "lon": 36.01,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    3.0
+   ],
+   "nearest_brain_coral": "ESP_029354_2175",
+   "nearest_brain_coral_km": 56.8,
+   "ice_depth_min_m_0.1": 0.3,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.6,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N32",
+   "lat": 42.06,
+   "lon": 205.24,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    2.5
+   ],
+   "nearest_brain_coral": "ESP_052569_2200",
+   "nearest_brain_coral_km": 195.3,
+   "ice_depth_min_m_0.1": 0.25,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.5,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N33",
+   "lat": 41.4,
+   "lon": 206.81,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    3.0
+   ],
+   "nearest_brain_coral": "ESP_052569_2200",
+   "nearest_brain_coral_km": 226.1,
+   "ice_depth_min_m_0.1": 0.3,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.6,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N34",
+   "lat": 44.34,
+   "lon": 172.3,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    2.5
+   ],
+   "nearest_brain_coral": "ESP_046821_2230",
+   "nearest_brain_coral_km": 189.3,
+   "ice_depth_min_m_0.1": 0.25,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.5,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N35",
+   "lat": 44.75,
+   "lon": 232.11,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    4.25
+   ],
+   "nearest_brain_coral": "ESP_052569_2200",
+   "nearest_brain_coral_km": 1332.5,
+   "ice_depth_min_m_0.1": 0.43,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.85,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N37",
+   "lat": 43.13,
+   "lon": 204.81,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    2.0
+   ],
+   "nearest_brain_coral": "ESP_052569_2200",
+   "nearest_brain_coral_km": 237.4,
+   "ice_depth_min_m_0.1": 0.2,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.4,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N40",
+   "lat": 42.46,
+   "lon": 151.01,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    5.0
+   ],
+   "nearest_brain_coral": "ESP_036615_2150",
+   "nearest_brain_coral_km": 557.7,
+   "ice_depth_min_m_0.1": 0.5,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.0,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N42",
+   "lat": 49.91,
+   "lon": 270.24,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    3.5
+   ],
+   "nearest_brain_coral": "ESP_028488_2265",
+   "nearest_brain_coral_km": 322.2,
+   "ice_depth_min_m_0.1": 0.35,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.7,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N43",
+   "lat": 35.27,
+   "lon": 191.2,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    4.5
+   ],
+   "nearest_brain_coral": "ESP_045937_2190",
+   "nearest_brain_coral_km": 193.9,
+   "ice_depth_min_m_0.1": 0.45,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.9,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N44",
+   "lat": 37.39,
+   "lon": 100.0,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    5.5
+   ],
+   "nearest_brain_coral": "ESP_046600_2140",
+   "nearest_brain_coral_km": 492.9,
+   "ice_depth_min_m_0.1": 0.55,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.1,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N45",
+   "lat": 43.05,
+   "lon": 164.78,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    4.0
+   ],
+   "nearest_brain_coral": "ESP_046294_2215",
+   "nearest_brain_coral_km": 136.3,
+   "ice_depth_min_m_0.1": 0.4,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.8,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N46",
+   "lat": 37.17,
+   "lon": 104.53,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    4.0
+   ],
+   "nearest_brain_coral": "ESP_046600_2140",
+   "nearest_brain_coral_km": 691.1,
+   "ice_depth_min_m_0.1": 0.4,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.8,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N47",
+   "lat": 43.94,
+   "lon": 173.75,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    1.0
+   ],
+   "nearest_brain_coral": "ESP_046821_2230",
+   "nearest_brain_coral_km": 123.8,
+   "ice_depth_min_m_0.1": 0.1,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.2,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N48",
+   "lat": 37.41,
+   "lon": 56.26,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    4.25
+   ],
+   "nearest_brain_coral": "ESP_046654_2185",
+   "nearest_brain_coral_km": 18.9,
+   "ice_depth_min_m_0.1": 0.43,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.85,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N49",
+   "lat": 39.86,
+   "lon": 34.53,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    2.0
+   ],
+   "nearest_brain_coral": "ESP_019385_2210",
+   "nearest_brain_coral_km": 48.0,
+   "ice_depth_min_m_0.1": 0.2,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.4,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N52",
+   "lat": 44.79,
+   "lon": 147.1,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    1.5
+   ],
+   "nearest_brain_coral": "ESP_046704_2235",
+   "nearest_brain_coral_km": 723.1,
+   "ice_depth_min_m_0.1": 0.15,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.3,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N53",
+   "lat": 39.65,
+   "lon": 153.35,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    4.25
+   ],
+   "nearest_brain_coral": "ESP_036615_2150",
+   "nearest_brain_coral_km": 362.1,
+   "ice_depth_min_m_0.1": 0.43,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.85,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N54",
+   "lat": 49.56,
+   "lon": 181.61,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    2.5
+   ],
+   "nearest_brain_coral": "ESP_046821_2230",
+   "nearest_brain_coral_km": 456.0,
+   "ice_depth_min_m_0.1": 0.25,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.5,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N55",
+   "lat": 46.93,
+   "lon": 222.26,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    4.5,
+    3.0,
+    3.0
+   ],
+   "nearest_brain_coral": "ESP_052569_2200",
+   "nearest_brain_coral_km": 958.1,
+   "ice_depth_min_m_0.1": 0.45,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.9,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N56",
+   "lat": 45.06,
+   "lon": 240.58,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    8.5
+   ],
+   "nearest_brain_coral": "ESP_028488_2265",
+   "nearest_brain_coral_km": 1454.7,
+   "ice_depth_min_m_0.1": 0.85,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.7,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N57",
+   "lat": 35.87,
+   "lon": 230.87,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    8.0,
+    7.0,
+    7.0
+   ],
+   "nearest_brain_coral": "ESP_052569_2200",
+   "nearest_brain_coral_km": 1345.7,
+   "ice_depth_min_m_0.1": 0.8,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.6,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N58",
+   "lat": -37.98,
+   "lon": 114.3,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    15.0,
+    7.25
+   ],
+   "nearest_brain_coral": "ESP_024380_1420",
+   "nearest_brain_coral_km": 70.2,
+   "ice_depth_min_m_0.1": 1.5,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 3.0,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N59",
+   "lat": 35.38,
+   "lon": 152.08,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    2.5
+   ],
+   "nearest_brain_coral": "ESP_036615_2150",
+   "nearest_brain_coral_km": 290.5,
+   "ice_depth_min_m_0.1": 0.25,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.5,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N60",
+   "lat": 39.69,
+   "lon": 164.52,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    10.0
+   ],
+   "nearest_brain_coral": "ESP_046294_2215",
+   "nearest_brain_coral_km": 63.4,
+   "ice_depth_min_m_0.1": 1.0,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 2.0,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N61",
+   "lat": 39.14,
+   "lon": 281.01,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    4.5
+   ],
+   "nearest_brain_coral": "ESP_046514_2250",
+   "nearest_brain_coral_km": 373.1,
+   "ice_depth_min_m_0.1": 0.45,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.9,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N63",
+   "lat": 36.0,
+   "lon": 149.58,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    4.0
+   ],
+   "nearest_brain_coral": "ESP_036615_2150",
+   "nearest_brain_coral_km": 414.2,
+   "ice_depth_min_m_0.1": 0.4,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.8,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N64",
+   "lat": 41.3,
+   "lon": 199.63,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    3.5
+   ],
+   "nearest_brain_coral": "ESP_052569_2200",
+   "nearest_brain_coral_km": 163.5,
+   "ice_depth_min_m_0.1": 0.35,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.7,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N65",
+   "lat": 35.59,
+   "lon": 42.51,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    17.5
+   ],
+   "nearest_brain_coral": "ESP_046839_2190",
+   "nearest_brain_coral_km": 230.8,
+   "ice_depth_min_m_0.1": 1.75,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 3.5,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N66",
+   "lat": 43.27,
+   "lon": 183.05,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    2.75
+   ],
+   "nearest_brain_coral": "ESP_016782_2205",
+   "nearest_brain_coral_km": 192.4,
+   "ice_depth_min_m_0.1": 0.28,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.55,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N67",
+   "lat": 39.99,
+   "lon": 200.75,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    5.0
+   ],
+   "nearest_brain_coral": "ESP_052569_2200",
+   "nearest_brain_coral_km": 80.8,
+   "ice_depth_min_m_0.1": 0.5,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.0,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N68",
+   "lat": 38.05,
+   "lon": 48.28,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    7.5
+   ],
+   "nearest_brain_coral": "ESP_055080_2205",
+   "nearest_brain_coral_km": 122.1,
+   "ice_depth_min_m_0.1": 0.75,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.5,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N69",
+   "lat": 35.16,
+   "lon": 228.74,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    8.25
+   ],
+   "nearest_brain_coral": "ESP_052569_2200",
+   "nearest_brain_coral_km": 1262.0,
+   "ice_depth_min_m_0.1": 0.83,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.65,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N70",
+   "lat": 35.74,
+   "lon": 247.08,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    4.5
+   ],
+   "nearest_brain_coral": "ESP_028488_2265",
+   "nearest_brain_coral_km": 1416.3,
+   "ice_depth_min_m_0.1": 0.45,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.9,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N71",
+   "lat": 37.88,
+   "lon": 284.67,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    4.5
+   ],
+   "nearest_brain_coral": "ESP_046514_2250",
+   "nearest_brain_coral_km": 532.9,
+   "ice_depth_min_m_0.1": 0.45,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.9,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N73",
+   "lat": 37.62,
+   "lon": 188.38,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    7.0
+   ],
+   "nearest_brain_coral": "ESP_048851_2190",
+   "nearest_brain_coral_km": 111.2,
+   "ice_depth_min_m_0.1": 0.7,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.4,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N74",
+   "lat": 36.25,
+   "lon": 71.38,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    5.0
+   ],
+   "nearest_brain_coral": "ESP_046654_2185",
+   "nearest_brain_coral_km": 721.9,
+   "ice_depth_min_m_0.1": 0.5,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.0,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N76",
+   "lat": 38.02,
+   "lon": 164.01,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    4.5,
+    2.75
+   ],
+   "nearest_brain_coral": "ESP_017231_2160",
+   "nearest_brain_coral_km": 135.2,
+   "ice_depth_min_m_0.1": 0.45,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.9,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N77",
+   "lat": -35.12,
+   "lon": 235.73,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    12.0
+   ],
+   "nearest_brain_coral": "ESP_057263_1375",
+   "nearest_brain_coral_km": 470.7,
+   "ice_depth_min_m_0.1": 1.2,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 2.4,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N78",
+   "lat": -45.43,
+   "lon": 88.02,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    2.5
+   ],
+   "nearest_brain_coral": "ESP_029022_1440",
+   "nearest_brain_coral_km": 1104.1,
+   "ice_depth_min_m_0.1": 0.25,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.5,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N79",
+   "lat": -49.88,
+   "lon": 99.96,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    2.0
+   ],
+   "nearest_brain_coral": "ESP_029022_1440",
+   "nearest_brain_coral_km": 932.8,
+   "ice_depth_min_m_0.1": 0.2,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.4,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N80",
+   "lat": -48.07,
+   "lon": 58.25,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    5.75,
+    3.25
+   ],
+   "nearest_brain_coral": "ESP_029022_1440",
+   "nearest_brain_coral_km": 2311.7,
+   "ice_depth_min_m_0.1": 0.58,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.15,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N81",
+   "lat": 42.79,
+   "lon": 238.09,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    5.0,
+    4.0
+   ],
+   "nearest_brain_coral": "ESP_052569_2200",
+   "nearest_brain_coral_km": 1590.9,
+   "ice_depth_min_m_0.1": 0.5,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.0,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N82",
+   "lat": 44.46,
+   "lon": 257.5,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    3.75
+   ],
+   "nearest_brain_coral": "ESP_028488_2265",
+   "nearest_brain_coral_km": 770.8,
+   "ice_depth_min_m_0.1": 0.38,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.75,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N83",
+   "lat": 36.92,
+   "lon": 230.69,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    4.5
+   ],
+   "nearest_brain_coral": "ESP_052569_2200",
+   "nearest_brain_coral_km": 1319.6,
+   "ice_depth_min_m_0.1": 0.45,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.9,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N85",
+   "lat": 41.02,
+   "lon": 126.3,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    12.5
+   ],
+   "nearest_brain_coral": "ESP_046704_2235",
+   "nearest_brain_coral_km": 220.4,
+   "ice_depth_min_m_0.1": 1.25,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 2.5,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N86",
+   "lat": 37.83,
+   "lon": 97.11,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    2.5
+   ],
+   "nearest_brain_coral": "ESP_046600_2140",
+   "nearest_brain_coral_km": 389.6,
+   "ice_depth_min_m_0.1": 0.25,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.5,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N87",
+   "lat": 46.83,
+   "lon": 112.36,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    3.5
+   ],
+   "nearest_brain_coral": "ESP_046704_2235",
+   "nearest_brain_coral_km": 772.9,
+   "ice_depth_min_m_0.1": 0.35,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.7,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N88",
+   "lat": 43.0,
+   "lon": 215.35,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    3.5
+   ],
+   "nearest_brain_coral": "ESP_052569_2200",
+   "nearest_brain_coral_km": 610.3,
+   "ice_depth_min_m_0.1": 0.35,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.7,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site N89",
+   "lat": 35.74,
+   "lon": 85.86,
+   "icy": "No",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    2.5
+   ],
+   "nearest_brain_coral": "ESP_046600_2140",
+   "nearest_brain_coral_km": 275.7,
+   "ice_depth_min_m_0.1": 0.25,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 0.5,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site P2",
+   "lat": 47.72,
+   "lon": 225.13,
+   "icy": "Possible",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    7.75
+   ],
+   "nearest_brain_coral": "ESP_052569_2200",
+   "nearest_brain_coral_km": 1082.3,
+   "ice_depth_min_m_0.1": 0.78,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.55,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site P3",
+   "lat": 40.12,
+   "lon": 157.93,
+   "icy": "Possible",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    8.0
+   ],
+   "nearest_brain_coral": "ESP_065230_2170",
+   "nearest_brain_coral_km": 258.2,
+   "ice_depth_min_m_0.1": 0.8,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.6,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site P12",
+   "lat": -42.58,
+   "lon": 226.83,
+   "icy": "Probable",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    5.5
+   ],
+   "nearest_brain_coral": "ESP_057263_1375",
+   "nearest_brain_coral_km": 167.8,
+   "ice_depth_min_m_0.1": 0.55,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.1,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site P16",
+   "lat": 45.99,
+   "lon": 209.71,
+   "icy": "Possible",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    5.75
+   ],
+   "nearest_brain_coral": "ESP_052569_2200",
+   "nearest_brain_coral_km": 495.9,
+   "ice_depth_min_m_0.1": 0.58,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.15,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site P19",
+   "lat": 46.94,
+   "lon": 225.59,
+   "icy": "Possible",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    5.75,
+    4.75
+   ],
+   "nearest_brain_coral": "ESP_052569_2200",
+   "nearest_brain_coral_km": 1086.7,
+   "ice_depth_min_m_0.1": 0.58,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.15,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site P21",
+   "lat": -41.26,
+   "lon": 287.67,
+   "icy": "Possible",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    10.75
+   ],
+   "nearest_brain_coral": "ESP_057263_1375",
+   "nearest_brain_coral_km": 2482.6,
+   "ice_depth_min_m_0.1": 1.07,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 2.15,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site P22",
+   "lat": 40.32,
+   "lon": 221.22,
+   "icy": "Possible",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    7.25,
+    5.75,
+    5.0
+   ],
+   "nearest_brain_coral": "ESP_052569_2200",
+   "nearest_brain_coral_km": 853.8,
+   "ice_depth_min_m_0.1": 0.73,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.45,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site P23",
+   "lat": 39.38,
+   "lon": 149.37,
+   "icy": "Possible",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    22.0
+   ],
+   "nearest_brain_coral": "ESP_036615_2150",
+   "nearest_brain_coral_km": 490.7,
+   "ice_depth_min_m_0.1": 2.2,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 4.4,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site P24",
+   "lat": 43.78,
+   "lon": 203.31,
+   "icy": "Possible",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    5.25,
+    4.0
+   ],
+   "nearest_brain_coral": "ESP_052569_2200",
+   "nearest_brain_coral_km": 254.0,
+   "ice_depth_min_m_0.1": 0.53,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.05,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site P25",
+   "lat": 37.34,
+   "lon": 182.19,
+   "icy": "Possible",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    8.0
+   ],
+   "nearest_brain_coral": "ESP_037247_2160",
+   "nearest_brain_coral_km": 110.5,
+   "ice_depth_min_m_0.1": 0.8,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.6,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site P26",
+   "lat": 42.77,
+   "lon": 204.27,
+   "icy": "Possible",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    5.0
+   ],
+   "nearest_brain_coral": "ESP_052569_2200",
+   "nearest_brain_coral_km": 208.0,
+   "ice_depth_min_m_0.1": 0.5,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.0,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site P27",
+   "lat": 48.29,
+   "lon": 221.93,
+   "icy": "Possible",
+   "d_icy_m": [],
+   "d_nonicy_m": [
+    5.5
+   ],
+   "nearest_brain_coral": "ESP_052569_2200",
+   "nearest_brain_coral_km": 976.6,
+   "ice_depth_min_m_0.1": 0.55,
+   "ice_depth_max_m_0.1": null,
+   "ice_depth_min_m_0.2": 1.1,
+   "ice_depth_max_m_0.2": null
+  },
+  {
+   "site": "Site 1",
+   "lat": 46.35,
+   "lon": 176.89,
+   "icy": "Yes",
+   "d_icy_m": [
+    4.0,
+    3.75
+   ],
+   "d_nonicy_m": [
+    4.5
+   ],
+   "nearest_brain_coral": "ESP_046821_2230",
+   "nearest_brain_coral_km": 210.3,
+   "ice_depth_min_m_0.1": null,
+   "ice_depth_max_m_0.1": 0.38,
+   "ice_depth_min_m_0.2": null,
+   "ice_depth_max_m_0.2": 0.75
+  },
+  {
+   "site": "Site 2",
+   "lat": 43.3,
+   "lon": 164.21,
+   "icy": "Yes",
+   "d_icy_m": [
+    6.0
+   ],
+   "d_nonicy_m": [
+    2.5
+   ],
+   "nearest_brain_coral": "ESP_046294_2215",
+   "nearest_brain_coral_km": 151.2,
+   "ice_depth_min_m_0.1": 0.25,
+   "ice_depth_max_m_0.1": 0.6,
+   "ice_depth_min_m_0.2": 0.5,
+   "ice_depth_max_m_0.2": 1.2
+  },
+  {
+   "site": "Site 4",
+   "lat": 45.07,
+   "lon": 164.7,
+   "icy": "Yes",
+   "d_icy_m": [
+    4.5
+   ],
+   "d_nonicy_m": [
+    4.0
+   ],
+   "nearest_brain_coral": "ESP_046294_2215",
+   "nearest_brain_coral_km": 255.7,
+   "ice_depth_min_m_0.1": 0.4,
+   "ice_depth_max_m_0.1": 0.45,
+   "ice_depth_min_m_0.2": 0.8,
+   "ice_depth_max_m_0.2": 0.9
+  },
+  {
+   "site": "Site 5",
+   "lat": 46.18,
+   "lon": 188.5,
+   "icy": "Yes",
+   "d_icy_m": [
+    12.0
+   ],
+   "d_nonicy_m": [],
+   "nearest_brain_coral": "ESP_052385_2205",
+   "nearest_brain_coral_km": 368.3,
+   "ice_depth_min_m_0.1": null,
+   "ice_depth_max_m_0.1": 1.2,
+   "ice_depth_min_m_0.2": null,
+   "ice_depth_max_m_0.2": 2.4
+  },
+  {
+   "site": "Site 7",
+   "lat": 44.22,
+   "lon": 164.2,
+   "icy": "Yes",
+   "d_icy_m": [
+    24.0,
+    10.75
+   ],
+   "d_nonicy_m": [
+    7.0,
+    6.0,
+    6.0,
+    5.5
+   ],
+   "nearest_brain_coral": "ESP_046294_2215",
+   "nearest_brain_coral_km": 205.6,
+   "ice_depth_min_m_0.1": 0.7,
+   "ice_depth_max_m_0.1": 1.07,
+   "ice_depth_min_m_0.2": 1.4,
+   "ice_depth_max_m_0.2": 2.15
+  },
+  {
+   "site": "Site 8",
+   "lat": 44.35,
+   "lon": 152.92,
+   "icy": "Yes",
+   "d_icy_m": [
+    6.75,
+    4.25
+   ],
+   "d_nonicy_m": [],
+   "nearest_brain_coral": "ESP_046294_2215",
+   "nearest_brain_coral_km": 548.6,
+   "ice_depth_min_m_0.1": null,
+   "ice_depth_max_m_0.1": 0.43,
+   "ice_depth_min_m_0.2": null,
+   "ice_depth_max_m_0.2": 0.85
+  },
+  {
+   "site": "Site 14",
+   "lat": 43.9,
+   "lon": 204.35,
+   "icy": "Yes",
+   "d_icy_m": [
+    12.75
+   ],
+   "d_nonicy_m": [],
+   "nearest_brain_coral": "ESP_052569_2200",
+   "nearest_brain_coral_km": 271.7,
+   "ice_depth_min_m_0.1": null,
+   "ice_depth_max_m_0.1": 1.28,
+   "ice_depth_min_m_0.2": null,
+   "ice_depth_max_m_0.2": 2.55
+  },
+  {
+   "site": "Site 18",
+   "lat": 39.11,
+   "lon": 190.25,
+   "icy": "Yes",
+   "d_icy_m": [
+    12.0,
+    11.5,
+    8.5,
+    8.0,
+    7.5
+   ],
+   "d_nonicy_m": [
+    8.5,
+    6.25,
+    5.0
+   ],
+   "nearest_brain_coral": "ESP_051264_2195",
+   "nearest_brain_coral_km": 13.7,
+   "ice_depth_min_m_0.1": 0.62,
+   "ice_depth_max_m_0.1": 0.75,
+   "ice_depth_min_m_0.2": 1.25,
+   "ice_depth_max_m_0.2": 1.5
+  },
+  {
+   "site": "Site 31",
+   "lat": 42.58,
+   "lon": 189.02,
+   "icy": "Yes",
+   "d_icy_m": [
+    6.0
+   ],
+   "d_nonicy_m": [
+    2.5
+   ],
+   "nearest_brain_coral": "ESP_046926_2200",
+   "nearest_brain_coral_km": 185.0,
+   "ice_depth_min_m_0.1": 0.25,
+   "ice_depth_max_m_0.1": 0.6,
+   "ice_depth_min_m_0.2": 0.5,
+   "ice_depth_max_m_0.2": 1.2
+  },
+  {
+   "site": "Site 32",
+   "lat": 45.85,
+   "lon": 147.2,
+   "icy": "Yes",
+   "d_icy_m": [
+    7.25,
+    6.75
+   ],
+   "d_nonicy_m": [
+    4.75
+   ],
+   "nearest_brain_coral": "ESP_046704_2235",
+   "nearest_brain_coral_km": 730.7,
+   "ice_depth_min_m_0.1": 0.48,
+   "ice_depth_max_m_0.1": 0.68,
+   "ice_depth_min_m_0.2": 0.95,
+   "ice_depth_max_m_0.2": 1.35
+  },
+  {
+   "site": "Site 37",
+   "lat": 41.46,
+   "lon": 48.76,
+   "icy": "Yes",
+   "d_icy_m": [
+    48.0
+   ],
+   "d_nonicy_m": [],
+   "nearest_brain_coral": "ESP_055146_2220",
+   "nearest_brain_coral_km": 0.7,
+   "ice_depth_min_m_0.1": null,
+   "ice_depth_max_m_0.1": 4.8,
+   "ice_depth_min_m_0.2": null,
+   "ice_depth_max_m_0.2": 9.6
+  },
+  {
+   "site": "Site 38",
+   "lat": 41.91,
+   "lon": 36.42,
+   "icy": "Yes",
+   "d_icy_m": [
+    16.0
+   ],
+   "d_nonicy_m": [],
+   "nearest_brain_coral": "ESP_046747_2220",
+   "nearest_brain_coral_km": 0.6,
+   "ice_depth_min_m_0.1": null,
+   "ice_depth_max_m_0.1": 1.6,
+   "ice_depth_min_m_0.2": null,
+   "ice_depth_max_m_0.2": 3.2
+  },
+  {
+   "site": "Site 44",
+   "lat": -46.21,
+   "lon": 208.64,
+   "icy": "Yes",
+   "d_icy_m": [
+    7.0,
+    4.5
+   ],
+   "d_nonicy_m": [],
+   "nearest_brain_coral": "ESP_057263_1375",
+   "nearest_brain_coral_km": 963.3,
+   "ice_depth_min_m_0.1": null,
+   "ice_depth_max_m_0.1": 0.45,
+   "ice_depth_min_m_0.2": null,
+   "ice_depth_max_m_0.2": 0.9
+  },
+  {
+   "site": "Site 46",
+   "lat": 46.62,
+   "lon": 171.88,
+   "icy": "Yes",
+   "d_icy_m": [
+    6.0
+   ],
+   "d_nonicy_m": [
+    4.0
+   ],
+   "nearest_brain_coral": "ESP_046821_2230",
+   "nearest_brain_coral_km": 288.4,
+   "ice_depth_min_m_0.1": 0.4,
+   "ice_depth_max_m_0.1": 0.6,
+   "ice_depth_min_m_0.2": 0.8,
+   "ice_depth_max_m_0.2": 1.2
+  },
+  {
+   "site": "Site 47",
+   "lat": 39.56,
+   "lon": 202.42,
+   "icy": "Yes",
+   "d_icy_m": [
+    5.5
+   ],
+   "d_nonicy_m": [],
+   "nearest_brain_coral": "ESP_052569_2200",
+   "nearest_brain_coral_km": 0.9,
+   "ice_depth_min_m_0.1": null,
+   "ice_depth_max_m_0.1": 0.55,
+   "ice_depth_min_m_0.2": null,
+   "ice_depth_max_m_0.2": 1.1
+  },
+  {
+   "site": "Site 48",
+   "lat": 47.43,
+   "lon": 112.01,
+   "icy": "Yes",
+   "d_icy_m": [
+    8.0,
+    6.75
+   ],
+   "d_nonicy_m": [
+    7.0,
+    6.25,
+    4.25
+   ],
+   "nearest_brain_coral": "ESP_046704_2235",
+   "nearest_brain_coral_km": 793.0,
+   "ice_depth_min_m_0.1": 0.62,
+   "ice_depth_max_m_0.1": 0.68,
+   "ice_depth_min_m_0.2": 1.25,
+   "ice_depth_max_m_0.2": 1.35
+  }
+ ],
+ "model_edges": {
+  "brain_coral_edge_north_lat": 35.01,
+  "model_elevation_m": -3000.0,
+  "brain_coral_median_elevation_m": -2546.0,
+  "surface": {
+   "inertia": 250.0,
+   "albedo": 0.25
+  },
+  "rows": [
+   {
+    "ls_perihelion": 251.0,
+    "obliquity": 15.0,
+    "edge_N_0.5m": 68.0,
+    "edge_S_0.5m": -69.0,
+    "edge_N_0.5m_at_elev": 67.0,
+    "edge_N_1m": 65.0,
+    "edge_S_1m": -64.0,
+    "edge_N_1m_at_elev": 64.0,
+    "edge_N_5m": 64.0,
+    "edge_S_5m": -61.0,
+    "edge_N_5m_at_elev": 63.0
+   },
+   {
+    "ls_perihelion": 251.0,
+    "obliquity": 17.5,
+    "edge_N_0.5m": 68.0,
+    "edge_S_0.5m": -69.0,
+    "edge_N_0.5m_at_elev": 67.0,
+    "edge_N_1m": 64.0,
+    "edge_S_1m": -62.0,
+    "edge_N_1m_at_elev": 63.0,
+    "edge_N_5m": 62.0,
+    "edge_S_5m": -59.0,
+    "edge_N_5m_at_elev": 61.0
+   },
+   {
+    "ls_perihelion": 251.0,
+    "obliquity": 20.0,
+    "edge_N_0.5m": 67.0,
+    "edge_S_0.5m": -69.0,
+    "edge_N_0.5m_at_elev": 66.0,
+    "edge_N_1m": 62.0,
+    "edge_S_1m": -60.0,
+    "edge_N_1m_at_elev": 61.0,
+    "edge_N_5m": 60.0,
+    "edge_S_5m": -56.0,
+    "edge_N_5m_at_elev": 59.0
+   },
+   {
+    "ls_perihelion": 251.0,
+    "obliquity": 22.5,
+    "edge_N_0.5m": 66.0,
+    "edge_S_0.5m": -69.0,
+    "edge_N_0.5m_at_elev": 64.0,
+    "edge_N_1m": 60.0,
+    "edge_S_1m": -57.0,
+    "edge_N_1m_at_elev": 58.0,
+    "edge_N_5m": 57.0,
+    "edge_S_5m": -53.0,
+    "edge_N_5m_at_elev": 56.0
+   },
+   {
+    "ls_perihelion": 251.0,
+    "obliquity": 25.19,
+    "edge_N_0.5m": 64.0,
+    "edge_S_0.5m": -68.0,
+    "edge_N_0.5m_at_elev": 62.0,
+    "edge_N_1m": 56.0,
+    "edge_S_1m": -54.0,
+    "edge_N_1m_at_elev": 55.0,
+    "edge_N_5m": 54.0,
+    "edge_S_5m": -49.0,
+    "edge_N_5m_at_elev": 52.0
+   },
+   {
+    "ls_perihelion": 251.0,
+    "obliquity": 27.5,
+    "edge_N_0.5m": 63.0,
+    "edge_S_0.5m": -68.0,
+    "edge_N_0.5m_at_elev": 60.0,
+    "edge_N_1m": 54.0,
+    "edge_S_1m": -51.0,
+    "edge_N_1m_at_elev": 52.0,
+    "edge_N_5m": 51.0,
+    "edge_S_5m": -46.0,
+    "edge_N_5m_at_elev": 49.0
+   },
+   {
+    "ls_perihelion": 251.0,
+    "obliquity": 30.0,
+    "edge_N_0.5m": 60.0,
+    "edge_S_0.5m": -67.0,
+    "edge_N_0.5m_at_elev": 56.0,
+    "edge_N_1m": 50.0,
+    "edge_S_1m": -47.0,
+    "edge_N_1m_at_elev": 48.0,
+    "edge_N_5m": 47.0,
+    "edge_S_5m": -42.0,
+    "edge_N_5m_at_elev": 45.0
+   },
+   {
+    "ls_perihelion": 251.0,
+    "obliquity": 32.5,
+    "edge_N_0.5m": 54.0,
+    "edge_S_0.5m": -59.0,
+    "edge_N_0.5m_at_elev": 50.0,
+    "edge_N_1m": 45.0,
+    "edge_S_1m": -41.0,
+    "edge_N_1m_at_elev": 42.0,
+    "edge_N_5m": 42.0,
+    "edge_S_5m": -37.0,
+    "edge_N_5m_at_elev": 39.0
+   },
+   {
+    "ls_perihelion": 251.0,
+    "obliquity": 35.0,
+    "edge_N_0.5m": 46.0,
+    "edge_S_0.5m": -50.0,
+    "edge_N_0.5m_at_elev": 41.0,
+    "edge_N_1m": 37.0,
+    "edge_S_1m": -35.0,
+    "edge_N_1m_at_elev": 32.0,
+    "edge_N_5m": 34.0,
+    "edge_S_5m": -29.0,
+    "edge_N_5m_at_elev": 29.0
+   },
+   {
+    "ls_perihelion": 251.0,
+    "obliquity": 37.5,
+    "edge_N_0.5m": 38.0,
+    "edge_S_0.5m": -43.0,
+    "edge_N_0.5m_at_elev": 26.0,
+    "edge_N_1m": 28.0,
+    "edge_S_1m": -26.0,
+    "edge_N_1m_at_elev": 20.0,
+    "edge_N_5m": 24.0,
+    "edge_S_5m": -19.0,
+    "edge_N_5m_at_elev": 16.0
+   },
+   {
+    "ls_perihelion": 251.0,
+    "obliquity": 40.0,
+    "edge_N_0.5m": 10.0,
+    "edge_S_0.5m": -33.0,
+    "edge_N_0.5m_at_elev": 1.0,
+    "edge_N_1m": 6.0,
+    "edge_S_1m": -5.0,
+    "edge_N_1m_at_elev": 1.0,
+    "edge_N_5m": 1.0,
+    "edge_S_5m": -1.0,
+    "edge_N_5m_at_elev": 1.0
+   },
+   {
+    "ls_perihelion": 251.0,
+    "obliquity": 42.5,
+    "edge_N_0.5m": 1.0,
+    "edge_S_0.5m": -1.0,
+    "edge_N_0.5m_at_elev": 1.0,
+    "edge_N_1m": 1.0,
+    "edge_S_1m": -1.0,
+    "edge_N_1m_at_elev": 1.0,
+    "edge_N_5m": 1.0,
+    "edge_S_5m": -1.0,
+    "edge_N_5m_at_elev": 1.0
+   },
+   {
+    "ls_perihelion": 251.0,
+    "obliquity": 45.0,
+    "edge_N_0.5m": 1.0,
+    "edge_S_0.5m": -1.0,
+    "edge_N_0.5m_at_elev": 1.0,
+    "edge_N_1m": 1.0,
+    "edge_S_1m": -1.0,
+    "edge_N_1m_at_elev": 1.0,
+    "edge_N_5m": 1.0,
+    "edge_S_5m": -1.0,
+    "edge_N_5m_at_elev": 1.0
+   },
+   {
+    "ls_perihelion": 71.0,
+    "obliquity": 15.0,
+    "edge_N_0.5m": 69.0,
+    "edge_S_0.5m": -68.0,
+    "edge_N_0.5m_at_elev": 68.0,
+    "edge_N_1m": 64.0,
+    "edge_S_1m": -65.0,
+    "edge_N_1m_at_elev": 63.0,
+    "edge_N_5m": 61.0,
+    "edge_S_5m": -63.0,
+    "edge_N_5m_at_elev": 60.0
+   },
+   {
+    "ls_perihelion": 71.0,
+    "obliquity": 17.5,
+    "edge_N_0.5m": 69.0,
+    "edge_S_0.5m": -68.0,
+    "edge_N_0.5m_at_elev": 68.0,
+    "edge_N_1m": 62.0,
+    "edge_S_1m": -63.0,
+    "edge_N_1m_at_elev": 61.0,
+    "edge_N_5m": 59.0,
+    "edge_S_5m": -61.0,
+    "edge_N_5m_at_elev": 58.0
+   },
+   {
+    "ls_perihelion": 71.0,
+    "obliquity": 20.0,
+    "edge_N_0.5m": 69.0,
+    "edge_S_0.5m": -67.0,
+    "edge_N_0.5m_at_elev": 68.0,
+    "edge_N_1m": 61.0,
+    "edge_S_1m": -62.0,
+    "edge_N_1m_at_elev": 59.0,
+    "edge_N_5m": 57.0,
+    "edge_S_5m": -59.0,
+    "edge_N_5m_at_elev": 56.0
+   },
+   {
+    "ls_perihelion": 71.0,
+    "obliquity": 22.5,
+    "edge_N_0.5m": 69.0,
+    "edge_S_0.5m": -66.0,
+    "edge_N_0.5m_at_elev": 67.0,
+    "edge_N_1m": 58.0,
+    "edge_S_1m": -59.0,
+    "edge_N_1m_at_elev": 56.0,
+    "edge_N_5m": 54.0,
+    "edge_S_5m": -56.0,
+    "edge_N_5m_at_elev": 52.0
+   },
+   {
+    "ls_perihelion": 71.0,
+    "obliquity": 25.19,
+    "edge_N_0.5m": 69.0,
+    "edge_S_0.5m": -64.0,
+    "edge_N_0.5m_at_elev": 65.0,
+    "edge_N_1m": 55.0,
+    "edge_S_1m": -56.0,
+    "edge_N_1m_at_elev": 53.0,
+    "edge_N_5m": 50.0,
+    "edge_S_5m": -53.0,
+    "edge_N_5m_at_elev": 49.0
+   },
+   {
+    "ls_perihelion": 71.0,
+    "obliquity": 27.5,
+    "edge_N_0.5m": 70.0,
+    "edge_S_0.5m": -62.0,
+    "edge_N_0.5m_at_elev": 64.0,
+    "edge_N_1m": 51.0,
+    "edge_S_1m": -53.0,
+    "edge_N_1m_at_elev": 49.0,
+    "edge_N_5m": 47.0,
+    "edge_S_5m": -50.0,
+    "edge_N_5m_at_elev": 45.0
+   },
+   {
+    "ls_perihelion": 71.0,
+    "obliquity": 30.0,
+    "edge_N_0.5m": 70.0,
+    "edge_S_0.5m": -59.0,
+    "edge_N_0.5m_at_elev": 61.0,
+    "edge_N_1m": 47.0,
+    "edge_S_1m": -49.0,
+    "edge_N_1m_at_elev": 45.0,
+    "edge_N_5m": 43.0,
+    "edge_S_5m": -47.0,
+    "edge_N_5m_at_elev": 42.0
+   },
+   {
+    "ls_perihelion": 71.0,
+    "obliquity": 32.5,
+    "edge_N_0.5m": 61.0,
+    "edge_S_0.5m": -53.0,
+    "edge_N_0.5m_at_elev": 55.0,
+    "edge_N_1m": 42.0,
+    "edge_S_1m": -44.0,
+    "edge_N_1m_at_elev": 40.0,
+    "edge_N_5m": 38.0,
+    "edge_S_5m": -41.0,
+    "edge_N_5m_at_elev": 35.0
+   },
+   {
+    "ls_perihelion": 71.0,
+    "obliquity": 35.0,
+    "edge_N_0.5m": 51.0,
+    "edge_S_0.5m": -45.0,
+    "edge_N_0.5m_at_elev": 46.0,
+    "edge_N_1m": 36.0,
+    "edge_S_1m": -37.0,
+    "edge_N_1m_at_elev": 32.0,
+    "edge_N_5m": 30.0,
+    "edge_S_5m": -33.0,
+    "edge_N_5m_at_elev": 26.0
+   },
+   {
+    "ls_perihelion": 71.0,
+    "obliquity": 37.5,
+    "edge_N_0.5m": 44.0,
+    "edge_S_0.5m": -37.0,
+    "edge_N_0.5m_at_elev": 38.0,
+    "edge_N_1m": 27.0,
+    "edge_S_1m": -27.0,
+    "edge_N_1m_at_elev": 20.0,
+    "edge_N_5m": 21.0,
+    "edge_S_5m": -23.0,
+    "edge_N_5m_at_elev": 14.0
+   },
+   {
+    "ls_perihelion": 71.0,
+    "obliquity": 40.0,
+    "edge_N_0.5m": 33.0,
+    "edge_S_0.5m": -10.0,
+    "edge_N_0.5m_at_elev": 1.0,
+    "edge_N_1m": 7.0,
+    "edge_S_1m": -6.0,
+    "edge_N_1m_at_elev": 1.0,
+    "edge_N_5m": 1.0,
+    "edge_S_5m": -1.0,
+    "edge_N_5m_at_elev": 1.0
+   },
+   {
+    "ls_perihelion": 71.0,
+    "obliquity": 42.5,
+    "edge_N_0.5m": 1.0,
+    "edge_S_0.5m": -1.0,
+    "edge_N_0.5m_at_elev": 1.0,
+    "edge_N_1m": 1.0,
+    "edge_S_1m": -1.0,
+    "edge_N_1m_at_elev": 1.0,
+    "edge_N_5m": 1.0,
+    "edge_S_5m": -1.0,
+    "edge_N_5m_at_elev": 1.0
+   },
+   {
+    "ls_perihelion": 71.0,
+    "obliquity": 45.0,
+    "edge_N_0.5m": 1.0,
+    "edge_S_0.5m": -1.0,
+    "edge_N_0.5m_at_elev": 1.0,
+    "edge_N_1m": 1.0,
+    "edge_S_1m": -1.0,
+    "edge_N_1m_at_elev": 1.0,
+    "edge_N_5m": 1.0,
+    "edge_S_5m": -1.0,
+    "edge_N_5m_at_elev": 1.0
+   }
+  ],
+  "obliquity_reaching_band_edge": {
+   "edge_N_0.5m_ls251": 37.8,
+   "edge_N_1m_ls251": 35.6,
+   "edge_N_1m_at_elev_ls251": 34.2,
+   "edge_N_5m_ls251": 34.7,
+   "edge_N_0.5m_ls71": 39.5,
+   "edge_N_1m_ls71": 35.3,
+   "edge_N_1m_at_elev_ls71": 34.1,
+   "edge_N_5m_ls71": 33.4
+  },
+  "edge_today": {
+   "edge_N_1m_ls251": 56.0,
+   "edge_N_1m_at_elev_ls251": 55.0,
+   "edge_N_1m_ls71": 55.0,
+   "edge_N_1m_at_elev_ls71": 53.0
+  },
+  "mean_obliquity": {
+   "last_4myr": 26.0,
+   "4_to_20myr": 35.9
+  }
+ },
+ "calibrated_edges": {
+  "climate_commit": "5f400ac",
+  "max_obliquity": 37.5,
+  "surfaces": {
+   "nominal": {
+    "inertia": 250.0,
+    "today_0.5m_ls251": 63.0,
+    "obliquity_0.5m_ls251": null,
+    "today_1m_ls251": 55.0,
+    "obliquity_1m_ls251": 35.6,
+    "today_0.5m_ls71": 65.0,
+    "obliquity_0.5m_ls71": null,
+    "today_1m_ls71": 52.0,
+    "obliquity_1m_ls71": 34.6
+   },
+   "nightfit": {
+    "inertia": 142.0,
+    "today_0.5m_ls251": 54.0,
+    "obliquity_0.5m_ls251": 33.5,
+    "today_1m_ls251": 50.0,
+    "obliquity_1m_ls251": 32.7,
+    "today_0.5m_ls71": 51.0,
+    "obliquity_0.5m_ls71": 33.1,
+    "today_1m_ls71": 45.0,
+    "obliquity_1m_ls71": 30.7
+   }
+  }
+ },
+ "not_validated": [
+  "Depth to ice from crater size assumes a crater reaches 0.1 of its diameter (0.2 as the generous case); real excavation depths of 1–50 m new craters were not measured here, and an ice-free crater can hide pore ice that does not show as bright material (Dundas et al. 2014 Table 3).",
+  [
+   "The exposure catalogue is the Dundas et al. (2021) data release (new craters poleward of 35° and scarps found up to 2020) plus the 35°N crater of 2021; craters found since are not in it. New craters are found where CTX happened to look twice, so a region with no catalogued crater is unsampled, not ice-free.",
+   "SWIM values were checked against the SWIM browse images only by eye; the neutron layer is SWIM's rescaling of Pathare et al. (2018) lower-layer hydrogen (≥25% → 1, <5% → −1), not the hydrogen itself."
+  ],
+  "Neutron and GRS footprints (~500 km) are wider than the distance between brain coral and its controls in the same region; they can compare regions, not an image with its surroundings.",
+  "SHARAD surface power consistency is a five-level class of the global distribution (SWIM 2.0), not calibrated power; SHARAD radargrams were not read here."
+ ]
+}

@@ -1,0 +1,32 @@
+site,lat,lon,kind,n_images,first_image,title
+0,43.2815,164.222,impact,2,ESP_014264_2235,New crater with ice
+1,55.5543,150.6267,impact,6,ESP_015926_2360,New crater with ice exposure
+2,45.0371,164.715,impact,9,ESP_015965_2255,New impact site with fading ice
+3,46.1437,188.5115,impact,4,ESP_016096_2265,New impact ice monitoring
+4,44.1904,164.216,impact,9,ESP_017376_2245,Monitor impact-exposed ice
+5,50.6499,278.3989,impact,7,ESP_017530_2310,Monitor ice exposed by impact
+6,50.4917,265.211,impact,6,ESP_019060_2310,Monitor impact-exposed ice
+7,60.9625,238.74,impact,4,ESP_019351_2415,Monitor impact ice exposure
+8,64.282,231.5223,impact,3,ESP_019826_2445,Impact ice exposure monitoring
+9,63.9056,44.8916,impact,5,ESP_019991_2440,Impact ice exposure monitoring
+10,44.3307,152.9342,impact_possible,6,ESP_017561_2245,Possible ice exposure in fresh impact crater
+11,43.8866,204.3439,impact,8,ESP_025840_2240,Monitor ice-exposing crater
+12,51.9953,214.6963,impact_possible,3,ESP_027000_2325,Candidate new impact site with possible ice
+13,50.4565,161.0045,impact_possible,4,ESP_027002_2310,Candidate new impact site with possible ice
+14,39.093,190.283,impact_possible,1,ESP_029256_2195,Candidate ice exposed impact
+15,-73.696,250.643,impact_possible,1,ESP_032340_1060,Candidate new impact site with possible ice
+16,-71.5066,191.544,impact,5,ESP_038672_1085,Monitor defrosting of ice-exposing crater
+17,-56.591,114.045,scarp,1,ESP_041391_1230,Scarp with ice
+18,-55.135,109.405,scarp,1,ESP_049461_1245,Scarp with ice
+19,-57.243,89.679,scarp,1,ESP_067291_1225,Ice-rich scarp hosting mid-latitude mantle
+20,58.6012,244.5578,scarp,5,ESP_070807_2390,Icy scarp monitoring
+21,84.235,98.436,impact,1,ESP_070917_2645,North polar layered deposit icy impact
+22,50.1787,241.0213,scarp,3,ESP_070939_2305,Small icy scarp
+23,56.931,216.8762,scarp,4,ESP_071507_2370,Icy scarp monitoring
+24,-54.761,137.337,scarp,1,ESP_073198_1250,Gullies and icy scarp monitoring
+25,-58.073,93.699,scarp,1,ESP_074993_1215,Monitoring icy scarp
+26,-56.1775,103.1305,scarp,2,ESP_075230_1235,Icy scarp
+27,-56.5865,50.593,scarp,2,ESP_075232_1230,Ice-exposing scarp
+28,-68.875,139.896,impact_possible,1,ESP_075664_1110,Possible ice-exposing crater in Vastitas
+29,56.605,195.692,scarp,1,ESP_079235_2370,Icy scarp monitoring
+30,40.104,157.936,impact_possible,2,ESP_026989_2205,Candidate new impact site with possible ice

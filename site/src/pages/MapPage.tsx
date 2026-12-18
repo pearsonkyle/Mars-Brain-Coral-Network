@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { pdsPaths } from "../hirise";
 import { findImage, latitudeBins, loadResults, STATUS, STATUS_LABEL, type Results } from "../map/data";
 import { MarsMap, STATUS_STYLE } from "../map/MarsMap";
-import { MaskOverlay } from "../components/MaskOverlay";
+import { CrismControls, CrismLayer, ImageLayer, InertiaLegend, type LayerChoice, Measurements, NightLegend, OVERLAY_SETS, overlayParam, type OverlaySet, RockCropPanel, RocksPanel, useOverlays, useSite } from "../components/SiteLayers";
+import { diverging, SITE_NOTES } from "../map/layers";
+import { CONTRAST_LIMIT, contrastTint, type ThermalChecks } from "../map/thermal";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -41,7 +43,16 @@ function LatitudeChart({ results }: { results: Results }) {
 function Detail({ results, i, onClose }: { results: Results; i: number; onClose: () => void }) {
   const id = results.id[i];
   const p = pdsPaths(id);
-  const [showMask, setShowMask] = useState(true);
+  const [choice, setChoice] = useState<LayerChoice>("mask");
+  const { entry, layers } = useSite(id);
+  const sets = { crism: useOverlays("crism", id), survey: useOverlays("survey", id), mms: useOverlays("mms", id), cassis: useOverlays("cassis", id) };
+  // An overlay chosen on one image may not exist for the next: fall back to the mask there.
+  const set = choice in OVERLAY_SETS && sets[choice as OverlaySet] ? (choice as OverlaySet) : null;
+  const shown: LayerChoice = set || !(choice in OVERLAY_SETS) ? choice : "mask";
+  const overlay = set ? sets[set] : null;
+  const [picked, setPicked] = useState<Partial<Record<OverlaySet, string>>>({});
+  const param = set && overlay ? overlayParam(overlay.images[id]?.files ?? {}, picked[set] ?? OVERLAY_SETS[set].first) : "";
+  const setParam = (v: string) => set && setPicked((old) => ({ ...old, [set]: v }));
   const [thumbOk, setThumbOk] = useState(true);
   useEffect(() => setThumbOk(true), [id]);
   const s = results.status[i];
@@ -58,16 +69,31 @@ function Detail({ results, i, onClose }: { results: Results; i: number; onClose:
         ) : (
           <p className="muted">No preview image.</p>
         )}
-        {hasMask && showMask && thumbOk && (
-          <MaskOverlay src={`${BASE}data/masks/${id}.png`} />
-        )}
+        {thumbOk && !set && <ImageLayer id={id} choice={shown} layers={layers} hasMask={hasMask} />}
+        {thumbOk && set && overlay && <CrismLayer id={id} crism={overlay} param={param} dir={OVERLAY_SETS[set].dir} />}
       </div>
-      {hasMask && (
-        <label className="toggle">
-          <input type="checkbox" checked={showMask} onChange={(e) => setShowMask(e.target.checked)} />
-          Classifier mask (each pixel is a 128 m tile)
-        </label>
+      {(hasMask || layers || sets.crism || sets.survey || sets.mms || sets.cassis) && (
+        <div className="seg layer-seg" role="group" aria-label="Layer over the image">
+          {([
+            ["mask", "Brain coral", hasMask],
+            ["inertia", "Thermal inertia", !!layers?.layers.themis_ti],
+            ["night", "Night temperature", !!layers?.layers.themis_night],
+            ["crism", OVERLAY_SETS.crism.label, !!sets.crism],
+            ["survey", OVERLAY_SETS.survey.label, !!sets.survey],
+            ["mms", OVERLAY_SETS.mms.label, !!sets.mms],
+            ["cassis", OVERLAY_SETS.cassis.label, !!sets.cassis],
+            ["valid", "No-data tiles", !!layers?.layers.valid],
+            ["none", "Image only", true],
+          ] as [LayerChoice, string, boolean][]).filter(([, , ok]) => ok).map(([k, label]) => (
+            <button key={k} className={shown === k ? "button" : "button secondary"} aria-pressed={shown === k} onClick={() => setChoice(k)}>{label}</button>
+          ))}
+        </div>
       )}
+      {shown === "mask" && hasMask && <p className="muted small">Classifier mask: each square is a 128 m tile.</p>}
+      {shown === "inertia" && layers && <InertiaLegend layers={layers} />}
+      {shown === "night" && layers && <NightLegend layers={layers} />}
+      {set && overlay && <CrismControls id={id} crism={overlay} param={param} setParam={setParam} dir={OVERLAY_SETS[set].dir} />}
+      {shown === "valid" && <p className="muted small">Red: tiles with image data over less than 95% of their area, left out of every inside-versus-outside comparison.</p>}
       <dl className="facts">
         <div><dt>Latitude</dt><dd>{results.lat[i].toFixed(2)}°</dd></div>
         <div><dt>Longitude</dt><dd>{results.lon[i].toFixed(2)}°E</dd></div>
@@ -77,14 +103,23 @@ function Detail({ results, i, onClose }: { results: Results; i: number; onClose:
         <div><dt>Segmented area</dt><dd>{results.coverage[i] ? `${results.coverage[i].toFixed(1)}%` : "–"}</dd></div>
         {results.comment[i] && <div className="wide"><dt>Reviewer note</dt><dd>{results.comment[i]}</dd></div>}
       </dl>
+      {entry && <Measurements rows={entry.rows} />}
+      {SITE_NOTES[id] && <p className="note">{SITE_NOTES[id]}</p>}
+      {layers?.layers.rock_crop && <RockCropPanel layers={layers} />}
+      {layers?.layers.rocks && <RocksPanel layers={layers} />}
       <div className="actions">
-        <a className="button" href={`#/classify?id=${id}`}>Run the classifier on it</a>
+        <a className="button" href={`#/analyze/classify?id=${id}`}>Run the classifier on it</a>
         <a href={p.page} target="_blank" rel="noreferrer">HiRISE page ↗</a>
         <a href={p.jp2} rel="noreferrer">RED .JP2</a>
         <a href={p.lbl} rel="noreferrer">.LBL</a>
       </div>
     </aside>
   );
+}
+
+function pctOf(t: ThermalChecks, group: string, hemisphere: string): string {
+  const g = t.contrast_groups.find((x) => x.group === group && x.hemisphere === hemisphere);
+  return g ? `${(100 * g.median_rel).toFixed(1)}% (${g.n})` : "–";
 }
 
 export function MapPage({ initialId }: { initialId?: string }) {
@@ -94,10 +129,23 @@ export function MapPage({ initialId }: { initialId?: string }) {
   const [selected, setSelected] = useState<number | null>(null);
   const [query, setQuery] = useState(initialId ?? "");
   const [focus, setFocus] = useState<{ lon: number; lat: number; token: number } | null>(null);
+  const [thermalOn, setThermalOn] = useState(false);
+  const [thermal, setThermal] = useState<ThermalChecks | null>(null);
+  const [thermalError, setThermalError] = useState<string | null>(null);
 
   useEffect(() => {
     loadResults(`${BASE}data/results.json`).then(setResults, (e: Error) => setError(e.message));
   }, []);
+  useEffect(() => {
+    if (!thermalOn || thermal) return;
+    fetch(`${BASE}data/thermal_checks.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then(setThermal, (e: Error) => setThermalError(e.message));
+  }, [thermalOn, thermal]);
+  const tint = useMemo(
+    () => (thermalOn && thermal && results ? contrastTint(results, thermal.contrast, (g) => g !== "maybe") : null),
+    [thermalOn, thermal, results],
+  );
 
   const counts = useMemo(() => {
     const c = [0, 0, 0, 0, 0];
@@ -108,7 +156,7 @@ export function MapPage({ initialId }: { initialId?: string }) {
   const select = (i: number | null, fly = false) => {
     setSelected(i);
     if (i !== null && results) {
-      history.replaceState(null, "", `#/map?id=${results.id[i]}`);
+      history.replaceState(null, "", `#/explore?id=${results.id[i]}`);
       if (fly) setFocus({ lon: results.lon[i], lat: results.lat[i], token: Date.now() });
     }
   };
@@ -134,6 +182,7 @@ export function MapPage({ initialId }: { initialId?: string }) {
         onSelect={(i) => select(i)}
         basemap={`${BASE}data/mars_basemap.jpg`}
         focus={focus}
+        tint={tint}
       />
       <section className="panel floating" aria-label="Results">
         <h1>Brain coral on Mars</h1>
@@ -175,6 +224,31 @@ export function MapPage({ initialId }: { initialId?: string }) {
               </label>
             );
           })}
+        </fieldset>
+        <fieldset className="legend">
+          <legend>Thermal inertia</legend>
+          <label>
+            <input type="checkbox" checked={thermalOn} onChange={(e) => setThermalOn(e.target.checked)} />
+            <span className="grow">Colour images by brain coral's inertia against the rest of the image</span>
+            {tint && <span className="num">{tint.index.length.toLocaleString()}</span>}
+          </label>
+          {thermalOn && thermalError && <p className="muted small">Could not load the contrasts ({thermalError}).</p>}
+          {thermalOn && thermal && (
+            <div className="layer-legend">
+              <div
+                className="ramp"
+                style={{ background: `linear-gradient(90deg, ${[-1, -0.5, 0, 0.5, 1].map((t) => `rgb(${diverging(t * CONTRAST_LIMIT, CONTRAST_LIMIT).join(",")})`).join(", ")})` }}
+              />
+              <div className="ramp-ticks"><span>−{100 * CONTRAST_LIMIT}% less inert</span><span>same</span><span>+{100 * CONTRAST_LIMIT}%</span></div>
+              <p className="muted small">
+                THEMIS inertia (100 m) under the classifier's brain coral tiles over the rest of the same image, for confirmed and
+                rejected images and unvetted candidates at 25–60° north and south. Medians: confirmed{" "}
+                {pctOf(thermal, "confirmed", "north")}; strong candidates {pctOf(thermal, "candidate strong", "north")} north and{" "}
+                {pctOf(thermal, "candidate strong", "south")} south; rejected {pctOf(thermal, "rejected", "north")}. Candidates are
+                not vetted; <a href="#/analyze/apart">What sets it apart</a> has the checks of the maps themselves.
+              </p>
+            </div>
+          )}
         </fieldset>
         <LatitudeChart results={results} />
       </section>

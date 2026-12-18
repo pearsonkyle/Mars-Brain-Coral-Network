@@ -1,0 +1,64 @@
+{
+ "images": [
+  {
+   "file": "ESP_042778_2225_w5.jpg",
+   "scene": "ESP_042778_2225",
+   "pixel_m": 0.5,
+   "survey_wavelength_m": 11.23,
+   "survey_pixel_m": 0.25,
+   "lat": 42.037,
+   "lon": 30.013
+  },
+  {
+   "file": "ESP_044044_2160_w3.jpg",
+   "scene": "ESP_044044_2160",
+   "pixel_m": 0.5,
+   "survey_wavelength_m": 21.38,
+   "survey_pixel_m": 0.25,
+   "lat": 35.488,
+   "lon": 26.303
+  },
+  {
+   "file": "ESP_045937_2190_w1.jpg",
+   "scene": "ESP_045937_2190",
+   "pixel_m": 0.5,
+   "survey_wavelength_m": 9.03,
+   "survey_pixel_m": 0.25,
+   "lat": 38.441,
+   "lon": -167.794
+  },
+  {
+   "file": "ESP_016287_2205_w0.jpg",
+   "scene": "ESP_016287_2205",
+   "pixel_m": 0.5,
+   "survey_wavelength_m": 17.06,
+   "survey_pixel_m": 0.25,
+   "lat": 40.046,
+   "lon": 15.523
+  }
+ ],
+ "dtms": [
+  {
+   "file": "ESP_035862_2195_dtm.bin",
+   "scene": "ESP_035862_2195",
+   "dtm": "DTEEC_035862_2195_035928_2195_A01.IMG",
+   "n": 256,
+   "pixel_m": 1.0027557707645,
+   "survey_wavelength_m": 17.633,
+   "survey_relief_m": 0.899,
+   "lat": 39.0882,
+   "lon": 192.9031
+  },
+  {
+   "file": "ESP_046707_2220_dtm.bin",
+   "scene": "ESP_046707_2220",
+   "dtm": "DTEEC_046707_2220_055146_2220_A01.IMG",
+   "n": 256,
+   "pixel_m": 1.0015232462315,
+   "survey_wavelength_m": 21.63,
+   "survey_relief_m": 2.546,
+   "lat": 41.4396,
+   "lon": 48.7673
+  }
+ ]
+}

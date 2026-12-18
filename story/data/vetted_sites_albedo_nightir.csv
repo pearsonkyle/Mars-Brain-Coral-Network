@@ -1,0 +1,290 @@
+image_id,lat,lon,vetting,tier,seg,title,tes_lambert_albedo,themis_night_dn_centre5km,themis_night_dn_annulus_7p5_15km,themis_night_dn_contrast
+ESP_056928_1065,-73.3379,24.1124,no,Rejected,0.0,Southern Noachis Terra,0.1722,,,
+ESP_064491_1115,-68.1539,191.6809,no,Rejected,0.0,Active dunes with star-shaped fans,0.1742,,,
+ESP_047346_1365,-43.0784,253.4577,maybe,Maybe (vetted),2.0995,Fresh small crater in Icaria Planum,0.1456,111.2916,121.0,-9.7084
+ESP_047180_1375,-42.2154,105.419,no,Rejected,0.253,Contact near Reull Vallis,0.1905,134.4388,145.0,-10.5612
+ESP_057263_1375,-41.9614,230.5625,yes,Confirmed,1.8058,Terra Sirenum crater infill,0.1773,141.4112,111.0,30.4112
+ESP_046422_1385,-40.9897,280.3088,no,Rejected,0.551,Albedo feature,0.1477,137.7328,116.0,21.7328
+ESP_065193_1390,-40.5718,102.3499,no,Rejected,0.0,Apron in Hellas Montes,0.1783,113.484,99.0,14.484
+ESP_032458_1395,-40.2815,259.3826,no,Rejected,7.988,Fresh crater,0.1915,210.0272,115.0,95.0272
+ESP_050447_1395,-40.1306,187.3978,no,Rejected,0.0443,Valleys and Electris deposit in southern Gorgonum,0.1538,129.098,124.0,5.098
+ESP_046897_1400,-39.8038,272.6531,no,Rejected,0.0082,Landforms near Coracis Fossae,0.1671,121.1812,106.0,15.1812
+ESP_047136_1400,-39.5138,226.745,no,Rejected,6.1241,Rocky ridge in Icaria region,0.1518,170.988,143.0,27.988
+ESP_064281_1400,-39.4747,158.1379,maybe,Maybe (vetted),0.5755,Volatiles and gullies,0.162,106.9696,116.0,-9.0304
+ESP_057053_1405,-39.4056,204.3815,no,Rejected,0.0,Mid-latitude terrain sample,0.1334,128.528,132.0,-3.472
+ESP_057012_1405,-38.9434,242.9735,maybe,Maybe (vetted),0.3035,Mantle layers in Icaria Fossae,0.1976,126.3164,127.0,-0.6836
+ESP_064686_1405,-38.9393,261.8043,maybe,Maybe (vetted),0.01,Terrain on floor of crater in Claritas Fossae,0.1976,115.7324,114.0,1.7324
+ESP_047177_1410,-38.63,186.968,no,Rejected,0.0,Sirenum Fossae,0.1497,170.8796,130.0,40.8796
+ESP_024380_1420,-37.6648,115.7447,yes,Confirmed,0.2349,Tongue-shaped flow feature on mound in Terra,0.2221,87.0968,119.0,-31.9032
+ESP_064461_1425,-37.2862,283.9534,maybe,Maybe (vetted),7.1178,Crater in southern mid-latitudes,0.1477,126.592,104.0,22.592
+ESP_029022_1440,-35.556,108.921,yes,Confirmed,0.0,Crater surfaces in Promethei Terra,0.2231,118.4948,113.0,5.4948
+ESP_037883_1490,-30.8031,108.6051,no,Rejected,0.3676,Layers in crater wall northeast of Hellas region,0.1487,89.12,95.0,-5.88
+ESP_062968_1505,-29.0489,5.3277,no,Rejected,0.0,Flat-topped ridge and flat-topped circular butte,0.1355,138.5224,133.0,5.5224
+ESP_044829_1575,-22.4979,206.114,no,Rejected,0.0,Crater on floor of Bernard Crater,0.2354,126.882,123.0,3.882
+ESP_064701_1745,-5.618,207.6182,no,Rejected,0.0,Terrain sample near Mangala Valles,0.2894,122.3156,135.0,-12.6844
+ESP_019710_1775,-2.2745,167.5815,no,Rejected,0.0,Contact between mesas and lava plains,0.2711,118.8652,123.0,-4.1348
+ESP_019637_1790,-0.7773,1.7364,no,Rejected,0.0,Stratigraphic relations in MOC image M00-02426 in,0.1722,134.7848,90.0,44.7848
+ESP_043326_1795,-0.3916,196.3322,no,Rejected,0.0,Eastern rim of Nicholson Crater,0.27,96.6696,109.0,-12.3304
+ESP_023817_1800,0.1009,-0.0795,no,Rejected,0.0,Meridiani Planum,0.061,139.198,136.0,3.198
+ESP_045264_1870,6.7342,209.0286,no,Rejected,0.0,Crater-like structure,0.2925,130.556,132.0,-1.444
+ESP_037576_1980,17.6656,202.9406,no,Rejected,0.0,Margin of lava flow intersecting pit-chain graben,0.2813,128.4868,125.0,3.4868
+ESP_040117_2025,22.0581,324.6775,no,Rejected,0.0,Terrain between Mut and Cave Craters,0.1579,128.5716,152.0,-23.4284
+ESP_064768_2070,26.9265,173.9191,no,Rejected,0.0,Channels in Phlegra region,0.2547,128.7628,128.0,0.7628
+ESP_037529_2085,28.2353,45.4939,yes,Confirmed,0.0,Intersection of valley with layered plains,0.2486,102.5716,106.0,-3.4284
+ESP_013267_2085,28.4352,25.2065,no,Rejected,0.0221,Re-image very recent impact and dark spot,0.2894,110.834,123.0,-12.166
+ESP_029895_2085,28.4428,25.1982,no,Rejected,0.0,Monitoring new impact site,0.2894,110.4412,123.0,-12.5588
+ESP_065235_2085,28.4457,25.1956,no,Rejected,0.0,Monitoring new impact site,0.2894,110.1876,123.0,-12.8124
+ESP_028246_2090,28.5404,45.1872,no,Rejected,1.4555,Intersection of valley with layered plains,0.2517,85.6896,102.0,-16.3104
+ESP_037674_2090,28.9321,46.2066,no,Rejected,0.2417,Inverted channel,0.2456,150.164,130.0,20.164
+ESP_047164_2100,29.7015,173.9379,maybe,Maybe (vetted),0.0484,Terrain in Phlegra region,0.2527,121.0388,122.0,-0.9612
+ESP_039384_2100,29.8903,174.3534,maybe,Maybe (vetted),0.3575,Cracks in apron around mound in Phlegra region,0.2507,135.5184,117.0,18.5184
+ESP_016181_2105,30.2152,30.6045,yes,Confirmed,0.002,Crater,0.2843,108.3424,127.0,-18.6576
+ESP_028431_2110,30.8637,34.4875,no,Rejected,0.0,Monitor impact site for changes,0.2864,119.4924,108.0,11.4924
+ESP_063930_2125,32.1852,11.7645,no,Rejected,0.2505,Candidate recent impact site,0.2619,98.8412,108.0,-9.1588
+ESP_046904_2125,32.3209,72.4382,no,Rejected,0.8591,Flow near Nilosyrtis Mensae,0.2558,169.8676,127.0,42.8676
+ESP_019555_2130,32.4327,73.8209,no,Rejected,1.7272,Nilosyrtis Mensae fretted terrain northern plains,0.266,97.4108,102.0,-4.5892
+ESP_046521_2125,32.4384,87.2615,no,Rejected,0.0159,Landforms in Utopia Planitia,0.2486,125.8252,130.0,-4.1748
+ESP_020188_2130,32.4763,70.8807,no,Rejected,1.6026,Lineated valley fill in Nilosyrtis region,0.2517,119.0264,128.0,-8.9736
+ESP_014307_2130,32.477,70.8841,maybe,Maybe (vetted),1.9848,Lineated valley fill in Nilosyrtis region,0.2517,117.9516,129.0,-11.0484
+ESP_058650_2130,32.8131,162.0129,no,Rejected,2.8788,Plains in Phlegra Montes,0.2639,97.7288,111.0,-13.2712
+ESP_013160_2135,33.0208,68.2573,no,Rejected,1.6091,Lineated valley fill in Nilosyrtis Mensae,0.266,136.9388,121.0,15.9388
+ESP_020597_2135,33.0717,68.5532,no,Rejected,0.0,Lineated valley fill in Nilosyrtis Mensae,0.2568,99.3016,125.0,-25.6984
+ESP_019938_2135,33.1081,60.3972,no,Rejected,0.0,Arcuate ridges and landforms,0.27,108.2624,117.0,-8.7376
+ESP_023816_2135,33.1772,21.5945,no,Rejected,0.0,Ice-rich fill deposits on Cerulli Crater ejecta,0.27,87.6108,108.0,-20.3892
+ESP_063334_2140,33.6025,84.1416,no,Rejected,1.1456,Slopes of very fresh 10-km crater in Utopia,0.2547,180.298,116.0,64.298
+ESP_046600_2140,33.6148,90.8923,yes,Confirmed,0.3211,Field of small pitted cones,0.2344,106.342,106.0,0.342
+ESP_046049_2140,33.8073,13.3656,no,Rejected,0.0116,Channels in Arabia Terra,0.2476,133.4568,112.0,21.4568
+ESP_046020_2140,33.8871,87.2894,no,Rejected,14.2424,Topography and geomorphology of surface and,0.2517,120.5596,113.0,7.5596
+ESP_057318_2140,33.9083,163.0329,maybe,Maybe (vetted),0.2947,Crater with concentric crater fill in Phlegra,0.2456,87.0496,121.0,-33.9504
+ESP_046260_2145,34.1259,13.1794,yes,Confirmed,0.0293,Channels on crater wall in Arabia Terra,0.2435,123.0424,98.0,25.0424
+ESP_045546_2145,34.29,67.5142,no,Rejected,0.1156,Flows interacting in northern plains,0.2425,107.8816,112.0,-4.1184
+ESP_046708_2145,34.3145,22.4484,no,Rejected,0.0008,Valley attached to northern mid-latitude crater,0.2588,142.7972,152.0,-9.2028
+ESP_045337_2145,34.3548,13.1663,yes,Confirmed,0.6352,Central structure of impact crater,0.2435,128.2768,117.0,11.2768
+ESP_049841_2150,34.5408,164.0473,maybe,Maybe (vetted),0.0,Ridged surfaces near Phlegra Montes,0.2517,106.8016,117.0,-10.1984
+ESP_046799_2150,34.6489,58.9186,maybe,Maybe (vetted),0.1376,Clasia Vallis region,0.2445,119.9192,111.0,8.9192
+ESP_046484_2145,34.7191,16.9622,yes,Confirmed,0.0288,Channel deposits,0.2405,135.366,112.0,23.366
+ESP_036615_2150,34.8062,158.0297,yes,Confirmed,0.8933,Flows on crater floor,0.267,217.648,137.0,80.648
+ESP_016155_2155,34.9517,20.5071,maybe,Maybe (vetted),1.9605,Crater in Arabia Terra,0.269,137.9276,124.0,13.9276
+ESP_062830_2155,35.0987,164.043,maybe,Maybe (vetted),0.0,Smooth area in Phlegra Montes,0.2496,119.252,124.0,-4.748
+ESP_025280_2155,35.1195,13.9975,yes,Confirmed,2.0333,Channel in Mamers Valles crater with potential,0.2415,109.7352,109.0,0.7352
+ESP_034439_2160,35.1208,163.9348,no,Rejected,0.0,Apron in Phlegra Montes,0.2517,121.6816,127.0,-5.3184
+ESP_058584_2155,35.2291,163.9539,no,Rejected,0.0,Smooth area in Phlegra Montes,0.2527,136.3708,115.0,21.3708
+ESP_059507_2155,35.232,163.9538,no,Rejected,0.0003,Smooth area in Phlegra Montes,0.2527,137.2072,115.0,22.2072
+ESP_058795_2155,35.2341,163.9538,no,Rejected,0.0058,Smooth area in Phlegra Montes,0.2527,137.5496,115.0,22.5496
+ESP_046893_2155,35.2356,11.7055,yes,Confirmed,4.2468,Dipping layers along valley wall in Arabia Terra,0.217,176.5776,134.0,42.5776
+ESP_064531_2155,35.2941,164.0548,no,Rejected,0.0,Smooth area in Phlegra Montes,0.2537,120.7244,120.0,0.7244
+ESP_064465_2155,35.3007,164.0535,no,Rejected,0.0,Smooth area in Phlegra Montes,0.2537,121.2604,119.0,2.2604
+ESP_046927_2160,35.3629,163.8961,maybe,Maybe (vetted),0.0,Apron in Phlegra Montes,0.2527,95.3432,114.0,-18.6568
+ESP_016102_2160,35.4735,26.3093,yes,Confirmed,3.1952,Possible phyllosilicate-rich terrain,0.2619,114.568,131.0,-16.432
+ESP_044044_2160,35.4883,26.3028,yes,Confirmed,2.2327,Possible phyllosilicate-rich terrain,0.2619,118.9416,131.0,-12.0584
+ESP_060773_2160,35.4919,163.6264,no,Rejected,0.0,Candidate landing site for SpaceX Starship at,0.2598,100.5672,103.0,-2.4328
+ESP_060707_2160,35.4936,163.6247,no,Rejected,0.0007,Candidate landing site for SpaceX Starship at,0.2598,100.2752,103.0,-2.7248
+ESP_016682_2160,35.5018,32.7378,no,Rejected,0.0248,Craters,0.2813,121.7152,116.0,5.7152
+ESP_046616_2160,35.5048,14.8586,yes,Confirmed,0.0,Channel in Mamers Vallis crater with possible,0.2445,128.42,114.0,14.42
+ESP_037247_2160,35.5055,181.7835,yes,Confirmed,0.0801,Relaxed crater,0.1691,105.1572,123.0,-17.8428
+ESP_017798_2160,35.5717,163.8689,no,Rejected,0.0,Apron in Phlegra Montes,0.2496,90.1736,104.0,-13.8264
+ESP_054508_2160,35.7121,184.3187,no,Rejected,5.1512,West of Erebus Montes,0.1956,200.2048,116.0,84.2048
+ESP_057515_2160,35.7422,185.2006,no,Rejected,0.0002,Erebus Montes,0.2303,146.6616,143.0,3.6616
+ESP_017231_2160,35.7727,163.5249,yes,Confirmed,0.0575,Possible fan deposit in Phlegra Montes,0.2486,60.6712,105.0,-44.3288
+ESP_058874_2160,35.8498,164.0375,no,Rejected,0.006,Potential landing site in Phlegra Montes,0.2486,126.9796,117.0,9.9796
+ESP_046463_2160,35.8567,230.8756,no,Rejected,0.0,Dark feature,0.2792,131.7552,129.0,2.7552
+ESP_035684_2160,35.8892,12.8568,yes,Confirmed,33.2642,Layered features in Arabia Terra,0.2333,128.9624,129.0,-0.0376
+ESP_062540_2165,36.4008,162.2715,maybe,Maybe (vetted),0.4052,Smooth apron in Phlegra Montes,0.2609,87.0292,111.0,-23.9708
+ESP_062751_2165,36.4035,162.271,maybe,Maybe (vetted),0.4971,Smooth apron in Phlegra Montes,0.2609,86.1212,110.0,-23.8788
+ESP_047091_2165,36.4108,4.6129,no,Rejected,0.0,Short channels in ejecta of northern mid-latitude,0.2323,128.2556,125.0,3.2556
+ESP_036759_2170,36.4397,185.153,no,Rejected,0.0,Sharp crater,0.2272,142.7328,131.0,11.7328
+ESP_061195_2170,36.595,162.5908,maybe,Maybe (vetted),16.0903,Apron in Phlegra Montes,0.2466,82.3332,111.0,-28.6668
+ESP_036235_2170,36.5984,90.8455,no,Rejected,16.926,Crater with steep slopes,0.2395,163.44,98.0,65.44
+ESP_065230_2170,36.6038,161.2096,yes,Confirmed,2.3529,Flow features surrounding mound in Phlegra,0.2711,128.6792,113.0,15.6792
+ESP_019354_2170,36.6131,162.2649,maybe,Maybe (vetted),10.4788,Apron in Phlegra Montes,0.2629,113.2004,110.0,3.2004
+ESP_022629_2170,36.6146,30.1216,yes,Confirmed,76.5911,Lobate deposits in crater in Arabia Terra,0.2619,107.378,117.0,-9.622
+ESP_042238_2170,36.6191,15.5311,yes,Confirmed,0.8028,Flow features in Mamers Valles,0.2262,126.1636,122.0,4.1636
+ESP_037675_2170,36.6523,17.8546,yes,Confirmed,29.41,Mamers Valles,0.2262,144.7832,120.0,24.7832
+ESP_046221_2170,36.6692,-0.2419,no,Rejected,18.9934,Rounded deposits on floor of heart-shaped,0.2231,108.1384,123.0,-14.8616
+ESP_045944_2170,36.6717,-0.2436,no,Rejected,8.5474,Rounded deposits on floor of heart-shaped,0.2231,107.9068,124.0,-16.0932
+ESP_056961_2170,36.7442,185.61,no,Rejected,0.0,Landforms west of Erebus Montes,0.218,82.0776,102.0,-19.9224
+ESP_065710_2170,36.8283,18.1636,yes,Confirmed,18.5427,Esker candidates in Mamers Valles-Ismenius Cavus,0.2568,168.708,147.0,21.708
+ESP_053868_2175,37.0145,17.876,yes,Confirmed,14.5541,Layered features in brain terrain in Arabia,0.215,176.848,151.0,25.848
+ESP_036884_2175,37.1208,15.1497,yes,Confirmed,14.1534,Evidence of ice and rock in crater near side,0.2119,128.03,119.0,9.03
+ESP_029354_2175,37.2093,34.8066,yes,Confirmed,0.267,Flow patterns on valley floor,0.268,95.3444,106.0,-10.6556
+ESP_037292_2175,37.212,33.2599,maybe,Maybe (vetted),15.4294,Striated flows in canyon,0.268,150.1092,136.0,14.1092
+ESP_046021_2175,37.3278,57.7355,maybe,Maybe (vetted),0.956,Two flows colliding in northern plains,0.1548,89.9148,110.0,-20.0852
+ESP_045098_2175,37.3957,56.2621,yes,Confirmed,1.1671,Candidate impact site,0.217,95.964,110.0,-14.036
+ESP_054936_2180,37.4623,19.661,yes,Confirmed,30.1221,Possible flow material in Mamers Valles,0.2333,175.2476,155.0,20.2476
+ESP_026994_2180,37.4924,24.129,yes,Confirmed,0.0,Valleys in Arabia Terra,0.1793,146.484,126.0,20.484
+ESP_020203_2180,37.4934,24.13,yes,Confirmed,0.0,Valleys in Arabia Terra,0.1793,145.0648,126.0,19.0648
+ESP_038097_2180,37.5778,18.2186,yes,Confirmed,0.3892,Stratigraphy of wall in Mamers Valles crater,0.2405,83.5896,88.0,-4.4104
+ESP_016128_2180,37.6186,36.5727,maybe,Maybe (vetted),3.4242,Crater in Terra Sabaea,0.2833,145.7544,114.0,31.7544
+ESP_046654_2185,37.7274,56.2279,yes,Confirmed,0.5731,Lineated valley floor material in Coloe Fossae,0.2374,130.3648,108.0,22.3648
+ESP_054798_2180,37.8139,186.9515,maybe,Maybe (vetted),0.0015,West of Erebus Montes,0.2445,102.8784,129.0,-26.1216
+ESP_018856_2185,37.9873,75.6055,no,Rejected,5.2744,Well developed hollows and ridges in Nilosyrtis,0.2129,126.0224,136.0,-9.9776
+ESP_030541_2185,38.1342,26.3805,yes,Confirmed,13.4574,Floor of oblong depression,0.2415,86.8224,124.0,-37.1776
+ESP_055220_2185,38.2337,186.5866,no,Rejected,0.0,West of Erebus Montes,0.2476,105.224,121.0,-15.776
+ESP_049568_2185,38.3827,56.1138,yes,Confirmed,6.0657,Lineated valley floor material in the Coloe,0.2425,144.0008,128.0,16.0008
+ESP_045937_2190,38.4413,192.2058,yes,Confirmed,18.5066,Volcanic terrain near Erebus Montes,0.2445,136.1292,123.0,13.1292
+ESP_059234_2185,38.5777,56.0983,maybe,Maybe (vetted),8.2492,Lineated valley floor material in Coloe Fossae,0.2293,108.8796,126.0,-17.1204
+ESP_018097_2190,38.6205,280.2525,no,Rejected,0.0001,Candidate new impact site formed between March,0.2833,110.2984,120.0,-9.7016
+ESP_029230_2190,38.6557,180.109,maybe,Maybe (vetted),5.3506,Erebus Montes terrain sample,0.1487,133.18,140.0,-6.82
+ESP_046839_2190,38.6757,45.4903,yes,Confirmed,3.0802,Linear features in valley south of Moreux Crater,0.2762,100.6648,126.0,-25.3352
+ESP_045508_2190,38.682,24.121,yes,Confirmed,2.7726,Deuteronilus Mensae lobate debris apron contact,0.1467,161.1924,128.0,33.1924
+ESP_046061_2190,38.7005,45.7,yes,Confirmed,0.6796,Lines of mounds on valley floor south of Moreux,0.2813,149.872,118.0,31.872
+ESP_023617_2190,38.7089,56.1838,yes,Confirmed,4.2304,Valley wall and floor contact,0.2231,82.7464,118.0,-35.2536
+ESP_048851_2190,38.7365,190.2978,yes,Confirmed,5.964,Candidate Red Dragon landing site in southern,0.2486,125.4496,140.0,-14.5504
+ESP_050255_2195,38.9166,20.4275,yes,Confirmed,5.5729,Breached crater rim,0.2303,105.008,116.0,-10.992
+ESP_055278_2195,38.9294,43.955,no,Rejected,0.0,Confluence of channels near Ismeniae Fossae,0.2741,153.774,126.0,27.774
+ESP_046497_2195,38.948,22.6768,yes,Confirmed,15.7658,Deuteronilus Mensae lobate debris apron texture,0.1599,130.0428,121.5,8.5428
+ESP_046483_2195,38.9593,44.321,no,Rejected,0.2933,Nilosyrtis region dichotomy boundary scarp or,0.2547,155.3628,139.0,16.3628
+ESP_061075_2195,39.1718,195.6102,yes,Confirmed,30.3612,Candidate landing site for SpaceX Starship in,0.2435,89.478,123.0,-33.522
+ESP_061141_2195,39.1766,195.6101,maybe,Maybe (vetted),34.8258,Candidate landing site for SpaceX Starship in,0.2435,92.6224,123.0,-30.3776
+ESP_051264_2195,39.184,190.5333,yes,Confirmed,14.4246,Plains near Erebus Montes,0.2486,118.6308,119.0,-0.3692
+ESP_035697_2195,39.2456,16.8566,yes,Confirmed,16.9653,Terraced mesas in Mamers Valles,0.2395,152.2564,152.0,0.2564
+ESP_035341_2195,39.3544,16.4859,yes,Confirmed,19.4516,Crater on wall in Mamers Valles,0.2364,143.5828,134.0,9.5828
+ESP_026071_2195,39.3639,19.3268,yes,Confirmed,12.2371,Flow features in Mamers Valles,0.2252,158.64,139.0,19.64
+ESP_028469_2195,39.3815,75.2131,yes,Confirmed,1.8094,Mid-latitude crater with rayed ejecta,0.1528,149.4008,125.0,24.4008
+ESP_055212_2195,39.4075,44.7426,no,Rejected,0.0023,Old glacier with possible marginal ridge south of,0.2415,92.956,132.0,-39.044
+ESP_029328_2200,39.4906,25.2993,yes,Confirmed,15.0096,Fretted terrain valley,0.2221,120.5584,129.0,-8.4416
+ESP_050473_2200,39.4911,187.9617,yes,Confirmed,11.0986,Flow features in Erebus Montes,0.2425,125.1896,129.0,-3.8104
+ESP_052569_2200,39.5464,202.4271,yes,Confirmed,4.6372,Crater monitoring,0.2374,142.0424,104.0,38.0424
+ESP_029045_2200,39.5547,190.0478,maybe,Maybe (vetted),0.0,Monitoring new impact site,0.2476,99.3124,127.0,-27.6876
+ESP_046926_2200,39.5565,190.047,yes,Confirmed,0.0008,Monitoring new impact site,0.2476,96.4348,127.0,-30.5652
+ESP_037147_2200,39.5835,32.1011,yes,Confirmed,0.4434,Fretted terrain valley boundary,0.2598,168.6212,97.0,71.6212
+ESP_026951_2200,39.7278,113.8571,no,Rejected,0.0513,Fresh crater,0.2547,146.7388,131.0,15.7388
+ESP_019359_2200,39.7568,24.3302,yes,Confirmed,48.2275,North Arabia Terra monitoring site,0.2078,131.1064,119.0,12.1064
+ESP_055068_2200,39.7573,15.7962,yes,Confirmed,71.1633,Lineated valley fill north of Arabia region,0.2445,162.6772,139.0,23.6772
+ESP_044717_2205,39.7682,15.5683,yes,Confirmed,57.6705,Lineated valley floor material in terrain north,0.2303,131.7916,134.0,-2.2084
+ESP_017085_2200,39.7876,189.6776,no,Rejected,0.5614,Erebus Montes terrain,0.2537,130.6096,111.0,19.6096
+ESP_060429_2200,39.8222,192.0648,yes,Confirmed,7.5989,Candidate landing site for SpaceX Starship east,0.2415,99.6708,125.0,-25.3292
+ESP_060363_2200,39.827,192.0632,yes,Confirmed,6.421,Candidate landing site for SpaceX Starship east,0.2415,99.468,124.0,-24.532
+ESP_023605_2205,39.9293,22.3819,yes,Confirmed,11.0307,Flow feature with crevasses and evidence of,0.2354,110.55,93.0,17.55
+ESP_032743_2205,40.0414,26.1193,yes,Confirmed,8.1393,Valley headwalls,0.2272,122.552,121.0,1.552
+ESP_016287_2205,40.0464,15.5235,yes,Confirmed,49.5835,Lineated valley floor material in terrain north,0.2395,127.3696,138.0,-10.6304
+ESP_028287_2205,40.0561,5.1534,yes,Confirmed,0.5066,Central peaks of an impact crater,0.2333,214.0548,139.0,75.0548
+ESP_016782_2205,40.0664,182.3555,yes,Confirmed,27.5014,Northern plains west of Erebus Montes,0.1997,115.5124,124.0,-8.4876
+ESP_055080_2205,40.105,48.0931,yes,Confirmed,14.4224,Crater floor features in Protonilus Mensae,0.268,124.3028,114.0,10.3028
+ESP_046761_2205,40.1209,15.6581,yes,Confirmed,19.588,Mamers Valles,0.2242,146.3332,143.0,3.3332
+ESP_052385_2205,40.1702,186.3348,yes,Confirmed,47.5044,Sample region near Erebus Montes,0.2354,121.0124,109.0,12.0124
+ESP_028800_2205,40.266,38.6258,yes,Confirmed,6.7326,Sample of fretted terrain in west Protonilus,0.2486,99.6568,111.0,-11.3432
+ESP_018707_2205,40.3166,185.5077,yes,Confirmed,66.0337,Candidate new impact site formed between January,0.2425,113.8488,126.0,-12.1512
+ESP_020052_2205,40.3169,185.5078,yes,Confirmed,40.879,Candidate new impact site formed between January,0.2425,113.8488,126.0,-12.1512
+ESP_062526_2205,40.328,185.5099,yes,Confirmed,64.7725,Monitoring new impact site,0.2425,118.0412,126.0,-7.9588
+ESP_034694_2210,40.3521,42.0477,yes,Confirmed,11.6699,Lineated valley floor material in terrain north,0.2721,135.3612,131.0,4.3612
+ESP_062730_2210,40.4243,15.4725,yes,Confirmed,21.593,Lineated valley floor material in terrain north,0.2629,92.476,111.0,-18.524
+ESP_062519_2210,40.4249,15.4721,yes,Confirmed,20.0387,Lineated valley floor material in terrain north,0.2629,92.476,111.0,-18.524
+ESP_019122_2205,40.4288,15.4667,yes,Confirmed,25.0638,Lineated valley floor material in terrain north,0.2629,93.0416,111.0,-17.9584
+ESP_062796_2210,40.56,11.5995,yes,Confirmed,11.9411,Head of Mamers Valles,0.2415,100.2884,118.0,-17.7116
+ESP_051942_2210,40.5868,42.0128,yes,Confirmed,1.8642,Lineated valley floor material in terrain north,0.267,130.468,125.0,5.468
+ESP_045640_2210,40.6011,21.0871,yes,Confirmed,11.2484,Impact crater and ejecta partially buried by,0.1936,103.0412,103.0,0.0412
+ESP_019018_2210,40.6429,332.3311,no,Rejected,0.0,Mounds with flows in Acidalia Planitia,0.1181,110.0184,122.0,-11.9816
+ESP_034768_2210,40.6441,181.4603,maybe,Maybe (vetted),29.3255,Terrain west of Erebus Montes,0.1915,145.6408,130.0,15.6408
+ESP_027639_2210,40.6623,53.8633,yes,Confirmed,7.6083,Flows on mesa wall in Protonilus Mensae,0.2527,98.5556,96.0,2.5556
+ESP_019385_2210,40.6642,34.6574,yes,Confirmed,63.551,Lineated valley floor material in terrain north,0.2384,114.382,123.0,-8.618
+ESP_015956_2210,40.6824,51.2455,yes,Confirmed,6.5878,Protonilus Mensae fretted terrain in northern,0.2537,131.0684,117.0,14.0684
+ESP_040351_2210,40.7137,53.2179,yes,Confirmed,47.5257,Lobate debris apron,0.2517,106.8436,112.0,-5.1564
+ESP_037845_2210,40.7306,55.6843,yes,Confirmed,11.6802,Central mound of crater in Protonilus Mensae,0.2456,172.5164,133.0,39.5164
+ESP_025029_2210,40.737,25.6274,yes,Confirmed,0.0104,Flow obstruction,0.2017,116.9168,116.0,0.9168
+ESP_041222_2210,40.7371,30.1815,no,Rejected,0.0274,Surface features emanating from alcove in,0.2609,131.1512,102.0,29.1512
+ESP_018936_2210,40.7418,52.0739,maybe,Maybe (vetted),2.417,Protonilus Mensae dichotomy boundary scarp or,0.2537,140.0128,112.0,28.0128
+ESP_046294_2215,40.7588,164.5149,yes,Confirmed,4.2184,Impact monitoring site in Phlegra Montes,0.2598,132.1528,146.0,-13.8472
+ESP_035643_2215,40.8142,50.9607,yes,Confirmed,13.3763,Flow feature in Protonilus Mensae,0.266,137.9604,124.0,13.9604
+ESP_057317_2210,40.8226,188.9405,yes,Confirmed,19.4586,Crater with preferential ejecta distribution on,0.2476,195.2228,130.0,65.2228
+ESP_045608_2205,40.853,173.263,yes,Confirmed,0.7398,Arcadia Planitia,0.1895,131.792,111.0,20.792
+ESP_019503_2210,40.861,51.3976,no,Rejected,0.0943,Debris flow,0.2578,107.0184,102.0,5.0184
+ESP_063823_2210,40.8706,51.3974,no,Rejected,0.1335,Debris flow,0.2578,109.78,101.0,8.78
+ESP_050769_2210,40.8712,26.2478,maybe,Maybe (vetted),0.4036,Cirque valley drainage system,0.2099,107.886,107.0,0.886
+ESP_042725_2210,40.9559,34.607,yes,Confirmed,50.6499,Lineated valley floor material in terrain north,0.2313,143.942,131.0,12.942
+ESP_042435_2210,40.9572,34.6166,yes,Confirmed,51.3018,Lineated valley floor material in terrain north,0.2313,143.5672,132.0,11.5672
+ESP_018725_2215,41.0088,54.6256,yes,Confirmed,6.1661,Dissected mantle and lineated valley fill,0.2456,141.9192,126.0,15.9192
+ESP_036245_2215,41.089,176.9223,maybe,Maybe (vetted),7.5753,Small well-preserved impact crater,0.1864,169.4096,115.0,54.4096
+ESP_026732_2215,41.1594,333.711,no,Rejected,0.0,Northern plains cratered cones in Acidalia,0.1212,91.664,158.0,-66.336
+ESP_020558_2215,41.1735,50.8709,yes,Confirmed,1.5458,Debris Flow,0.2629,126.8076,122.0,4.8076
+ESP_061015_2210,41.2257,34.5719,yes,Confirmed,54.6191,Lineated valley floor material in terrain north,0.2282,130.4368,140.0,-9.5632
+ESP_035934_2215,41.3391,28.4976,maybe,Maybe (vetted),3.1806,Flows in fretted terrain,0.1762,131.3612,128.0,3.3612
+ESP_023815_2215,41.3435,48.8977,maybe,Maybe (vetted),40.368,Brain terrain between two mounds east of Moreux,0.2568,109.3912,128.0,-18.6088
+ESP_043524_2220,41.4237,182.6237,maybe,Maybe (vetted),18.2923,Albedo monitoring in Phlegra-Diacria region,0.217,132.7096,131.0,1.7096
+ESP_051256_2220,41.4415,48.7753,yes,Confirmed,27.3458,Crater monitoring,0.2568,129.3728,141.0,-11.6272
+ESP_060698_2220,41.4434,48.7746,yes,Confirmed,39.4651,Crater monitoring,0.2568,129.6776,141.0,-11.3224
+ESP_056966_2220,41.448,48.7748,yes,Confirmed,0.0817,Crater monitoring,0.2568,130.6532,141.0,-10.3468
+ESP_055146_2220,41.4488,48.7675,yes,Confirmed,32.2655,Candidate recent impact site,0.2568,129.3676,141.0,-11.6324
+ESP_046707_2220,41.4525,48.7409,yes,Confirmed,26.3509,Candidate recent impact site,0.2588,129.9404,143.0,-13.0596
+ESP_053483_2220,41.4772,87.7191,yes,Confirmed,17.377,Deposits in crater in Utopia Planitia,0.1538,72.0068,125.0,-52.9932
+ESP_057797_2220,41.488,49.0165,maybe,Maybe (vetted),8.0189,Flow with odd shape in northern mid-latitudes,0.2588,162.554,131.0,31.554
+ESP_049291_2220,41.5604,56.2473,maybe,Maybe (vetted),6.6517,Flow in Protonilus Mensae,0.2201,134.2028,126.0,8.2028
+ESP_046219_2225,41.5769,50.6496,yes,Confirmed,21.035,Protonilus Mensae region,0.2558,155.326,144.0,11.326
+ESP_019768_2220,41.589,18.4233,maybe,Maybe (vetted),8.6343,Lobate debris apron,0.2711,77.7316,119.0,-41.2684
+ESP_060856_2220,41.703,55.5556,yes,Confirmed,28.3449,Pits along mound in Protonilus Mensae,0.1925,119.5868,129.0,-9.4132
+ESP_054526_2220,41.7681,51.9475,yes,Confirmed,31.4403,Glacial-like flow on mound in Protonilus Mensae,0.2211,103.0752,105.0,-1.9248
+ESP_054935_2220,41.7828,46.2201,yes,Confirmed,10.1204,Variety of brain terrain near east rim of Moreux,0.2466,98.2828,124.0,-25.7172
+ESP_046127_2220,41.8063,43.4228,yes,Confirmed,1.6727,Dipping layers in crater within Moreux Crater,0.1813,103.576,110.0,-6.424
+ESP_042812_2220,41.8301,182.5643,maybe,Maybe (vetted),13.958,Terrain in Arcadia Planitia,0.2211,118.4324,120.0,-1.5676
+ESP_064733_2220,41.8328,46.5616,yes,Confirmed,2.9507,Brain terrain in Protonilus Mensae,0.2558,130.202,121.0,9.202
+ESP_036475_2225,41.8408,18.4585,yes,Confirmed,21.4521,Lobate debris apron surface,0.2609,115.4808,117.0,-1.5192
+ESP_046786_2220,41.904,52.0659,yes,Confirmed,1.4366,Flows along mound in Protonilus Mensae,0.2578,105.9912,122.0,-16.0088
+ESP_046747_2220,41.904,36.4298,yes,Confirmed,1.1647,Candidate recent impact site,0.2293,140.8116,131.0,9.8116
+ESP_045917_2220,41.9122,16.6824,yes,Confirmed,17.7451,Gullies in crater in Deuteronilus Mensae,0.2496,134.5536,151.0,-16.4464
+ESP_020769_2225,41.9334,50.16,yes,Confirmed,13.2822,Flow feature on a mound in Protonilus Mensae,0.2537,183.322,114.0,69.322
+ESP_040826_2225,41.9712,43.3393,maybe,Maybe (vetted),3.9926,Hollow arcs in Moreux Crater,0.1895,77.6712,104.0,-26.3288
+ESP_057357_2225,41.972,176.4794,yes,Confirmed,7.4162,Phlegra Dorsa,0.2038,104.5136,124.0,-19.4864
+ESP_042778_2225,42.037,30.0128,yes,Confirmed,10.5052,Possible tongue-shaped flow features in,0.2211,125.2028,127.0,-1.7972
+ESP_046180_2225,42.0826,36.0951,yes,Confirmed,7.217,Dipping layers along mesas in Ismeniae Fossae,0.2191,115.9244,122.0,-6.0756
+ESP_033363_2225,42.0866,18.5075,maybe,Maybe (vetted),24.5795,Ice-rich lobate debris apron,0.2558,135.3152,132.0,3.3152
+ESP_033653_2225,42.0916,18.5074,maybe,Maybe (vetted),19.1789,Ice-rich lobate debris apron,0.2558,136.4828,132.0,4.4828
+ESP_049555_2225,42.1112,49.578,yes,Confirmed,3.3587,Tongue-shaped flow feature in Protonilus Mensae,0.2527,124.7868,117.0,7.7868
+ESP_064812_2225,42.1201,51.056,yes,Confirmed,8.9413,Flow in Protonilus Mensae,0.2537,82.212,96.0,-13.788
+ESP_018515_2225,42.1319,27.3457,maybe,Maybe (vetted),0.2733,Lobate apron embaying craters in the Deuteronilus,0.1579,97.35,146.0,-48.65
+ESP_016180_2225,42.1922,56.0169,yes,Confirmed,37.9836,Northern plains transition area in Protonilus and,0.217,112.4084,109.0,3.4084
+ESP_018857_2225,42.213,50.525,yes,Confirmed,7.8737,Possible glacier on mesa wall in Protonilus,0.2527,110.7596,91.0,19.7596
+ESP_019358_2225,42.2135,50.5259,yes,Confirmed,6.6657,Possible glacier on mesa wall in Protonilus,0.2527,110.7596,91.0,19.7596
+ESP_015944_2225,42.2207,18.3966,maybe,Maybe (vetted),11.4764,North Arabia Terra monitoring site,0.2293,168.1508,132.0,36.1508
+ESP_028721_2225,42.2345,35.3772,yes,Confirmed,21.6823,Surface flow features in Deuteronilus Mensae,0.2221,129.2304,122.0,7.2304
+ESP_044690_2225,42.2438,33.6443,yes,Confirmed,9.2281,Crater on lobate apron,0.1966,96.1232,108.0,-11.8768
+ESP_045191_2225,42.2765,33.639,yes,Confirmed,10.0368,Crater on lobate apron,0.1864,99.0588,110.0,-10.9412
+ESP_046444_2225,42.2782,29.1235,no,Rejected,9.361,Flow features in Deuteronilus Mensae,0.1987,161.5984,114.0,47.5984
+ESP_064588_2225,42.2847,45.8576,no,Rejected,0.0,Ridges in valley on rim of Moreux Crater,0.2558,106.8472,115.0,-8.1528
+ESP_025938_2230,42.4068,49.4151,yes,Confirmed,13.8737,Ridge features,0.2496,147.1928,123.0,24.1928
+ESP_058641_2230,42.471,46.2342,yes,Confirmed,2.3731,Variety of brain terrain near east rim of Moreux,0.268,111.6336,112.0,-0.3664
+ESP_049502_2230,42.5281,55.6777,yes,Confirmed,8.759,Pits near trough in Protonilus Mensae,0.1895,100.314,110.0,-9.686
+ESP_061616_2230,42.5738,189.0268,no,Rejected,14.232,Crater monitoring,0.2405,138.5864,123.0,15.5864
+ESP_053954_2230,42.5765,189.0198,no,Rejected,30.9184,Crater monitoring,0.2405,136.2416,124.0,12.2416
+ESP_037054_2225,42.7158,50.4469,yes,Confirmed,11.6964,Lobate apron feature in Protonilus Mensae,0.2598,122.4244,133.0,-10.5756
+ESP_062877_2230,42.8068,319.483,no,Rejected,0.0,Pitted cones on ridge in Chryse Planitia,0.1263,138.296,132.0,6.296
+ESP_046821_2230,42.8384,176.1909,yes,Confirmed,7.8403,Northern plains,0.2221,131.852,136.0,-4.148
+ESP_048949_2230,42.8956,34.0723,yes,Confirmed,0.6578,Surface of debris apron north of Arabia region,0.1609,77.0088,99.0,-21.9912
+ESP_017169_2235,43.0411,54.1473,yes,Confirmed,4.6019,Protonilus fretted terrain in northern plains,0.2486,123.08,112.0,11.08
+ESP_064021_2235,43.0672,45.6959,no,Rejected,2.1406,Pits in mantle or glacier northeast of Moreux,0.2486,159.5192,136.0,23.5192
+ESP_064193_2235,43.275,30.1174,yes,Confirmed,1.0308,Contact in Deuteronilus Mensae,0.2027,114.5388,119.0,-4.4612
+ESP_037740_2235,43.3319,41.8306,yes,Confirmed,0.6651,Layers in Protonilus Mensae,0.2344,99.9332,116.0,-16.0668
+ESP_046704_2235,43.3516,130.2088,yes,Confirmed,0.9628,Northern plains,0.2547,129.714,113.0,16.714
+ESP_053870_2235,43.3812,320.2713,no,Rejected,0.0,Pitted cones on ridge in Chryse Planitia,0.1181,128.734,124.0,4.734
+ESP_053936_2235,43.3829,320.272,yes,Confirmed,0.2123,Pitted cones on ridge in Chryse Planitia,0.1151,129.266,124.0,5.266
+ESP_045349_2235,43.406,44.0243,yes,Confirmed,23.4295,Terrain north of Moreux Crater,0.2711,126.8204,107.0,19.8204
+ESP_020070_2240,43.6483,53.4618,yes,Confirmed,1.3366,Lines of pits in crater in Protonilus Mensae,0.2537,102.4668,108.0,-5.5332
+ESP_037234_2240,43.6777,176.5543,maybe,Maybe (vetted),6.5077,Mound and trough system in Arcadia Planitia,0.2282,148.5616,130.0,18.5616
+ESP_046264_2240,43.8449,263.0995,no,Rejected,0.0,Modified crater on graben floor,0.268,129.8228,118.0,11.8228
+ESP_027821_2245,43.9156,124.7686,maybe,Maybe (vetted),5.1322,Well-preserved impact crater,0.2537,152.6124,115.0,37.6124
+ESP_046849_2245,43.9424,131.1763,yes,Confirmed,0.4393,Northern plains,0.2588,124.7988,122.0,2.7988
+ESP_037556_2245,44.068,25.6496,yes,Confirmed,0.5282,Surfaces of lobate debris apron in Deuteronilus,0.1681,128.9124,135.0,-6.0876
+ESP_046976_2245,44.1277,263.711,no,Rejected,0.0,Terrain transition in Tantalus Fossae,0.269,123.3132,132.0,-8.6868
+ESP_027508_2245,44.1751,28.3035,yes,Confirmed,0.5988,Deuteronilus Mensae lobate debris apron,0.1936,116.5348,116.5,0.0348
+ESP_046549_2245,44.3392,40.7224,yes,Confirmed,0.1251,Brain terrain forming in Deuteronilus Mensae,0.2425,103.3684,118.0,-14.6316
+ESP_046514_2250,44.491,276.5581,yes,Confirmed,2.3373,Ridges and pits in Tempe Terra,0.2741,105.7004,121.5,-15.7996
+ESP_027262_2250,44.6749,264.452,no,Rejected,7.3962,Crater,0.269,126.7224,114.0,12.7224
+ESP_046488_2250,44.6892,267.9098,no,Rejected,0.0303,Northern Tempe Terra,0.2721,143.7368,132.0,11.7368
+ESP_055027_2250,44.7733,54.1808,yes,Confirmed,12.6324,Cracks along mound in Protonilus Mensae,0.2568,126.5968,128.0,-1.4032
+ESP_019094_2255,44.9338,59.7435,yes,Confirmed,2.9343,Banded massif,0.1589,129.9984,107.0,22.9984
+ESP_019173_2255,44.9604,59.7333,maybe,Maybe (vetted),3.2714,Banded massif,0.1589,151.7148,109.0,42.7148
+ESP_036949_2255,45.091,37.4091,no,Rejected,2.8094,Mass movement of material on mesa in Deuteronilus,0.2578,99.0984,96.0,3.0984
+ESP_018831_2255,45.1098,39.7575,maybe,Maybe (vetted),0.0,Deuteronilus Mensae debris aprons,0.2456,117.9944,128.0,-10.0056
+ESP_058153_2255,45.1603,51.0766,yes,Confirmed,1.0956,Pits forming lines in Protonilus Mensae,0.2598,122.5012,129.0,-6.4988
+ESP_026912_2260,45.6303,98.0402,no,Rejected,0.0,Terrain with layered material and circular pits,0.1609,112.2728,102.0,10.2728
+ESP_062432_2260,45.7555,229.9031,no,Rejected,0.1558,Ice-filled graben,0.2558,167.346,118.0,49.346
+ESP_046355_2260,45.8369,295.9813,no,Rejected,0.73,1-km diameter crater,0.2089,188.1672,130.0,58.1672
+ESP_046065_2260,45.8423,295.9805,no,Rejected,1.7004,1-km diameter crater,0.2089,188.4356,130.0,58.4356
+ESP_046496_2260,45.8928,48.997,maybe,Maybe (vetted),0.0,Protonilus Mensae debris apron,0.2619,111.9868,108.0,3.9868
+ESP_046430_2260,45.9019,48.9955,no,Rejected,0.0,Protonilus Mensae debris apron,0.2619,112.072,109.0,3.072
+ESP_055014_2265,45.9285,48.8775,yes,Confirmed,0.0,Protonilus Mensae debris-covered apron,0.2578,104.6044,106.0,-1.3956
+ESP_028488_2265,45.9945,275.8761,yes,Confirmed,0.7028,Escarpment at northern end of Tempe Terra,0.2925,131.7028,99.0,32.7028
+ESP_046338_2270,46.5857,41.7267,yes,Confirmed,1.7387,Knobs north of Protonilus Mensae,0.2609,134.1536,112.0,22.1536
+ESP_019600_2270,46.7126,283.9101,no,Rejected,0.0,Terraced valley wall and valley fill,0.2323,145.2996,148.0,-2.7004
+ESP_036940_2270,46.8184,281.9837,no,Rejected,0.0,Contact,0.2384,161.1068,149.0,12.1068
+ESP_016765_2270,46.8935,284.3316,no,Rejected,0.1055,Traverse of valley in Tempe Terra,0.2231,164.3712,135.0,29.3712
+ESP_064212_2280,47.5296,229.4449,no,Rejected,0.0,Monitoring well-preserved 1-km crater,0.2547,142.5536,107.0,35.5536
