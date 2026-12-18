@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Guide } from "./components/Guide";
 import { AboutPage } from "./pages/AboutPage";
 import { ClassifyPage } from "./pages/ClassifyPage";
+import { HeavePage } from "./pages/HeavePage";
 import { MapPage } from "./pages/MapPage";
 import { useRoute } from "./router";
 
@@ -39,10 +40,11 @@ export function App() {
         <div className="tabs">
           {tab("map", "Map")}
           {tab("classify", "Classify an image")}
+          {tab("heave", "Frost heave")}
           {globe && <a href={GLOBE}>Ice globe</a>}
           {tab("about", "About")}
         </div>
-        {route.page !== "about" && (
+        {(route.page === "map" || route.page === "classify") && (
           <button className="help" onClick={() => setHelp((n) => n + 1)} aria-label="Show the guide" title="Show the guide">?</button>
         )}
         <a className="gh" href={REPO} target="_blank" rel="noreferrer">GitHub ↗</a>
@@ -50,8 +52,9 @@ export function App() {
       <div className="content">
         {route.page === "map" && <MapPage key={id ?? "map"} initialId={id} />}
         {route.page === "classify" && <ClassifyPage key={id ?? "classify"} initialId={id} />}
+        {route.page === "heave" && <HeavePage />}
         {route.page === "about" && <AboutPage />}
-        {route.page !== "about" && <Guide key={route.page} page={route.page} reopen={help} />}
+        {(route.page === "map" || route.page === "classify") && <Guide key={route.page} page={route.page} reopen={help} />}
       </div>
     </div>
   );

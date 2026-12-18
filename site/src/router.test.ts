@@ -11,5 +11,6 @@ describe("parseHash", () => {
     expect(r.page).toBe("classify");
     expect(r.params.get("id")).toBe("ESP_016287_2205");
     expect(parseHash("#/about").page).toBe("about");
+    expect(parseHash("#/heave").page).toBe("heave");
   });
 });
