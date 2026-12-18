@@ -903,6 +903,74 @@ def heave_section(s: dict) -> list[str]:  # type: ignore[type-arg]
     return rows
 
 
+def junction_section(s: dict) -> list[str]:  # type: ignore[type-arg]
+    """Cracks or labyrinth, from how the DTM troughs meet (cellsize/junctions.py)."""
+    j = s.get("junctions")
+    if not j:
+        return []
+    m, ref, ring = j["measured"], j["references"], j["inside_trough_by_ring_strength"]
+
+    def line(name: str, d: dict) -> str:  # type: ignore[type-arg]
+        return (
+            f"| {name} | {d['windows']} | {d['junctions_per_cell_median']} | {d['ends_per_junction']} | "
+            f"{d['t_share']} | {d['y_share']} |"
+        )
+
+    rows = [
+        "## How the troughs meet: cracks or labyrinth",
+        "",
+        (
+            "`cellsize/junctions.py` with `brainterrain.junctions`: in each DTM window the heights are band-passed from twice the "
+            "wavelength down to a quarter of it, the troughs (below the mean) are thinned to centre lines, spurs under a quarter "
+            "wavelength are pruned, and every meeting point's arms are followed a quarter wavelength out. A three-way junction "
+            "with a gap of 160° or more is a T; with all gaps between 70° and 160° a Y. Cracks make closed nets: about two "
+            "junctions per cell and almost no free ends. A labyrinth makes ends. References are made at the median DTM wavelength "
+            "(three seeds each; tests in `tests/test_junctions.py`)."
+        ),
+        "",
+        "| Set | Windows | Junctions per cell (median) | Ends per junction | T share | Y share |",
+        "|---|---|---|---|---|---|",
+        line("Brain coral, troughs", m["inside_trough"]),
+        line("Brain coral, ridges", m["inside_ridge"]),
+        line("Ground beside, troughs", m["outside_trough"]),
+        *(
+            line(f"Brain coral troughs, {k} ring (peak {v['peak_ratio_median']}×)", v)
+            for k, v in ring.items()
+        ),
+        line("Reference: hexagonal crack net", ref["hexagonal crack net_trough"]),
+        line("Reference: brick crack net", ref["brick crack net_trough"]),
+        line("Reference: labyrinth", ref["labyrinth_trough"]),
+        line(
+            "Reference: red noise, no pattern",
+            ref["red noise, no pattern (k^-3)_trough"],
+        ),
+        "",
+        (
+            f"* At 1 m posts brain coral's troughs are not a closed crack net: {m['inside_trough']['ends_per_junction']} free ends per "
+            f"junction (crack nets: {ref['hexagonal crack net_trough']['ends_per_junction']}) and "
+            f"{m['inside_trough']['junctions_per_cell_median']} junctions per cell (crack nets "
+            f"{ref['hexagonal crack net_trough']['junctions_per_cell_median']}–{ref['brick crack net_trough']['junctions_per_cell_median']})."
+        ),
+        (
+            "* The share of T and Y junctions is the same as on the ground beside brain coral and in patternless red noise: the "
+            "angles are set by the noise of the surface, not by a junction rule, and do not tell cracks from a labyrinth here."
+        ),
+        (
+            f"* Where the ring is strongest (cleanest pattern) the troughs move toward the labyrinth: junctions per cell "
+            f"{ring['weak']['junctions_per_cell_median']} → {ring['strong']['junctions_per_cell_median']}, ends per junction "
+            f"{ring['weak']['ends_per_junction']} → {ring['strong']['ends_per_junction']}."
+        ),
+        (
+            "* **Not validated:** DTMs smooth below about 3 m, so cracks narrower than that (a crack inside each trough, or cutting the "
+            "ridges) would not be seen and their ends would look free. The test that could see them is the 0.25 m images, where "
+            f"oblique light makes troughs and shadows hard to tell apart; it has not been run. {len(j['skipped'])} windows of the 2 m "
+            "DTM were skipped (wavelength under 6 posts)."
+        ),
+        "",
+    ]
+    return rows
+
+
 def write_doc(s: dict, path: Path) -> None:  # type: ignore[type-arg]
     w = s["wavelength_images"]
     hc = s["hand_check"]
@@ -1036,6 +1104,7 @@ def write_doc(s: dict, path: Path) -> None:  # type: ignore[type-arg]
         *controls_section(s),
         *dtm_section(s),
         *heave_section(s),
+        *junction_section(s),
         "## Checks",
         "",
         "| Check | Reference | Result |",
@@ -1239,6 +1308,8 @@ def main() -> None:
     s["controls"] = controls(args.results)
     dtm = args.results / "dtm_summary.json"
     s["dtm"] = json.loads(dtm.read_text()) if dtm.exists() else None
+    jpath = args.results / "junctions_summary.json"
+    s["junctions"] = json.loads(jpath.read_text()) if jpath.exists() else None
     s["heave"] = (
         heave_comparison(json.loads(args.heave.read_text()), win, s)
         if args.heave.exists()

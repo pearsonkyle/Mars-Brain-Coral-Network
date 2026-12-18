@@ -119,6 +119,28 @@ The frost heave thread measured its model's stone fields with this estimator (10
 
 **The correlations.** In the model the wavelength follows the layer's thickness and little else (fill and squeezing move it by up to 1.395× at one thickness, ten times more sorting by 24%). If an ice table caps the layer, cells are finer where ice is shallower, which is what the images show (finer where SWIM maps ice within a metre, ρ = -0.591). Thermal contraction cracks predict the same sign: their spacing also grows with the depth of the ice table (Mellon et al. 2008). So the correlation fits both readings and does not choose between them; what does is the scale (a metres-thick freezing layer against centimetres of thaw) and the shape (relief ÷ wavelength 0.067 against the model's 0.161–0.224). The model's relief is not simulated: it is Kessler et al.'s (2001) 0.3 m of sorted relief per metre of layer, while ours is the DTM band within a factor of two of the wavelength. Over every scale in the window (plane removed) the relief is 3.65× larger, a ratio of 0.247, but that adds swells of 50–250 m that are not the cells. The verdict holds if Kessler's number is the relief of the pattern itself, as their sorted circles' is.
 
+## How the troughs meet: cracks or labyrinth
+
+`cellsize/junctions.py` with `brainterrain.junctions`: in each DTM window the heights are band-passed from twice the wavelength down to a quarter of it, the troughs (below the mean) are thinned to centre lines, spurs under a quarter wavelength are pruned, and every meeting point's arms are followed a quarter wavelength out. A three-way junction with a gap of 160° or more is a T; with all gaps between 70° and 160° a Y. Cracks make closed nets: about two junctions per cell and almost no free ends. A labyrinth makes ends. References are made at the median DTM wavelength (three seeds each; tests in `tests/test_junctions.py`).
+
+| Set | Windows | Junctions per cell (median) | Ends per junction | T share | Y share |
+|---|---|---|---|---|---|
+| Brain coral, troughs | 165 | 0.616 | 0.97 | 0.57 | 0.403 |
+| Brain coral, ridges | 165 | 0.607 | 0.85 | 0.591 | 0.38 |
+| Ground beside, troughs | 160 | 0.997 | 0.74 | 0.591 | 0.377 |
+| Brain coral troughs, weak ring (peak 4.93×) | 55 | 0.665 | 0.87 | 0.644 | 0.341 |
+| Brain coral troughs, middle ring (peak 8.88×) | 55 | 0.631 | 0.96 | 0.522 | 0.441 |
+| Brain coral troughs, strong ring (peak 17.25×) | 55 | 0.5 | 1.13 | 0.509 | 0.458 |
+| Reference: hexagonal crack net | 3 | 1.789 | 0.01 | 0.224 | 0.751 |
+| Reference: brick crack net | 3 | 1.966 | 0.0 | 0.96 | 0.04 |
+| Reference: labyrinth | 3 | 0.288 | 1.08 | 0.2 | 0.776 |
+| Reference: red noise, no pattern | 3 | 1.383 | 0.81 | 0.591 | 0.362 |
+
+* At 1 m posts brain coral's troughs are not a closed crack net: 0.97 free ends per junction (crack nets: 0.01) and 0.616 junctions per cell (crack nets 1.789–1.966).
+* The share of T and Y junctions is the same as on the ground beside brain coral and in patternless red noise: the angles are set by the noise of the surface, not by a junction rule, and do not tell cracks from a labyrinth here.
+* Where the ring is strongest (cleanest pattern) the troughs move toward the labyrinth: junctions per cell 0.665 → 0.5, ends per junction 0.87 → 1.13.
+* **Not validated:** DTMs smooth below about 3 m, so cracks narrower than that (a crack inside each trough, or cutting the ridges) would not be seen and their ends would look free. The test that could see them is the 0.25 m images, where oblique light makes troughs and shadows hard to tell apart; it has not been run. 2 windows of the 2 m DTM were skipped (wavelength under 6 posts).
+
 ## Checks
 
 | Check | Reference | Result |

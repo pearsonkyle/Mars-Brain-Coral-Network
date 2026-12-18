@@ -719,6 +719,296 @@
    }
   ]
  },
+ "junctions": {
+  "source": "cellsize/junctions.py on cellsize/results/dtm_windows.csv",
+  "skipped": [
+   {
+    "site": "ESP_016287_2205",
+    "where": "inside",
+    "row0": 128,
+    "col0": 2112,
+    "reason": "11.4 m under 6 posts of 2.00 m"
+   },
+   {
+    "site": "ESP_016287_2205",
+    "where": "inside",
+    "row0": 1344,
+    "col0": 192,
+    "reason": "11.5 m under 6 posts of 2.00 m"
+   }
+  ],
+  "measured": {
+   "inside_ridge": {
+    "windows": 165,
+    "junctions": 17709,
+    "y_share": 0.38,
+    "t_share": 0.591,
+    "ends_per_junction": 0.85,
+    "junctions_per_cell_median": 0.607,
+    "junctions_per_cell_p10": 0.345,
+    "junctions_per_cell_p90": 0.976
+   },
+   "inside_trough": {
+    "windows": 165,
+    "junctions": 16946,
+    "y_share": 0.403,
+    "t_share": 0.57,
+    "ends_per_junction": 0.97,
+    "junctions_per_cell_median": 0.616,
+    "junctions_per_cell_p10": 0.327,
+    "junctions_per_cell_p90": 0.941
+   },
+   "outside_ridge": {
+    "windows": 160,
+    "junctions": 24164,
+    "y_share": 0.349,
+    "t_share": 0.62,
+    "ends_per_junction": 0.89,
+    "junctions_per_cell_median": 0.854,
+    "junctions_per_cell_p10": 0.516,
+    "junctions_per_cell_p90": 1.576
+   },
+   "outside_trough": {
+    "windows": 160,
+    "junctions": 27353,
+    "y_share": 0.377,
+    "t_share": 0.591,
+    "ends_per_junction": 0.74,
+    "junctions_per_cell_median": 0.997,
+    "junctions_per_cell_p10": 0.58,
+    "junctions_per_cell_p90": 1.746
+   }
+  },
+  "references": {
+   "brick crack net_ridge": {
+    "windows": 3,
+    "junctions": 0,
+    "y_share": null,
+    "t_share": null,
+    "ends_per_junction": null,
+    "junctions_per_cell_median": 0.0,
+    "junctions_per_cell_p10": 0.0,
+    "junctions_per_cell_p90": 0.0
+   },
+   "brick crack net_trough": {
+    "windows": 3,
+    "junctions": 900,
+    "y_share": 0.04,
+    "t_share": 0.96,
+    "ends_per_junction": 0.0,
+    "junctions_per_cell_median": 1.966,
+    "junctions_per_cell_p10": 1.966,
+    "junctions_per_cell_p90": 1.966
+   },
+   "hexagonal crack net_ridge": {
+    "windows": 3,
+    "junctions": 0,
+    "y_share": null,
+    "t_share": null,
+    "ends_per_junction": null,
+    "junctions_per_cell_median": 0.0,
+    "junctions_per_cell_p10": 0.0,
+    "junctions_per_cell_p90": 0.0
+   },
+   "hexagonal crack net_trough": {
+    "windows": 3,
+    "junctions": 819,
+    "y_share": 0.751,
+    "t_share": 0.224,
+    "ends_per_junction": 0.01,
+    "junctions_per_cell_median": 1.789,
+    "junctions_per_cell_p10": 1.758,
+    "junctions_per_cell_p90": 1.821
+   },
+   "labyrinth_ridge": {
+    "windows": 3,
+    "junctions": 135,
+    "y_share": 0.8,
+    "t_share": 0.163,
+    "ends_per_junction": 1.03,
+    "junctions_per_cell_median": 0.295,
+    "junctions_per_cell_p10": 0.248,
+    "junctions_per_cell_p90": 0.342
+   },
+   "labyrinth_trough": {
+    "windows": 3,
+    "junctions": 125,
+    "y_share": 0.776,
+    "t_share": 0.2,
+    "ends_per_junction": 1.08,
+    "junctions_per_cell_median": 0.288,
+    "junctions_per_cell_p10": 0.231,
+    "junctions_per_cell_p90": 0.309
+   },
+   "red noise, no pattern (k^-3)_ridge": {
+    "windows": 3,
+    "junctions": 657,
+    "y_share": 0.371,
+    "t_share": 0.58,
+    "ends_per_junction": 0.77,
+    "junctions_per_cell_median": 1.403,
+    "junctions_per_cell_p10": 1.392,
+    "junctions_per_cell_p90": 1.492
+   },
+   "red noise, no pattern (k^-3)_trough": {
+    "windows": 3,
+    "junctions": 628,
+    "y_share": 0.362,
+    "t_share": 0.591,
+    "ends_per_junction": 0.81,
+    "junctions_per_cell_median": 1.383,
+    "junctions_per_cell_p10": 1.252,
+    "junctions_per_cell_p90": 1.488
+   }
+  },
+  "per_site_inside_trough": {
+   "ESP_016287_2205": {
+    "windows": 13,
+    "junctions": 854,
+    "y_share": 0.248,
+    "t_share": 0.752,
+    "ends_per_junction": 1.15,
+    "junctions_per_cell_median": 0.411,
+    "junctions_per_cell_p10": 0.263,
+    "junctions_per_cell_p90": 0.646
+   },
+   "ESP_028531_2205": {
+    "windows": 16,
+    "junctions": 1848,
+    "y_share": 0.413,
+    "t_share": 0.555,
+    "ends_per_junction": 1.08,
+    "junctions_per_cell_median": 0.641,
+    "junctions_per_cell_p10": 0.453,
+    "junctions_per_cell_p90": 0.855
+   },
+   "ESP_033165_2195": {
+    "windows": 15,
+    "junctions": 988,
+    "y_share": 0.44,
+    "t_share": 0.515,
+    "ends_per_junction": 1.36,
+    "junctions_per_cell_median": 0.485,
+    "junctions_per_cell_p10": 0.273,
+    "junctions_per_cell_p90": 0.674
+   },
+   "ESP_033653_2225": {
+    "windows": 14,
+    "junctions": 855,
+    "y_share": 0.472,
+    "t_share": 0.484,
+    "ends_per_junction": 1.38,
+    "junctions_per_cell_median": 0.482,
+    "junctions_per_cell_p10": 0.269,
+    "junctions_per_cell_p90": 0.646
+   },
+   "ESP_035651_2210": {
+    "windows": 16,
+    "junctions": 2256,
+    "y_share": 0.377,
+    "t_share": 0.596,
+    "ends_per_junction": 0.78,
+    "junctions_per_cell_median": 0.867,
+    "junctions_per_cell_p10": 0.647,
+    "junctions_per_cell_p90": 1.012
+   },
+   "ESP_035862_2195": {
+    "windows": 16,
+    "junctions": 2703,
+    "y_share": 0.321,
+    "t_share": 0.669,
+    "ends_per_junction": 0.87,
+    "junctions_per_cell_median": 0.783,
+    "junctions_per_cell_p10": 0.387,
+    "junctions_per_cell_p90": 0.99
+   },
+   "ESP_036884_2175": {
+    "windows": 12,
+    "junctions": 1061,
+    "y_share": 0.399,
+    "t_share": 0.592,
+    "ends_per_junction": 1.1,
+    "junctions_per_cell_median": 0.369,
+    "junctions_per_cell_p10": 0.268,
+    "junctions_per_cell_p90": 0.677
+   },
+   "ESP_046707_2220": {
+    "windows": 15,
+    "junctions": 1029,
+    "y_share": 0.531,
+    "t_share": 0.43,
+    "ends_per_junction": 0.93,
+    "junctions_per_cell_median": 0.62,
+    "junctions_per_cell_p10": 0.386,
+    "junctions_per_cell_p90": 0.889
+   },
+   "ESP_061075_2195": {
+    "windows": 16,
+    "junctions": 2608,
+    "y_share": 0.433,
+    "t_share": 0.537,
+    "ends_per_junction": 0.64,
+    "junctions_per_cell_median": 0.821,
+    "junctions_per_cell_p10": 0.558,
+    "junctions_per_cell_p90": 1.278
+   },
+   "ESP_062730_2210": {
+    "windows": 16,
+    "junctions": 1130,
+    "y_share": 0.492,
+    "t_share": 0.466,
+    "ends_per_junction": 1.04,
+    "junctions_per_cell_median": 0.614,
+    "junctions_per_cell_p10": 0.45,
+    "junctions_per_cell_p90": 0.793
+   },
+   "PSP_001410_2210": {
+    "windows": 16,
+    "junctions": 1614,
+    "y_share": 0.384,
+    "t_share": 0.59,
+    "ends_per_junction": 1.12,
+    "junctions_per_cell_median": 0.541,
+    "junctions_per_cell_p10": 0.321,
+    "junctions_per_cell_p90": 0.909
+   }
+  },
+  "inside_trough_by_ring_strength": {
+   "weak": {
+    "peak_ratio_median": 4.93,
+    "windows": 55,
+    "junctions": 7350,
+    "y_share": 0.341,
+    "t_share": 0.644,
+    "ends_per_junction": 0.87,
+    "junctions_per_cell_median": 0.665,
+    "junctions_per_cell_p10": 0.371,
+    "junctions_per_cell_p90": 1.03
+   },
+   "middle": {
+    "peak_ratio_median": 8.88,
+    "windows": 55,
+    "junctions": 5305,
+    "y_share": 0.441,
+    "t_share": 0.522,
+    "ends_per_junction": 0.96,
+    "junctions_per_cell_median": 0.631,
+    "junctions_per_cell_p10": 0.373,
+    "junctions_per_cell_p90": 0.916
+   },
+   "strong": {
+    "peak_ratio_median": 17.25,
+    "windows": 55,
+    "junctions": 4291,
+    "y_share": 0.458,
+    "t_share": 0.509,
+    "ends_per_junction": 1.13,
+    "junctions_per_cell_median": 0.5,
+    "junctions_per_cell_p10": 0.283,
+    "junctions_per_cell_p90": 0.882
+   }
+  }
+ },
  "heave": {
   "source": "site/public/data/heave/observables.json (frost heave thread, PR 3)",
   "iterations": 600,
