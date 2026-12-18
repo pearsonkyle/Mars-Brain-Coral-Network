@@ -49,21 +49,44 @@ export interface ThermalChecks {
     depths: { ice_depth_m: number; apparent_ti_median: number; apparent_ti_5: number; apparent_ti_95: number; excess_median: number }[];
   };
   candidate_seasons?: CandidateSeasons;
+  contrast_vs_ice_depth?: IceDepthComparison;
   contrast_by_latitude?: { group: string; hemisphere: string; n_locations: number; spearman: number; p: number; bins: { lat0: number; n: number; median_rel: number }[] }[];
+}
+
+/** Contrast at each place against the climate model's ice-table depth there (story/make_thermal_checks.py). */
+export interface IceDepthComparison {
+  model_inertia: number;
+  model_albedo: number;
+  cases: {
+    case: string;
+    obliquity: number;
+    ls_perihelion: number;
+    results: {
+      group: string;
+      hemisphere: string;
+      n_locations: number;
+      spearman: number | null;
+      p: number | null;
+      p_within_latitude: number | null;
+      bins: { depth: string; n: number; median_rel: number }[];
+    }[];
+  }[];
 }
 
 export interface SeasonGroup {
   time: "dawn" | "dusk";
   ls: [number, number];
   n: number;
+  n_places?: number;
   median: number;
   interval_68: [number, number];
   templates: Record<string, number>;
 }
 
 export interface CandidateSeasons {
+  per_place?: boolean;
   surface: Record<string, { base_ti: number; fine_fraction: number }>;
-  hemispheres: Record<string, Record<string, { n_images: number; n_sites: number; median_difference: number; groups: SeasonGroup[]; group_chi2?: Record<string, { chi2: number; dof: number }> }>>;
+  hemispheres: Record<string, Record<string, { n_images: number; n_sites: number; n_places?: number; median_difference: number; groups: SeasonGroup[]; group_chi2?: Record<string, { chi2: number; dof: number }> }>>;
 }
 
 /** Relative contrast at which the colour saturates (±10%). */

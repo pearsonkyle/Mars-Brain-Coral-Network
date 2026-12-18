@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Results } from "../map/data";
-import { cleanLabeler, labelsToCsv, parseLabelsCsv, rng, stratifiedSample, summarise, wilson, zoneOf } from "./sample";
+import { cleanLabeler, isSetName, type LabelSet, labelsToCsv, parseLabelsCsv, rng, setItems, stratifiedSample, summarise, wilson, zoneOf } from "./sample";
 
 function fake(n: number): Results {
   const lat = new Float32Array(n);
@@ -74,5 +74,25 @@ describe("label sampling", () => {
       { id: "c", label: "skip", stratum: "N30-50/weak", labeler: "", date: "" },
     ]);
     expect(s[0]).toMatchObject({ stratum: "N30-50/weak", n: 2, value: 0.75 });
+  });
+});
+
+describe("setItems", () => {
+  const r = { count: 3, id: ["ESP_000001_1300", "ESP_000002_1300", "ESP_000003_1300"] } as unknown as Results;
+  it("keeps the set's order and strata and drops images the results lack", () => {
+    const s: LabelSet = {
+      name: "south-thermal", title: "t", description: "d",
+      items: [{ id: "ESP_000003_1300", stratum: "a" }, { id: "ESP_999999_1300", stratum: "b" }, { id: "ESP_000001_1300", stratum: "c" }],
+    };
+    expect(setItems(r, s)).toEqual([{ i: 2, id: "ESP_000003_1300", stratum: "a" }, { i: 0, id: "ESP_000001_1300", stratum: "c" }]);
+  });
+  it("rejects a malformed set", () => {
+    expect(() => setItems(r, { name: "x", title: "t", description: "d", items: [{ id: "<script>", stratum: "a" }] })).toThrow();
+    expect(() => setItems(r, { name: "x" } as unknown as LabelSet)).toThrow();
+  });
+  it("accepts only plain set names", () => {
+    expect(isSetName("south-thermal")).toBe(true);
+    expect(isSetName("../results")).toBe(false);
+    expect(isSetName("")).toBe(false);
   });
 });
