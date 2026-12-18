@@ -113,7 +113,8 @@ describe("Mars inputs", () => {
     expect(verdict("Relief ÷ wavelength")).toBe("differs");
     // On terrain heights the pattern is only a little more directional than the model's level ground.
     expect(verdict("Pattern anisotropy on level ground")).toBe("within 2 errors");
-    expect(verdict("Rock density")).toBe("differs");
+    // Matched in slope and corrected for detection per site, the survey no longer shows a deficit.
+    expect(verdict("Rock density")).toBe("agrees");
     expect(verdict("Slope of brain coral")).toBe("agrees");
   });
 });

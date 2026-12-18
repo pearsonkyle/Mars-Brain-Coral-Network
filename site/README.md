@@ -248,7 +248,7 @@ model's sorting by rock size. Medians of 13 scenes (detector 1.3):
 | Median score inside and outside | higher inside in 7 scenes of 13 | the classifier is as sure of rocks inside |
 | Inside ÷ outside by diameter as counted: 0.75 to 1, 1 to 1.25, 1.25 to 1.5, 1.5 to 2, 2 to 4 m | 0.63, 0.63, 0.56, 0.55, 0.28 | large rocks look much rarer |
 | Detector's recovery of planted rocks, inside ÷ outside, 0.75 to 3 m | 0.88, 0.91, 0.78, 0.79, 0.72, 0.55, 0.49, 0.47 | it misses large rocks on brain coral about twice as often |
-| Inside ÷ outside by diameter after dividing by that recovery | 0.67, 0.66, 0.69, 0.65, 0.52 | flat to 2 m; only the largest class stays lower (12 of 13 scenes) |
+| Inside ÷ outside by diameter after dividing by that recovery (unmatched in slope) | 0.67, 0.66, 0.69, 0.65, 0.52 | flat to 2 m; only the largest class stays lower (12 of 13 scenes) |
 | Shadow height ÷ width, inside ÷ outside | 1.03; taller inside in 12 scenes | rocks inside are not half buried |
 | Share on high ground inside, smallest to largest class | 55%, 57%, 55%, 53%, 54% (outside 48 to 49%) | every size is sorted alike |
 | Same, model after 10 iterations | 57% to 59% if the whole 6.6 m layer moves a rock; 57% to 53% if only the top 1.5 m does | the survey does not tell the two apart |
@@ -266,7 +266,8 @@ model's sorting by rock size. Medians of 13 scenes (detector 1.3):
 - **Sorting and the deficit are separate.** They do not go together from scene to scene.
 - **13 scenes are 11 sites.** ESP_035862 with ESP_035928, and ESP_046707 with ESP_055146, are stereo pairs of the
   same ground. Any test of significance should count 11.
-- Not validated: planted rocks are synthetic; the recovery has not been checked on hand-counted rocks. The recovery
+- Not validated: the recovery is indexed by planted diameter and these bins by measured diameter (a planted 0.75 m
+  rock measures about 1.0 m), so the small bins are divided by a neighbouring size's recovery. Planted rocks are synthetic; the recovery has not been checked on hand-counted rocks. The recovery
   is a median over scenes applied to every scene. Shadow widths and heights on brain coral's texture are not checked
   against a terrain model.
 
