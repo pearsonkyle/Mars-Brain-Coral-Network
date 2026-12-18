@@ -155,7 +155,7 @@ export const VALIDATION: ValidationRow[] = [
   {
     component: "Cell size from crack spacing",
     check: "Thermal contraction polygon size against ice-table depth, read from Mellon et al. (2008), Fig. 13a",
-    result: "Not validated: we did not run a crack model; the 10–20 cm depth for about 20 m polygons is the paper's. The obliquity at which our model's 40°N ice sits there depends on the model's ice depth, 8 times too deep at the Phoenix site.",
+    result: "Our stress model (Maxwell solid, Mellon et al. 2008 rheology, frost heave PR 3) gives today's 60°N tensile zone of 6.6–8.4 m against El-Maarry et al.'s 6–7.5 m polygons, but not Mellon's 20 m cells over a 10–20 cm ice table: at 40°N it cracks only at 35° or more with ice within 5 cm, into 3–7 m cells. Not validated: the published 20 m result.",
     kind: "none",
     where: { label: "story/make_story.py, polygon_scale", url: `${REPO}/blob/main/story/make_story.py` },
   },

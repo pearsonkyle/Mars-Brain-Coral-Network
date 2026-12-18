@@ -79,7 +79,7 @@ export const STEPS: Step[] = [
     browser: { label: "Through time", href: "#/analyze/time" },
     python: "from brainterrain.timeline import polygon_scale  # see python/examples/03_crack_scale_and_time.py",
     reproduce: "python python/examples/03_crack_scale_and_time.py",
-    check: "Browser port equals make_story.py; crack sizes read from Mellon et al. (2008), not modelled (Not validated).",
+    check: "Browser port equals make_story.py; crack sizes read from Mellon et al. (2008); our own stress model gives smaller cells at 40°N (frost heave PR 3).",
     code: { label: "brainterrain/timeline.py", url: `${REPO}/blob/main/python/src/brainterrain/timeline.py` },
   },
   {
@@ -138,7 +138,7 @@ export const STEPS: Step[] = [
     id: "story",
     title: "Put it together",
     question: "What made brain coral, where, and when?",
-    answer: "Relict glacier ice in a 36–45° band, cracked over a shallow ice table during high tilt, then degraded by ice loss; surfaces stopped renewing 2.6–4.6 Ma.",
+    answer: "Relict glacier ice in a 36–45° band, patterned by a process not yet pinned down (sorting ruled out, contraction marginal at 40°N), then degraded by ice loss; surfaces stopped renewing 2.6–4.6 Ma.",
     browser: { label: "Read the story", href: "#/story" },
     python: "from brainterrain import data\nstory = data.load_story()  # every number on the Story page",
     reproduce: "python story/make_story.py --climate ../Mars-Liquid-Water-Climatology\npython story/make_figures.py",
