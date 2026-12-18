@@ -147,7 +147,10 @@ export function StoryPage() {
             <strong>Its size points to cracks over shallow ice.</strong> Cells 20 m apart match thermal contraction
             cracking over an ice table 10–20 cm deep <Cite k="Mellon2008" />, which ice at 40°N reaches at high tilt in
             our model (when exactly depends on a known bias in its ice depth). Frost sorting at that size
-            would need ground that thaws metres deep, which nothing in our model does. That favours the dry reading.
+            would need a freezing layer 9–15 m deep; at 30–50° and any obliquity from 15° to 45° the yearly wave reaches 250 K
+            no deeper than 1.3 m in dry ground or 4 m in ice-cemented ground, so sorting is ruled out as the origin of the cells
+            (<a href={HEAVE_PR}>frost heave</a>). Sublimation polygons in Antarctica's Beacon Valley are the same size and relief
+            (22 m, troughs 1.0–1.4 m, against 20 m and 1.36 m here). That favours the dry reading.
           </li>
         </ol>
       </section>
