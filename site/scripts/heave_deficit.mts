@@ -5,7 +5,8 @@
  *
  * Reads public/data/heave/rock_classifier.json (site/scripts/rock_classifier.py) and writes
  * public/data/heave/deficit_runs.json:
- *  1. target: inside ÷ outside rock density in seven size bins, the median of the ten scenes;
+ *  1. target: inside ÷ outside rock density in seven size bins, the median over scenes, divided by the
+ *     detector's recovery of planted rocks inside against outside where the survey measured it;
  *  2. the simulation as built: rocks are conserved, so the only loss is rocks that sorting pushes so
  *     close together that their shadows would be counted as one (measured in the boulder run);
  *  3. one- and two-number processes acting on the survey's size spectrum (src/heave/deficit.ts), each
@@ -22,7 +23,7 @@ interface Classifier {
   spectrum_edges_m: number[];
   spectrum: { outside: number[] };
   summary: { height_ratio_median: number };
-  scenes: Record<string, { spectrum: { inside: number[]; outside: number[] }; height_over_diameter: { outside: number } }>;
+  scenes: Record<string, { spectrum: { inside: number[]; outside: number[] }; height_over_diameter: { outside: number }; recovery_ratio?: { sizes_m: number[]; inside_over_outside: number[] } }>;
 }
 const here = new URL(".", import.meta.url);
 const data = JSON.parse(readFileSync(new URL("../public/data/heave/rock_classifier.json", here), "utf8")) as Classifier;
@@ -34,11 +35,25 @@ const EDGES = [0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 4];
 const COMPLETE_M = 1.5;
 const fine = data.spectrum_edges_m;
 const rebin = (v: number[]) => EDGES.slice(1).map((hi, k) => v.reduce((s, x, i) => (fine[i] >= EDGES[k] && fine[i] < hi ? s + x : s), 0));
-const perScene = Object.values(data.scenes).map((s) => {
+/** Linear interpolation, held flat beyond the ends. */
+const interp = (x: number, xs: number[], ys: number[]): number => {
+  if (x <= xs[0]) return ys[0];
+  for (let k = 1; k < xs.length; k++) if (x <= xs[k]) return ys[k - 1] + ((ys[k] - ys[k - 1]) * (x - xs[k - 1])) / (xs[k] - xs[k - 1]);
+  return ys[ys.length - 1];
+};
+const withRecovery = Object.values(data.scenes).filter((s) => s.recovery_ratio);
+/** Measured ratios, and the same divided by the share of planted rocks the detector finds inside against outside. */
+const ratiosOf = (s: Classifier["scenes"][string], correct: boolean): number[] => {
   const a = rebin(s.spectrum.inside);
   const b = rebin(s.spectrum.outside);
-  return a.map((x, k) => x / b[k]);
-});
+  return a.map((x, k) => {
+    const rec = correct && s.recovery_ratio ? interp(0.5 * (EDGES[k] + EDGES[k + 1]), s.recovery_ratio.sizes_m, s.recovery_ratio.inside_over_outside) : 1;
+    return x / b[k] / rec;
+  });
+};
+const corrected = withRecovery.length > 0;
+const rawTarget = EDGES.slice(1).map((_, k) => round(median(Object.values(data.scenes).map((s) => ratiosOf(s, false)[k]))));
+const perScene = (corrected ? withRecovery : Object.values(data.scenes)).map((s) => ratiosOf(s, corrected));
 const target = EDGES.slice(1).map((_, k) => round(median(perScene.map((r) => r[k]))));
 const first = EDGES.indexOf(COMPLETE_M);
 const falling = perScene.filter((r) => r[r.length - 1] < 0.8 * r[first]).length;
@@ -141,6 +156,8 @@ writeFileSync(
     edges_m: EDGES,
     complete_from_m: COMPLETE_M,
     target,
+    target_uncorrected: rawTarget,
+    corrected_for_recovery: corrected,
     scenes: perScene.length,
     scenes_falling_above_complete: falling,
     d0_m: round(d0),

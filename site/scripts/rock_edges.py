@@ -216,6 +216,8 @@ def main() -> None:
     edges_m = np.arange(-steps, steps + 1) * args.bin_m
     with (args.survey / "scenes.json").open() as handle:
         catalog = json.load(handle)
+    # Control scenes hold no brain coral and have no mask: there is no edge to measure from.
+    catalog = {name: info for name, info in catalog.items() if info.get("mask_file") and info.get("kind") != "control"}
     scenes = {name: read_scene(args.survey, name, info, edges_m, args.min_diameter_m) for name, info in sorted(catalog.items())}
     result = {
         "note": "Distance from the brain coral edge on the mask's grid, positive inside. Density relative to ground "

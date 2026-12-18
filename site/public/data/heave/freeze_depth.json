@@ -1,0 +1,120 @@
+{
+ "note": "Upper bound on the depth a temperature reaches, from the annual wave's envelope with the full surface swing.",
+ "band_deg": [
+  30.0,
+  50.0
+ ],
+ "obliquity_deg": [
+  15.0,
+  45.0
+ ],
+ "layer_needed_m": [
+  9.4,
+  11.6,
+  14.7
+ ],
+ "cases": [
+  {
+   "ground": "dry regolith",
+   "skin_depth_m": 1.37,
+   "threshold_K": 250.0,
+   "deepest_m": 1.275,
+   "at": {
+    "lat": 30.0,
+    "obliquity": 20.0
+   },
+   "warmest_mean_K": 218.9,
+   "largest_swing_K": 117.6,
+   "mean_needed_K": {
+    "9.4 m": 249.9,
+    "11.6 m": 250.0,
+    "14.7 m": 250.0
+   },
+   "swing_left_at_layer_K": 0.03
+  },
+  {
+   "ground": "dry regolith",
+   "skin_depth_m": 1.37,
+   "threshold_K": 273.0,
+   "deepest_m": 0.574,
+   "at": {
+    "lat": 30.0,
+    "obliquity": 27.5
+   },
+   "warmest_mean_K": 218.9,
+   "largest_swing_K": 117.6,
+   "mean_needed_K": {
+    "9.4 m": 272.9,
+    "11.6 m": 273.0,
+    "14.7 m": 273.0
+   },
+   "swing_left_at_layer_K": 0.03
+  },
+  {
+   "ground": "ice-cemented ground",
+   "skin_depth_m": 4.35,
+   "threshold_K": 250.0,
+   "deepest_m": 4.032,
+   "at": {
+    "lat": 30.0,
+    "obliquity": 20.0
+   },
+   "warmest_mean_K": 218.9,
+   "largest_swing_K": 117.6,
+   "mean_needed_K": {
+    "9.4 m": 236.5,
+    "11.6 m": 241.8,
+    "14.7 m": 246.0
+   },
+   "swing_left_at_layer_K": 8.15
+  },
+  {
+   "ground": "ice-cemented ground",
+   "skin_depth_m": 4.35,
+   "threshold_K": 273.0,
+   "deepest_m": 1.817,
+   "at": {
+    "lat": 30.0,
+    "obliquity": 27.5
+   },
+   "warmest_mean_K": 218.9,
+   "largest_swing_K": 117.6,
+   "mean_needed_K": {
+    "9.4 m": 259.5,
+    "11.6 m": 264.8,
+    "14.7 m": 269.0
+   },
+   "swing_left_at_layer_K": 8.15
+  }
+ ],
+ "thermal_contraction": {
+  "spacing_per_crack_depth": [
+   3.0,
+   4.0
+  ],
+  "crack_depth_for_measured_spacing_m": [
+   5.0,
+   6.7
+  ],
+  "spacing_m": {
+   "45N": [
+    6.0,
+    14.0
+   ],
+   "60N": [
+    18.0,
+    30.0
+   ]
+  },
+  "crack_depth_m": {
+   "45N": [
+    2.0,
+    3.5
+   ],
+   "60N": [
+    6.0,
+    7.5
+   ]
+  }
+ }
+}

@@ -187,10 +187,10 @@ def build(cases: list[dict[str, Any]], survey: dict[str, Any]) -> dict[str, Any]
         row("Share of ground in stone domains", (min(stone), max(stone)), None, None, "share",
             "arXiv:2601.22606 measures the depression share, 7 to 37%", "which of stone and soil domains stands high is assumed, not modelled"),
         row("Rocks on high ground inside brain coral, early sorting (10 iterations)", (highs["early"]["active"] - 0.02, highs["early"]["active"] + 0.02), round(measured_highs, 3), 0.03, "share",
-            "rock survey, 8 sites", "higher inside at 6 of 13 scenes against random patches: not established"),
-        row("Rocks on high ground, finished net (300 iterations)", (highs["late"]["active"] - 0.01, 1.0), round(measured_highs, 3), 0.03, "share", "rock survey, 8 sites", ""),
-        row("Rock density inside ÷ outside from sorting", (runs["edge"]["boulder_density_active_over_inactive"] - 0.05, 1.0), rocks["summary"]["ratio_by_min_score"]["median"][0], 0.07, "ratio",
-            "rock survey; lower inside at 10 of 11 sites", "sorting conserves rocks"),
+            "rock survey, 13 scenes", "higher inside at 6 of 13 scenes against random patches: not established"),
+        row("Rocks on high ground, finished net (300 iterations)", (highs["late"]["active"] - 0.01, 1.0), round(measured_highs, 3), 0.03, "share", "rock survey, 13 scenes", ""),
+        row("Rock density inside ÷ outside from sorting", (runs["edge"]["boulder_density_active_over_inactive"] - 0.05, 1.0), survey["density_ratio"], survey["density_ratio_error"], "ratio",
+            "rock survey, slope-matched, 11 sites; lower inside at 10", f"sorting conserves rocks; unmatched ratio {rocks['summary']['ratio_by_min_score']['median'][0]:.2f} over {rocks['summary']['scenes']} scenes"),
         row("Height step at the edge if 3 m of ice were lost inside", (runs["edge"]["height_step_m"] - 0.3, runs["edge"]["height_step_m"] + 0.3), slopes["edge"]["median_m"], 0.2, "m",
             "HiRISE terrain models, 5,444 tile pairs", ""),
         row("Slope of brain coral ground where cells, not stripes, form", (0.0, 10.0), slopes["pooled"]["brain_coral"]["slope_median_deg"], 0.1, "°", "HiRISE terrain models, 7 scenes", "model turns cells to stripes near 10°"),
@@ -209,10 +209,15 @@ def main() -> None:
     parser.add_argument("--relief-error", type=float, default=0.02, help="its scatter between windows (half the 10th to 90th percentile range over 1.28)")
     parser.add_argument("--anisotropy-heights", type=float, default=0.244, help="median anisotropy of the estimator on terrain model heights")
     parser.add_argument("--anisotropy-error", type=float, default=0.05, help="scatter of the site medians")
+    # Median over sites of the rock survey's slope-matched ratio (rock-survey/matched_ratios.csv, vs_outside_ge_0.75m).
+    parser.add_argument("--density-ratio", type=float, default=0.69, help="rock density inside over outside brain coral, slope-matched")
+    parser.add_argument("--density-error", type=float, default=0.06, help="its error over sites")
     parser.add_argument("--relief-m", type=float, default=1.36, help="measured crest-to-trough relief, metres")
     parser.add_argument("--relief-source", default="cell size survey, 11 HiRISE terrain models, 167 windows")
     parser.add_argument("--out", type=Path, default=DATA / "observables.json")
     args = parser.parse_args()
+    if not (0 < args.density_ratio < 10 and 0 < args.density_error < 1):
+        parser.error("density ratio must be between 0 and 10 and its error between 0 and 1")
     if not (0 <= args.anisotropy_heights <= 1 and 0 < args.anisotropy_error < 1):
         parser.error("anisotropy must be between 0 and 1 and its error between 0 and 1")
     if not (0 < args.relief_over_wavelength < 1 and 0 < args.relief_error < 1 and 0 < args.relief_m < 100):
@@ -235,6 +240,8 @@ def main() -> None:
         "anisotropy_median": summary["anisotropy_median"],
         "anisotropy_heights": args.anisotropy_heights,
         "anisotropy_heights_error": args.anisotropy_error,
+        "density_ratio": args.density_ratio,
+        "density_ratio_error": args.density_error,
         "relief_over_wavelength": args.relief_over_wavelength,
         "relief_over_wavelength_error": args.relief_error,
         "relief_m": args.relief_m,

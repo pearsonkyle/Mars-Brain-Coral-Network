@@ -95,6 +95,25 @@ def scene_table(
     }
 
 
+def recovery_ratio(recovery: dict[str, dict[str, float]]) -> tuple[list[float], list[float]]:
+    """Planted rocks recovered inside brain coral over outside, by planted diameter (the survey's injection test)."""
+    sizes = sorted(float(k) for k in recovery["brain_coral"])
+    ratio = []
+    for size in sizes:
+        inside, outside = recovery["brain_coral"][f"{size:g}" if f"{size:g}" in recovery["brain_coral"] else str(size)], recovery["outside"][f"{size:g}" if f"{size:g}" in recovery["outside"] else str(size)]
+        if not outside > 0:
+            raise ValueError(f"no planted rocks of {size} m were recovered outside brain coral")
+        ratio.append(inside / outside)
+    return sizes, ratio
+
+
+def correct_for_recovery(ratios: Sequence[float | None], edges: Sequence[float], sizes: Sequence[float], ratio: Sequence[float]) -> list[float | None]:
+    """Measured inside ÷ outside ratios divided by the recovery ratio at each bin's centre."""
+    centres = [0.5 * (a + b) for a, b in itertools.pairwise(edges)]
+    at = np.interp(centres, sizes, ratio)
+    return [None if r is None else round(float(r / a), 4) for r, a in zip(ratios, at, strict=True)]
+
+
 def spearman(x: Sequence[float], y: Sequence[float]) -> float:
     """Spearman's rank correlation, ties given their mean rank."""
     from scipy.stats import rankdata
@@ -129,7 +148,17 @@ def summarise(scenes: dict[str, dict[str, Any]]) -> dict[str, Any]:
     tables = list(scenes.values())
     paired = [(t["ratio"], t["highs_gain"]) for t in tables if t["ratio"] is not None and t["highs_gain"] is not None]
     sized = [t["ratio_by_size"] for t in tables if None not in (t["ratio_by_size"][0], t["ratio_by_size"][-1])]
+    corrected = [t["ratio_by_size_corrected"] for t in tables if "ratio_by_size_corrected" in t]
+    extra: dict[str, Any] = {}
+    if corrected:
+        full = [r for r in corrected if None not in (r[0], r[-1])]
+        extra = {
+            "ratio_by_size_corrected": _median_rows(corrected),
+            "scenes_corrected": len(corrected),
+            "scenes_larger_rocks_rarer_corrected": sum(r[-1] < r[0] for r in full),
+        }
     return {
+        **extra,
         "scenes": len(tables),
         "ratio_by_min_score": _median_rows([t["ratio_by_min_score"] for t in tables]),
         "ratio_by_size": _median_rows([t["ratio_by_size"] for t in tables]),
@@ -170,13 +199,25 @@ def main() -> None:
     """Compare both sides in every scene of a survey folder and write the JSON."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--survey", type=Path, required=True, help="folder with <scene>_rocks.parquet, scenes.json, masks/")
+    parser.add_argument("--recovery", type=Path, help="injection_recovery.json; default: inside --survey when present")
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args()
     if not args.survey.is_dir():
         parser.error(f"--survey {args.survey} is not a folder")
     with (args.survey / "scenes.json").open() as handle:
         catalog = json.load(handle)
+    # Control scenes hold no brain coral and have no mask: there is no edge to measure from.
+    catalog = {name: info for name, info in catalog.items() if info.get("mask_file") and info.get("kind") != "control"}
     scenes = {name: read_scene(args.survey, name, info) for name, info in sorted(catalog.items())}
+    recovery_path = args.recovery or args.survey / "injection_recovery.json"
+    if recovery_path.is_file():
+        with recovery_path.open() as handle:
+            planted = json.load(handle)["scenes"]
+        for name, table in scenes.items():
+            if name in planted:
+                sizes, ratio = recovery_ratio(planted[name]["recovery"])
+                table["recovery_ratio"] = {"sizes_m": sizes, "inside_over_outside": [round(r, 4) for r in ratio]}
+                table["ratio_by_size_corrected"] = correct_for_recovery(table["ratio_by_size"], SIZE_EDGES_M, sizes, ratio)
     result = {
         "note": "Inside against outside brain coral, more than one mask cell from the edge. Ratios are inside ÷ outside "
         "rock density. Scores are the classifier's at each shadow. Heights depend on the sun: compare within a scene.",

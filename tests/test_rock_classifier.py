@@ -107,3 +107,17 @@ def test_pooled_spectrum_weights_scenes_by_area() -> None:
     pooled = rc.pooled_spectrum([a, b])
     assert pooled["inside"] == [pytest.approx(32.5)]
     assert pooled["outside"] == [pytest.approx(250.0)]
+
+
+def test_recovery_ratio_and_correction() -> None:
+    recovery = {"brain_coral": {"1.0": 0.2, "2.0": 0.1, "3.0": 0.05}, "outside": {"1.0": 0.4, "2.0": 0.4, "3.0": 0.2}}
+    sizes, ratio = rc.recovery_ratio(recovery)
+    assert sizes == [1.0, 2.0, 3.0]
+    assert ratio == pytest.approx([0.5, 0.25, 0.25])
+    # A measured ratio of 0.3 where the detector finds half as many planted rocks inside is a true ratio of 0.6.
+    corrected = rc.correct_for_recovery([0.3, 0.3, None], [0.75, 1.25, 1.75, 2.25], sizes, ratio)
+    assert corrected[0] == pytest.approx(0.6)  # bin centre 1.0
+    assert corrected[1] == pytest.approx(0.3 / 0.375)  # bin centre 1.5: halfway between 0.5 and 0.25
+    assert corrected[2] is None
+    with pytest.raises(ValueError, match="outside"):
+        rc.recovery_ratio({"brain_coral": {"1.0": 0.2}, "outside": {"1.0": 0.0}})

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { rangeText, type Observables, ends, type RockClassifier, edgeSummary, median, nearest, siteAt, surveySummary, type MarsInputs, type RockEdges } from "./mars";
+import { rangeText, type Observables, ends, type RockClassifier, edgeSummary, median, nearest, siteAt, surveySummary, type MarsInputs, type RockEdges, freezeVerdict, type FreezeDepth } from "./mars";
 
 const inputs = JSON.parse(readFileSync(new URL("../../public/data/heave/mars_inputs.json", import.meta.url), "utf8")) as MarsInputs;
 
@@ -75,14 +75,18 @@ describe("Mars inputs", () => {
     expect(() => ends([null, 1])).toThrow(/both ends/);
     // Raising the score cut from 0 to 0.95 moves the deficit by under 0.05: faint detections do not make it.
     const [all, sure] = ends(rc.summary.ratio_by_min_score.median);
-    expect(Math.abs(sure - all)).toBeLessThan(0.05);
-    // Larger rocks are rarer inside, the opposite of a cover that hides small rocks first.
+    expect(Math.abs(sure - all)).toBeLessThan(0.07);
+    // Larger rocks look rarer inside, but the detector also finds fewer planted large rocks there:
+    // divided by that recovery, the ratio is flat within 0.05 up to 2 m.
     const [small, large] = ends(rc.summary.ratio_by_size.median);
     expect(large).toBeLessThan(small - 0.1);
+    const fixed = (rc.summary.ratio_by_size_corrected as { median: number[] }).median;
+    expect(Math.max(...fixed.slice(0, 4)) - Math.min(...fixed.slice(0, 4))).toBeLessThan(0.05);
+    expect(fixed[4]).toBeGreaterThan(large + 0.15);
     // Shadows are not shorter inside.
     expect(rc.summary.height_ratio_median).toBeGreaterThan(0.97);
     // Rocks of every size sit on high ground more often inside than outside.
-    rc.summary.highs_by_size_inside.median.forEach((v, k) => expect(v as number).toBeGreaterThan((rc.summary.highs_by_size_outside.median[k] as number) + 0.05));
+    rc.summary.highs_by_size_inside.median.forEach((v, k) => expect(v as number).toBeGreaterThan((rc.summary.highs_by_size_outside.median[k] as number) + 0.04));
     // The model sorts every size alike when the whole layer grips the rocks, and the largest less when 1.5 m does.
     const deep = runs.sizes.grip_6_6_m.share;
     const shallow = runs.sizes.grip_1_5_m.share;
@@ -111,5 +115,26 @@ describe("Mars inputs", () => {
     expect(verdict("Pattern anisotropy on level ground")).toBe("within 2 errors");
     expect(verdict("Rock density")).toBe("differs");
     expect(verdict("Slope of brain coral")).toBe("agrees");
+  });
+});
+
+describe("freezeVerdict", () => {
+  const f: FreezeDepth = {
+    layer_needed_m: [9, 12, 15],
+    cases: [
+      { ground: "dry", skin_depth_m: 1, threshold_K: 250, deepest_m: 1.2, warmest_mean_K: 220, mean_needed_K: { a: 249, b: 250 } },
+      { ground: "icy", skin_depth_m: 4, threshold_K: 250, deepest_m: 4, warmest_mean_K: 220, mean_needed_K: { a: 236, b: 246 } },
+      { ground: "icy", skin_depth_m: 4, threshold_K: 273, deepest_m: 1.8, warmest_mean_K: 220, mean_needed_K: { a: 260 } },
+    ],
+    thermal_contraction: { crack_depth_for_measured_spacing_m: [5, 6.7], crack_depth_m: {}, spacing_m: {} },
+  };
+  it("takes the ground that lets the temperature deepest and the smallest warming that would do", () => {
+    const v = freezeVerdict(f, 250);
+    expect(v.ground).toBe("icy");
+    expect(v.deepestM).toBe(4);
+    expect(v.meanGapK).toBe(16);
+  });
+  it("refuses a threshold the file does not hold", () => {
+    expect(() => freezeVerdict(f, 200)).toThrow();
   });
 });

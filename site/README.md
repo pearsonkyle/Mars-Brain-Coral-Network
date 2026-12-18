@@ -62,6 +62,8 @@ by a few percent from the table in that repository's README).
 | The fit finds the numbers that made a curve | a curve made with 0.7 kept and 0.3 split | 0.7 and 0.3, misfit 0 |
 | Model fields are measured in freezing layers | stripes of 32 and 64 cells on a 10-cell layer | 3.2 and 6.4 layers, exact; the survey's estimator on the same stripes within 5% |
 | Coarsening exponent, layer from a wavelength, verdicts | a power law of exponent 0.25; 20 m at 2.5 layers; ranges with known errors | 0.25; 8 m; agrees, within 2 errors, differs |
+| Depth a temperature reaches under the annual wave (`freeze_depth.py`) | the closed form inverted by hand (mean 210 K, peak 290 K, skin 2 m); the mean needed, put back in; skin depth of 1e-6 m²/s over a Mars year | exact; 4.35 m |
+| Detector recovery divided out of the size ratios (`rock_classifier.py`) | a known ratio per size multiplied by a known recovery curve | the known ratio back |
 
 ### Not validated
 
@@ -166,7 +168,7 @@ python site/scripts/make_test_fixtures.py
 `npx tsx site/scripts/heave_boulders.mts` carries rocks of the survey's sizes (0.75 to 3 m, numbers falling as
 exp(−D / 0.32 m)) through the polygon-net run and writes `public/data/heave/boulder_runs.json`.
 `python site/scripts/dtm_slopes.py --catalog <Mars-Rock-Detector>/benchmarks/catalog.json --dtm-dir <DTMs> --rdr-labels <labels>`
-cuts the HiRISE terrain models of the ten scenes into 128 m tiles and writes `public/data/heave/dtm_slopes.json`.
+cuts the HiRISE terrain models of the first ten scenes into 128 m tiles and writes `public/data/heave/dtm_slopes.json`.
 
 - **Boulders sort too well.** For any freezing layer from 1 to 10 m thick the boulders' ridge ÷ trough ratio passes
   the survey's 1.39 after about 7 iterations, is near 10 by 20 iterations and above 40 by 50, when the net is only
@@ -204,26 +206,29 @@ stays; no stone on inactive ground moves; the crater's gradient points to the ce
 
 ### Real rock positions at the brain coral edge
 
-`python site/scripts/rock_edges.py --survey <rock-survey folder>` reads the survey's per-rock tables (ten scenes,
-7.4 million rocks of 0.75 m and more within 1 km of an edge; `python -m rockdetector analyze` in Mars-Rock-Detector)
-and writes `public/data/heave/rock_edges.json`: density, median diameter and the share of rocks above the local
-100 m plane, by distance from the mask's edge. Median of the ten scenes:
+`python site/scripts/rock_edges.py --survey <rock-survey folder>` reads the survey's per-rock tables (detector 1.3:
+13 brain coral scenes at 11 sites, 6.7 million rocks of 0.75 m and more within 1 km of an edge; control scenes
+without a mask are left out; `python -m rockdetector analyze` in Mars-Rock-Detector) and writes
+`public/data/heave/rock_edges.json`: density, median diameter and the share of rocks above the local 100 m plane,
+by distance from the mask's edge. Median of the 13 scenes (for the far bands, the median of their 130 m bins):
 
 | Distance from the edge | Rocks relative to far outside | Share on high ground | Median diameter |
 | --- | --- | --- | --- |
-| 130 to 1,000 m outside | 0.97 | 46% | 1.37 m |
-| 0 to 130 m outside | 0.86 | 47% | 1.40 m |
-| 0 to 130 m inside | 0.65 | 54% | 1.35 m |
-| 130 to 1,000 m inside | 0.53 | 59% | 1.34 m |
+| 130 to 1,000 m outside | 0.95 | 46% | 1.28 m |
+| 0 to 130 m outside | 0.81 | 47% | 1.27 m |
+| 0 to 130 m inside | 0.69 | 54% | 1.27 m |
+| 130 to 1,000 m inside | 0.58 | 60% | 1.27 m |
 
 - **The change happens at the edge.** Both numbers step within one or two mask cells (129 m, the finest the masks
-  resolve) and are flat beyond. One scene of ten (ESP_033165) has more rocks inside.
+  resolve). Beyond 650 m inside only 7 scenes have ground, so those bins are less sure.
 - **Sorting matches where the rocks sit.** The model's edge run after 10 iterations has 59% of its boulders on the
-  higher half of the active side and 48% on the inactive side; the survey has 59% and 46%. Run to a finished net
-  (300 iterations) the model puts 99% on highs, so the rocks again allow only the start of a sorting run.
+  higher half of the active side and 48% on the inactive side; the survey has 54 to 60% and 46%. Run to a finished
+  net (300 iterations) the model puts 99% on highs, so the rocks again allow only the start of a sorting run.
+  The rock survey's own test against random patches of the mask's shape does not establish the gain on high ground
+  (higher inside at 6 of 13 scenes), so read this agreement as allowed, not shown.
 - **Sorting does not explain how few there are.** The model keeps every boulder (0.91 active to inactive); the
-  survey has 0.54. Rock sizes do not change across the edge. Something other than sorting removes or hides about
-  half the rocks inside brain coral, such as burial under a younger ice-rich deposit. That is not modelled.
+  survey has 0.53, and 0.69 ± 0.06 when inside and outside ground are matched in slope (site median of 11; lower
+  inside at 10). Rock sizes do not change across the edge.
 - Not validated: the share on high ground uses each rock's height above a 100 m plane and assumes half the ground
   lies above it; the survey's tables do not hold the ground's own height distribution by distance.
 
@@ -231,66 +236,64 @@ and writes `public/data/heave/rock_edges.json`: density, median diameter and the
 
 `python site/scripts/rock_classifier.py --survey <rock-survey folder>` compares rocks inside and outside brain coral,
 more than a mask cell from the edge, using each rock's classifier score, shadow width and shadow height, and writes
-`public/data/heave/rock_classifier.json`. `heave_scenes.mts` adds the model's sorting by rock size. Medians of ten scenes:
+`public/data/heave/rock_classifier.json`. It divides the ratio in each size class by the detector's own recovery of
+planted rocks inside ÷ outside (`injection_recovery.json` of the survey, `--recovery`). `heave_scenes.mts` adds the
+model's sorting by rock size. Medians of 13 scenes (detector 1.3):
 
 | Test | Result | Reading |
 | --- | --- | --- |
-| Inside ÷ outside density, counting only rocks scored 0, 0.5, 0.8, 0.9, 0.95 and up | 0.51, 0.52, 0.52, 0.53, 0.54 | the deficit is not made by faint detections |
-| Median score inside and outside | higher inside in 5 scenes, lower in 5; under 1.3% of rocks score below 0.5 on either side | the classifier is as sure of rocks inside |
-| Inside ÷ outside by diameter: 0.75 to 1, 1 to 1.25, 1.25 to 1.5, 1.5 to 2, 2 to 4 m | 0.64, 0.57, 0.51, 0.47, 0.44 | large rocks are missing more often, in all ten scenes (by under a tenth in three) |
-| Shadow height ÷ width, inside ÷ outside | 1.03; taller inside in 7 scenes | rocks inside are not half buried |
-| Share on high ground inside, smallest to largest class | 59%, 58%, 57%, 56%, 56% (outside 48% in every class) | every size is sorted, large rocks slightly less |
-| Same, model after 10 iterations | 57% to 59% if the whole 6.6 m layer moves a rock; 57% to 53% if only the top 1.5 m does | the survey's gentle fall lies between the two |
-| Deficit against gain in rocks on high ground, scene by scene | rank correlation −0.03 | scenes with more sorting do not have fewer rocks |
+| Inside ÷ outside density, counting only rocks scored 0, 0.5, 0.8, 0.9, 0.95 and up | 0.53, 0.53, 0.57, 0.59, 0.58 | the deficit is not made by faint detections |
+| Median score inside and outside | higher inside in 7 scenes of 13 | the classifier is as sure of rocks inside |
+| Inside ÷ outside by diameter as counted: 0.75 to 1, 1 to 1.25, 1.25 to 1.5, 1.5 to 2, 2 to 4 m | 0.63, 0.63, 0.56, 0.55, 0.28 | large rocks look much rarer |
+| Detector's recovery of planted rocks, inside ÷ outside, 0.75 to 3 m | 0.88, 0.91, 0.78, 0.79, 0.72, 0.55, 0.49, 0.47 | it misses large rocks on brain coral about twice as often |
+| Inside ÷ outside by diameter after dividing by that recovery | 0.67, 0.66, 0.69, 0.65, 0.52 | flat to 2 m; only the largest class stays lower (12 of 13 scenes) |
+| Shadow height ÷ width, inside ÷ outside | 1.03; taller inside in 12 scenes | rocks inside are not half buried |
+| Share on high ground inside, smallest to largest class | 55%, 57%, 55%, 53%, 54% (outside 48 to 49%) | every size is sorted alike |
+| Same, model after 10 iterations | 57% to 59% if the whole 6.6 m layer moves a rock; 57% to 53% if only the top 1.5 m does | the survey does not tell the two apart |
+| Deficit against gain in rocks on high ground, scene by scene | rank correlation −0.15 | scenes with more sorting do not have fewer rocks |
 
-- **The deficit is real as far as the classifier can tell.** Confident detections show it as strongly as all detections.
-- **A thin cover does not explain it.** A deposit that hides rocks would hide small ones first and shorten the shadows
-  of the rest. The survey shows the opposite in size and no change in shadows. The ground inside brain coral holds
-  fewer rocks, and fewer large ones: it is a different material, not the outside ground under a blanket.
-- **Sorting and the deficit are separate.** They do not go together from scene to scene. Sorting acts on every size
-  class, as the model does when the freezing layer is thicker than the rocks.
-- **Ten scenes are eight sites.** ESP_035862 with ESP_035928, and ESP_046707 with ESP_055146, are stereo pairs of
-  the same ground (ratios 0.55 and 0.62; 0.48 and 0.44: the repeat scatter). The medians in these sections are over
-  scenes, which counts those two sites twice. Averaging each pair first gives nearly the same numbers: inside ÷
-  outside 0.52 (0.52 to 0.55 across score cuts); by size 0.65, 0.57, 0.53, 0.48, 0.43, with large rocks rarer at
-  all 8 sites; shadow ratio 1.02, taller inside at 5 of 8; on high ground 59% to 56% inside and 48% outside.
-  Any test of significance should count 8.
-- Not validated: the classifier's detection rate inside against outside brain coral has not been measured on
-  hand-counted rocks, so rocks it misses on both sides alike, or misses more on brain coral's texture at every score,
-  are not ruled out. Shadow widths and heights of rocks near 3 px are coarse.
+- **The deficit is real as far as the classifier can tell**, and about a third, not a half: 0.65 to 0.69 in every
+  size class to 2 m once the detector's recovery is divided out, the same as the slope-matched 0.69 ± 0.06.
+- **Most of the size trend was the detector.** The earlier version of this section (ten scenes, detector 1.0) read
+  0.64 falling to 0.44 as "fewer large rocks". Planted rocks show the detector itself loses large rocks on brain
+  coral. What is left is the 2 to 4 m class at 0.52, where the correction is largest and least sure.
+- **A thin cover does not explain it.** A deposit that hides rocks would hide small ones first and shorten the
+  shadows of the rest. Neither is seen.
+- **Sorting and the deficit are separate.** They do not go together from scene to scene.
+- **13 scenes are 11 sites.** ESP_035862 with ESP_035928, and ESP_046707 with ESP_055146, are stereo pairs of the
+  same ground. Any test of significance should count 11.
+- Not validated: planted rocks are synthetic; the recovery has not been checked on hand-counted rocks. The recovery
+  is a median over scenes applied to every scene. Shadow widths and heights on brain coral's texture are not checked
+  against a terrain model.
 
 ### Can the model make the rock deficit?
 
 `npx tsx site/scripts/heave_deficit.mts` writes `public/data/heave/deficit_runs.json`; the processes are in
-`src/heave/deficit.ts`. The target is the inside ÷ outside rock density in seven size bins, median of ten scenes:
-0.64, 0.57, 0.51, 0.47, 0.47, 0.45, 0.35 for 0.75 to 1, 1 to 1.25, 1.25 to 1.5, 1.5 to 1.75, 1.75 to 2, 2 to 2.5
-and 2.5 to 4 m. Each process acts on the survey's own size spectrum (numbers falling as exp(−D / 0.22 m) above 1.5 m).
+`src/heave/deficit.ts`. The target is the inside ÷ outside rock density in seven size bins, median of 13 scenes,
+divided by the detector's recovery: 0.67, 0.66, 0.69, 0.70, 0.54, 0.50, 0.46 for 0.75 to 1, 1 to 1.25, 1.25 to 1.5,
+1.5 to 1.75, 1.75 to 2, 2 to 2.5 and 2.5 to 4 m (as counted: 0.63, 0.63, 0.56, 0.58, 0.38, 0.30, 0.24; both are in
+the file). Each process acts on the survey's own size spectrum (numbers falling as exp(−D / 0.67 m) above 1.5 m).
 
 | Process | Best numbers | Misfit (rms) | Shadow height, inside ÷ outside |
 | --- | --- | --- | --- |
-| Sorting only, the simulation as built | none | 0.51 | 1 |
-| A cover that hides low rocks | any thickness | 0.49 | 0.52 |
-| Fewer rocks of every size | 0.49 kept | 0.085 | 1 |
-| Every rock shrinks | 90% of its diameter | 0.061 | 1 |
-| Frost cracking, rocks split in two | 80% split | 0.15 | 1 |
-| Fewer rocks, and frost cracking | 0.66 kept, 46% split | 0.021 | 1 |
-| Fewer rocks, and every rock shrinks | 0.74 kept, 94% of diameter | 0.018 | 1 |
+| Sorting only, the simulation as built | none | 0.41 | 1 |
+| A cover that hides low rocks | 0.78 m | 0.39 | 0.59 |
+| Fewer rocks of every size | 0.60 kept | 0.093 | 1 |
+| Every rock shrinks | 77% of its diameter | 0.106 | 1 |
+| Frost cracking, rocks split in two | no fit (best is none split) | 0.41 | 1 |
+| Fewer rocks, and frost cracking | 0.52 kept, 48% split | 0.048 | 1 |
+| Fewer rocks, and every rock shrinks | 0.75 kept, 88% of diameter | 0.047 | 1 |
 | Survey | | | 1.03 |
 
 - **The simulation as built cannot.** Sorting conserves rocks. The one loss it could cause, rocks pushed so close
   that their shadows count as one, hides under 1% of any size class after 10 iterations, and after 300 it hides
   small rocks (16%) more than large ones (2%), the wrong way round.
-- **A cover cannot.** It removes only the smallest class and halves the shadows of the rest.
-- **What fits has two parts**: ground that holds about a third fewer rocks of every size, and a loss that grows with
-  size. Splitting 46% of rocks in two (frost cracking, which the same freeze-thaw cycles would drive) and a 6%
-  smaller diameter fit equally well; the scatter between scenes is far larger than the difference between them.
-  Neither changes shadow height ÷ width, and neither touches the sorting signal.
-- **How firm the size trend is.** The catalogue's counts peak at 1.25 to 1.4 m, so the three smallest bins are
-  below its completeness limit. Above 1.5 m the ratio falls with size in 5 scenes and is flat in 5; pooled over all
-  rocks it is flat at 0.6 to 0.7. A 6% smaller diameter is 0.08 m on a 1.35 m rock, a third of a pixel, so shadows
-  measured slightly narrower on brain coral's texture would give the same curve.
-- Not validated: no per-cycle cracking rate is computed; the share split is fitted. The spectrum's detection rate is
-  taken to depend on size alone, the same on both sides.
+- **A cover cannot.** It removes the smallest rocks and nearly halves the shadows of the rest.
+- **One number does most of it**: ground that holds 0.60 of the rocks of every size fits to 0.09. A second process
+  that removes large rocks halves the misfit, but all of that gain comes from the bins above 1.75 m, where the
+  detector's recovery is half and its correction least sure. Frost cracking is no longer needed by the data.
+- Not validated: no per-cycle cracking rate is computed; the share split is fitted. The recovery correction is one
+  median curve for all scenes.
 
 ### The model as numbers to measure
 
@@ -309,9 +312,9 @@ thaws, so every length below is in layers.
 | Pattern direction on level ground (0 labyrinth, 1 stripes) | 0.02 to 0.17 | 0.24 (0.05) on terrain heights, 11 sites; 0.50 on images | within 2 errors |
 | Pattern direction at 2°, 5°, 10°, 20° | 0.11, 0.65, 0.84, 0.96 | not measured on steep brain coral | |
 | Relief ÷ spacing from sorting alone | 0.16 to 0.22 | 0.067 (0.02), 11 terrain models | differs: the model is 2.6 times too tall |
-| Rocks on high ground, 10 iterations | 59% | 59% (3%) | agrees |
-| Rocks on high ground, finished net | 99% | 59% (3%) | differs |
-| Rock density inside ÷ outside | 0.9 to 1 | 0.51 (0.07) | differs |
+| Rocks on high ground, 10 iterations | 57 to 61% | 60% (3%), 13 scenes | agrees; against random patches the gain is not established (6 of 13) |
+| Rocks on high ground, finished net | 99% | 60% (3%) | differs |
+| Rock density inside ÷ outside | 0.9 to 1 | 0.69 (0.06), slope-matched, 11 sites (0.53 unmatched) | differs |
 | Height step at the edge after 3 m of ice loss | −2.2 m | −0.1 m (0.2) | differs |
 | Slope where cells form, not stripes | under 10° | 1.3° | agrees |
 
@@ -341,6 +344,45 @@ thaws, so every length below is in layers.
   ridges: that used a transect count of the model's spacing and the literature's spacing, and this section's
   estimator and the survey's 20 m replace it.
 
+### Could freezing reach that deep? (audit, December 2026)
+
+The 20 m spacing needs a sorting layer of 12 m (9 to 15 m). `python site/scripts/freeze_depth.py --climate
+<Mars-Liquid-Water-Climatology checkout>` asks whether any obliquity lets a freeze-thaw front reach that, and writes
+`public/data/heave/freeze_depth.json`. It takes the yearly mean and peak surface temperature from that repo's
+`data/results/freeze_thaw_grid.npz` (latitudes 30 to 50° both hemispheres, obliquity 15 to 45°, the range of the last
+25 Myr and more) and bounds the depth a temperature can reach by the annual wave's envelope,
+T(z) ≤ mean + (peak − mean) exp(−z / skin). That is generous: it gives the whole swing, daily part included, the
+annual skin depth.
+
+| Ground | Annual skin depth | Deepest 250 K | Deepest 273 K | Mean needed for 250 K at 9.4, 11.6, 14.7 m |
+| --- | --- | --- | --- | --- |
+| Dry regolith (κ 1e-7 m²/s) | 1.4 m | 1.3 m | 0.6 m | 250 K at all three |
+| Ice-cemented (κ 1e-6 m²/s) | 4.4 m | 4.0 m | 1.8 m | 236.5, 241.8, 246.0 K |
+
+The warmest yearly mean anywhere in the band at any obliquity is 218.9 K.
+
+- **No obliquity does it.** The bound is 4 m against the 9 to 15 m needed, and the mean would have to be 18 to 27 K
+  warmer than any orbit gives. Sorting by seasonal freeze-thaw is ruled out as what sets the 20 m spacing. This agrees
+  with what the other surveys now find: a dry, dusty surface with no ice or hydrated minerals in the spectra, and ice
+  no shallower than about 20 cm.
+- **Thermal contraction fits the spacing.** Cracks in ice-cemented ground space at 3 to 4 times their depth
+  (Lachenbruch 1962), so 20 m needs cracks of 5.0 to 6.7 m. Contraction needs only cold and a temperature swing, no
+  thaw. El-Maarry et al. (2010) compute cracks of 2 to 3.5 m at 45°N today (spacing 6 to 14 m) and 6 to 7.5 m at 60°N
+  (18 to 30 m), so 20 m at 40°N asks for a colder or higher-obliquity climate than today's, by a factor 2 in crack
+  depth and not 3 to 10 as freezing does.
+- **Sublimation fits the relief.** Sublimation polygons over buried ice in Beacon Valley, Antarctica are about 22 m
+  across with troughs 1.0 to 1.4 m deep (Levy et al. 2008); the surveys here measure 20 m and 1.36 m. Sorting on a
+  12 m layer would stand 3.5 m. Levy et al. (2009) proposed this pairing for brain terrain.
+- **Both readings give finer cells over shallower ice**, as measured (16 m in Arcadia against 21 m): a thinner
+  sorting layer, or shallower cracks over a shallower ice table (Mellon et al. 2008). The sign does not tell them apart.
+- **What the sorting model still explains.** Rocks sitting slightly more often on high ground, if that is confirmed,
+  needs only the start of a sorting run in the top metre or so, which the bound allows in ice-cemented ground at high
+  obliquity. The model is kept for that and as the user's tool; it is not the origin of the cells.
+- Not validated: the bound is a closed form, not a run of the thermal model with latent heat or layering; no
+  contraction-crack model is run here (the crack depths are El-Maarry et al.'s); a brine with a eutectic far below
+  250 K is not considered. Surface ages of 23 to 26 Ma mean obliquity before the reliable orbital solution (about
+  20 Myr) also counts; the grid covers 15 to 45° whatever the date.
+
 ### References
 
 - Kessler & Werner 2003, Science 299, 380, doi:10.1126/science.1077309 (sorting rules).
@@ -356,4 +398,8 @@ thaws, so every length below is in layers.
 - "Mapping 'Brain Terrain' Regions on Mars Using Deep Learning", Planet. Sci. J. 5, 2024, doi:10.3847/PSJ/ad5673 (masks).
 - "Crater Retention Timescales of Brain Coral Terrain Record Past Climatic Change on Mars", Planet. Sci. J., 2025,
   doi:10.3847/PSJ/adf1aa (surface ages).
+- Lachenbruch 1962, Geol. Soc. Am. Special Paper 70 (crack spacing from depth of stress relief).
+- Mellon et al. 2008, J. Geophys. Res., doi:10.1029/2007JE003039 (polygon size and ice table depth, Phoenix site).
+- El-Maarry et al. 2010, J. Geophys. Res., doi:10.1029/2010JE003609 (crack depths and polygon sizes by latitude).
+- Levy et al. 2008, Geophys. Res. Lett., doi:10.1029/2007GL032813 (Beacon Valley sublimation polygons).
 - HiRISE digital terrain models, University of Arizona, www.uahirise.org/dtm.

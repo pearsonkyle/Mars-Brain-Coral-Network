@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { boulderRidgeTrough, createBoulders, stepBoulders, type Boulders } from "../heave/boulders";
 import { binRatios, exponential, fragmented, thinned } from "../heave/deficit";
-import { rangeText, type Observables, edgeSummary, ends, type RockClassifier, type RockEdges, siteAt, surveySummary, type MarsInputs } from "../heave/mars";
+import { freezeVerdict, type FreezeDepth, rangeText, type Observables, edgeSummary, ends, type RockClassifier, type RockEdges, siteAt, surveySummary, type MarsInputs } from "../heave/mars";
 import { measure, ridgeTroughRatio, type PatternMetrics } from "../heave/metrics";
 import { KW2003, boxMean, createState, step, type HeaveParams, type HeaveState } from "../heave/model";
 import { makeRng } from "../heave/rng";
@@ -50,6 +50,9 @@ const REFERENCES: { cite: string; use: string; url: string }[] = [
   { cite: "Kessler & Werner 2003, Science 299, 380", use: "the sorting rules", url: "https://doi.org/10.1126/science.1077309" },
   { cite: "Kessler, Murray, Werner & Hallet 2001, JGR 106, 13287", use: "relief of sorted ground", url: "https://doi.org/10.1029/2001JB000279" },
   { cite: "Dash, Rempel & Wettlaufer 2006, Rev. Mod. Phys. 78, 695", use: "ice lens pressure", url: "https://doi.org/10.1103/RevModPhys.78.695" },
+  { cite: "El-Maarry et al. 2010, J. Geophys. Res. 115, E10006", use: "thermal contraction crack depths and polygon sizes by latitude", url: "https://doi.org/10.1029/2010JE003609" },
+  { cite: "Mellon et al. 2008, J. Geophys. Res. 113, E00A23", use: "polygon size against ice table depth", url: "https://doi.org/10.1029/2007JE003039" },
+  { cite: "Levy, Marchant & Head 2008, Geophys. Res. Lett.", use: "sublimation polygons over buried ice, Beacon Valley", url: "https://doi.org/10.1029/2007GL032813" },
   { cite: "Levy, Head & Marchant 2009, Icarus 202, 462", use: "brain terrain and its ice loss", url: "https://doi.org/10.1016/j.icarus.2009.02.018" },
   { cite: "Noe Dobrea et al. 2007, 7th Int. Conf. on Mars, 3358", use: "brain coral as sorted ground", url: "https://www.lpi.usra.edu/meetings/7thmars2007/pdf/3358.pdf" },
   { cite: "Meyer et al. 2022, LPSC 53, 1737", use: "12.3 m ridge spacing", url: "https://www.hou.usra.edu/meetings/lpsc2022/pdf/1737.pdf" },
@@ -153,8 +156,9 @@ export function HeavePage() {
   const [classifier, setClassifier] = useState<RockClassifier | null>(null);
   const [deficit, setDeficit] = useState<DeficitRuns | null>(null);
   const [observables, setObservables] = useState<Observables | null>(null);
-  const [kept, setKept] = useState(0.66);
-  const [split, setSplit] = useState(0.46);
+  const [freeze, setFreeze] = useState<FreezeDepth | null>(null);
+  const [kept, setKept] = useState(0.6);
+  const [split, setSplit] = useState(0);
   const [showRocks, setShowRocks] = useState(true);
   const [relief, setRelief] = useState<{ range: number; steepest: number } | null>(null);
   const surface = useRef<{ range: number; steepest: number } | null>(null);
@@ -192,6 +196,13 @@ export function HeavePage() {
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((d: Observables) => setObservables(d))
       .catch(() => setObservables(null));
+    fetch(`${import.meta.env.BASE_URL}data/heave/freeze_depth.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d: FreezeDepth) => {
+        freezeVerdict(d, 250);
+        setFreeze(d);
+      })
+      .catch(() => setFreeze(null));
   }, []);
 
   const tried = useMemo(() => {
@@ -216,6 +227,7 @@ export function HeavePage() {
         byScore: two(ends(classifier.summary.ratio_by_min_score.median)),
         topCut: classifier.score_cuts[classifier.score_cuts.length - 1],
         bySize: two(ends(classifier.summary.ratio_by_size.median)),
+        bySizeFixed: classifier.summary.ratio_by_size_corrected ? two(ends(classifier.summary.ratio_by_size_corrected.median)) : null,
         smallest: `${sizes[0]} to ${sizes[1]} m`,
         largest: `${sizes[sizes.length - 2]} to ${sizes[sizes.length - 1]} m`,
         shadow: classifier.summary.height_ratio_median.toFixed(2),
@@ -611,7 +623,7 @@ export function HeavePage() {
               </div>
             </dl>
             <p className="muted heave-note">
-              Survey: rocks of 0.75 m and more in ten scenes, by distance from the brain coral edge. The edge is known to{" "}
+              Survey: rocks of 0.75 m and more in 13 scenes, by distance from the brain coral edge. The edge is known to{" "}
               {realEdge.cellM} m. Model: the "Edge" setting after {sceneRuns.edge.share_on_highs.early_iterations} iterations. Sorting
               reproduces where the rocks sit, not how few there are.
             </p>
@@ -627,7 +639,10 @@ export function HeavePage() {
               </div>
               <div>
                 <dt>Inside ÷ outside: rocks of {detector.smallest}, then {detector.largest}</dt>
-                <dd className="num">{detector.bySize}</dd>
+                <dd className="num">
+                  {detector.bySize}
+                  {detector.bySizeFixed ? ` (${detector.bySizeFixed} after the detector's recovery)` : ""}
+                </dd>
               </div>
               <div>
                 <dt>Shadow height ÷ width, inside ÷ outside</dt>
@@ -645,9 +660,9 @@ export function HeavePage() {
               </div>
             </dl>
             <p className="muted heave-note">
-              Median of {detector.scenes} scenes, more than a mask cell from the edge. The missing rocks are not faint detections and
-              are not half buried: confident detections are missing as often, shadows are as tall, and large rocks are missing more
-              often than small ones.
+              Median of {detector.scenes} scenes, more than a mask cell from the edge. The missing rocks are not faint detections and are not half buried: confident detections are missing as often and
+              shadows are as tall. Large rocks look rarer, but the detector finds fewer planted large rocks on brain coral, which accounts
+              for most of that.
             </p>
           </section>
         )}
@@ -681,6 +696,41 @@ export function HeavePage() {
               {observables.derived.layer_m.p10.toFixed(0)} to {observables.derived.layer_m.p90.toFixed(0)} m across images). Ten times more sorting, from wetter ground
               or more cycles, widens the spacing by {((observables.derived.wavelength_gain_per_tenfold_sorting - 1) * 100).toFixed(0)}%; one image measures it to{" "}
               {(observables.derived.image_wavelength_error * 100).toFixed(0)}%. Hover a row for its source.
+            </p>
+          </section>
+        )}
+        {freeze && (
+          <section className="options">
+            <h2>Could freezing reach that deep?</h2>
+            <dl className="facts">
+              <div>
+                <dt>Layer the measured spacing needs</dt>
+                <dd className="num">
+                  {freeze.layer_needed_m[0].toFixed(0)} to {freeze.layer_needed_m[freeze.layer_needed_m.length - 1].toFixed(0)} m
+                </dd>
+              </div>
+              <div>
+                <dt>Deepest 250 K at any obliquity, 15 to 45°</dt>
+                <dd className="num">
+                  {freezeVerdict(freeze, 250).deepestM.toFixed(1)} m ({freezeVerdict(freeze, 250).ground})
+                </dd>
+              </div>
+              <div>
+                <dt>Warming of the yearly mean that would be needed</dt>
+                <dd className="num">{freezeVerdict(freeze, 250).meanGapK.toFixed(0)} K or more</dd>
+              </div>
+              <div>
+                <dt>Crack depth for the same spacing by thermal contraction</dt>
+                <dd className="num">
+                  {freeze.thermal_contraction.crack_depth_for_measured_spacing_m[0].toFixed(1)} to{" "}
+                  {freeze.thermal_contraction.crack_depth_for_measured_spacing_m[1].toFixed(1)} m
+                </dd>
+              </div>
+            </dl>
+            <p className="muted heave-note">
+              An upper bound from the annual temperature wave at 30 to 50° latitude. No orbit freezes and thaws the ground deep enough for
+              sorting to set the cell size. Cracking of cold, ice-cemented ground needs no thaw, and its cracks reach 2 to 3.5 m at 45°N
+              today (El-Maarry et al. 2010). Sorting stays a candidate only for where the rocks sit.
             </p>
           </section>
         )}
@@ -734,9 +784,9 @@ export function HeavePage() {
             </table>
             <p className="muted heave-note">
               Inside ÷ outside rock density, median of {deficit.scenes} scenes; misfit is the root mean square difference (the sliders give{" "}
-              {tried.rms.toFixed(2)}). Sorting keeps every rock, so the model as built cannot make the deficit. Ground with fewer rocks to begin
-              with, plus cracking or a 6% smaller diameter, does. Only {deficit.scenes_falling_above_complete} scenes show the fall with size above{" "}
-              {deficit.complete_from_m} m, and 6% of a rock is under a pixel, so a measuring effect is not ruled out.
+              {tried.rms.toFixed(2)}). The survey's ratios are divided by the detector's recovery of planted rocks inside against outside. Sorting keeps
+              every rock, so the model as built cannot make the deficit. Ground with about 0.6 of the rocks of every size nearly does; the fall
+              above 2 m, where the detector finds half as many planted rocks inside, is the least certain part.
             </p>
           </section>
         )}
