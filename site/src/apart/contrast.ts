@@ -221,7 +221,7 @@ export const LOCAL_ROWS: LocalRow[] = [
   {
     label: "Crater density and age",
     inside: "CTX, 70–130 m craters on 102 km² of brain coral: about 30 Ma (16–84%: 22–41), an upper limit (degraded craters included)",
-    outside: "fewer 50–105 m craters north of 41°N, but only at 50–70 m, the detection limit (10–14 pixels), where sun and contrast change what is seen: not used as evidence",
+    outside: "fewer 50–105 m craters north of 41°N, but only at 50–70 m, the detection limit (10–14 pixels), where sun and contrast change what is seen, and the two sides were labelled in different rounds: a lead, not a result",
     test: "Kyle's CTX labels; 70 m and larger craters show no north–south difference; latitude and place confounded; the fresh age (Morgan ~3 Ma) waits on crater grades",
     distinguishes: null,
     source: "craters",

@@ -240,9 +240,9 @@ export const VALIDATION: ValidationRow[] = [
   {
     component: "Crater counts near the size limit",
     check: "Human ÷ classifier counts by pixels across on the Francis et al. (2020) CTX benchmark; the north–south split by size",
-    result: "No extra loss of small craters on that benchmark (8–11 px: 1.6, 23–32 px: 2.0), but it is one mosaic under one sun. The fewer 50–105 m craters north of 41°N appear only at 50–70 m (10–14 px) and not at 70 m and up, so the split is not used as evidence.",
+    result: "No extra loss of small craters on that benchmark (8–11 px: 1.6, 23–32 px: 2.0), but it is one mosaic under one sun. The fewer 50–105 m craters north of 41°N appear only at 50–70 m (10–14 px) and not at 70 m and up, so the split is a lead, not a result; labelling CTX_recheck (116 candidates) settles it and CTX_grade (104) gives the fresh age.",
     kind: "independent",
-    where: { label: "Mars-Crater-Classifier VALIDATION 6f", url: `${CRATER_REPO}/blob/claude/project-thread-awwdgb/docs/VALIDATION.md` },
+    where: { label: "Mars-Crater-Classifier VALIDATION 6f", url: `${CRATER_REPO}/blob/main/docs/VALIDATION.md` },
   },
   {
     component: "Ice limit by obliquity",
