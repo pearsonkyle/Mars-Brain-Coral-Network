@@ -9,6 +9,8 @@ and colder in spring and summer (Bandfield & Feldman 2008). Shallower ice under 
 it would make inside - outside higher in the cooling half (Ls 180 to 360): a positive change below.
 Evening and before-dawn images are kept apart, because the two differ by themselves.
 
+### Images that cover 90% of the site's tiles or more
+
 Of 34 night images at 11 vetted sites, 4 sites have both halves at the same time of night.
 
 | Site | Time of night | Images, cooling / warming | Inside - outside, cooling (K) | Warming (K) | Change (K) |
@@ -19,9 +21,31 @@ Of 34 night images at 11 vetted sites, 4 sites have both halves at the same time
 | Mamers Valles 37.1N 15.1E | evening | 3 / 3 | +0.87 | +1.22 | -0.36 |
 | Protonilus 41.5N 48.7E | evening | 2 / 2 | -0.18 | -0.42 | +0.24 |
 
-Across sites (a site with both times of night counts once, with their mean): 3 of 4 positive, mean 0.645 K, median 0.221 K, sign test p 0.625, sign-flip p 0.5.
+Across sites (a site with both times of night counts once, with their mean): 3 of 4 positive, mean 0.645 K, median 0.221 K, sign test p 0.625, sign-flip p 0.5. No seasonal change is shown (p 0.5; with 4 sites the smallest p this test can give is 0.125).
 
-**Reading.** No seasonal change is shown (p 0.5). With 4 sites the smallest p this test can give is 0.125, so the check is too thin to say whether brain coral sits over shallower ice; it needs night images of the same sites in both halves of the year.
+### Adding images that cover 50% to 90% of the tiles
+
+Of 43 night images at 11 vetted sites, 6 sites have both halves at the same time of night.
+
+| Site | Time of night | Images, cooling / warming | Inside - outside, cooling (K) | Warming (K) | Change (K) |
+| --- | --- | --- | --- | --- | --- |
+| Arcadia 39.2N 195.6E | evening | 1 / 2 | -1.74 | -2.41 | +0.67 |
+| Deuteronilus 39.3N 24.7E | evening | 1 / 1 | +0.80 | +0.82 | -0.02 |
+| Deuteronilus 40.4N 15.5E | evening | 1 / 1 | -2.30 | -1.58 | -0.72 |
+| Deuteronilus 40.4N 15.5E | predawn | 1 / 3 | -2.93 | -4.46 | +1.53 |
+| Deuteronilus 41.0N 34.6E | evening | 1 / 2 | -0.77 | -0.91 | +0.14 |
+| Deuteronilus 41.0N 34.6E | predawn | 1 / 1 | -0.46 | -0.76 | +0.30 |
+| Mamers Valles 37.1N 15.1E | evening | 3 / 3 | +0.87 | +1.22 | -0.36 |
+| Protonilus 41.5N 48.7E | evening | 2 / 2 | -0.18 | -0.42 | +0.24 |
+
+Across sites (a site with both times of night counts once, with their mean): 4 of 6 positive, mean 0.194 K, median 0.233 K, sign test p 0.688, sign-flip p 0.25. No seasonal change is shown (p 0.25; with 6 sites the smallest p this test can give is 0.0312).
+
+The second table was added to gain sites; it was not the planned test, and an image that covers part of
+a site compares a different set of tiles from one that covers all of it.
+
+**What the archive holds.** 81 THEMIS observations in the dark have these sites in their footprint; 50 have a projected temperature product (PBT), and those are the ones read here. The other 31 exist only as raw records and would have to be projected first (not done).
+
+**Reading.** Neither table shows a seasonal change (4 and 6 sites). The check stays too thin to say whether brain coral sits over shallower ice than the ground beside it.
 
 ## 2. Roughness contrast against shallow ice, across sites
 

@@ -26,6 +26,7 @@ import argparse
 import csv
 import datetime as dt
 import math
+import multiprocessing
 import os
 import re
 import subprocess
@@ -45,7 +46,7 @@ sys.path.insert(0, str(ROOT / "story"))
 from brainterrain.design import in_global_dust_storm, mars_year, sign_test
 from brainterrain.frost import hillshade, register, sun_direction
 from brainterrain.marci import forward_bin, track_longitude
-from frost_ctx import fetch
+from frost_ctx import fetch as fetch_bytes
 from texture_dtm import TERRAIN
 
 PDS = "https://planetarydata.jpl.nasa.gov/img/data/mro/marci"
@@ -69,14 +70,29 @@ SEASONS = (
 )
 
 
-def run(app: str, **args: Any) -> str:
+def fetch(url: str, path: Path) -> None:
+    """Download once. The file appears under its name only when whole, so several workers can share a cache."""
+    if path.exists():
+        return
+    part = path.with_name(f"{path.name}.{os.getpid()}.part")
+    try:
+        fetch_bytes(url, part)
+        part.replace(path)
+    finally:
+        part.unlink(missing_ok=True)
+
+
+def run(app: str, cwd: Path | None = None, **args: Any) -> str:
     """One ISIS application; raises with its message when it fails."""
     cmd = [app] + [f"{k.rstrip('_')}={v}" for k, v in args.items()]
+    if cwd is None and "from_" in args:
+        cwd = Path(str(args["from_"]).split("+")[0]).parent
     out = subprocess.run(
         cmd,
         capture_output=True,
         text=True,
         env={**os.environ, "LC_ALL": "C.UTF-8"},
+        cwd=cwd,  # ISIS writes its log (print.prt) where it runs
         check=False,
     )
     if out.returncode != 0:
@@ -95,9 +111,8 @@ def site_of(name: str) -> tuple[float, float]:
 
 def read_index(cache: Path) -> pd.DataFrame:
     """Visible-band swaths of the cumulative index, with east longitudes."""
-    lbl = fetch(
-        f"{PDS}/{INDEX_VOLUME}/index/cumindex.lbl", cache / "cumindex.lbl"
-    ).decode("latin-1")
+    fetch(f"{PDS}/{INDEX_VOLUME}/index/cumindex.lbl", cache / "cumindex.lbl")
+    lbl = (cache / "cumindex.lbl").read_text("latin-1")
     fetch(f"{PDS}/{INDEX_VOLUME}/index/cumindex.tab", cache / "cumindex.tab")
     names = [
         n.strip().strip('"')
@@ -246,9 +261,9 @@ def pixels(
         )
     for name in kernels_for(time, "spk", isisdata):
         fetch(f"{NAIF}/spk/{name}", isisdata / "mro" / "kernels" / "spk" / name)
-    work = cache / "work"
+    work = cache / "work" / str(os.getpid())  # one folder per worker
     work.mkdir(parents=True, exist_ok=True)
-    edr = cache / "edr" / Path(row.FILE_SPECIFICATION_NAME).name
+    edr = work / Path(row.FILE_SPECIFICATION_NAME).name
     fetch(
         f"{PDS}/{row.VOLUME_ID.lower()}/data/{Path(row.FILE_SPECIFICATION_NAME).name}",
         edr,
@@ -515,6 +530,32 @@ def colour_rows(df: pd.DataFrame) -> list[str]:
     return lines
 
 
+def _fill(task: tuple[pd.Series, str, float, float, Path, Path]) -> str:
+    row, site, lat, lon, cache, isisdata = task
+    try:
+        cached_pixels(row, site, lat, lon, cache, isisdata)
+    except (RuntimeError, OSError) as err:
+        return f"  {site} {row.PRODUCT_ID}: {err}"
+    return f"  {site} {row.PRODUCT_ID} read"
+
+
+def fill_cache(
+    sites: list[str], index: pd.DataFrame, args: argparse.Namespace, isisdata: Path
+) -> None:
+    """Read every chosen swath into the pixel cache with several workers; the measuring pass then finds them."""
+    tasks = []
+    for site in sites:
+        lat, lon = site_of(site)
+        for _, row in choose(index, lat, lon, args.mars_year, args.step).iterrows():
+            tasks.append((row, site, lat, lon, args.cache, isisdata))
+    print(
+        f"{len(tasks)} swaths at {len(sites)} sites, {args.workers} workers", flush=True
+    )
+    with multiprocessing.Pool(args.workers) as pool:
+        for k, line in enumerate(pool.imap_unordered(_fill, tasks), 1):
+            print(f"{k}/{len(tasks)}{line}", flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cache", type=Path, required=True)
@@ -526,6 +567,9 @@ def main() -> None:
     ap.add_argument("--mars-year", type=int, default=33)
     ap.add_argument("--step", type=float, default=30.0, help="degrees of Ls per image")
     ap.add_argument(
+        "--workers", type=int, default=1, help="swaths read at once (1 to 8)"
+    )
+    ap.add_argument(
         "--reuse",
         action="store_true",
         help="write the document from the CSV already there",
@@ -533,6 +577,8 @@ def main() -> None:
     args = ap.parse_args()
     if not 24 <= args.mars_year <= 38:
         ap.error("--mars-year must be between 24 and 38")
+    if not 1 <= args.workers <= 8:
+        ap.error("--workers must be between 1 and 8")
     if not 5.0 <= args.step <= 180.0:
         ap.error("--step must be between 5 and 180 degrees")
     if args.reuse:
@@ -549,6 +595,8 @@ def main() -> None:
         ap.error(f"unknown site(s): {', '.join(sorted(unknown))}")
     fetch_small(isisdata)
     index = read_index(args.cache)
+    if args.workers > 1:
+        fill_cache(sites, index, args, isisdata)
     done = (
         pd.read_csv(OUT_CSV)
         if OUT_CSV.exists()

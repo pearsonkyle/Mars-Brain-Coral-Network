@@ -80,6 +80,13 @@ SEASONS = (
     ("autumn", 180, 270),
     ("winter", 270, 360),
 )
+OUT_CENSUS = ROOT / "story" / "data" / "thermal_dtm_census.json"
+MIN_COVER = (
+    0.9  # share of the site's tiles an image must cover to enter the comparisons
+)
+PARTIAL_COVER = (
+    0.5  # images down to this share are measured and listed, marked by their coverage
+)
 INDEX_COLUMNS = (
     "OBSERVATION_ID",
     "START_TIME",
@@ -105,8 +112,10 @@ def season_of(ls: float) -> str:
     return next(name for name, lo, hi in SEASONS if lo <= ls % 360.0 < hi)
 
 
-def read_index(index_dir: Path) -> pd.DataFrame:
-    """The THEMIS IR observation index joined to the PBT file index (sinusoidal products only)."""
+def read_index(index_dir: Path, every: bool = False) -> pd.DataFrame:
+    """The THEMIS IR observation index joined to the PBT file index (sinusoidal products only).
+
+    With ``every`` the observations without a projected product stay, their ``file`` empty (for the census)."""
     lbl = fetch(f"{THEMIS}/index/THMIDX_IR.LBL", index_dir / "THMIDX_IR.LBL").decode(
         "latin-1"
     )
@@ -131,7 +140,24 @@ def read_index(index_dir: Path) -> pd.DataFrame:
     files = files[files.projection.str.strip() == "SINUSOIDAL"]
     # an observation can be listed in more than one volume: keep the latest
     files = files.sort_values("volume").drop_duplicates("OBSERVATION_ID", keep="last")
-    return obs.drop_duplicates("OBSERVATION_ID").merge(files, on="OBSERVATION_ID")
+    return obs.drop_duplicates("OBSERVATION_ID").merge(
+        files, on="OBSERVATION_ID", how="left" if every else "inner"
+    )
+
+
+def census(every: pd.DataFrame, lon: float, lat: float) -> dict[str, int]:
+    """Observations in the dark (evening or before dawn) whose footprint holds the site: all the archive
+    lists, and those with a projected product. The rest would have to be projected from the raw records."""
+    near = every[(every.CENTER_LATITUDE - lat).abs() < 1.5]
+    hits = near[[contains(r, lon, lat) for r in near.itertuples()]]
+    dark = hits[
+        [
+            period_of(float(r.INCIDENCE_ANGLE), float(r.LOCAL_TIME) % 24.0)
+            in ("evening", "predawn")
+            for r in hits.itertuples()
+        ]
+    ]
+    return {"dark": len(dark), "dark_projected": int(dark.file.notna().sum())}
 
 
 def pbt_url(row: pd.Series) -> str:
@@ -150,6 +176,9 @@ def contains(row: pd.Series, lon: float, lat: float) -> bool:
         (row.LOWER_RIGHT_LONGITUDE, row.LOWER_RIGHT_LATITUDE),
         (row.LOWER_LEFT_LONGITUDE, row.LOWER_LEFT_LATITUDE),
     ]
+    # a footprint half way round the planet wraps to both sides of the point and would pass the test below
+    if any(abs((x - lon + 180.0) % 360.0 - 180.0) > 90.0 for x, _ in pts):
+        return False
     signs = []
     for (x1, y1), (x2, y2) in zip(pts, pts[1:] + pts[:1], strict=True):
         dx1 = (x1 - lon + 180.0) % 360.0 - 180.0
@@ -300,7 +329,8 @@ def measure(
     core = tiles.core.to_numpy()
     stratum = strata(tiles.slope_deg, tiles.downhill_deg)
     v0 = sample_at(img, grid, first, tiles, 0.0, 0.0)
-    if np.mean(np.isfinite(v0)) < 0.9:
+    coverage = float(np.mean(np.isfinite(v0)))
+    if coverage < PARTIAL_COVER:
         return None
     d0, auc0, n_in, n_out = difference(v0, tiles, core, stratum)
     if not math.isfinite(d0):
@@ -315,6 +345,7 @@ def measure(
         "kind": t.kind,
         "site": t.site,
         "vetted": t.vetted,
+        "coverage": round(coverage, 3),
         "ls": round(ls, 2),
         "mars_year": my,
         "local_time": round(lt, 2),
@@ -637,6 +668,10 @@ def write_md(data: dict[str, Any]) -> str:
         "  so it is more likely too small than too large. The 300 m moved range is in the CSV per image.",
         "- Brightness temperature is not kinetic temperature: emissivity is taken as 1 and the atmosphere is not removed.",
         "- Dust is handled by flagging the global storms only; regional storms and the seasonal haze are not removed.",
+        f"- Every number here is from images that cover {MIN_COVER:.0%} or more of a site's tiles. The CSV also lists",
+        f"  images that cover {PARTIAL_COVER:.0%} to {MIN_COVER:.0%} (column `coverage`); only the seasonal check in",
+        "  `docs/ICE_CHECKS_DTM.md` uses them, marked as such. `story/data/thermal_dtm_census.json` counts the dark",
+        "  observations over each site that the archive lists and those with a projected product.",
         "- THEMIS pixels (100 m) are about the size of a tile (128 m): the buffer of one tile limits, but does not",
         "  remove, mixing across the mask edge, which pulls differences toward zero.",
         "",
@@ -725,7 +760,9 @@ def main() -> None:
         df = pd.read_csv(OUT_CSV)
     else:
         tiles_all = pd.read_csv(ROOT / "story" / "data" / "texture_tiles.csv.gz")
-        index = read_index(args.cache)
+        every = read_index(args.cache, every=True)
+        index = every[every.file.notna()]
+        counts = {}
         wanted = [s for s in args.sites.split(",") if s]
         records = []
         for t in TERRAIN:
@@ -736,6 +773,8 @@ def main() -> None:
                 continue
             lon, lat = lonlat(tiles)
             c_lon, c_lat = float(np.median(lon)), float(np.median(lat))
+            if t.kind == "brain_coral" and t.vetted:
+                counts[t.site] = census(every, c_lon, c_lat)
             near = index[(index.CENTER_LATITUDE - c_lat).abs() < 1.5]
             hits = near[[contains(r, c_lon, c_lat) for r in near.itertuples()]]
             if args.limit:
@@ -759,6 +798,11 @@ def main() -> None:
         df = pd.DataFrame(records)
         OUT_CSV.parent.mkdir(parents=True, exist_ok=True)
         df.to_csv(OUT_CSV, index=False)
+        OUT_CENSUS.write_text(json.dumps(counts, indent=1) + "\n")
+    # images that cover under MIN_COVER of the tiles stay in the table for the seasonal check
+    # (story/ice_checks_dtm.py); every number and figure here is from the fully covered ones
+    if "coverage" in df:
+        df = df[df.coverage >= MIN_COVER]
     data = summarise(df)
     figure(df)
     OUT_JSON.write_text(json.dumps(data, indent=1, allow_nan=False) + "\n")
