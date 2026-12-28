@@ -730,7 +730,7 @@ export function HeavePage() {
             <p className="muted heave-note">
               An upper bound from the annual temperature wave at 30 to 50° latitude. No orbit freezes and thaws the ground deep enough for
               sorting to set the cell size. Cracking of cold, ice-cemented ground needs no thaw, but our stress model cracks the ground at 40°N only at
-              obliquity 35° or more with ice within 5 to 10 cm. It gives 20 m cells only if the cracks then run 2 to 4 m deep, which is not computed. Sublimation of dirty ice can make the measured relief
+              obliquity 35° or more with ice within 5 to 10 cm. It gives 20 m cells only if the cracks then run 2 to 4 m deep, which is not computed. The climate model keeps ice in balance with the air at 0.7 m or deeper there, where the ground never cracks. Sublimation of dirty ice can make the measured relief
               in 1 to 8 million years but does not set the spacing. What sets the 20 m is open; sorting stays a candidate only for where the
               rocks sit.
             </p>
