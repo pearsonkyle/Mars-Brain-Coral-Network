@@ -146,7 +146,7 @@ export function TimePage() {
       <p className="muted">
         Crack sizes are read from Mellon et al. (2008); the ice depths are our climate model's, which puts ice about 8 times too deep at the
         Phoenix site. The depth correction moves when the green band was last reached from 4.1 Ma to 0.5 Ma, so the timing is open; our own
-        stress model cracks 40°N ground only with ice within 5 cm, into 3–7 m cells, so the size argument is open too. The same numbers in Python: <code>brainterrain.timeline.polygon_scale</code>.
+        stress model makes 20 m cells at 40°N only near 45° tilt with ice within 10 cm and cracks 2–4 m deep (assumed), so the size argument is open too. The same numbers in Python: <code>brainterrain.timeline.polygon_scale</code>.
       </p>
     </article>
   );

@@ -11,6 +11,7 @@ export const SITES_PR = `${CLIMATE_REPO}/pull/3`;
 export const CRISM_PR = `${CLIMATE_REPO}/pull/8`;
 export const ICE_PR = `${REPO}/pull/6`;
 export const FROST_PR = `${REPO}/pull/9`;
+export const CLIMATE_VALIDATION = `${CLIMATE_REPO}/pull/10`;
 export const CRATER_SITE = "https://pearsonkyle.github.io/Mars-Crater-Classifier/";
 export const ROCK_PR = `${ROCK_REPO}/pull/2`;
 
@@ -113,7 +114,7 @@ export const VALIDATION: ValidationRow[] = [
   {
     component: "Rock detector (shadow-based)",
     check: "Repeat images of the same sites; tiled against untiled runs",
-    result: "Repeat images agree within 3–5%. No full-scene ground truth yet, so no precision or recall.",
+    result: "Repeat images agree within 3–5%. Only boulders of about 1 m and up are seen (0.75–1.5 m planted rocks found 25–40% of the time), so densities are lower limits and smaller stones, the ones frost sorting moves, are not tested. No full-scene ground truth yet, so no precision or recall.",
     kind: "internal",
     where: { label: "Mars-Rock-Detector PR 2", url: ROCK_PR },
   },
@@ -155,7 +156,7 @@ export const VALIDATION: ValidationRow[] = [
   {
     component: "Cell size from crack spacing",
     check: "Thermal contraction polygon size against ice-table depth, read from Mellon et al. (2008), Fig. 13a",
-    result: "Our stress model (Maxwell solid, Mellon et al. 2008 rheology, frost heave PR 3) gives today's 60°N tensile zone of 6.6–8.4 m against El-Maarry et al.'s 6–7.5 m polygons, but not Mellon's 20 m cells over a 10–20 cm ice table: at 40°N it cracks only at 35° or more with ice within 5 cm, into 3–7 m cells. Not validated: the published 20 m result.",
+    result: "Our stress model (Maxwell solid, Mellon et al. 2008 rheology; finite elements checked on exact cases and a handbook crack opening within 5%) reproduces Mellon's rule in direction (larger polygons near the strength) but not in amount (its stress is higher). At 40°N 20 m cells need obliquity near 45°, ice within 10 cm and cracks 2–4 m deep, which is assumed, not computed. Not validated: crack depth below the tensile zone.",
     kind: "none",
     where: { label: "story/make_story.py, polygon_scale", url: `${REPO}/blob/main/story/make_story.py` },
   },
@@ -183,7 +184,7 @@ export const VALIDATION: ValidationRow[] = [
   {
     component: "Thermal inertia at the sites",
     check: "TES and THEMIS thermal inertia at 287 vetted images, confirmed against rejected, then at matched latitude (36–44°)",
-    result: "TES night 184 against 170 over 30–50° (p = 0.04), gone at matched latitude (THEMIS 214 against 234, p = 0.96). Not validated: one homogeneous layer stands for a dust-over-ice surface, and site temperatures are not compared with THEMIS or TES brightness temperatures.",
+    result: "TES night 184 against 170 over 30–50° (p = 0.04), gone at matched latitude (THEMIS 214 against 234, p = 0.96). Against THEMIS the climate model reads about 10 K warm at night with the mapped inertia; calibrated to THEMIS (inertia × 0.63) the band edge moves from 35–36° to 31–33° obliquity (hub PR 8). Not validated: one homogeneous layer stands for a dust-over-ice surface.",
     kind: "none",
     where: { label: "climate PR 3, docs/SITES.md", url: SITES_PR },
   },
@@ -204,9 +205,9 @@ export const VALIDATION: ValidationRow[] = [
   {
     component: "Rock deficit by size",
     check: "Rocks per area inside over outside brain coral, by diameter and classifier score, ten HiRISE scenes",
-    result: "Medians 0.64 (0.75–1 m) to 0.44 (2–4 m); complete only from about 1.5 m, above which the ratio falls with size in 5 scenes and is flat in 5; 0.54 at scores of 0.95 and up; shadow height over width 1.03 times outside. Detector v1.3, checked by planting synthetic rocks: inside brain coral it finds 0.82× as many 1–1.5 m rocks as outside (0.63× at 2 m, 0.55× at 3 m), so the slope-matched 0.74 (≥ 1 m) and 0.62 (≥ 2 m) become 0.90 (95% 0.77–1.06) after correction: a deficit beyond detection is not established.",
-    kind: "none",
-    where: { label: "frost heave PR 3, rock_classifier.json", url: HEAVE_PR },
+    result: "Medians 0.64 (0.75–1 m) to 0.44 (2–4 m); complete only from about 1.5 m, above which the ratio falls with size in 5 scenes and is flat in 5; 0.54 at scores of 0.95 and up; shadow height over width 1.03 times outside. Detector v1.3, checked by planting synthetic rocks: inside brain coral it finds 0.82× as many 1–1.5 m rocks as outside (0.63× at 2 m, 0.55× at 3 m), so the slope-matched 0.74 (≥ 1 m) and 0.62 (≥ 2 m) become 0.90 (95% 0.77–1.06) after correction: a deficit beyond detection is not established, and corrected the ratio does not change with size (large ÷ small 1.04, p 0.37) or latitude (ρ 0.13, p 0.67).",
+    kind: "internal",
+    where: { label: "Mars-Rock-Detector PR 2, injection_recovery.json", url: ROCK_PR },
   },
   {
     component: "Training positives",
@@ -235,6 +236,34 @@ export const VALIDATION: ValidationRow[] = [
     result: "All 22 published ages within 4%; craterstats to 1e-9. Automatic counts are not yet compared with the hand counts.",
     kind: "independent",
     where: { label: "Mars-Crater-Classifier docs/VALIDATION.md", url: `${CRATER_REPO}/blob/main/docs/VALIDATION.md` },
+  },
+  {
+    component: "Crater counts near the size limit",
+    check: "Human ÷ classifier counts by pixels across on the Francis et al. (2020) CTX benchmark; the north–south split by size",
+    result: "No extra loss of small craters on that benchmark (8–11 px: 1.6, 23–32 px: 2.0), but it is one mosaic under one sun. The fewer 50–105 m craters north of 41°N appear only at 50–70 m (10–14 px) and not at 70 m and up, so the split is not used as evidence.",
+    kind: "independent",
+    where: { label: "Mars-Crater-Classifier VALIDATION 6f", url: `${CRATER_REPO}/blob/claude/project-thread-awwdgb/docs/VALIDATION.md` },
+  },
+  {
+    component: "Ice limit by obliquity",
+    check: "Equatorward edge of stable ice against Chamberlain & Boynton (2007) Table 2 and Aharonson et al. (2026); freezing depth against the analytic skin depth",
+    result: "15–35° tilt: within 1–12° of C&B in the south, 0–23° poleward in the north; at 40–45° the model's water vapour is 3–6× theirs and ice comes out stable everywhere. Annual wave decays as the 4.35 m skin depth to 10%; at 9–15 m the ground stays at 200–217 K. Not validated: ice depths inside the bands (no published model gives them).",
+    kind: "independent",
+    where: { label: "climate PR 10, docs/VALIDATION.md", url: CLIMATE_VALIDATION },
+  },
+  {
+    component: "Crack test at 0.25 m",
+    check: "Fine-ring spectrum on the Phoenix landing site's 3–6 m polygons (positive control) against brain coral and the ground beside it",
+    result: "Phoenix 22 of 22 windows; brain coral 6 of 198 (3%); ground beside 24 of 88. The DTM junction count finds no closed crack net (0.62 junctions per cell against 1.8–2.0 for synthetic nets).",
+    kind: "independent",
+    where: { label: "hub PR 10, docs/CELLSIZE.md", url: `${REPO}/pull/10` },
+  },
+  {
+    component: "Instruments against each other",
+    check: "Per image, brightness differences of CRISM survey, CRISM targeted, Tianwen-1 MMS and CaSSIS; Spearman ρ with a shuffle p",
+    result: "CRISM survey vs Tianwen-1 ρ 0.92 (27 confirmed images, same sign in 25), 0.86 with rejected images in (42); survey vs targeted 0.64 (8). The instruments agree on the brightening, which comes with what the classifier flags, not with brain coral alone. CaSSIS is too few (6).",
+    kind: "independent",
+    where: { label: "hub PR 7, story/data/compare/pairs.csv", url: `${REPO}/pull/7` },
   },
   {
     component: "Surface melting at 40°N",

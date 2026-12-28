@@ -1,5 +1,6 @@
 // How every number on this site is made: each method names what it is used for, its code and how it was checked.
 import type { ReactNode } from "react";
+import { STEPS } from "../rebuild/steps";
 import { hrefFor, type MethodTab } from "../router";
 import { CLIMATE_REPO, CLIMATE_SITE, CRATER_REPO, CRATER_SITE, HEAVE_PR, REFERENCES, REPO, ROCK_PR, ROCK_REPO, VALIDATION } from "../story/content";
 
@@ -195,6 +196,15 @@ function DataTab() {
     ["Laskar et al. (2004) orbital solution", "the 20 Myr history", "IMCCE (vo.imcce.fr)"],
     ["Fresh-crater counts", "ages", "Morgan et al. (2025), Table 1 (transcribed: story/data/morgan2025_table1.csv)"],
     ["CTX crater catalogue", "crater detector training", "Francis et al. (2020), CC BY 4.0"],
+    ["CTX images", "crater counts; seasonal frost", "Malin et al. (2007), PDS; USGS 2016 mosaics"],
+    ["THEMIS IR (PBT, IRPBT inertia)", "night temperature, thermal inertia, day–night fit", "Christensen et al. (2004), ASU (themis-data.asu.edu)"],
+    ["CRISM MTRDR and MRDR survey tiles", "water, ice and mineral band depths; brightness", "Murchie et al. (2007), PDS Geosciences Node"],
+    ["OMEGA global maps", "regional albedo, ferric and pyroxene", "Bibring et al. (2004), ESA PSA / IAS"],
+    ["Tianwen-1 MMS Level 2B", "visible brightness and colour", "CNSA, Lunar and Planetary Data Release System (moon.bao.ac.cn)"],
+    ["CaSSIS calibrated images", "colour (in units of each image's scatter)", "Thomas et al. (2017), ESA PSA"],
+    ["MARCI", "seasonal brightness", "Bell et al. (2009), PDS"],
+    ["SHARAD, neutron hydrogen, exposed ice", "ground ice", "Seu et al. (2007); Feldman et al. (2004); Dundas et al. (2021)"],
+    ["Rock and crater labels by people", "detector training and checks", "the project's scientists; in Mars-Rock-Detector and Mars-Crater-Classifier"],
   ];
   return (
     <>
@@ -231,6 +241,15 @@ function ValidationTab() {
           </tbody>
         </table>
       </div>
+      <h2 id="not-validated">Not validated</h2>
+      <p>What could not be checked, collected from the table above. A claim on the Story that rests on one of these says so there.</p>
+      <ul>
+        {VALIDATION.filter((v) => v.kind === "none" || /Not validated/.test(v.result)).map((v) => (
+          <li key={v.component}>
+            <strong>{v.component}.</strong> {v.result.includes("Not validated") ? v.result.slice(v.result.indexOf("Not validated")) : v.result}
+          </li>
+        ))}
+      </ul>
     </>
   );
 }
@@ -242,7 +261,6 @@ function ReproduceTab() {
     ["Sample SWIM and MOLA at every image", "python story/sample_env.py"],
     ["Rebuild the Story's numbers (and env.json)", "python story/make_story.py --climate ../Mars-Liquid-Water-Climatology"],
     ["Rebuild the publication figures", "python story/make_figures.py"],
-    ["Measure cell spacing", "python cellsize/survey.py --workers 4\npython cellsize/resolution.py --workers 4\npython cellsize/analyze.py"],
     ["Run every test", "pytest tests/ -v\ncd site && npm test"],
     ["Build this site", "cd site && npm install && npm run build"],
   ];
@@ -256,6 +274,15 @@ function ReproduceTab() {
         <section className="method" key={what}>
           <h2>{what}</h2>
           <pre><code>{cmd}</code></pre>
+        </section>
+      ))}
+      <h2>Each analysis</h2>
+      <p>The same commands as the steps of <a href="#/analyze/rebuild">Rebuild it</a>, with what each is checked against.</p>
+      {STEPS.map((st) => (
+        <section className="method" key={st.id}>
+          <h3>{st.title}</h3>
+          <pre><code>{st.reproduce}</code></pre>
+          <p className="muted">Check: {st.check} Code: <a href={st.code.url}>{st.code.label}</a>.</p>
         </section>
       ))}
       <p>

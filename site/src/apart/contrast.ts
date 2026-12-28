@@ -213,7 +213,7 @@ export const LOCAL_ROWS: LocalRow[] = [
   {
     label: "Brightness and colour (CRISM survey, Tianwen-1, CaSSIS)",
     inside: "slightly brighter: +0.3% (CRISM survey, 108 places), +1.4% (Tianwen-1, 23 of 33), CaSSIS brighter at 5 of 7",
-    outside: "rejected images show nothing; colour the same in every instrument",
+    outside: "CRISM survey and Tianwen-1 agree image by image (ρ 0.92, 27 images), but so do all vetted images with rejected ones in (ρ 0.86, 42): the brightening goes with what the classifier flags, not with brain coral alone; colour the same in every instrument",
     test: "each instrument registered to HiRISE, against moved outlines; a brighter, finer or dustier surface, no composition difference",
     distinguishes: "candidate",
     source: "crism",
@@ -221,8 +221,8 @@ export const LOCAL_ROWS: LocalRow[] = [
   {
     label: "Crater density and age",
     inside: "CTX, 70–130 m craters on 102 km² of brain coral: about 30 Ma (16–84%: 22–41), an upper limit (degraded craters included)",
-    outside: "50–105 m craters 3–5× scarcer north of 41°N than south, on and around brain coral alike",
-    test: "Kyle's CTX labels; latitude and place are confounded until Erebus Montes is counted; the fresh age (Morgan ~3 Ma) waits on crater grades",
+    outside: "fewer 50–105 m craters north of 41°N, but only at 50–70 m, the detection limit (10–14 pixels), where sun and contrast change what is seen: not used as evidence",
+    test: "Kyle's CTX labels; 70 m and larger craters show no north–south difference; latitude and place confounded; the fresh age (Morgan ~3 Ma) waits on crater grades",
     distinguishes: null,
     source: "craters",
   },

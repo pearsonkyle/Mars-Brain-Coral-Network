@@ -12,6 +12,7 @@ import {
   ROCK_PR,
   ROCKS,
   SITES_PR,
+  CLIMATE_VALIDATION,
   THERMAL,
   VALIDATION,
 } from "../story/content";
@@ -123,7 +124,9 @@ export function StoryPage() {
             the raw shortfall (0.60) comes from its gentler slopes. Corrected for detection, the ratio does not change with size up to
             2 m, so "fewer large rocks" is not claimed (correction is least certain for 2–3 m rocks, recovery about 0.5). Troughs
             hold 0.70× the rocks of ridges, relative to the same contrast outside (8 of 11 sites, p 0.03), with no size
-            selectivity, so not frost sorting. Its rocks are not half buried, so a
+            selectivity; planted rocks are also found less often in troughs, and corrected for that the ratio is 0.83× (0.64–1.07,
+            8 of 11 sites, p 0.14), so not established. HiRISE sees only boulders, about 1 m and up: absolute densities are lower limits, and
+            frost sorting moves gravel and cobbles far below the pixel, so the rocks cannot test sorting either way. Its rocks are not half buried, so a
             cover burying them is not favoured. If it does hold fewer rocks, how it lost or never had them, wet by freeze–thaw <Cite k="NoeDobrea2007" /> or dry by
             sublimation along cracks <Cite k="Mangold2003" />, is still open.
           </li>
@@ -137,21 +140,26 @@ export function StoryPage() {
             look-alike ground; fewer rocks are detected on it, but after correcting for detection a
             rock deficit is not established;
             THEMIS inertia is about 4% lower and nights about 0.6 K colder under it (across 129 images; at the 11 DTM
-            sites, with slope and facing matched, colder at 8, p 0.05, so suggestive there). Part of the inertia drop is where the
+            sites, with slope and facing matched, colder at 8, p 0.05, so suggestive there; the model's ice-table depth predicts
+            the contrast no better than latitude does). Part of the inertia drop is where the
             classifier looks, since its tiles in rejected images are lower too, and day images rule out an emissivity difference above
             0.24%. Repeat CTX images hint that it darkens more than the ground beside it in the cold season at 2 of 4
             sites, a candidate frost signal, not a detection. CRISM, OMEGA, Tianwen-1 and CaSSIS see the same material inside and out, only slightly brighter (0.3–1.4%),
-            as a finer or dustier surface would be (
+            as a finer or dustier surface would be; CRISM and Tianwen-1 agree on it image by image (ρ 0.92), but rejected
+            look-alikes brighten as well, so it marks what the classifier flags rather than brain coral alone (
             <a href="#/analyze/apart">what sets it apart</a>; click any image on the <a href="#/explore">map</a> for its
             layers).
           </li>
           <li>
             <strong>What sets the 20 m spacing is open.</strong> Published crack models give about 20 m cells over an
-            ice table 10–20 cm deep <Cite k="Mellon2008" />, but our own stress model does not reproduce that: at 40°N
-            contraction cracks frozen ground only at obliquity 35° or more with ice within about 5 cm, and only into cells of
-            3–7 m; with ice 20 cm or deeper it never does (<a href={HEAVE_PR}>frost heave</a>). Frost sorting at that size
+            ice table 10–20 cm deep <Cite k="Mellon2008" />, and our own stress model reproduces that rule in direction but not in amount. At 40°N it
+            cracks frozen ground not at all today, and 20 m cells need obliquity near 45° (or 35° with ice at 5 cm), ice within
+            10 cm, and cracks 2–4 m deep, a depth assumed rather than computed; the climate model's own ice at 40°N lies
+            that shallow only near 45° tilt. The troughs also do not join like a crack net (<a href={HEAVE_PR}>frost heave</a>).
+            Buckling of a debris layer over ice is not modelled. Frost sorting at that size
             would need a freezing layer 9–15 m deep; at 30–50° and any obliquity from 15° to 45° the yearly wave reaches 250 K
-            no deeper than 1.3 m in dry ground or 4 m in ice-cemented ground, so sorting is ruled out as the origin of the cells
+            no deeper than 1.3 m in dry ground or 4 m in ice-cemented ground even as an upper bound, and the full climate model
+            keeps 9–15 m at 200–217 K at every tilt, warming it to 250 K no deeper than 8 cm, so sorting is ruled out as the origin of the cells
             (<a href={HEAVE_PR}>frost heave</a>). Sublimation polygons in Antarctica's Beacon Valley are the same size and relief
             (22 m, troughs 1.0–1.4 m, against 20 m and 1.36 m here), and sublimation of dirty ice under an uneven lag makes
             1.36 m of relief in 1–8 Myr with 6–15 m of lowering, but it does not set the spacing, and the brain coral edge shows
@@ -267,7 +275,10 @@ export function StoryPage() {
             <strong>Caveat on these absolute numbers.</strong> Against THEMIS, the climate model reads about 10 K warm at night
             with the mapped thermal inertia. Calibrated to THEMIS (inertia × 0.63), shallow ice is stable over much more of the
             band: the 1 m ice edge reaches the band's equatorward edge at 31–33° obliquity instead of 35–36°, so the thaw
-            shares and the date thaw ended may move. Contrasts
+            shares and the date thaw ended may move. Against published models, the ice limit is within 1–12° of Chamberlain
+            and Boynton (2007) in the south and up to 23° poleward of it in the north from 15° to 35° tilt; at 40° and above the
+            model's assumed water vapour is 3–6 times theirs and makes ice stable everywhere, so ice depths at high tilt are too
+            shallow at low latitudes (<a href={CLIMATE_VALIDATION}>climate validation</a>). Contrasts
             within one image (inertia, night temperature) do not depend on this (<a href={SITES_PR}>thermal audit</a>).
           </li>
           <li>
@@ -327,20 +338,25 @@ export function StoryPage() {
             so {ma(s.polygon_scale.last_kyr)}, inside the crater ages. That timing is not secure: the model puts ice 8 times too
             deep at the Phoenix site, and with that correction the same depths come at {tiltRange(s.polygon_scale_phoenix_bias)}{" "}
             and last {ma(s.polygon_scale_phoenix_bias.last_kyr)}. Our own stress model (Maxwell solid, Mellon et al.'s rheology, on
-            our thermal model; checked against today's 6.6–8.4 m tensile zone at 60°N, where El-Maarry et al. measure 6–7.5 m
-            polygons) does not give 20 m cells at 40°N: peak tension passes the 2–3 MPa strength of frozen soil only at 35° or
-            more with ice within about 5 cm (2.5 MPa at 35°, 4.7 at 45°), cracking 0.1–1.8 m deep, which makes cells of 3–7 m;
-            with ice 20 cm or deeper it stays under 1.4 MPa at every obliquity. Mellon et al.'s result that marginal stress
-            makes larger cells is not reproduced, and the cell-size junction count finds no closed crack network
-            (<a href={HEAVE_PR}>frost heave</a>). Contraction is therefore marginal at 40°N, not an explanation. Finer
-            cells where SWIM finds ice nearer the surface fit the same rule. Sublimation polygons in Antarctica's Beacon
+            our thermal model; then elastic finite elements for the stress at a polygon's centre, checked against exact cases
+            and a handbook crack opening within 5%) reproduces their rule in direction: stress just above the 2–3 MPa strength
+            of frozen soil makes large polygons (at 68°N, 2 m cracks give 6–7 m with ice at 2 cm and 10–20 m at 30 cm). It does
+            not reproduce the amounts: its stress is higher, 4.9 MPa where theirs no longer cracks. At 40°N the ground does not
+            crack today at any ice depth (0.7–1.3 MPa); 20 m cells need obliquity near 45° (or 35° with ice at 5 cm), ice within
+            10 cm and cracks 2–4 m deep, assumed, not computed; the climate model's ice at 40°N is 0.76 m down at 35°, 0.23 m
+            at 40° and 0.07 m at 45° (<a href={HEAVE_PR}>frost heave</a>). Contraction is therefore possible only in that narrow
+            corner, not an explanation. Nor do
+            thin cracks hide below the elevation models: at 0.25 m, the Phoenix landing site's 3–6 m polygons show up in all 22
+            windows, brain coral's in 6 of 198 (3%). Cells are wider where the climate model puts ice deeper (ρ 0.45, 106 places),
+            but that vanishes within 500 m elevation bands (p ≥ 0.23), so the model's ice depth adds nothing beyond elevation
+            (<a href="#/analyze/cells">cell size</a>). Sublimation polygons in Antarctica's Beacon
             Valley have the same size and relief, about 22 m across with troughs 1 m deep <Cite k="Levy2008" />, against our
             20 m and 1.4 m crest to trough. A
             sorting layer would have to be metres thick: 5 m for 20 m cells by Rayleigh convection in the active layer{" "}
             <Cite k="Ray1983" />, 9–15 m in our frost heave model (its cells, measured the same way, are 1.3–1.9 times its
             layer), where our climate model thaws only the top centimetres. The model also makes relief 0.16–0.22 of the spacing,
-            against 0.07 measured. Its cells would be finer where an ice table caps the layer, as the images show over shallow ice,
-            but cracks give the same sign, so that correlation does not choose between the two (<a href="#/analyze/cells">model
+            against 0.07 measured. Its cells would be finer where an ice table caps the layer, but cracks give the same sign, and the link to modelled ice
+            depth is elevation's, so that correlation does not choose between the two (<a href="#/analyze/cells">model
             against measurement</a>).
           </li>
           <li>
@@ -471,14 +487,14 @@ export function StoryPage() {
               </tr>
               <tr>
                 <td>Cell spacing</td>
-                <td>20 m, finer where SWIM finds ice nearer the surface</td>
+                <td>20 m; finer with shallower modelled ice, but only through elevation; no 3–6 m crack net at 0.25 m</td>
                 <td>
-                  about 20 m cracks over a 10–20 cm ice table <Cite k="Mellon2008" />, but our stress model gives 3–7 m
-                  cells at 40°N, only with ice within 5 cm at 35° or more; sorting needs 9–15 m of freezing, our model gives
+                  about 20 m cracks over a 10–20 cm ice table <Cite k="Mellon2008" />, ; our stress model makes 20 m cells
+                  at 40°N only near 45° tilt with ice within 10 cm and 2–4 m cracks (assumed); sorting needs 9–15 m of freezing, our model gives
                   at most 1.3–4 m
                 </td>
                 <td>
-                  <Verdict v="differs" /> for our cracking model; <Verdict v="differs" /> for sorting
+                  <Verdict v="untested" /> for cracking (one narrow corner); <Verdict v="differs" /> for sorting
                 </td>
               </tr>
               <tr>
@@ -639,10 +655,10 @@ export function StoryPage() {
         <p>Three gaps in our own work, largest first:</p>
         <ul>
           <li>
-            <strong>Scale.</strong> Sorting needs a layer that freezes and thaws to 5–11 m for 20 m cells; our climate model
-            thaws (250 K) only the top 3–6 cm at 40°N in 20 Myr, some 100–200 times too thin. Cracking over a 10–20 cm ice
-            table gives the size in Mellon et al.'s model (section 4), but our own stress model cracks 40°N ground only
-            marginally and into 3–7 m cells, and sublimation makes the relief without setting the spacing. So nothing we have
+            <strong>Scale.</strong> Sorting needs a layer that freezes and thaws to 9–15 m for 20 m cells; our climate model
+            warms the ground to 250 K no deeper than 8 cm in any orbit, and keeps 9–15 m at 200–217 K. Cracking over a 10–20 cm ice
+            table gives the size in Mellon et al.'s model (section 4), but our own stress model makes 20 m cells at 40°N only
+            near 45° tilt with ice within 10 cm and cracks 2–4 m deep (a depth it assumes), and sublimation makes the relief without setting the spacing. So nothing we have
             run sets the 20 m spacing: this is the largest open question, and the frost sorting runs we can match are only a
             few percent of a full run.
           </li>
