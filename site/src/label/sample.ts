@@ -75,6 +75,29 @@ export function stratifiedSample(r: Results, perStratum: number, seed: number): 
 
 const ID_RE = /^(PSP|ESP)_\d{6}_\d{4}$/;
 
+/** A fixed list of images chosen by a script for one question (site/public/data/label_sets/<name>.json). */
+export interface LabelSet {
+  name: string;
+  title: string;
+  description: string;
+  items: { id: string; stratum: string }[];
+}
+
+export function isSetName(s: string): boolean {
+  return /^[a-z0-9][a-z0-9-]{0,39}$/.test(s);
+}
+
+/** The set's images in its order, as sample items; images the results lack are dropped. */
+export function setItems(r: Results, set: LabelSet): Item[] {
+  if (!set || !Array.isArray(set.items)) throw new Error("label set has no items");
+  const at = new Map(r.id.map((id, i) => [id, i]));
+  return set.items.flatMap((x) => {
+    if (!ID_RE.test(x.id) || typeof x.stratum !== "string") throw new Error(`label set: bad item ${JSON.stringify(x).slice(0, 60)}`);
+    const i = at.get(x.id);
+    return i === undefined ? [] : [{ i, id: x.id, stratum: x.stratum.slice(0, 60) }];
+  });
+}
+
 export function cleanLabeler(s: string): string {
   return s.replace(/[^\p{L}\p{N} ._-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 40);
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { CandidateSeasons, ThermalChecks as Checks } from "../map/thermal";
+import type { IceDepthComparison, CandidateSeasons, ThermalChecks as Checks } from "../map/thermal";
 
 const BASE = import.meta.env.BASE_URL;
 const CLIMATE_PR = "https://github.com/pearsonkyle/mars-liquid-water-climatology/pull/9";
@@ -110,26 +110,29 @@ function CandidateSeasonsTable({ s }: { s: CandidateSeasons }) {
     const c = e?.group_chi2;
     if (!e || !c) return null;
     const ice = Object.entries(c).filter(([n]) => n.startsWith("ice")).map(([, v]) => v.chi2);
-    return `${hemi}: ${e.n_images.toLocaleString()} images at ${e.n_sites} sites, median ${k(e.median_difference)} K; finer surface χ² ${c.fine.chi2.toFixed(1)}, ice under the patch ${Math.min(...ice).toFixed(1)}–${Math.max(...ice).toFixed(1)} (${c.fine.dof} dof)`;
+    const where = e.n_places !== undefined ? `${e.n_places} places` : `${e.n_sites} sites`;
+    return `${hemi}: ${e.n_images.toLocaleString()} images at ${where}, median ${k(e.median_difference)} K; finer surface χ² ${c.fine.chi2.toFixed(1)}, ice under the patch ${Math.min(...ice).toFixed(1)}–${Math.max(...ice).toFixed(1)} (${c.fine.dof} dof)`;
   }).filter(Boolean);
   return (
     <>
       <div className="table-wrap">
         <table>
           <thead>
-            <tr><th>Hemisphere</th><th>Night</th><th>Ls</th><th>Images</th><th>Measured (K)</th><th>Finer surface</th><th>Ice 10 cm</th><th>Ice 30 cm</th></tr>
+            <tr><th>Hemisphere</th><th>Night</th><th>Ls</th><th>{s.per_place ? "Images (places)" : "Images"}</th><th>Measured (K)</th><th>Finer surface</th><th>Ice 10 cm</th><th>Ice 30 cm</th></tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={`${r.hemi}${r.time}${r.ls[0]}`}>
-                <td>{r.hemi}</td><td>{r.time === "dawn" ? "before dawn" : "after dusk"}</td><td>{r.ls[0]}–{r.ls[1]}</td><td>{r.n}</td>
+                <td>{r.hemi}</td><td>{r.time === "dawn" ? "before dawn" : "after dusk"}</td><td>{r.ls[0]}–{r.ls[1]}</td><td>{r.n_places !== undefined ? `${r.n} (${r.n_places})` : r.n}</td>
                 <td>{k(r.median)}</td><td>{k(r.templates.fine)}</td><td>{k(r.templates["ice_0.1"])}</td><td>{k(r.templates["ice_0.3"])}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="muted">One scale factor per template. {fits.join("; ")}.</p>
+      <p className="muted">
+        {s.per_place ? "Each place counts once (the median of its images in 0.1° cells). " : ""}One scale factor per template. {fits.join("; ")}.
+      </p>
     </>
   );
 }
@@ -191,15 +194,32 @@ export function ThermalChecksSection() {
         <>
           <p>
             <strong>Candidates through the year, north and south.</strong> THEMIS night images over the unvetted candidates at 25–60° (the
-            south has far more of them than vetted sites): the strong candidates are colder than the rest of their image in nearly every
-            season and time of night, in both hemispheres. Ice under the patches alone does not fit the pattern: in the north, ice 5–10 cm
+            south has far more of them than vetted sites), each place counted once. In the north the strong candidates are colder than the
+            rest of their image in every season and time of night. In the south only one group is clearly colder (before dawn in southern
+            winter); in the others the 68% interval crosses zero. Ice under the patches alone does not fit either: in the north, ice 5–10 cm
             down would make them warmer after dusk in northern autumn, where they are colder; in the south, ice even 30 cm down would make
             them about 3 K warmer before dawn in southern winter, where they are half a kelvin colder. A slightly finer, dry surface fits
-            best (not perfectly in the north). Ice under the patch and its surroundings alike would cancel in this difference.
+            best (not perfectly in the north). Ice under the patch and its surroundings alike would cancel in this difference. No person has vetted a
+            southern site yet, so these rest on the classifier's picks: <a href="#/analyze/label?set=south-thermal">label 30 of them</a>{" "}
+            to check.
           </p>
           <CandidateSeasonsTable s={c.candidate_seasons} />
         </>
       )}
+      {c.contrast_by_latitude && (() => {
+        const row = (g: string, h: string) => c.contrast_by_latitude!.find((x) => x.group === g && x.hemisphere === h);
+        const fmt = (r?: { bins: { lat0: number; n: number; median_rel: number }[]; n_locations: number; spearman: number; p: number }) =>
+          r ? `${r.bins.map((b) => `${b.lat0}–${b.lat0 + 5}° ${(100 * b.median_rel).toFixed(1)}% (${b.n})`).join(", ")}; Spearman ${r.spearman.toFixed(2)}, p ${r.p.toFixed(3)}, ${r.n_locations} places` : "–";
+        return (
+          <p>
+            <strong>By latitude.</strong> One value per place (repeat images of one place are joined: one monitored slope at 29.8°S has
+            16 images), all candidates. North: {fmt(row("candidates (all)", "north"))}. South: {fmt(row("candidates (all)", "south"))}.
+            In both hemispheres the contrast fades poleward of about 40–45°, toward the latitude where the climate model first holds
+            ice stable today. It is a pattern to test, not a result: the classifier's picks may change with latitude too.
+          </p>
+        );
+      })()}
+      {c.contrast_vs_ice_depth && <IceDepthParagraph d={c.contrast_vs_ice_depth} />}
       <p className="muted">
         Reading: the maps would have shown ice within about 10 cm (as at Phoenix) and do not show it under brain coral; ice deeper than about
         20 cm, where the craters find it, is invisible to them. Brain coral being dry at the top and holding residual ice deeper is
@@ -207,6 +227,31 @@ export function ThermalChecksSection() {
         <a href={CLIMATE_PR}>climate repository</a>, climate commit {c.climate_commit}).
       </p>
     </>
+  );
+}
+
+/** Contrast against the climate model's ice-table depth at each place, today and at obliquity 35°. */
+function IceDepthParagraph({ d }: { d: IceDepthComparison }) {
+  const find = (k: number, h: string) => d.cases[k]?.results.find((r) => r.group === "candidates (all)" && r.hemisphere === h);
+  const dry = (h: string) => {
+    const r = find(0, h);
+    const n = r?.bins.find((b) => b.depth === "no stable ice")?.n ?? 0;
+    return r ? `${n} of ${r.n_locations}` : "–";
+  };
+  const stat = (h: string) => {
+    const r = find(1, h);
+    if (!r || r.spearman === null) return "–";
+    return `Spearman ${r.spearman.toFixed(2)} (p ${r.p?.toFixed(2)}; shuffling depth only within 2.5° latitude bands, p ${r.p_within_latitude?.toFixed(2)})`;
+  };
+  return (
+    <p>
+      <strong>Against the model's ice table.</strong> At each place, the depth of stable ice in the climate model (surface inertia{" "}
+      {d.model_inertia.toFixed(0)}, albedo {d.model_albedo.toFixed(2)}) at its latitude and MOLA elevation. Today's orbit leaves no
+      stable ice under {dry("north")} northern and {dry("south")} southern candidate places, so there is nothing to compare. At obliquity{" "}
+      {d.cases[1]?.obliquity.toFixed(0)}° the model holds ice 0.25–2 m down nearly everywhere, and the contrast follows that depth no
+      better than it follows latitude: north {stat("north")}, south {stat("south")}. Elevation adds nothing the latitude trend does not
+      already carry.
+    </p>
   );
 }
 
