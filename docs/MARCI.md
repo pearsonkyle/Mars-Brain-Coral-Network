@@ -33,6 +33,16 @@ check; `ncc` is the correlation there).
 | Protonilus 42.1N 18.5E | northern spring and summer (0 to 180) | 9 | 1.014 (0.986 to 1.029) | 0.988 | 1.0 | 0.48 |
 | Protonilus 42.1N 18.5E | northern autumn and winter (180 to 360) | 9 | 1.009 (0.967 to 1.057) | 0.994 | 1.0 | 0.55 |
 
+## Colour against the surroundings
+
+The spectra elsewhere in this project find brain coral slightly brighter and redder than its surroundings.
+The same question here: red over blue at the site, divided by red over blue in the ring. The images are
+repeat looks at one place, so the count says how steady the difference is, not how general.
+
+| Site | Images | Site / ring red, median | Brighter in red | Red over blue, site / ring, median (range) | Redder | Sign test p |
+| --- | --- | --- | --- | --- | --- | --- |
+| Protonilus 42.1N 18.5E | 18 | 1.013 | 13 of 18 | 1.019 (0.925 to 1.065) | 14 of 18 | 0.031 |
+
 ## Data and how to run it
 
 - Images: MARCI raw records (EDR) at the PDS Imaging Node, `planetarydata.jpl.nasa.gov/img/data/mro/marci/`;
@@ -46,6 +56,8 @@ check; `ncc` is the correlation there).
 
 ## Not validated
 
+- The ring is the ground 20 to 60 km around the site, not ground matched in slope or unit as in the other
+  comparisons: a colour difference says the site differs from its region, not that brain coral causes it.
 - One site and one Mars year so far: the summary describes this series, it is not a test across sites.
 - Images without a placement value had under 0.6 of the grid filled (2 x 2 summed images, about 1.4 km
   pixels); their brightness is listed but their placement is unchecked.

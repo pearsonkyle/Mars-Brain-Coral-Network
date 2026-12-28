@@ -42,7 +42,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python" / "src"))
 sys.path.insert(0, str(ROOT / "story"))
 
-from brainterrain.design import in_global_dust_storm, mars_year
+from brainterrain.design import in_global_dust_storm, mars_year, sign_test
 from brainterrain.frost import hillshade, register, sun_direction
 from brainterrain.marci import forward_bin, track_longitude
 from frost_ctx import fetch
@@ -437,6 +437,8 @@ def write_md(df: pd.DataFrame) -> str:
         )
     lines += ["", "## Summary", ""]
     lines += summary(df)
+    lines += ["", "## Colour against the surroundings", ""]
+    lines += colour_rows(df)
     lines += [
         "",
         "## Data and how to run it",
@@ -452,6 +454,8 @@ def write_md(df: pd.DataFrame) -> str:
         "",
         "## Not validated",
         "",
+        "- The ring is the ground 20 to 60 km around the site, not ground matched in slope or unit as in the other",
+        "  comparisons: a colour difference says the site differs from its region, not that brain coral causes it.",
         "- One site and one Mars year so far: the summary describes this series, it is not a test across sites.",
         "- Images without a placement value had under 0.6 of the grid filled (2 x 2 summed images, about 1.4 km",
         "  pixels); their brightness is listed but their placement is unchecked.",
@@ -485,6 +489,29 @@ def summary(df: pd.DataFrame) -> list[str]:
                 f"| {site} | {label} ({lo:g} to {hi:g}) | {len(k)} | {red.median():.3f} ({red.min():.3f} to "
                 f"{red.max():.3f}) | {blue:.3f} | {off:.1f} | {k.ncc.median():.2f} |"
             )
+    return lines
+
+
+def colour_rows(df: pd.DataFrame) -> list[str]:
+    """Per site: is the site redder than its ring, counted over the images (repeat looks at one place)."""
+    lines = [
+        "The spectra elsewhere in this project find brain coral slightly brighter and redder than its surroundings.",
+        "The same question here: red over blue at the site, divided by red over blue in the ring. The images are",
+        "repeat looks at one place, so the count says how steady the difference is, not how general.",
+        "",
+        "| Site | Images | Site / ring red, median | Brighter in red | Red over blue, site / ring, median (range) | Redder | Sign test p |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    cols = ["site_red", "ring_red", "site_blue", "ring_blue"]
+    df = df[~df.dust_storm.astype(bool)].dropna(subset=cols)
+    for site, g in df.groupby("site"):
+        red = g.site_red / g.ring_red
+        ratio = red / (g.site_blue / g.ring_blue)
+        k, n = int((ratio > 1).sum()), len(g)
+        lines.append(
+            f"| {site} | {n} | {red.median():.3f} | {int((red > 1).sum())} of {n} | {ratio.median():.3f} "
+            f"({ratio.min():.3f} to {ratio.max():.3f}) | {k} of {n} | {sign_test(k, n):.3f} |"
+        )
     return lines
 
 

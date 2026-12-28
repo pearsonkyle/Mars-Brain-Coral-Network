@@ -1,0 +1,243 @@
+{
+ "source": "story/ice_checks_dtm.py",
+ "season": {
+  "cooling_ls": [
+   180.0,
+   360.0
+  ],
+  "night": {
+   "images": 34,
+   "sites": 11
+  },
+  "pairs": [
+   {
+    "site": "Arcadia 39.2N 195.6E",
+    "period": "evening",
+    "images_cooling": 1,
+    "images_warming": 1,
+    "cooling_k": -1.738,
+    "warming_k": -4.234,
+    "change_k": 2.496
+   },
+   {
+    "site": "Deuteronilus 41.0N 34.6E",
+    "period": "evening",
+    "images_cooling": 1,
+    "images_warming": 1,
+    "cooling_k": -0.767,
+    "warming_k": -0.86,
+    "change_k": 0.093
+   },
+   {
+    "site": "Deuteronilus 41.0N 34.6E",
+    "period": "predawn",
+    "images_cooling": 1,
+    "images_warming": 1,
+    "cooling_k": -0.458,
+    "warming_k": -0.761,
+    "change_k": 0.303
+   },
+   {
+    "site": "Mamers Valles 37.1N 15.1E",
+    "period": "evening",
+    "images_cooling": 3,
+    "images_warming": 3,
+    "cooling_k": 0.868,
+    "warming_k": 1.224,
+    "change_k": -0.356
+   },
+   {
+    "site": "Protonilus 41.5N 48.7E",
+    "period": "evening",
+    "images_cooling": 2,
+    "images_warming": 2,
+    "cooling_k": -0.179,
+    "warming_k": -0.422,
+    "change_k": 0.243
+   }
+  ],
+  "across_sites": {
+   "sites": 4,
+   "below": 1,
+   "above": 3,
+   "mean": 0.64525,
+   "median": 0.2205,
+   "p_sign": 0.625,
+   "p_sign_flip": 0.5
+  },
+  "reading": "No seasonal change is shown (p 0.5). With 4 sites the smallest p this test can give is 0.125, so the check is too thin to say whether brain coral sits over shallower ice; it needs night images of the same sites in both halves of the year."
+ },
+ "roughness": {
+  "sites": [
+   {
+    "site": "Deuteronilus 40.0N 15.5E",
+    "nu_8m": 1.344,
+    "hurst": 0.933,
+    "images": 2,
+    "ci_0_1": 0.346,
+    "ci_1_5": 0.643,
+    "ci_5": 0.5,
+    "elev_m": -3221.5
+   },
+   {
+    "site": "Deuteronilus 40.4N 15.5E",
+    "nu_8m": 1.396,
+    "hurst": 0.518,
+    "images": 2,
+    "ci_0_1": 0.377,
+    "ci_1_5": 0.857,
+    "ci_5": 0.5,
+    "elev_m": -3124.0
+   },
+   {
+    "site": "Erebus Montes 40.1N 182.4E",
+    "nu_8m": 2.767,
+    "hurst": 0.589,
+    "images": 1,
+    "ci_0_1": 0.366,
+    "ci_1_5": 0.429,
+    "ci_5": 0.5,
+    "elev_m": -4019.0
+   },
+   {
+    "site": "Deuteronilus 39.3N 24.7E",
+    "nu_8m": 1.737,
+    "hurst": 0.866,
+    "images": 0,
+    "ci_0_1": null,
+    "ci_1_5": null,
+    "ci_5": null,
+    "elev_m": null
+   },
+   {
+    "site": "Protonilus 42.1N 18.5E",
+    "nu_8m": 1.494,
+    "hurst": 0.713,
+    "images": 2,
+    "ci_0_1": 0.437,
+    "ci_1_5": 0.786,
+    "ci_5": 1.0,
+    "elev_m": -3455.0
+   },
+   {
+    "site": "Arcadia 39.1N 192.9E",
+    "nu_8m": 1.92,
+    "hurst": 0.778,
+    "images": 2,
+    "ci_0_1": 0.34,
+    "ci_1_5": 0.212,
+    "ci_5": -0.284,
+    "elev_m": -3969.5
+   },
+   {
+    "site": "Protonilus 41.5N 48.7E",
+    "nu_8m": 3.579,
+    "hurst": 1.332,
+    "images": 2,
+    "ci_0_1": 0.186,
+    "ci_1_5": 0.429,
+    "ci_5": 0.5,
+    "elev_m": -2137.0
+   },
+   {
+    "site": "Utopia 40.8N 99.5E",
+    "nu_8m": 2.377,
+    "hurst": 1.12,
+    "images": 0,
+    "ci_0_1": null,
+    "ci_1_5": null,
+    "ci_5": null,
+    "elev_m": null
+   },
+   {
+    "site": "Arcadia 39.2N 195.6E",
+    "nu_8m": 1.303,
+    "hurst": 0.97,
+    "images": 2,
+    "ci_0_1": 0.457,
+    "ci_1_5": 0.429,
+    "ci_5": 0.5,
+    "elev_m": -3952.0
+   },
+   {
+    "site": "Mamers Valles 37.1N 15.1E",
+    "nu_8m": 1.502,
+    "hurst": 0.728,
+    "images": 2,
+    "ci_0_1": 0.355,
+    "ci_1_5": 0.429,
+    "ci_5": 0.5,
+    "elev_m": -2190.0
+   },
+   {
+    "site": "Deuteronilus 41.0N 34.6E",
+    "nu_8m": 1.157,
+    "hurst": 0.861,
+    "images": 2,
+    "ci_0_1": 0.304,
+    "ci_1_5": 0.571,
+    "ci_5": 1.0,
+    "elev_m": -2276.0
+   }
+  ],
+  "correlations": [
+   {
+    "metric": "nu_8m",
+    "factor": "ci_0_1",
+    "rho": -0.283,
+    "p": 0.463,
+    "sites": 9
+   },
+   {
+    "metric": "nu_8m",
+    "factor": "ci_1_5",
+    "rho": -0.479,
+    "p": 0.1951,
+    "sites": 9
+   },
+   {
+    "metric": "nu_8m",
+    "factor": "ci_5",
+    "rho": -0.458,
+    "p": 0.2222,
+    "sites": 9
+   },
+   {
+    "metric": "nu_8m",
+    "factor": "elev_m",
+    "rho": -0.033,
+    "p": 0.9484,
+    "sites": 9
+   },
+   {
+    "metric": "hurst",
+    "factor": "ci_0_1",
+    "rho": -0.433,
+    "p": 0.2499,
+    "sites": 9
+   },
+   {
+    "metric": "hurst",
+    "factor": "ci_1_5",
+    "rho": -0.374,
+    "p": 0.32,
+    "sites": 9
+   },
+   {
+    "metric": "hurst",
+    "factor": "ci_5",
+    "rho": -0.08,
+    "p": 0.8413,
+    "sites": 9
+   },
+   {
+    "metric": "hurst",
+    "factor": "elev_m",
+    "rho": 0.317,
+    "p": 0.4101,
+    "sites": 9
+   }
+  ],
+  "reading": "No measure follows SWIM ice or elevation across these sites (smallest p 0.195, roughness at 8 m against SWIM ice consistency 1 to 5 m, rho -0.48, 9 sites). Cell size follows shallow ice over 119 images; the roughness contrast over 9 sites does not show it, and with so few sites only a strong relation would."
+ }
+}
