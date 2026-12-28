@@ -127,3 +127,69 @@ export function edgeSummary(edges: RockEdges): EdgeSummary {
     highsInside: mean("share_on_highs", inside),
   };
 }
+
+/** Inside against outside brain coral from the rock classifier's own numbers (site/scripts/rock_classifier.py). */
+export interface RockClassifier {
+  size_edges_m: number[];
+  score_cuts: number[];
+  summary: {
+    scenes: number;
+    ratio_by_min_score: { median: (number | null)[] };
+    ratio_by_size: { median: (number | null)[] };
+    /** The same divided by the detector's recovery of planted rocks inside against outside, where the survey measured it. */
+    ratio_by_size_corrected?: { median: (number | null)[] };
+    highs_by_size_inside: { median: (number | null)[] };
+    highs_by_size_outside: { median: (number | null)[] };
+    scenes_larger_rocks_rarer: number;
+    scenes_taller_inside: number;
+    height_ratio_median: number;
+    ratio_against_highs_gain_spearman: number | null;
+  };
+}
+
+/** First and last value of a list that may hold gaps; throws when either end is missing. */
+export function ends(values: (number | null)[]): [number, number] {
+  const first = values[0];
+  const last = values[values.length - 1];
+  if (values.length < 2 || first === null || last === null) throw new Error("the list needs a value at both ends");
+  return [first, last];
+}
+
+/** The model reduced to measurable numbers and set against measurements (site/scripts/heave_wavelength.py). */
+export interface Observables {
+  survey: { wavelength_m: { median: number; p10: number; p90: number }; images: number; relief_m: number };
+  derived: {
+    wavelength_over_layer_net: number;
+    wavelength_over_layer_range: [number, number];
+    coarsening_exponent: number;
+    image_wavelength_error: number;
+    wavelength_gain_per_tenfold_sorting: number;
+    layer_m: { median: number; p10: number; p90: number };
+    sorted_relief_m: number;
+  };
+  comparison: { quantity: string; unit: string; model: [number, number]; measured: number | null; error: number | null; verdict: string; source: string; note: string }[];
+}
+
+/** A model range as text: one number when both ends round alike. */
+export function rangeText(range: [number, number], unit: string): string {
+  const digits = Math.max(Math.abs(range[0]), Math.abs(range[1])) >= 10 ? 0 : 2;
+  const [a, b] = range.map((v) => v.toFixed(digits));
+  const tail = unit === "°" ? "°" : unit && unit !== "ratio" && unit !== "share" ? ` ${unit}` : "";
+  return (a === b ? a : `${a} to ${b}`) + tail;
+}
+
+/** Upper bounds on how deep a temperature reaches, from `site/scripts/freeze_depth.py`. */
+export interface FreezeDepth {
+  layer_needed_m: number[];
+  cases: { ground: string; skin_depth_m: number; threshold_K: number; deepest_m: number; warmest_mean_K: number; mean_needed_K: Record<string, number> }[];
+  thermal_contraction: { crack_depth_for_measured_spacing_m: number[]; crack_depth_m: Record<string, number[]>; spacing_m: Record<string, number[]> };
+}
+
+/** The deepest any ground type lets a temperature reach, and the layer the cells need: the page's one-line verdict. */
+export function freezeVerdict(f: FreezeDepth, thresholdK: number): { deepestM: number; ground: string; neededM: number[]; meanGapK: number } {
+  const cases = f.cases.filter((c) => c.threshold_K === thresholdK);
+  if (cases.length === 0) throw new Error(`no case at ${thresholdK} K`);
+  const best = cases.reduce((a, b) => (b.deepest_m > a.deepest_m ? b : a));
+  const needed = Math.min(...Object.values(best.mean_needed_K));
+  return { deepestM: best.deepest_m, ground: best.ground, neededM: f.layer_needed_m, meanGapK: needed - best.warmest_mean_K };
+}

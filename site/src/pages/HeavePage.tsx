@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { boulderRidgeTrough, createBoulders, stepBoulders, type Boulders } from "../heave/boulders";
-import { edgeSummary, type RockEdges, siteAt, surveySummary, type MarsInputs } from "../heave/mars";
+import { binRatios, exponential, fragmented, thinned } from "../heave/deficit";
+import { freezeVerdict, type FreezeDepth, rangeText, type Observables, edgeSummary, ends, type RockClassifier, type RockEdges, siteAt, surveySummary, type MarsInputs } from "../heave/mars";
 import { measure, ridgeTroughRatio, type PatternMetrics } from "../heave/metrics";
 import { KW2003, boxMean, createState, step, type HeaveParams, type HeaveState } from "../heave/model";
 import { makeRng } from "../heave/rng";
@@ -26,7 +27,18 @@ interface DtmSlopes {
   scenes: { has_mask: boolean }[];
 }
 
+interface DeficitRuns {
+  edges_m: number[];
+  target: number[];
+  d0_m: number;
+  scenes: number;
+  scenes_falling_above_complete: number;
+  complete_from_m: number;
+  shadow_ratio_survey: number;
+  processes: { name: string; rms: number; shadow_ratio: number }[];
+}
 interface SceneRuns {
+  sizes: { grip_6_6_m: { share: number[] }; grip_1_5_m: { share: number[] } };
   edge: {
     boulder_density_active_over_inactive: number;
     share_on_highs: { early_iterations: number; early: { active: number; inactive: number } };
@@ -38,10 +50,16 @@ const REFERENCES: { cite: string; use: string; url: string }[] = [
   { cite: "Kessler & Werner 2003, Science 299, 380", use: "the sorting rules", url: "https://doi.org/10.1126/science.1077309" },
   { cite: "Kessler, Murray, Werner & Hallet 2001, JGR 106, 13287", use: "relief of sorted ground", url: "https://doi.org/10.1029/2001JB000279" },
   { cite: "Dash, Rempel & Wettlaufer 2006, Rev. Mod. Phys. 78, 695", use: "ice lens pressure", url: "https://doi.org/10.1103/RevModPhys.78.695" },
+  { cite: "El-Maarry et al. 2010, J. Geophys. Res. 115, E10006", use: "thermal contraction crack depths and polygon sizes by latitude", url: "https://doi.org/10.1029/2010JE003609" },
+  { cite: "Mellon et al. 2008, J. Geophys. Res. 113, E00A23", use: "polygon size against ice table depth", url: "https://doi.org/10.1029/2007JE003039" },
+  { cite: "Levy, Marchant & Head 2008, Geophys. Res. Lett.", use: "sublimation polygons over buried ice, Beacon Valley", url: "https://doi.org/10.1029/2007GL032813" },
   { cite: "Levy, Head & Marchant 2009, Icarus 202, 462", use: "brain terrain and its ice loss", url: "https://doi.org/10.1016/j.icarus.2009.02.018" },
   { cite: "Noe Dobrea et al. 2007, 7th Int. Conf. on Mars, 3358", use: "brain coral as sorted ground", url: "https://www.lpi.usra.edu/meetings/7thmars2007/pdf/3358.pdf" },
   { cite: "Meyer et al. 2022, LPSC 53, 1737", use: "12.3 m ridge spacing", url: "https://www.hou.usra.edu/meetings/lpsc2022/pdf/1737.pdf" },
-  { cite: "arXiv:2601.22606 (2026)", use: "a phase-field sorting model of brain terrain", url: "https://arxiv.org/abs/2601.22606" },
+  { cite: "Zhang et al. 2026, arXiv:2601.22606", use: "sorting model of brain terrain; depression share, spacing and width", url: "https://arxiv.org/abs/2601.22606" },
+  { cite: "Wavelet analysis of concentric crater fill surface ridges, Icarus (2026)", use: "ridges as buckle folds, a rival to sorting", url: "https://www.sciencedirect.com/science/article/pii/S0019103525003458" },
+  { cite: "Luzzi et al. 2025, JGR Planets, 2024JE008724", use: "brain coral beside shallow ice in Arcadia", url: "https://doi.org/10.1029/2024JE008724" },
+  { cite: "Lange et al. 2024, JGR Planets, 2024JE008489", use: "frost and near-surface humidity from THEMIS", url: "https://doi.org/10.1029/2024JE008489" },
   { cite: "Mapping “Brain Terrain” Regions on Mars Using Deep Learning, Planet. Sci. J. 5 (2024)", use: "the brain coral masks", url: "https://doi.org/10.3847/PSJ/ad5673" },
   { cite: "Crater Retention Timescales of Brain Coral Terrain, Planet. Sci. J. (2025)", use: "surface ages", url: "https://doi.org/10.3847/PSJ/adf1aa" },
   { cite: "HiRISE terrain models, University of Arizona", use: "slopes and ridge directions", url: "https://www.uahirise.org/dtm/" },
@@ -135,6 +153,12 @@ export function HeavePage() {
   const [slopes, setSlopes] = useState<DtmSlopes | null>(null);
   const [rockEdges, setRockEdges] = useState<RockEdges | null>(null);
   const [sceneRuns, setSceneRuns] = useState<SceneRuns | null>(null);
+  const [classifier, setClassifier] = useState<RockClassifier | null>(null);
+  const [deficit, setDeficit] = useState<DeficitRuns | null>(null);
+  const [observables, setObservables] = useState<Observables | null>(null);
+  const [freeze, setFreeze] = useState<FreezeDepth | null>(null);
+  const [kept, setKept] = useState(0.6);
+  const [split, setSplit] = useState(0);
   const [showRocks, setShowRocks] = useState(true);
   const [relief, setRelief] = useState<{ range: number; steepest: number } | null>(null);
   const surface = useRef<{ range: number; steepest: number } | null>(null);
@@ -160,7 +184,62 @@ export function HeavePage() {
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((d: SceneRuns) => setSceneRuns(d))
       .catch(() => setSceneRuns(null));
+    fetch(`${import.meta.env.BASE_URL}data/heave/rock_classifier.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d: RockClassifier) => setClassifier(d))
+      .catch(() => setClassifier(null));
+    fetch(`${import.meta.env.BASE_URL}data/heave/deficit_runs.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d: DeficitRuns) => setDeficit(d))
+      .catch(() => setDeficit(null));
+    fetch(`${import.meta.env.BASE_URL}data/heave/observables.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d: Observables) => setObservables(d))
+      .catch(() => setObservables(null));
+    fetch(`${import.meta.env.BASE_URL}data/heave/freeze_depth.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d: FreezeDepth) => {
+        freezeVerdict(d, 250);
+        setFreeze(d);
+      })
+      .catch(() => setFreeze(null));
   }, []);
+
+  const tried = useMemo(() => {
+    if (!deficit) return null;
+    try {
+      const n = exponential(1, deficit.d0_m);
+      const ratios = binRatios(n, thinned(fragmented(n, split, 2), kept), deficit.edges_m);
+      const rms = Math.sqrt(ratios.reduce((s, r, k) => s + (r - deficit.target[k]) ** 2, 0) / ratios.length);
+      return { ratios, rms };
+    } catch {
+      return null;
+    }
+  }, [deficit, kept, split]);
+
+  const detector = useMemo(() => {
+    if (!classifier || !sceneRuns?.sizes) return null;
+    try {
+      const pct = (pair: [number, number]) => pair.map((v) => `${(v * 100).toFixed(0)}%`).join(", then ");
+      const two = (pair: [number, number]) => pair.map((v) => v.toFixed(2)).join(", then ");
+      const sizes = classifier.size_edges_m;
+      return {
+        byScore: two(ends(classifier.summary.ratio_by_min_score.median)),
+        topCut: classifier.score_cuts[classifier.score_cuts.length - 1],
+        bySize: two(ends(classifier.summary.ratio_by_size.median)),
+        bySizeFixed: classifier.summary.ratio_by_size_corrected ? two(ends(classifier.summary.ratio_by_size_corrected.median)) : null,
+        smallest: `${sizes[0]} to ${sizes[1]} m`,
+        largest: `${sizes[sizes.length - 2]} to ${sizes[sizes.length - 1]} m`,
+        shadow: classifier.summary.height_ratio_median.toFixed(2),
+        highs: pct(ends(classifier.summary.highs_by_size_inside.median)),
+        highsDeep: pct(ends(sceneRuns.sizes.grip_6_6_m.share)),
+        highsShallow: pct(ends(sceneRuns.sizes.grip_1_5_m.share)),
+        scenes: classifier.summary.scenes,
+      };
+    } catch {
+      return null;
+    }
+  }, [classifier, sceneRuns]);
 
   const realEdge = useMemo(() => {
     try {
@@ -544,9 +623,172 @@ export function HeavePage() {
               </div>
             </dl>
             <p className="muted heave-note">
-              Survey: rocks of 0.75 m and more in ten scenes, by distance from the brain coral edge. The edge is known to{" "}
+              Survey: rocks of 0.75 m and more in 13 scenes, by distance from the brain coral edge. The edge is known to{" "}
               {realEdge.cellM} m. Model: the "Edge" setting after {sceneRuns.edge.share_on_highs.early_iterations} iterations. Sorting
-              reproduces where the rocks sit, not how few there are.
+              reproduces where the rocks sit. How few there are is mostly slope and detection: matched and corrected, the rock survey finds 0.90 (0.77 to 1.06).
+            </p>
+          </section>
+        )}
+        {detector && (
+          <section className="options">
+            <h2>Rock classifier</h2>
+            <dl className="facts">
+              <div>
+                <dt>Inside ÷ outside: all rocks, then score {detector.topCut} and up</dt>
+                <dd className="num">{detector.byScore}</dd>
+              </div>
+              <div>
+                <dt>Inside ÷ outside: rocks of {detector.smallest}, then {detector.largest}</dt>
+                <dd className="num">
+                  {detector.bySize}
+                  {detector.bySizeFixed ? ` (${detector.bySizeFixed} after the detector's recovery)` : ""}
+                </dd>
+              </div>
+              <div>
+                <dt>Shadow height ÷ width, inside ÷ outside</dt>
+                <dd className="num">{detector.shadow}</dd>
+              </div>
+              <div>
+                <dt>On high ground: smallest rocks, then largest, survey</dt>
+                <dd className="num">{detector.highs}</dd>
+              </div>
+              <div className="wide">
+                <dt>On high ground: smallest rocks, then largest, model</dt>
+                <dd className="num">
+                  {detector.highsDeep} if the whole layer moves a rock, {detector.highsShallow} if only the top 1.5 m does
+                </dd>
+              </div>
+            </dl>
+            <p className="muted heave-note">
+              Median of {detector.scenes} scenes, more than a mask cell from the edge. The missing rocks are not faint detections and are not half buried: confident detections are missing as often and
+              shadows are as tall. Large rocks look rarer, but the detector finds fewer planted large rocks on brain coral, which accounts
+              for most of that. On slope-matched ground with each site's own recovery the rock survey finds 0.90 (0.77 to 1.06): a deficit is not established.
+            </p>
+          </section>
+        )}
+        {observables && (
+          <section className="options">
+            <h2>Model against measurement</h2>
+            <table className="heave-table">
+              <thead>
+                <tr>
+                  <th>Number</th>
+                  <th>Model</th>
+                  <th>Measured</th>
+                  <th>Result</th>
+                </tr>
+              </thead>
+              <tbody>
+                {observables.comparison.map((c) => (
+                  <tr key={c.quantity} title={[c.source, c.note].filter(Boolean).join(". ")}>
+                    <td>{c.quantity}</td>
+                    <td className="num">{rangeText(c.model, c.unit)}</td>
+                    <td className="num">{c.measured === null || c.error === null ? "none" : `${c.measured} ± ${c.error}`}</td>
+                    <td>{c.verdict}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="muted heave-note">
+              The ridge spacing is {observables.derived.wavelength_over_layer_range[0].toFixed(1)} to {observables.derived.wavelength_over_layer_range[1].toFixed(1)} times
+              the freezing layer's thickness, measured on the model as on {observables.survey.images} HiRISE images. The measured{" "}
+              {observables.survey.wavelength_m.median.toFixed(0)} m needs a layer of {observables.derived.layer_m.median.toFixed(0)} m (
+              {observables.derived.layer_m.p10.toFixed(0)} to {observables.derived.layer_m.p90.toFixed(0)} m across images). Ten times more sorting, from wetter ground
+              or more cycles, widens the spacing by {((observables.derived.wavelength_gain_per_tenfold_sorting - 1) * 100).toFixed(0)}%; one image measures it to{" "}
+              {(observables.derived.image_wavelength_error * 100).toFixed(0)}%. Hover a row for its source.
+            </p>
+          </section>
+        )}
+        {freeze && (
+          <section className="options">
+            <h2>Could freezing reach that deep?</h2>
+            <dl className="facts">
+              <div>
+                <dt>Layer the measured spacing needs</dt>
+                <dd className="num">
+                  {freeze.layer_needed_m[0].toFixed(0)} to {freeze.layer_needed_m[freeze.layer_needed_m.length - 1].toFixed(0)} m
+                </dd>
+              </div>
+              <div>
+                <dt>Deepest 250 K at any obliquity, 15 to 45°</dt>
+                <dd className="num">
+                  {freezeVerdict(freeze, 250).deepestM.toFixed(1)} m ({freezeVerdict(freeze, 250).ground})
+                </dd>
+              </div>
+              <div>
+                <dt>Warming of the yearly mean that would be needed</dt>
+                <dd className="num">{freezeVerdict(freeze, 250).meanGapK.toFixed(0)} K or more</dd>
+              </div>
+              <div>
+                <dt>Crack depth for the same spacing by thermal contraction</dt>
+                <dd className="num">
+                  {freeze.thermal_contraction.crack_depth_for_measured_spacing_m[0].toFixed(1)} to{" "}
+                  {freeze.thermal_contraction.crack_depth_for_measured_spacing_m[1].toFixed(1)} m
+                </dd>
+              </div>
+            </dl>
+            <p className="muted heave-note">
+              An upper bound from the annual temperature wave at 30 to 50° latitude. No orbit freezes and thaws the ground deep enough for
+              sorting to set the cell size. Cracking of cold, ice-cemented ground needs no thaw, but our stress model cracks the ground at 40°N only at
+              obliquity 35° or more with ice within about 5 cm, and then to under 2 m. Sublimation of dirty ice can make the measured relief
+              in 1 to 8 million years but does not set the spacing. What sets the 20 m is open; sorting stays a candidate only for where the
+              rocks sit.
+            </p>
+          </section>
+        )}
+        {deficit && tried && (
+          <section className="options">
+            <h2>Can the model make the deficit?</h2>
+            <table className="heave-table">
+              <thead>
+                <tr>
+                  <th>Process</th>
+                  <th>Misfit</th>
+                  <th>Shadows</th>
+                </tr>
+              </thead>
+              <tbody>
+                {deficit.processes.map((p) => (
+                  <tr key={p.name}>
+                    <td>{p.name}</td>
+                    <td className="num">{p.rms.toFixed(2)}</td>
+                    <td className="num">{p.shadow_ratio.toFixed(2)}</td>
+                  </tr>
+                ))}
+                <tr>
+                  <td>Survey</td>
+                  <td className="num">0</td>
+                  <td className="num">{deficit.shadow_ratio_survey.toFixed(2)}</td>
+                </tr>
+              </tbody>
+            </table>
+            <Slider label="Share of rocks the ground has" value={kept} min={0.2} max={1} step={0.01} show={kept.toFixed(2)} onChange={setKept} />
+            <Slider label="Share of rocks split in two by frost" value={split} min={0} max={1} step={0.01} show={split.toFixed(2)} onChange={setSplit} />
+            <table className="heave-table">
+              <thead>
+                <tr>
+                  <th>Rock size (m)</th>
+                  <th>Survey</th>
+                  <th>Sliders</th>
+                </tr>
+              </thead>
+              <tbody>
+                {deficit.target.map((t, k) => (
+                  <tr key={deficit.edges_m[k]}>
+                    <td>
+                      {deficit.edges_m[k]} to {deficit.edges_m[k + 1]}
+                    </td>
+                    <td className="num">{t.toFixed(2)}</td>
+                    <td className="num">{tried.ratios[k].toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="muted heave-note">
+              Inside ÷ outside rock density, median of {deficit.scenes} scenes; misfit is the root mean square difference (the sliders give{" "}
+              {tried.rms.toFixed(2)}). The survey's ratios are divided by the detector's recovery of planted rocks inside against outside. Sorting keeps
+              every rock, so the model as built cannot make the deficit. Ground with about 0.6 of the rocks of every size nearly does; the fall
+              above 2 m, where the detector finds half as many planted rocks inside, is the least certain part. These ratios are not matched in slope; matched, and with each site's own recovery, the rock survey finds 0.90 (0.77 to 1.06), so there may be no deficit to make.
             </p>
           </section>
         )}

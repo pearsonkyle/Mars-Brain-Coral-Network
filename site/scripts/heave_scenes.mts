@@ -77,6 +77,34 @@ console.log("model curves:");
 ITER.forEach((at, i) => console.log(String(at).padStart(3), curves[i].map((v) => v.toFixed(2)).join(" ")));
 for (const f of fit) console.log(f.scene, "brain coral", JSON.stringify(f.brain_coral), "outside", JSON.stringify(f.outside));
 
+// 1b. Sizes ----------------------------------------------------------------
+// Share of boulders on the higher half of the ground after 10 iterations, by diameter, for the survey's
+// size classes. `grip` is the depth that moves a rock (mobility = min(1, grip / diameter)).
+const SIZE_EDGES_M = [0.75, 1.0, 1.25, 1.5, 2.0, 4.0];
+function highsBySize(gripM: number, seeds: number): { share: number[]; rocks: number[] } {
+  const high = new Array<number>(SIZE_EDGES_M.length - 1).fill(0);
+  const all = new Array<number>(SIZE_EDGES_M.length - 1).fill(0);
+  for (let seed = 1; seed <= seeds; seed++) {
+    const state = createState({ ...NET, nx: N, ny: N, seed: 100 + seed });
+    const b = createBoulders(state, { count: 600, ...ROCKS, layer: gripM / CELL_M }, makeRng(900 + seed));
+    for (let i = 0; i < 10; i++) {
+      step(state);
+      stepBoulders(b, state);
+    }
+    const z = boxMean(state.count, N, N, 2, new Float32Array(N * N), new Float32Array(N * N));
+    const mid = Float32Array.from(z).sort()[z.length >> 1];
+    for (let k = 0; k < b.x.length; k++) {
+      const bin = SIZE_EDGES_M.findIndex((e, i) => i > 0 && b.d[k] * CELL_M < e) - 1;
+      if (bin < 0) continue;
+      all[bin]++;
+      if (z[Math.floor(b.y[k]) * N + Math.floor(b.x[k])] > mid) high[bin]++;
+    }
+  }
+  return { share: high.map((h, i) => round(h / Math.max(1, all[i]))), rocks: all };
+}
+const sizes = { size_edges_m: SIZE_EDGES_M, iterations: 10, grip_6_6_m: highsBySize(LAYER_M, 30), grip_1_5_m: highsBySize(1.5, 30) };
+console.log("sizes", JSON.stringify(sizes));
+
 // 2. Edge ------------------------------------------------------------------
 const EX = 256;
 const EY = 128;
@@ -166,5 +194,5 @@ console.log("relief", JSON.stringify(relief), "pattern", measure(flat).pattern);
 
 writeFileSync(
   new URL("../public/data/heave/scene_runs.json", here),
-  JSON.stringify({ layer_m: LAYER_M, cell_m: CELL_M, fit: { iterations: ITER, model_by_elevation: curves.map((c) => c.map((v) => round(v))), scenes: fit }, edge, crater, relief }),
+  JSON.stringify({ layer_m: LAYER_M, cell_m: CELL_M, fit: { iterations: ITER, model_by_elevation: curves.map((c) => c.map((v) => round(v))), scenes: fit }, sizes, edge, crater, relief }),
 );
