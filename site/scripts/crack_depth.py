@@ -155,7 +155,8 @@ def column_result(z: Array, mean: Array, amplitude: Array, ice_depth: float, ski
     return row
 
 
-def run(climate: Path, latitudes: list[float], obliquities: list[float], ice_depths: list[float], years: int) -> dict[str, Any]:
+def run(climate: Path, latitudes: list[float], obliquities: list[float], ice_depths: list[float], years: int,
+        albedo: float = 0.25, inertia: float = 250.0) -> dict[str, Any]:
     """Thermal runs and stress for every latitude, obliquity and ice depth."""
     sys.path.insert(0, str(climate / "src"))
     from marsclimate.orbit import Orbit
@@ -171,7 +172,7 @@ def run(climate: Path, latitudes: list[float], obliquities: list[float], ice_dep
     grid = make_grid(48, 0.002, 30.0)
     cases = []
     for obliquity in obliquities:
-        col = Column(latitude_deg=lat, ice_depth=ice)
+        col = Column(latitude_deg=lat, ice_depth=ice, albedo=albedo, thermal_inertia=inertia)
         res = run_model(Orbit(obliquity=obliquity), col, years=years, grid=grid)
         skin = math.sqrt((col.ice_thermal_inertia**2 / RHOC_ICE) / RHOC_ICE * MARS_YEAR_S / math.pi)
         for j in range(lat.size):
@@ -185,6 +186,8 @@ def run(climate: Path, latitudes: list[float], obliquities: list[float], ice_dep
     return {
         "note": "Thermal contraction stress and crack depth in ice-cemented ground under a dry layer; Maxwell solid, Mellon et al. (2008) rheology.",
         "annual_skin_depth_m": round(skin, 2),
+        "albedo": albedo,
+        "thermal_inertia": inertia,
         "strength_MPa": [s / 1e6 for s in STRENGTH_PA],
         "spacing_per_crack_depth": list(SPACING_PER_CRACK_DEPTH),
         "published_crack_depth_m": PUBLISHED_CRACK_DEPTH_M,
@@ -199,6 +202,8 @@ def main() -> None:
     parser.add_argument("--obliquities", type=float, nargs="+", default=[15.0, 25.19, 35.0, 45.0])
     parser.add_argument("--ice-depths", type=float, nargs="+", default=[0.05, 0.2, 1.0], help="depth of the ice table, m")
     parser.add_argument("--years", type=int, default=6, help="Mars years the thermal model runs")
+    parser.add_argument("--albedo", type=float, default=0.25, help="albedo of the surface")
+    parser.add_argument("--inertia", type=float, default=250.0, help="thermal inertia of the dry layer, J m-2 K-1 s-1/2")
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args()
     if not (args.climate / "src" / "marsclimate").is_dir():
@@ -209,9 +214,11 @@ def main() -> None:
         parser.error("obliquities must be between 0 and 60 degrees")
     if any(not 0 < v <= 10 for v in args.ice_depths):
         parser.error("ice depths must be between 0 and 10 m")
+    if not (0 <= args.albedo <= 1 and 20 <= args.inertia <= 2500):
+        parser.error("albedo must be within 0 to 1 and thermal inertia within 20 to 2500")
     if not 2 <= args.years <= 40:
         parser.error("years must be between 2 and 40")
-    result = run(args.climate, args.latitudes, args.obliquities, args.ice_depths, args.years)
+    result = run(args.climate, args.latitudes, args.obliquities, args.ice_depths, args.years, args.albedo, args.inertia)
     with args.out.open("w", encoding="utf-8") as fh:
         json.dump(result, fh, indent=1)
     print(f"wrote {args.out}")

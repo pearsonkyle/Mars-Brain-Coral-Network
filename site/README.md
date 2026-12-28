@@ -66,6 +66,7 @@ by a few percent from the table in that repository's README).
 | Detector recovery divided out of the size ratios (`rock_classifier.py`) | a known ratio per size multiplied by a known recovery curve | the known ratio back |
 | Stress of a viscoelastic solid under a yearly temperature wave (`crack_depth.py`) | elastic limit E α ΔT / (1 − ν); the closed form of a linear Maxwell solid at three relaxation times; Mellon et al. (2008) Table 2 at 210 K and 1 MPa | within 0.1%; within 1%; exact |
 | Relief from sublimation under a growing lag (`sublimation_relief.py`) | scipy's integration of the same equation; the limit; clean ice under a fixed lag | within 1e-6; exact |
+| Stress left at a polygon's centre by cracks (`polygon_stress.py`) | ground without a crack; a block cut through on a sliding base; the mouth opening of an edge crack in a half plane, 4 × 1.454 σ a / E′ (Tada, Paris & Irwin) | stress unchanged; none left; within 5% |
 
 ### Not validated
 
@@ -419,8 +420,8 @@ and annual swing at every depth to 30 m, and integrates the stress of a Maxwell 
   cracking. Mellon et al. (2008) find no cracking with ice deeper than 20 cm at 68°N; here 60°N still cracks at 20 cm
   and is marginal at 1 m (1.0 to 2.0 MPa).
 - **The spacing rule may not hold near the threshold.** Mellon et al. (2008) find that barely sufficient stress gives
-  larger polygons, 20 m with ice near 10 cm, because only wide cells reach the strength at their centre. That
-  finite-element result is not reproduced here.
+  larger polygons, 20 m with ice near 10 cm, because only wide cells reach the strength at their centre. The next
+  section tests that.
 - **The troughs do not look like a crack net.** The cell size survey's junction count (hub PR 10) finds about one
   free end per junction and a third of a crack net's junctions, like a labyrinth, at the 1 m posts of the terrain
   models. Cracks narrower than about 3 m would be missed.
@@ -451,6 +452,56 @@ the lag made per metre of ice consumed. For the measured 1.36 m:
 - Not validated: k uses one vapour diffusivity and one vapour density difference (each uncertain by a factor of a
   few, which scales the times and not the relief); no lateral flow of vapour or heat; the lag does not blow away.
 
+### What sets the 20 m spacing? Stress at a polygon's centre (December 2026)
+
+A crack frees the ground beside it and the stress returns with distance. A polygon whose centre still reaches the
+strength splits again, so the size that lasts is the width at which the centre just reaches the strength (Mellon et
+al. 2008). `python site/scripts/polygon_stress.py` solves that elastically with bilinear finite elements in plane
+strain, on the unbroken stress of `crack_depth.py`, and writes `public/data/heave/polygon_stress.json`. Its inputs:
+
+    python site/scripts/crack_depth.py --climate <climate checkout> --latitudes 68.25 --obliquities 25.19 \
+        --ice-depths 0.02 0.04 0.06 0.1 0.15 0.2 0.3 --albedo 0.2 --inertia 200 --out site/public/data/heave/crack_depth_phoenix.json
+    python site/scripts/crack_depth.py --climate <climate checkout> --latitudes 40 --obliquities 25.19 35 45 \
+        --ice-depths 0.02 0.05 0.1 0.15 0.2 --out site/public/data/heave/crack_depth_40n.json
+
+Polygon width, m, for a strength of 2 MPa (3 MPa in brackets); "none" means the ground never reaches the strength:
+
+| Case | Peak tension | Cracks as deep as the tensile zone | Cracks 2 m deep | Cracks 4 m deep |
+| --- | --- | --- | --- | --- |
+| 68°N today, ice at 0.02 m | 12.5 MPa | 13 (17) | 6 (7) | 11 (13) |
+| 68°N today, ice at 0.1 m | 7.8 MPa | 17 (17) | 7 (9) | 14 (17) |
+| 68°N today, ice at 0.3 m | 3.6 MPa | 24 (24) | 10 (20) | 24 (44) |
+| 40°N today, ice at 0.02 to 0.2 m | 0.7 to 1.3 MPa | none | none | none |
+| 40°N, obliquity 35°, ice at 0.05 m | 2.5 MPa | 1 (none) | 15 (none) | 30 (none) |
+| 40°N, obliquity 35°, ice at 0.1 m or deeper | 1.1 MPa or less | none | none | none |
+| 40°N, obliquity 45°, ice at 0.05 m | 4.7 MPa | 8 (7) | 8 (12) | 13 (21) |
+| 40°N, obliquity 45°, ice at 0.1 m | 2.8 MPa | 5 (none) | 13 (none) | 26 (none) |
+| 40°N, obliquity 45°, ice at 0.15 m or deeper | 1.8 MPa or less | none | none | none |
+
+- **Mellon et al.'s rule is reproduced in direction.** Stress only a little above the strength makes large polygons:
+  at 68°N, 2 m cracks give 6 to 7 m with ice at 2 cm and 10 to 20 m with ice at 30 cm; they find about 5 m at 2 to
+  6 cm and 20 m a little beyond 10 cm. **The amounts are not reproduced**: this model's unbroken stress is higher than
+  theirs (still 3.6 MPa with ice at 30 cm, where theirs no longer cracks at 20 cm), so it cracks more readily.
+- **20 m cells at 40°N are possible by contraction only in a narrow corner**: obliquity near 45° (or 35° with ice at
+  5 cm), ice within 10 cm of the surface, and cracks 2 to 4 m deep, several times the tensile zone. Since this model
+  cracks more readily than the published one, the cases marked "none" are the firmer result.
+- **The climate model's own ice depths narrow it further.** Its ice table at 40°N lies at 0.76 m at obliquity 35°,
+  0.23 m at 40° and 0.07 m at 45° with perihelion in northern winter, and at 0.28 m at 45° with perihelion in
+  northern summer (`freeze_thaw_grid.npz`, `z_ice`). So contraction needs obliquity near 45° and the right
+  perihelion. A rerun of that grid with a drier atmosphere is under way and would put the ice deeper.
+- **What remains open, plainly.** (1) How deep a crack runs below the tensile zone: every 20 m case here assumes 2 to
+  4 m, which this model does not compute. (2) The stress amounts are higher than Mellon et al.'s (2008): at 68°N theirs no longer cracks with ice at
+  20 cm, where this model carries 4.9 MPa. A possible cause, not tested, is that the temperature at each depth is
+  taken as a sinusoid with the yearly peak minus the mean as its amplitude, which near the surface includes the
+  daily swing. (3) The troughs of brain coral
+  do not join like a crack net at 1 m posts (cell size survey). (4) Buckling of a debris layer over ice and
+  differential sublimation along older cracks are not modelled here. So the spacing is not explained: freeze-thaw
+  sorting is ruled out, contraction is possible only under a narrow set of conditions, and sublimation makes relief
+  but no spacing.
+- Not validated: elastic relief at the moment of peak stress, where Mellon et al. follow the viscoelastic stress
+  through the year with the cracks in place; a straight two-dimensional crack, not a net; one crack depth for a
+  whole polygon.
+
 ### References
 
 - Kessler & Werner 2003, Science 299, 380, doi:10.1126/science.1077309 (sorting rules).
@@ -471,4 +522,5 @@ the lag made per metre of ice consumed. For the measured 1.36 m:
 - El-Maarry et al. 2010, J. Geophys. Res., doi:10.1029/2010JE003609 (crack depths and polygon sizes by latitude).
 - Levy et al. 2008, Geophys. Res. Lett., doi:10.1029/2007GL032813 (Beacon Valley sublimation polygons).
 - Mellon 1997, J. Geophys. Res. 102, 25617, doi:10.1029/97JE02582 (viscoelastic stress in Martian permafrost).
+- Tada, Paris & Irwin 2000, The Stress Analysis of Cracks Handbook, 3rd ed. (edge crack in a half plane).
 - HiRISE digital terrain models, University of Arizona, www.uahirise.org/dtm.
