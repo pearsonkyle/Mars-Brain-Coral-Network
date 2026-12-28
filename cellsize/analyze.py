@@ -903,6 +903,199 @@ def heave_section(s: dict) -> list[str]:  # type: ignore[type-arg]
     return rows
 
 
+def ice_depth_section(s: dict) -> list[str]:  # type: ignore[type-arg]
+    """Cell size against the climate model's ice-table depth at each place (cellsize/ice_depth.py)."""
+    d = s.get("ice_depth")
+    if not d:
+        return []
+    full = [c for c in d["cases"] if "rho" in c]
+    lo, hi = d["mellon_20m_depth_m"]
+    best = [c for c in full if c["median_in_mellon_20m_range"]]
+    rows = [
+        "## Against the climate model's ice-table depth",
+        "",
+        (
+            f"`cellsize/ice_depth.py` reads the equilibrium ice-table depth of the climate repository ({d['source']}) at each image's "
+            f"latitude and MOLA elevation, for every obliquity of its grid, and joins images within {d['place_km']:g} km into one place "
+            f"({d['images']} images, {d['places']} places). Mellon et al. (2008) put about 20 m polygons over ice {lo * 100:g}–{hi * 100:g} cm "
+            "down, smaller ones over shallower ice. Only cases with ice stable at nine places in ten or more are listed."
+        ),
+        "",
+        (
+            f"Two shuffles say where the relation lives: depth shuffled only among places in the same {d['lat_band_deg']:g}° band of "
+            f"latitude (what depth adds beyond latitude), and only within the same {d['elev_band_m']:g} m band of elevation."
+        ),
+        "",
+        "| Perihelion Ls | Obliquity | Depth, median (p10–p90) | ρ (places) | p | p, within latitude bands | p, within elevation bands | ρ, Mensae only | d ln λ / d ln depth (95%) |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for c in full:
+        L = c["loglog"]
+        rows.append(
+            f"| {c['ls_perihelion']:g}° | {c['obliquity']:g}° | {c['depth_median_m'] * 100:.1f} cm ({c['depth_p10_m'] * 100:.1f}–"
+            f"{c['depth_p90_m'] * 100:.1f}) | {c['rho']} | {fmt_p(c['p'])} | {fmt_p(c['p_within_lat_bands'])} | "
+            f"{fmt_p(c['p_within_elev_bands'])} | {c['rho_mensae']} ({c['places_mensae']}) | "
+            f"{L['slope']} ({L['lo']} to {L['hi']}) |"
+        )
+    rows.append("")
+    if best:
+        b = best[0]
+        rows.append(
+            f"* At {b['obliquity']:g}° obliquity (perihelion at Ls {b['ls_perihelion']:g}°) the model puts the ice {b['depth_median_m'] * 100:.0f} cm down "
+            f"at the median place, inside Mellon's range for 20 m polygons, and cells are wider where it is deeper (ρ = {b['rho']}, "
+            f"{b['rho_mensae']} in the Mensae alone): the sign contraction cracking predicts."
+        )
+    rows += [
+        (
+            f"* The depth at a place follows its elevation (thinner air, less vapour, deeper ice); latitude spans too little to matter. "
+            f"So this is the elevation correlation (ρ = {d['rho_elevation_places']} over places; latitude {d['rho_latitude_places']}) "
+            "given a mechanism, not a second, independent test: it survives shuffling within latitude bands and vanishes within "
+            f"elevation bands (p ≥ {min(c['p_within_elev_bands'] for c in full):.2f} in every case). The model's depth adds nothing "
+            "that elevation alone does not."
+        ),
+        (
+            "* The size changes less than Mellon's numbers imply: from 3–6 m polygons at 2–6 cm to 20 m at about 12 cm is a slope near "
+            "1.4 in log–log, against the measured 0.1–0.5 where the depths fall in that range. Errors in the model's depth at each "
+            "place would flatten the measured slope, so this is a weak tension, not a contradiction."
+        ),
+        (
+            "* At today's orbit (25.19°) the model has no stable ice under any of these places: ice is stable there only at "
+            "obliquities of about 30° and more, so the comparison is with the ice of a past, higher obliquity."
+        ),
+        "",
+    ]
+    return rows
+
+
+def thin_crack_section(s: dict) -> list[str]:  # type: ignore[type-arg]
+    """Cracks finer than the DTM sees, in the 0.25 m images (cellsize/thin_cracks.py)."""
+    c = s.get("thin_cracks")
+    if not c:
+        return []
+    S = c["sets"]
+    ph, ins, out = S["phoenix"], S["inside"], S["outside"]
+
+    def line(name: str, d: dict, below: int) -> str:  # type: ignore[type-arg]
+        return (
+            f"| {name} | {d['windows']} ({d['images']}) | {d['incidence_deg_median']}° | {d['main_wavelength_m_median']} m | "
+            f"{d['fine_dominant_windows']} ({d['fine_dominant_share'] * 100:.0f}%) | {d['fine_ring_share'] * 100:.0f}% | "
+            f"{below} | {d['closed_net_share'] * 100:.0f}% |"
+        )
+
+    return [
+        "## Cracks finer than the DTM sees: the 0.25 m images",
+        "",
+        (
+            f"A 1 m DTM misses cracks narrower than about 3 m. `cellsize/thin_cracks.py` takes the central {c['crop_m']:g} m of up to two "
+            "brain coral windows and two windows of the ground beside it in every 0.25 m image, downloading only those JPEG 2000 "
+            "packets, and the Phoenix landing site as the positive control: polygons 3–6 m across over ice a few centimetres down "
+            "(Mellon et al. 2008, 2009), in four images of the same season and a similar sun. Two measures: the window's strongest "
+            "ring (2–40 m, the survey's estimator) and a ring of its own between 1.5 and 7 m (`brainterrain.cells.fine_ring`: a "
+            "peak at least two bins inside the band, so the flank of a larger ring does not count; `tests/test_fine_ring.py`). "
+            "A thin-line detector (`brainterrain.lineaments`, Hessian valleys, `tests/test_lineaments.py`) was tried first: it "
+            "finds synthetic crack nets but not the Phoenix polygons, whose troughs show as tone and texture, not dark lines, so "
+            "its closed-net count is listed but not used."
+        ),
+        "",
+        "| Set | Windows (images) | Incidence | Strongest ring, median | Strongest ring at 7 m or less | Ring of 1.5–7 m | of these under 5.5 m | Closed line net |",
+        "|---|---|---|---|---|---|---|---|",
+        line("Phoenix site", ph, c["phoenix_fine_below_5_5m"]),
+        line("Brain coral", ins, c["inside_fine_below_5_5m"]),
+        line("Ground beside", out, c["outside_fine_below_5_5m"]),
+        "",
+        (
+            f"* The control works: at Phoenix the small polygons are the strongest pattern in every window "
+            f"({ph['fine_wavelength_m_median']} m median)."
+        ),
+        (
+            f"* In brain coral the strongest ring is the cells ({ins['main_wavelength_m_median']} m) in all but "
+            f"{ins['fine_dominant_windows']} windows. A finer ring shows in {ins['fine_ring_share'] * 100:.0f}%, mostly at 5.7–6.2 m "
+            f"just inside the band's top (only {c['inside_fine_below_5_5m']} under 5.5 m), {c['inside_fine_near_harmonic_share'] * 100:.0f}% "
+            "of them within 10% of a half, third or quarter of the cell wavelength. A sharp-edged labyrinth makes such harmonics "
+            "with no finer pattern at all (`test_a_sharp_labyrinths_harmonics_can_pass_for_a_fine_ring`), and the strongest cases "
+            "look like small cells or fine lineations, not polygons."
+        ),
+        (
+            f"* The ground beside brain coral has the fine scale more often than brain coral itself "
+            f"({out['fine_dominant_share'] * 100:.0f}% dominant, {out['fine_ring_share'] * 100:.0f}% present): a small-scale texture "
+            "of the region, not of brain coral."
+        ),
+        (
+            "* So brain coral shows no Phoenix-like net of 3–6 m polygons at 0.25 m, under a similar sun (incidence near 50°). Cracks "
+            "narrower than a pixel or two, without troughs, could still be there; HiRISE cannot see them."
+        ),
+        "",
+    ]
+
+
+def junction_section(s: dict) -> list[str]:  # type: ignore[type-arg]
+    """Cracks or labyrinth, from how the DTM troughs meet (cellsize/junctions.py)."""
+    j = s.get("junctions")
+    if not j:
+        return []
+    m, ref, ring = j["measured"], j["references"], j["inside_trough_by_ring_strength"]
+
+    def line(name: str, d: dict) -> str:  # type: ignore[type-arg]
+        return (
+            f"| {name} | {d['windows']} | {d['junctions_per_cell_median']} | {d['ends_per_junction']} | "
+            f"{d['t_share']} | {d['y_share']} |"
+        )
+
+    rows = [
+        "## How the troughs meet: cracks or labyrinth",
+        "",
+        (
+            "`cellsize/junctions.py` with `brainterrain.junctions`: in each DTM window the heights are band-passed from twice the "
+            "wavelength down to a quarter of it, the troughs (below the mean) are thinned to centre lines, spurs under a quarter "
+            "wavelength are pruned, and every meeting point's arms are followed a quarter wavelength out. A three-way junction "
+            "with a gap of 160° or more is a T; with all gaps between 70° and 160° a Y. Cracks make closed nets: about two "
+            "junctions per cell and almost no free ends. A labyrinth makes ends. References are made at the median DTM wavelength "
+            "(three seeds each; tests in `tests/test_junctions.py`)."
+        ),
+        "",
+        "| Set | Windows | Junctions per cell (median) | Ends per junction | T share | Y share |",
+        "|---|---|---|---|---|---|",
+        line("Brain coral, troughs", m["inside_trough"]),
+        line("Brain coral, ridges", m["inside_ridge"]),
+        line("Ground beside, troughs", m["outside_trough"]),
+        *(
+            line(f"Brain coral troughs, {k} ring (peak {v['peak_ratio_median']}×)", v)
+            for k, v in ring.items()
+        ),
+        line("Reference: hexagonal crack net", ref["hexagonal crack net_trough"]),
+        line("Reference: brick crack net", ref["brick crack net_trough"]),
+        line("Reference: labyrinth", ref["labyrinth_trough"]),
+        line(
+            "Reference: red noise, no pattern",
+            ref["red noise, no pattern (k^-3)_trough"],
+        ),
+        "",
+        (
+            f"* At 1 m posts brain coral's troughs are not a closed crack net: {m['inside_trough']['ends_per_junction']} free ends per "
+            f"junction (crack nets: {ref['hexagonal crack net_trough']['ends_per_junction']}) and "
+            f"{m['inside_trough']['junctions_per_cell_median']} junctions per cell (crack nets "
+            f"{ref['hexagonal crack net_trough']['junctions_per_cell_median']}–{ref['brick crack net_trough']['junctions_per_cell_median']})."
+        ),
+        (
+            "* The share of T and Y junctions is the same as on the ground beside brain coral and in patternless red noise: the "
+            "angles are set by the noise of the surface, not by a junction rule, and do not tell cracks from a labyrinth here."
+        ),
+        (
+            f"* Where the ring is strongest (cleanest pattern) the troughs move toward the labyrinth: junctions per cell "
+            f"{ring['weak']['junctions_per_cell_median']} → {ring['strong']['junctions_per_cell_median']}, ends per junction "
+            f"{ring['weak']['ends_per_junction']} → {ring['strong']['ends_per_junction']}."
+        ),
+        (
+            "* **Not validated:** DTMs smooth below about 3 m, so cracks narrower than that (a crack inside each trough, or cutting the "
+            "ridges) would not be seen and their ends would look free. The test that could see them is the 0.25 m images, where "
+            f"oblique light makes troughs and shadows hard to tell apart; it has not been run. {len(j['skipped'])} windows of the 2 m "
+            "DTM were skipped (wavelength under 6 posts)."
+        ),
+        "",
+    ]
+    return rows
+
+
 def write_doc(s: dict, path: Path) -> None:  # type: ignore[type-arg]
     w = s["wavelength_images"]
     hc = s["hand_check"]
@@ -1036,6 +1229,9 @@ def write_doc(s: dict, path: Path) -> None:  # type: ignore[type-arg]
         *controls_section(s),
         *dtm_section(s),
         *heave_section(s),
+        *junction_section(s),
+        *thin_crack_section(s),
+        *ice_depth_section(s),
         "## Checks",
         "",
         "| Check | Reference | Result |",
@@ -1239,6 +1435,12 @@ def main() -> None:
     s["controls"] = controls(args.results)
     dtm = args.results / "dtm_summary.json"
     s["dtm"] = json.loads(dtm.read_text()) if dtm.exists() else None
+    ipath = args.results / "ice_depth_summary.json"
+    s["ice_depth"] = json.loads(ipath.read_text()) if ipath.exists() else None
+    tpath = args.results / "thin_cracks_summary.json"
+    s["thin_cracks"] = json.loads(tpath.read_text()) if tpath.exists() else None
+    jpath = args.results / "junctions_summary.json"
+    s["junctions"] = json.loads(jpath.read_text()) if jpath.exists() else None
     s["heave"] = (
         heave_comparison(json.loads(args.heave.read_text()), win, s)
         if args.heave.exists()

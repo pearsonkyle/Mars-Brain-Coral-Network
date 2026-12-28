@@ -119,6 +119,68 @@ The frost heave thread measured its model's stone fields with this estimator (10
 
 **The correlations.** In the model the wavelength follows the layer's thickness and little else (fill and squeezing move it by up to 1.395× at one thickness, ten times more sorting by 24%). If an ice table caps the layer, cells are finer where ice is shallower, which is what the images show (finer where SWIM maps ice within a metre, ρ = -0.591). Thermal contraction cracks predict the same sign: their spacing also grows with the depth of the ice table (Mellon et al. 2008). So the correlation fits both readings and does not choose between them; what does is the scale (a metres-thick freezing layer against centimetres of thaw) and the shape (relief ÷ wavelength 0.067 against the model's 0.161–0.224). The model's relief is not simulated: it is Kessler et al.'s (2001) 0.3 m of sorted relief per metre of layer, while ours is the DTM band within a factor of two of the wavelength. Over every scale in the window (plane removed) the relief is 3.65× larger, a ratio of 0.247, but that adds swells of 50–250 m that are not the cells. The verdict holds if Kessler's number is the relief of the pattern itself, as their sorted circles' is.
 
+## How the troughs meet: cracks or labyrinth
+
+`cellsize/junctions.py` with `brainterrain.junctions`: in each DTM window the heights are band-passed from twice the wavelength down to a quarter of it, the troughs (below the mean) are thinned to centre lines, spurs under a quarter wavelength are pruned, and every meeting point's arms are followed a quarter wavelength out. A three-way junction with a gap of 160° or more is a T; with all gaps between 70° and 160° a Y. Cracks make closed nets: about two junctions per cell and almost no free ends. A labyrinth makes ends. References are made at the median DTM wavelength (three seeds each; tests in `tests/test_junctions.py`).
+
+| Set | Windows | Junctions per cell (median) | Ends per junction | T share | Y share |
+|---|---|---|---|---|---|
+| Brain coral, troughs | 165 | 0.616 | 0.97 | 0.57 | 0.403 |
+| Brain coral, ridges | 165 | 0.607 | 0.85 | 0.591 | 0.38 |
+| Ground beside, troughs | 160 | 0.997 | 0.74 | 0.591 | 0.377 |
+| Brain coral troughs, weak ring (peak 4.93×) | 55 | 0.665 | 0.87 | 0.644 | 0.341 |
+| Brain coral troughs, middle ring (peak 8.88×) | 55 | 0.631 | 0.96 | 0.522 | 0.441 |
+| Brain coral troughs, strong ring (peak 17.25×) | 55 | 0.5 | 1.13 | 0.509 | 0.458 |
+| Reference: hexagonal crack net | 3 | 1.789 | 0.01 | 0.224 | 0.751 |
+| Reference: brick crack net | 3 | 1.966 | 0.0 | 0.96 | 0.04 |
+| Reference: labyrinth | 3 | 0.288 | 1.08 | 0.2 | 0.776 |
+| Reference: red noise, no pattern | 3 | 1.383 | 0.81 | 0.591 | 0.362 |
+
+* At 1 m posts brain coral's troughs are not a closed crack net: 0.97 free ends per junction (crack nets: 0.01) and 0.616 junctions per cell (crack nets 1.789–1.966).
+* The share of T and Y junctions is the same as on the ground beside brain coral and in patternless red noise: the angles are set by the noise of the surface, not by a junction rule, and do not tell cracks from a labyrinth here.
+* Where the ring is strongest (cleanest pattern) the troughs move toward the labyrinth: junctions per cell 0.665 → 0.5, ends per junction 0.87 → 1.13.
+* **Not validated:** DTMs smooth below about 3 m, so cracks narrower than that (a crack inside each trough, or cutting the ridges) would not be seen and their ends would look free. The test that could see them is the 0.25 m images, where oblique light makes troughs and shadows hard to tell apart; it has not been run. 2 windows of the 2 m DTM were skipped (wavelength under 6 posts).
+
+## Cracks finer than the DTM sees: the 0.25 m images
+
+A 1 m DTM misses cracks narrower than about 3 m. `cellsize/thin_cracks.py` takes the central 128 m of up to two brain coral windows and two windows of the ground beside it in every 0.25 m image, downloading only those JPEG 2000 packets, and the Phoenix landing site as the positive control: polygons 3–6 m across over ice a few centimetres down (Mellon et al. 2008, 2009), in four images of the same season and a similar sun. Two measures: the window's strongest ring (2–40 m, the survey's estimator) and a ring of its own between 1.5 and 7 m (`brainterrain.cells.fine_ring`: a peak at least two bins inside the band, so the flank of a larger ring does not count; `tests/test_fine_ring.py`). A thin-line detector (`brainterrain.lineaments`, Hessian valleys, `tests/test_lineaments.py`) was tried first: it finds synthetic crack nets but not the Phoenix polygons, whose troughs show as tone and texture, not dark lines, so its closed-net count is listed but not used.
+
+| Set | Windows (images) | Incidence | Strongest ring, median | Strongest ring at 7 m or less | Ring of 1.5–7 m | of these under 5.5 m | Closed line net |
+|---|---|---|---|---|---|---|---|
+| Phoenix site | 22 (4) | 49.9° | 4.01 m | 22 (100%) | 100% | 22 | 0% |
+| Brain coral | 198 (101) | 51.7° | 17.2 m | 6 (3%) | 37% | 27 | 0% |
+| Ground beside | 88 (79) | 52.5° | 8.49 m | 24 (27%) | 44% | 27 | 0% |
+
+* The control works: at Phoenix the small polygons are the strongest pattern in every window (4.01 m median).
+* In brain coral the strongest ring is the cells (17.2 m) in all but 6 windows. A finer ring shows in 37%, mostly at 5.7–6.2 m just inside the band's top (only 27 under 5.5 m), 37% of them within 10% of a half, third or quarter of the cell wavelength. A sharp-edged labyrinth makes such harmonics with no finer pattern at all (`test_a_sharp_labyrinths_harmonics_can_pass_for_a_fine_ring`), and the strongest cases look like small cells or fine lineations, not polygons.
+* The ground beside brain coral has the fine scale more often than brain coral itself (27% dominant, 44% present): a small-scale texture of the region, not of brain coral.
+* So brain coral shows no Phoenix-like net of 3–6 m polygons at 0.25 m, under a similar sun (incidence near 50°). Cracks narrower than a pixel or two, without troughs, could still be there; HiRISE cannot see them.
+
+## Against the climate model's ice-table depth
+
+`cellsize/ice_depth.py` reads the equilibrium ice-table depth of the climate repository (ice_table_elevation.npz (Mars-Liquid-Water-Climatology); cellsize/results/images.csv) at each image's latitude and MOLA elevation, for every obliquity of its grid, and joins images within 5 km into one place (119 images, 106 places). Mellon et al. (2008) put about 20 m polygons over ice 10–20 cm down, smaller ones over shallower ice. Only cases with ice stable at nine places in ten or more are listed.
+
+Two shuffles say where the relation lives: depth shuffled only among places in the same 2.5° band of latitude (what depth adds beyond latitude), and only within the same 500 m band of elevation.
+
+| Perihelion Ls | Obliquity | Depth, median (p10–p90) | ρ (places) | p | p, within latitude bands | p, within elevation bands | ρ, Mensae only | d ln λ / d ln depth (95%) |
+|---|---|---|---|---|---|---|---|---|
+| 71° | 32.5° | 89.8 cm (76.3–130.4) | -0.067 | = 0.504 | = 0.993 | = 0.678 | -0.049 (80) | -0.022 (-0.175 to 0.129) |
+| 71° | 35° | 60.6 cm (54.1–76.2) | 0.153 | = 0.115 | = 0.058 | = 0.642 | 0.105 (85) | 0.277 (0.029 to 0.549) |
+| 71° | 37.5° | 46.4 cm (42.5–52.5) | 0.265 | = 0.009 | < 0.001 | = 0.508 | 0.185 (85) | 0.733 (0.337 to 1.16) |
+| 71° | 40° | 35.7 cm (32.8–39.2) | 0.374 | < 0.001 | < 0.001 | = 0.506 | 0.308 (85) | 1.132 (0.652 to 1.77) |
+| 71° | 42.5° | 29.0 cm (26.0–31.4) | 0.44 | < 0.001 | < 0.001 | = 0.245 | 0.414 (85) | 0.66 (0.309 to 1.745) |
+| 71° | 45° | 23.0 cm (20.3–25.5) | 0.393 | < 0.001 | < 0.001 | = 0.275 | 0.338 (85) | 0.313 (0.129 to 1.091) |
+| 251° | 35° | 51.3 cm (41.8–70.0) | 0.218 | = 0.026 | = 0.006 | = 0.565 | 0.158 (85) | 0.252 (0.093 to 0.427) |
+| 251° | 37.5° | 28.7 cm (23.4–36.9) | 0.338 | = 0.001 | < 0.001 | = 0.616 | 0.249 (85) | 0.358 (0.175 to 0.624) |
+| 251° | 40° | 13.7 cm (9.6–17.7) | 0.445 | < 0.001 | < 0.001 | = 0.232 | 0.411 (85) | 0.278 (0.132 to 0.527) |
+| 251° | 42.5° | 7.5 cm (5.8–9.7) | 0.397 | < 0.001 | < 0.001 | = 0.230 | 0.33 (85) | 0.173 (0.061 to 0.455) |
+| 251° | 45° | 5.2 cm (4.3–6.3) | 0.359 | < 0.001 | < 0.001 | = 0.250 | 0.291 (85) | 0.122 (0.025 to 0.467) |
+
+* At 40° obliquity (perihelion at Ls 251°) the model puts the ice 14 cm down at the median place, inside Mellon's range for 20 m polygons, and cells are wider where it is deeper (ρ = 0.445, 0.411 in the Mensae alone): the sign contraction cracking predicts.
+* The depth at a place follows its elevation (thinner air, less vapour, deeper ice); latitude spans too little to matter. So this is the elevation correlation (ρ = 0.448 over places; latitude 0.103) given a mechanism, not a second, independent test: it survives shuffling within latitude bands and vanishes within elevation bands (p ≥ 0.23 in every case). The model's depth adds nothing that elevation alone does not.
+* The size changes less than Mellon's numbers imply: from 3–6 m polygons at 2–6 cm to 20 m at about 12 cm is a slope near 1.4 in log–log, against the measured 0.1–0.5 where the depths fall in that range. Errors in the model's depth at each place would flatten the measured slope, so this is a weak tension, not a contradiction.
+* At today's orbit (25.19°) the model has no stable ice under any of these places: ice is stable there only at obliquities of about 30° and more, so the comparison is with the ice of a past, higher obliquity.
+
 ## Checks
 
 | Check | Reference | Result |
