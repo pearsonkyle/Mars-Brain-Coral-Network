@@ -36,6 +36,11 @@ TEXTURE = ROOT / "site" / "public" / "data" / "texture.json"
 ENV = ROOT / "story" / "data" / "images_env.csv.gz"
 OUT_MD = ROOT / "docs" / "ICE_CHECKS_DTM.md"
 OUT_JSON = ROOT / "site" / "public" / "data" / "ice_checks_dtm.json"
+FULL_COVER, PART_COVER = (
+    0.9,
+    0.5,
+)  # share of a site's tiles an image covers (story/thermal_dtm.py)
+CENSUS = ROOT / "story" / "data" / "thermal_dtm_census.json"
 COOLING = (180.0, 360.0)  # northern autumn and winter; every site is in the north
 NIGHT = ("evening", "predawn")
 FACTORS = {
@@ -50,18 +55,28 @@ METRICS = {
 }
 
 
-def season_pairs(images: pd.DataFrame) -> pd.DataFrame:
-    """Per site and time of night with images in both halves of the year: the median inside - outside
-    difference in each half and the cooling half less the warming half."""
+def night_images(images: pd.DataFrame, min_cover: float) -> pd.DataFrame:
+    """Night images of vetted brain coral outside the global storms that cover ``min_cover`` of the tiles."""
+    if not 0.0 < min_cover <= 1.0:
+        raise ValueError("min_cover must be within (0, 1]")
+    cover = images.coverage if "coverage" in images else pd.Series(1.0, images.index)
     use = images[
         (images.kind == "brain_coral")
         & images.vetted.astype(bool)
         & ~images.dust_storm.astype(bool)
         & images.period.isin(NIGHT)
         & np.isfinite(images.diff_k)
+        & (cover >= min_cover)
     ]
     if (use.ls < 0).any() or (use.ls >= 360).any():
         raise ValueError("solar longitude must be within 0 to 360")
+    return use
+
+
+def season_pairs(images: pd.DataFrame, min_cover: float = FULL_COVER) -> pd.DataFrame:
+    """Per site and time of night with images in both halves of the year: the median inside - outside
+    difference in each half and the cooling half less the warming half."""
+    use = night_images(images, min_cover)
     cooling = (use.ls >= COOLING[0]) & (use.ls < COOLING[1])
     rows = []
     for (site, period), g in use.groupby(["site", "period"]):
@@ -78,17 +93,40 @@ def season_pairs(images: pd.DataFrame) -> pd.DataFrame:
                     "change_k": round(float(cool.median() - warm.median()), 3),
                 }
             )
-    return pd.DataFrame(rows)
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "site",
+            "period",
+            "images_cooling",
+            "images_warming",
+            "cooling_k",
+            "warming_k",
+            "change_k",
+        ],
+    )
 
 
-def night_counts(images: pd.DataFrame) -> dict[str, int]:
-    use = images[
-        (images.kind == "brain_coral")
-        & images.vetted.astype(bool)
-        & ~images.dust_storm.astype(bool)
-        & images.period.isin(NIGHT)
-    ]
-    return {"images": len(use), "sites": int(use.site.nunique())}
+def season_check(images: pd.DataFrame, min_cover: float) -> dict[str, Any]:
+    """The pairs, the test across sites and its reading for one coverage rule."""
+    use = night_images(images, min_cover)
+    pairs = season_pairs(images, min_cover)
+    test = across_sites(pairs.groupby("site").change_k.mean().to_numpy())
+    p = test["p_sign_flip"]
+    floor = 2.0 / 2 ** test["sites"] if test["sites"] else 1.0
+    reading = (
+        f"No seasonal change is shown (p {_p(p)}; with {test['sites']} sites the smallest p this test can "
+        f"give is {floor:.3g})."
+        if p is None or p >= 0.05
+        else f"Inside - outside changes with the half of the year (p {_p(p)}); see the limits below."
+    )
+    return {
+        "min_cover": min_cover,
+        "night": {"images": len(use), "sites": int(use.site.nunique())},
+        "pairs": pairs.to_dict("records"),
+        "across_sites": test,
+        "reading": reading,
+    }
 
 
 def site_table(texture: dict[str, Any], env: pd.DataFrame) -> pd.DataFrame:
@@ -134,8 +172,38 @@ def _p(v: float | None) -> str:
     return "-" if v is None else f"{v:.3g}"
 
 
+def _season_block(c: dict[str, Any], title: str) -> list[str]:
+    t = c["across_sites"]
+    lines = [
+        f"### {title}",
+        "",
+        (
+            f"Of {c['night']['images']} night images at {c['night']['sites']} vetted sites, {t['sites']} sites "
+            "have both halves at the same time of night."
+        ),
+        "",
+        "| Site | Time of night | Images, cooling / warming | Inside - outside, cooling (K) | Warming (K) | Change (K) |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for r in c["pairs"]:
+        lines.append(
+            f"| {r['site']} | {r['period']} | {r['images_cooling']} / {r['images_warming']} | {r['cooling_k']:+.2f} | "
+            f"{r['warming_k']:+.2f} | {r['change_k']:+.2f} |"
+        )
+    return [
+        *lines,
+        "",
+        (
+            f"Across sites (a site with both times of night counts once, with their mean): {t['above']} of "
+            f"{t['sites']} positive, mean {_p(t['mean'])} K, median {_p(t['median'])} K, sign test p "
+            f"{_p(t['p_sign'])}, sign-flip p {_p(t['p_sign_flip'])}. {c['reading']}"
+        ),
+        "",
+    ]
+
+
 def write_md(data: dict[str, Any]) -> str:
-    s, t = data["season"], data["season"]["across_sites"]
+    s = data["season"]
     lines = [
         "# Two checks of buried ice at the terrain-model sites",
         "",
@@ -148,27 +216,32 @@ def write_md(data: dict[str, Any]) -> str:
         "it would make inside - outside higher in the cooling half (Ls 180 to 360): a positive change below.",
         "Evening and before-dawn images are kept apart, because the two differ by themselves.",
         "",
-        (
-            f"Of {s['night']['images']} night images at {s['night']['sites']} vetted sites, {t['sites']} sites "
-            "have both halves at the same time of night."
-        ),
-        "",
-        "| Site | Time of night | Images, cooling / warming | Inside - outside, cooling (K) | Warming (K) | Change (K) |",
-        "| --- | --- | --- | --- | --- | --- |",
     ]
-    for r in s["pairs"]:
-        lines.append(
-            f"| {r['site']} | {r['period']} | {r['images_cooling']} / {r['images_warming']} | {r['cooling_k']:+.2f} | "
-            f"{r['warming_k']:+.2f} | {r['change_k']:+.2f} |"
-        )
+    lines += _season_block(
+        s["full"], f"Images that cover {FULL_COVER:.0%} of the site's tiles or more"
+    )
+    lines += _season_block(
+        s["partial"],
+        f"Adding images that cover {PART_COVER:.0%} to {FULL_COVER:.0%} of the tiles",
+    )
     lines += [
+        "The second table was added to gain sites; it was not the planned test, and an image that covers part of",
+        "a site compares a different set of tiles from one that covers all of it.",
         "",
-        (
-            f"Across sites (a site with both times of night counts once, with their mean): {t['above']} of "
-            f"{t['sites']} positive, mean {_p(t['mean'])} K, median {_p(t['median'])} K, sign test p "
-            f"{_p(t['p_sign'])}, sign-flip p {_p(t['p_sign_flip'])}."
-        ),
-        "",
+    ]
+    if s.get("census"):
+        dark = sum(v["dark"] for v in s["census"].values())
+        proj = sum(v["dark_projected"] for v in s["census"].values())
+        lines += [
+            (
+                f"**What the archive holds.** {dark} THEMIS observations in the dark have these sites in their "
+                f"footprint; {proj} have a projected temperature product (PBT), and those are the ones read "
+                f"here. The other {dark - proj} exist only as raw records and would have to be projected first "
+                "(not done)."
+            ),
+            "",
+        ]
+    lines += [
         f"**Reading.** {s['reading']}",
         "",
         "## 2. Roughness contrast against shallow ice, across sites",
@@ -218,16 +291,18 @@ def main() -> None:
         if not path.exists():
             raise SystemExit(f"missing {path.relative_to(ROOT)}")
     images = pd.read_csv(IMAGES)
-    pairs = season_pairs(images)
-    test = across_sites(pairs.groupby("site").change_k.mean().to_numpy())
-    p = test["p_sign_flip"]
-    floor = 2.0 / 2 ** test["sites"] if test["sites"] else 1.0
+    full, partial = season_check(images, FULL_COVER), season_check(images, PART_COVER)
+    shown = [
+        c for c in (full, partial) if (c["across_sites"]["p_sign_flip"] or 1) < 0.05
+    ]
     season_reading = (
-        f"No seasonal change is shown (p {_p(p)}). With {test['sites']} sites the smallest p this test can "
-        f"give is {floor:.3g}, so the check is too thin to say whether brain coral sits over shallower ice; it "
-        "needs night images of the same sites in both halves of the year."
-        if p is None or p >= 0.05
-        else f"Inside - outside changes with the half of the year (p {_p(p)}); see the limits below."
+        f"Neither table shows a seasonal change ({full['across_sites']['sites']} and "
+        f"{partial['across_sites']['sites']} sites). The check stays too thin to say whether brain coral sits "
+        "over shallower ice than the ground beside it."
+        if not shown
+        else "A seasonal change shows in "
+        + ("both tables" if len(shown) == 2 else "one of the two tables")
+        + "; see the limits below before reading it as ice."
     )
     sites = site_table(json.loads(TEXTURE.read_text()), pd.read_csv(ENV))
     corr = correlations(sites)
@@ -245,9 +320,9 @@ def main() -> None:
         "source": "story/ice_checks_dtm.py",
         "season": {
             "cooling_ls": list(COOLING),
-            "night": night_counts(images),
-            "pairs": pairs.to_dict("records"),
-            "across_sites": test,
+            "full": full,
+            "partial": partial,
+            "census": json.loads(CENSUS.read_text()) if CENSUS.exists() else None,
             "reading": season_reading,
         },
         "roughness": {

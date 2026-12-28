@@ -5,67 +5,208 @@
    180.0,
    360.0
   ],
-  "night": {
-   "images": 34,
-   "sites": 11
+  "full": {
+   "min_cover": 0.9,
+   "night": {
+    "images": 34,
+    "sites": 11
+   },
+   "pairs": [
+    {
+     "site": "Arcadia 39.2N 195.6E",
+     "period": "evening",
+     "images_cooling": 1,
+     "images_warming": 1,
+     "cooling_k": -1.738,
+     "warming_k": -4.234,
+     "change_k": 2.496
+    },
+    {
+     "site": "Deuteronilus 41.0N 34.6E",
+     "period": "evening",
+     "images_cooling": 1,
+     "images_warming": 1,
+     "cooling_k": -0.767,
+     "warming_k": -0.86,
+     "change_k": 0.093
+    },
+    {
+     "site": "Deuteronilus 41.0N 34.6E",
+     "period": "predawn",
+     "images_cooling": 1,
+     "images_warming": 1,
+     "cooling_k": -0.458,
+     "warming_k": -0.761,
+     "change_k": 0.303
+    },
+    {
+     "site": "Mamers Valles 37.1N 15.1E",
+     "period": "evening",
+     "images_cooling": 3,
+     "images_warming": 3,
+     "cooling_k": 0.868,
+     "warming_k": 1.224,
+     "change_k": -0.356
+    },
+    {
+     "site": "Protonilus 41.5N 48.7E",
+     "period": "evening",
+     "images_cooling": 2,
+     "images_warming": 2,
+     "cooling_k": -0.179,
+     "warming_k": -0.422,
+     "change_k": 0.243
+    }
+   ],
+   "across_sites": {
+    "sites": 4,
+    "below": 1,
+    "above": 3,
+    "mean": 0.64525,
+    "median": 0.2205,
+    "p_sign": 0.625,
+    "p_sign_flip": 0.5
+   },
+   "reading": "No seasonal change is shown (p 0.5; with 4 sites the smallest p this test can give is 0.125)."
   },
-  "pairs": [
-   {
-    "site": "Arcadia 39.2N 195.6E",
-    "period": "evening",
-    "images_cooling": 1,
-    "images_warming": 1,
-    "cooling_k": -1.738,
-    "warming_k": -4.234,
-    "change_k": 2.496
+  "partial": {
+   "min_cover": 0.5,
+   "night": {
+    "images": 43,
+    "sites": 11
    },
-   {
-    "site": "Deuteronilus 41.0N 34.6E",
-    "period": "evening",
-    "images_cooling": 1,
-    "images_warming": 1,
-    "cooling_k": -0.767,
-    "warming_k": -0.86,
-    "change_k": 0.093
+   "pairs": [
+    {
+     "site": "Arcadia 39.2N 195.6E",
+     "period": "evening",
+     "images_cooling": 1,
+     "images_warming": 2,
+     "cooling_k": -1.738,
+     "warming_k": -2.407,
+     "change_k": 0.669
+    },
+    {
+     "site": "Deuteronilus 39.3N 24.7E",
+     "period": "evening",
+     "images_cooling": 1,
+     "images_warming": 1,
+     "cooling_k": 0.803,
+     "warming_k": 0.82,
+     "change_k": -0.017
+    },
+    {
+     "site": "Deuteronilus 40.4N 15.5E",
+     "period": "evening",
+     "images_cooling": 1,
+     "images_warming": 1,
+     "cooling_k": -2.303,
+     "warming_k": -1.581,
+     "change_k": -0.722
+    },
+    {
+     "site": "Deuteronilus 40.4N 15.5E",
+     "period": "predawn",
+     "images_cooling": 1,
+     "images_warming": 3,
+     "cooling_k": -2.93,
+     "warming_k": -4.459,
+     "change_k": 1.529
+    },
+    {
+     "site": "Deuteronilus 41.0N 34.6E",
+     "period": "evening",
+     "images_cooling": 1,
+     "images_warming": 2,
+     "cooling_k": -0.767,
+     "warming_k": -0.909,
+     "change_k": 0.142
+    },
+    {
+     "site": "Deuteronilus 41.0N 34.6E",
+     "period": "predawn",
+     "images_cooling": 1,
+     "images_warming": 1,
+     "cooling_k": -0.458,
+     "warming_k": -0.761,
+     "change_k": 0.303
+    },
+    {
+     "site": "Mamers Valles 37.1N 15.1E",
+     "period": "evening",
+     "images_cooling": 3,
+     "images_warming": 3,
+     "cooling_k": 0.868,
+     "warming_k": 1.224,
+     "change_k": -0.356
+    },
+    {
+     "site": "Protonilus 41.5N 48.7E",
+     "period": "evening",
+     "images_cooling": 2,
+     "images_warming": 2,
+     "cooling_k": -0.179,
+     "warming_k": -0.422,
+     "change_k": 0.243
+    }
+   ],
+   "across_sites": {
+    "sites": 6,
+    "below": 2,
+    "above": 4,
+    "mean": 0.19416666666666663,
+    "median": 0.23274999999999998,
+    "p_sign": 0.6875,
+    "p_sign_flip": 0.25
    },
-   {
-    "site": "Deuteronilus 41.0N 34.6E",
-    "period": "predawn",
-    "images_cooling": 1,
-    "images_warming": 1,
-    "cooling_k": -0.458,
-    "warming_k": -0.761,
-    "change_k": 0.303
+   "reading": "No seasonal change is shown (p 0.25; with 6 sites the smallest p this test can give is 0.0312)."
+  },
+  "census": {
+   "Deuteronilus 40.0N 15.5E": {
+    "dark": 7,
+    "dark_projected": 5
    },
-   {
-    "site": "Mamers Valles 37.1N 15.1E",
-    "period": "evening",
-    "images_cooling": 3,
-    "images_warming": 3,
-    "cooling_k": 0.868,
-    "warming_k": 1.224,
-    "change_k": -0.356
+   "Deuteronilus 40.4N 15.5E": {
+    "dark": 13,
+    "dark_projected": 6
    },
-   {
-    "site": "Protonilus 41.5N 48.7E",
-    "period": "evening",
-    "images_cooling": 2,
-    "images_warming": 2,
-    "cooling_k": -0.179,
-    "warming_k": -0.422,
-    "change_k": 0.243
+   "Erebus Montes 40.1N 182.4E": {
+    "dark": 3,
+    "dark_projected": 1
+   },
+   "Deuteronilus 39.3N 24.7E": {
+    "dark": 9,
+    "dark_projected": 4
+   },
+   "Protonilus 42.1N 18.5E": {
+    "dark": 5,
+    "dark_projected": 4
+   },
+   "Arcadia 39.1N 192.9E": {
+    "dark": 3,
+    "dark_projected": 3
+   },
+   "Protonilus 41.5N 48.7E": {
+    "dark": 12,
+    "dark_projected": 6
+   },
+   "Utopia 40.8N 99.5E": {
+    "dark": 5,
+    "dark_projected": 4
+   },
+   "Arcadia 39.2N 195.6E": {
+    "dark": 7,
+    "dark_projected": 4
+   },
+   "Mamers Valles 37.1N 15.1E": {
+    "dark": 10,
+    "dark_projected": 8
+   },
+   "Deuteronilus 41.0N 34.6E": {
+    "dark": 7,
+    "dark_projected": 5
    }
-  ],
-  "across_sites": {
-   "sites": 4,
-   "below": 1,
-   "above": 3,
-   "mean": 0.64525,
-   "median": 0.2205,
-   "p_sign": 0.625,
-   "p_sign_flip": 0.5
   },
-  "reading": "No seasonal change is shown (p 0.5). With 4 sites the smallest p this test can give is 0.125, so the check is too thin to say whether brain coral sits over shallower ice; it needs night images of the same sites in both halves of the year."
+  "reading": "Neither table shows a seasonal change (4 and 6 sites). The check stays too thin to say whether brain coral sits over shallower ice than the ground beside it."
  },
  "roughness": {
   "sites": [

@@ -120,5 +120,9 @@ latitudes is therefore more likely a night frost that is gone by the afternoon, 
   so it is more likely too small than too large. The 300 m moved range is in the CSV per image.
 - Brightness temperature is not kinetic temperature: emissivity is taken as 1 and the atmosphere is not removed.
 - Dust is handled by flagging the global storms only; regional storms and the seasonal haze are not removed.
+- Every number here is from images that cover 90% or more of a site's tiles. The CSV also lists
+  images that cover 50% to 90% (column `coverage`); only the seasonal check in
+  `docs/ICE_CHECKS_DTM.md` uses them, marked as such. `story/data/thermal_dtm_census.json` counts the dark
+  observations over each site that the archive lists and those with a projected product.
 - THEMIS pixels (100 m) are about the size of a tile (128 m): the buffer of one tile limits, but does not
   remove, mixing across the mask edge, which pulls differences toward zero.
