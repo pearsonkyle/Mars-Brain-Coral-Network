@@ -3933,6 +3933,224 @@
    }
   }
  },
+ "compare": {
+  "what": "Per HiRISE image, flagged ground minus the rest of the image in each instrument; for a pair of instruments the images both measured, Spearman rank correlation (p by shuffling) and how many agree in sign. Ranks, because units and pixel sizes differ. Eleven pairs: one p near 0.05 is expected by chance. Agreement shows the instruments see the same ground alike, not that the difference is brain coral.",
+  "images_measured": {
+   "crism_targeted_bright": 18,
+   "crism_survey_bright": 200,
+   "cassis_bright": 9,
+   "mms_bright": 54,
+   "omega_albedo": 284,
+   "crism_targeted_water": 18,
+   "crism_survey_water": 200,
+   "themis_night": 194,
+   "themis_inertia": 158
+  },
+  "pairs": {
+   "all vetted": [
+    {
+     "a": "crism_survey_bright",
+     "b": "crism_targeted_bright",
+     "images": 13,
+     "rho": 0.808,
+     "p": 0.003,
+     "same_sign": 13,
+     "expectation": "the same instrument at two pixel sizes: should agree"
+    },
+    {
+     "a": "crism_survey_bright",
+     "b": "cassis_bright",
+     "images": 7,
+     "rho": 0.107,
+     "p": 0.841,
+     "same_sign": 5,
+     "expectation": "brightness from two cameras: should agree"
+    },
+    {
+     "a": "crism_targeted_bright",
+     "b": "cassis_bright",
+     "images": 0,
+     "rho": null,
+     "p": null,
+     "same_sign": 0,
+     "expectation": "brightness from two cameras: should agree"
+    },
+    {
+     "a": "crism_survey_bright",
+     "b": "mms_bright",
+     "images": 42,
+     "rho": 0.865,
+     "p": 0.0002,
+     "same_sign": 37,
+     "expectation": "brightness from two spectrometers: should agree"
+    },
+    {
+     "a": "cassis_bright",
+     "b": "mms_bright",
+     "images": 2,
+     "rho": null,
+     "p": null,
+     "same_sign": 1,
+     "expectation": "brightness from two instruments: should agree"
+    },
+    {
+     "a": "crism_survey_water",
+     "b": "crism_targeted_water",
+     "images": 13,
+     "rho": 0.154,
+     "p": 0.613,
+     "same_sign": 6,
+     "expectation": "the 1.9 \u00b5m band at two pixel sizes: agrees only if there is a signal"
+    },
+    {
+     "a": "themis_night",
+     "b": "mms_bright",
+     "images": 40,
+     "rho": -0.22,
+     "p": 0.177,
+     "same_sign": 12,
+     "expectation": "a dust coat is brighter and colder at night: opposite signs expected"
+    },
+    {
+     "a": "themis_night",
+     "b": "crism_survey_bright",
+     "images": 166,
+     "rho": -0.154,
+     "p": 0.0464,
+     "same_sign": 65,
+     "expectation": "a dust coat is brighter and colder at night: opposite signs expected"
+    },
+    {
+     "a": "themis_night",
+     "b": "cassis_bright",
+     "images": 7,
+     "rho": -0.536,
+     "p": 0.221,
+     "same_sign": 1,
+     "expectation": "a dust coat is brighter and colder at night: opposite signs expected"
+    },
+    {
+     "a": "themis_inertia",
+     "b": "crism_survey_bright",
+     "images": 133,
+     "rho": -0.291,
+     "p": 0.0008,
+     "same_sign": 48,
+     "expectation": "a dust coat is brighter with lower thermal inertia: opposite signs expected"
+    },
+    {
+     "a": "themis_night",
+     "b": "themis_inertia",
+     "images": 145,
+     "rho": 0.567,
+     "p": 0.0002,
+     "same_sign": 118,
+     "expectation": "colder nights and lower thermal inertia are one measurement seen twice: should agree"
+    }
+   ],
+   "confirmed": [
+    {
+     "a": "crism_survey_bright",
+     "b": "crism_targeted_bright",
+     "images": 8,
+     "rho": 0.643,
+     "p": 0.101,
+     "same_sign": 8,
+     "expectation": "the same instrument at two pixel sizes: should agree"
+    },
+    {
+     "a": "crism_survey_bright",
+     "b": "cassis_bright",
+     "images": 6,
+     "rho": 0.2,
+     "p": 0.714,
+     "same_sign": 4,
+     "expectation": "brightness from two cameras: should agree"
+    },
+    {
+     "a": "crism_targeted_bright",
+     "b": "cassis_bright",
+     "images": 0,
+     "rho": null,
+     "p": null,
+     "same_sign": 0,
+     "expectation": "brightness from two cameras: should agree"
+    },
+    {
+     "a": "crism_survey_bright",
+     "b": "mms_bright",
+     "images": 27,
+     "rho": 0.922,
+     "p": 0.0002,
+     "same_sign": 25,
+     "expectation": "brightness from two spectrometers: should agree"
+    },
+    {
+     "a": "cassis_bright",
+     "b": "mms_bright",
+     "images": 2,
+     "rho": null,
+     "p": null,
+     "same_sign": 1,
+     "expectation": "brightness from two instruments: should agree"
+    },
+    {
+     "a": "crism_survey_water",
+     "b": "crism_targeted_water",
+     "images": 8,
+     "rho": 0.571,
+     "p": 0.158,
+     "same_sign": 4,
+     "expectation": "the 1.9 \u00b5m band at two pixel sizes: agrees only if there is a signal"
+    },
+    {
+     "a": "themis_night",
+     "b": "mms_bright",
+     "images": 30,
+     "rho": -0.136,
+     "p": 0.478,
+     "same_sign": 10,
+     "expectation": "a dust coat is brighter and colder at night: opposite signs expected"
+    },
+    {
+     "a": "themis_night",
+     "b": "crism_survey_bright",
+     "images": 109,
+     "rho": -0.162,
+     "p": 0.0872,
+     "same_sign": 40,
+     "expectation": "a dust coat is brighter and colder at night: opposite signs expected"
+    },
+    {
+     "a": "themis_night",
+     "b": "cassis_bright",
+     "images": 7,
+     "rho": -0.536,
+     "p": 0.221,
+     "same_sign": 1,
+     "expectation": "a dust coat is brighter and colder at night: opposite signs expected"
+    },
+    {
+     "a": "themis_inertia",
+     "b": "crism_survey_bright",
+     "images": 84,
+     "rho": -0.294,
+     "p": 0.0058,
+     "same_sign": 30,
+     "expectation": "a dust coat is brighter with lower thermal inertia: opposite signs expected"
+    },
+    {
+     "a": "themis_night",
+     "b": "themis_inertia",
+     "images": 97,
+     "rho": 0.588,
+     "p": 0.0002,
+     "same_sign": 84,
+     "expectation": "colder nights and lower thermal inertia are one measurement seen twice: should agree"
+    }
+   ]
+  }
+ },
  "omega": {
   "summary": [
    {

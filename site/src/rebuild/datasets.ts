@@ -209,7 +209,7 @@ export const DATASETS: Dataset[] = [
         caption: "108 confirmed places. No water, ice or clay band is stronger on brain coral; the 1.9 µm band is weaker by 0.02% band depth, far below what a hydrated mineral shows (1% or more). Brain coral is slightly brighter: 10 places lie above the moved outline's range and none below.",
       },
     ],
-    check: "A real tile label and a planted cube for the row reader (tests/test_crism.py); the tables in tests/test_crism_story.py. Where an image has both, the survey and the targeted scene agree on the brightness difference (13 images, rank correlation 0.84). Confirmed (108 places): 1.9 µm band −0.0002 (95% −0.0004 to 0.0000; −0.0002 ± 0.0001 at equal brightness), 3 µm and 1.5 µm ice bands at zero, brightness +0.3% (p 0.05), 10 places above the moved outline's range and none below. Rejected images: nothing.",
+    check: "A real tile label and a planted cube for the row reader (tests/test_crism.py); the tables in tests/test_crism_story.py. Where an image has both, the survey and the targeted scene agree on the brightness difference (13 images, rank correlation 0.84). Confirmed (108 places): 1.9 µm band −0.0002 (95% −0.0004 to 0.0000; −0.0002 ± 0.0001 at equal brightness), 3 µm and 1.5 µm ice bands at zero, brightness +0.3% (p 0.05), 10 places above the moved outline's range and none below. Rejected images: nothing. Across the confirmed places the size of the difference follows neither latitude nor the ice the SWIM maps place at 0 to 1 m, 1 to 5 m or deeper (all |ρ| under 0.2; story/make_spectral_trends.py, 36 correlations, none significant after correction). Images where brain coral is colder at night tend to be those where it is brighter (ρ −0.15, p 0.11): the sign a dust coat predicts, not a detection. At the six scenes that also have a HiRISE terrain model, flagged ground is rougher at all six; once roughness is allowed for it is brighter at two, darker at three and level at one (four brighter and two darker before) (story/data/crism/survey_roughness.csv): shadows are not hiding a larger brightening. Not done: craters that dig below the surface layer. CRISM's 18 m pixels need craters of 100 m or more, and the 18 targeted scenes hold two clear ones on flagged ground; neither shows a water or ice band outside what same-size discs elsewhere give.",
     code: [
       { label: "brainterrain/crism.py", url: `${KIT}/crism.py` },
       { label: "make_crism_survey.py", url: `${REPO}/blob/main/story/make_crism_survey.py` },
@@ -332,6 +332,43 @@ export const DATASETS: Dataset[] = [
     code: [
       { label: "brainterrain/cassis.py", url: `${KIT}/cassis.py` },
       { label: "make_cassis.py", url: `${REPO}/blob/main/story/make_cassis.py` },
+    ],
+  },
+  {
+    id: "compare",
+    title: "One instrument against another",
+    what: "A table with one row per HiRISE image and one column per instrument: how the ground the classifier flags differs from the rest of that image in CRISM, CaSSIS, Tianwen-1, OMEGA and THEMIS. It answers whether the instruments agree with each other, not only whether each sees something.",
+    source: { label: "story/data/compare/by_image.csv in this repository (built from the tables of the guides above)", url: `${REPO}/blob/main/story/data/compare/by_image.csv` },
+    steps: [
+      "Each instrument's per-image difference is taken from its own guide above: brain coral minus the rest of the same image. Brightness is relative to the image; CaSSIS is in units of the image's scatter; the night temperature is in kelvin.",
+      "For a pair of instruments, only the images both measured count. Units, pixel sizes and seasons differ, so ranks are compared: Spearman's correlation, with its p value from shuffling one side 5,000 times, and the number of images where the two agree on the sign.",
+      "Each pair is listed with what agreement would mean. Two cameras looking at brightness should agree. A dust coat is brighter and colder at night, so brightness against the THEMIS night temperature should run opposite.",
+      "To add your own measurement, write a CSV with a HiRISE id and your number per image and pass it to the example with --mine: it is compared against every instrument.",
+    ],
+    pitfalls: [
+      "Agreement between two instruments shows they see the same ground alike. It does not show that the difference is brain coral: rejected images, where the flags are false, agree just as well.",
+      "CaSSIS shares 6 confirmed images with the CRISM survey and none with the targeted scenes. That is too few to say whether they agree.",
+      "Eleven pairs are tested. One p value near 0.05 is expected by chance.",
+      "OMEGA's column is the place against its region, not the inside of an image against the rest. It is in the table but in no pair.",
+    ],
+    python:
+      "from brainterrain import agree\n" +
+      "t = pd.read_csv(\"story/data/compare/by_image.csv\")\n" +
+      "t = t[t.vetting == \"yes\"]\n" +
+      "print(agree.agreement(t.crism_survey_bright, t.mms_bright))   # n, rho, p, same_sign\n" +
+      "print(agree.agreement(t.themis_night, t.mms_bright))",
+    example: "12_compare_instruments.py",
+    figures: [
+      {
+        src: "data/crism/fig_instrument_comparison.png",
+        alt: "Six scatter plots, a point per HiRISE image: CRISM survey brightness against CRISM targeted, CaSSIS and Tianwen-1 brightness; THEMIS night temperature against Tianwen-1 brightness, CRISM survey brightness and THEMIS thermal inertia.",
+        caption: "CRISM and Tianwen-1 agree on brightness image by image (ρ +0.92 over 27 confirmed images). CRISM and CaSSIS share only 6 images. Brightness runs weakly opposite to the night temperature, the direction a dust coat predicts.",
+      },
+    ],
+    check: "The rank correlation against scipy's with ties and gaps, and the limits (tests/test_agree.py). Confirmed images: CRISM survey and Tianwen-1 brightness ρ +0.92 (27 images, same sign in 25); CRISM survey and targeted ρ +0.64 (8 images, same sign in all 8); CRISM survey and CaSSIS ρ +0.20 (6 images, not significant). THEMIS night temperature against Tianwen-1 brightness ρ -0.14 (30 images, p 0.48) and against CRISM survey brightness ρ -0.16 (109 images, p 0.09); thermal inertia against CRISM survey brightness ρ -0.29 (84 images, p 0.006). THEMIS night temperature and thermal inertia agree with each other (ρ +0.59).",
+    code: [
+      { label: "brainterrain/agree.py", url: `${KIT}/agree.py` },
+      { label: "make_instrument_comparison.py", url: `${REPO}/blob/main/story/make_instrument_comparison.py` },
     ],
   },
   {
