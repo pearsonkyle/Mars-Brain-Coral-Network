@@ -485,10 +485,14 @@ Polygon width, m, for a strength of 2 MPa (3 MPa in brackets); "none" means the 
 - **20 m cells at 40°N are possible by contraction only in a narrow corner**: obliquity near 45° (or 35° with ice at
   5 cm), ice within 10 cm of the surface, and cracks 2 to 4 m deep, several times the tensile zone. Since this model
   cracks more readily than the published one, the cases marked "none" are the firmer result.
-- **The climate model's own ice depths narrow it further.** Its ice table at 40°N lies at 0.76 m at obliquity 35°,
-  0.23 m at 40° and 0.07 m at 45° with perihelion in northern winter, and at 0.28 m at 45° with perihelion in
-  northern summer (`freeze_thaw_grid.npz`, `z_ice`). So contraction needs obliquity near 45° and the right
-  perihelion. A rerun of that grid with a drier atmosphere is under way and would put the ice deeper.
+- **The climate model's ice depths close that corner for ice in balance with the air.** With the water vapour of
+  Chamberlain & Boynton (2007) (Mars-Liquid-Water-Climatology PR 10, version 0.4.0, not merged when this was written)
+  the ice table at 40°N lies at 0.72 to 1.2 m at every obliquity from 30° to 45°, and nowhere in the 30 to 50° bands
+  shallower than 0.39 m. Here ice at 0.15 m or deeper never reaches 2 MPa at 40°N (1.8 MPa at most, 0.7 MPa with ice
+  at 1 m). So ground whose ice is in equilibrium does not crack at 40°N at any obliquity. The earlier table of that
+  repo, kept there as `*_wet.npz`, had ice at 0.07 m at 45°; that came from too wet an atmosphere and is dropped.
+  Ice out of balance, such as a fresh ice-rich mantle or buried glacier ice under a thin lag, can sit shallower for a
+  time; that case is the only one left for contraction and is not modelled.
 - **What remains open, plainly.** (1) How deep a crack runs below the tensile zone: every 20 m case here assumes 2 to
   4 m, which this model does not compute. (2) The stress amounts are higher than Mellon et al.'s (2008): at 68°N theirs no longer cracks with ice at
   20 cm, where this model carries 4.9 MPa. A possible cause, not tested, is that the temperature at each depth is
@@ -496,7 +500,7 @@ Polygon width, m, for a strength of 2 MPa (3 MPa in brackets); "none" means the 
   daily swing. (3) The troughs of brain coral
   do not join like a crack net at 1 m posts (cell size survey). (4) Buckling of a debris layer over ice and
   differential sublimation along older cracks are not modelled here. So the spacing is not explained: freeze-thaw
-  sorting is ruled out, contraction is possible only under a narrow set of conditions, and sublimation makes relief
+  sorting is ruled out, contraction needs ice shallower than its equilibrium depth, and sublimation makes relief
   but no spacing.
 - Not validated: elastic relief at the moment of peak stress, where Mellon et al. follow the viscoelastic stress
   through the year with the cracks in place; a straight two-dimensional crack, not a net; one crack depth for a
