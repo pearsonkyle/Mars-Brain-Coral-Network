@@ -93,9 +93,9 @@ export const VALIDATION: ValidationRow[] = [
   {
     component: "Ice and thermal model",
     check: "Surface temperatures against Schorghofer's MSIM; ice margin against published ranges",
-    result: "Within 0.3 K of MSIM. 4 of 6 published values in range; misses: margin shift 25→30° tilt (6° vs ~15°) and ice depth at the Phoenix site (41 cm vs ~5 cm).",
+    result: "Within 0.3 K of MSIM. With Chamberlain & Boynton (2007) water vapour, 5 of 7 published values in range. The ice edge at 15° tilt (70°) matches Aharonson et al. (2026) but not Vos et al. (2023, about 60°): published models disagree there. Miss: ice depth at the Phoenix site (43 cm vs ~5 cm), so absolute depths are uncertain.",
     kind: "independent",
-    where: { label: "docs/VALIDATION.md", url: `${CLIMATE_REPO}/blob/main/docs/VALIDATION.md` },
+    where: { label: "climate PR 10, docs/VALIDATION.md", url: CLIMATE_VALIDATION },
   },
   {
     component: "Browser port of the model (Analyze tab)",
@@ -156,7 +156,7 @@ export const VALIDATION: ValidationRow[] = [
   {
     component: "Cell size from crack spacing",
     check: "Thermal contraction polygon size against ice-table depth, read from Mellon et al. (2008), Fig. 13a",
-    result: "Our stress model (Maxwell solid, Mellon et al. 2008 rheology; finite elements checked on exact cases and a handbook crack opening within 5%) reproduces Mellon's rule in direction (larger polygons near the strength) but not in amount (its stress is higher). At 40°N 20 m cells need obliquity near 45°, ice within 10 cm and cracks 2–4 m deep, which is assumed, not computed. Not validated: crack depth below the tensile zone.",
+    result: "Our stress model (Maxwell solid, Mellon et al. 2008 rheology; finite elements checked on exact cases and a handbook crack opening within 5%) reproduces Mellon's rule in direction (larger polygons near the strength) but not in amount (its stress is higher). At 40°N, with the climate model's equilibrium ice (never shallower than about 50 cm), it does not crack at any tilt. Not validated: crack depth below the tensile zone, and relic ice out of equilibrium.",
     kind: "none",
     where: { label: "story/make_story.py, polygon_scale", url: `${REPO}/blob/main/story/make_story.py` },
   },
@@ -247,7 +247,7 @@ export const VALIDATION: ValidationRow[] = [
   {
     component: "Ice limit by obliquity",
     check: "Equatorward edge of stable ice against Chamberlain & Boynton (2007) Table 2 and Aharonson et al. (2026); freezing depth against the analytic skin depth",
-    result: "15–35° tilt: within 1–12° of C&B in the south, 0–23° poleward in the north; at 40–45° the model's water vapour is 3–6× theirs and ice comes out stable everywhere. Annual wave decays as the 4.35 m skin depth to 10%; at 9–15 m the ground stays at 200–217 K. Not validated: ice depths inside the bands (no published model gives them).",
+    result: "With C&B's own water vapour now used at every tilt, today's limit is 54°N / 50°S against their 47°N / 46°S and Aharonson et al.'s about 58°; at 15° the edge is at 70° (Aharonson ~70°, Vos et al. 2023 ~60°). In the bands, equilibrium ice is never shallower than 40 cm at any tilt. Annual wave decays as the 4.35 m skin depth to 10%; at 9–15 m the ground stays at 200–217 K. Not validated: ice depths inside the bands (no published model gives them).",
     kind: "independent",
     where: { label: "climate PR 10, docs/VALIDATION.md", url: CLIMATE_VALIDATION },
   },

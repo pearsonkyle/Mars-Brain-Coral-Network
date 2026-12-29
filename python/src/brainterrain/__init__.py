@@ -14,6 +14,6 @@ Modules: ``rates`` (tiers, precision, rates by latitude), ``estimate`` (the site
 ``design`` (the shared comparison: slope x facing strata, edge buffer, matched difference, tests and rank correlation across sites).
 """
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
 __all__ = ["__version__"]

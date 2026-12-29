@@ -144,9 +144,10 @@ export function TimePage() {
           : "Outside every fresh-crater age."}
       </p>
       <p className="muted">
-        Crack sizes are read from Mellon et al. (2008); the ice depths are our climate model's, which puts ice about 8 times too deep at the
-        Phoenix site. The depth correction moves when the green band was last reached from 4.1 Ma to 0.5 Ma, so the timing is open; our own
-        stress model makes 20 m cells at 40°N only near 45° tilt with ice within 10 cm and cracks 2–4 m deep (assumed), so the size argument is open too. The same numbers in Python: <code>brainterrain.timeline.polygon_scale</code>.
+        Crack sizes are read from Mellon et al. (2008); the ice depths are our climate model's with Chamberlain and Boynton's (2007) water
+        vapour. Its equilibrium ice at 40°N is never 10–20 cm down at any tilt, so the green band does not appear: the depth those cracks
+        need is reached only by relic ice out of equilibrium, which the model does not follow. The model also puts ice about 8 times too deep
+        at the Phoenix site. The same numbers in Python: <code>brainterrain.timeline.polygon_scale</code>.
       </p>
     </article>
   );

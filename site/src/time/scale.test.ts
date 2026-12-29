@@ -19,10 +19,14 @@ describe("crack scale through time (port of brainterrain.timeline)", () => {
   it("gives make_story.py's windows for the model as is and 8 times too deep", () => {
     for (const [bias, want] of [[1, story.polygon_scale], [8, story.polygon_scale_phoenix_bias]] as const) {
       const p = polygonScale(rows, t, fr.obliquity, [0.1, 0.2], bias);
+      if (want.obliquity_range === null) {
+        expect(p).toEqual({ obliquityRange: null, lastKyr: null, share: null });
+        continue;
+      }
       expect(p.obliquityRange![0]).toBeCloseTo(want.obliquity_range[0], 2);
       expect(p.obliquityRange![1]).toBeCloseTo(want.obliquity_range[1], 2);
       expect(p.lastKyr).toBe(want.last_kyr);
-      expect(p.share).toBeCloseTo(want.share_20myr, 2);
+      expect(p.share).toBeCloseTo(want.share_20myr!, 2);
     }
   });
   it("reads the crack spacing Mellon et al. (2008) give for an ice depth", () => {

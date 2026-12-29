@@ -16,7 +16,7 @@ import {
   THERMAL,
   VALIDATION,
 } from "../story/content";
-import { bandLabel, ma, pct, type Story, tiltRange } from "../story/data";
+import { bandLabel, ma, pct, type Story } from "../story/data";
 
 /** An in-text citation that scrolls to its entry (hash links would change the page's route). */
 function Cite({ k }: { k: string | string[] }) {
@@ -152,11 +152,11 @@ export function StoryPage() {
           </li>
           <li>
             <strong>What sets the 20 m spacing is open.</strong> Published crack models give about 20 m cells over an
-            ice table 10–20 cm deep <Cite k="Mellon2008" />, and our own stress model reproduces that rule in direction but not in amount. At 40°N it
-            cracks frozen ground not at all today, and 20 m cells need obliquity near 45° (or 35° with ice at 5 cm), ice within
-            10 cm, and cracks 2–4 m deep, a depth assumed rather than computed; the climate model's own ice at 40°N lies
-            that shallow only near 45° tilt. The troughs also do not join like a crack net (<a href={HEAVE_PR}>frost heave</a>).
-            Buckling of a debris layer over ice is not modelled. Frost sorting at that size
+            ice table 10–20 cm deep <Cite k="Mellon2008" />, and our own stress model reproduces that rule in direction but not in amount. But our climate model, with
+            published water vapour, never puts the equilibrium ice table at 40°N shallower than about 50 cm at any tilt, and with
+            ice that deep the ground does not crack. Only ice out of equilibrium, such as buried glacier ice under a thin lag, could
+            crack it, and that is not modelled. The troughs also do not join like a crack net (<a href={HEAVE_PR}>frost heave</a>).
+            Buckling of a debris layer over ice is not modelled either. Frost sorting at that size
             would need a freezing layer 9–15 m deep; at 30–50° and any obliquity from 15° to 45° the yearly wave reaches 250 K
             no deeper than 1.3 m in dry ground or 4 m in ice-cemented ground even as an upper bound, and the full climate model
             keeps 9–15 m at 200–217 K at every tilt, warming it to 250 K no deeper than 8 cm, so sorting is ruled out as the origin of the cells
@@ -275,10 +275,10 @@ export function StoryPage() {
             <strong>Caveat on these absolute numbers.</strong> Against THEMIS, the climate model reads about 10 K warm at night
             with the mapped thermal inertia. Calibrated to THEMIS (inertia × 0.63), shallow ice is stable over much more of the
             band: the 1 m ice edge reaches the band's equatorward edge at 31–33° obliquity instead of 35–36°, so the thaw
-            shares and the date thaw ended may move. Against published models, the ice limit is within 1–12° of Chamberlain
-            and Boynton (2007) in the south and up to 23° poleward of it in the north from 15° to 35° tilt; at 40° and above the
-            model's assumed water vapour is 3–6 times theirs and makes ice stable everywhere, so ice depths at high tilt are too
-            shallow at low latitudes (<a href={CLIMATE_VALIDATION}>climate validation</a>). Contrasts
+            shares and the date thaw ended may move. With Chamberlain and Boynton's (2007) water vapour at every tilt, the
+            model's southern ice limit is within 0–3° of theirs and its northern limit 5–19° poleward (they map real albedo,
+            inertia and elevation; this is one zonal surface). An earlier, wetter table had made ice stable everywhere at
+            40–45° tilt, which no published model finds (<a href={CLIMATE_VALIDATION}>climate validation</a>). Contrasts
             within one image (inertia, night temperature) do not depend on this (<a href={SITES_PR}>thermal audit</a>).
           </li>
           <li>
@@ -332,20 +332,24 @@ export function StoryPage() {
           <li>
             <strong>Cracks over a shallow ice table: published, not reproduced.</strong> In Mellon et al.'s finite-element
             model, thermal contraction cracks in ice-cemented ground space themselves by the depth of the ice table: 3–6 m polygons over ice 2–6 cm down, about 20 m over ice
-            slightly deeper than 10 cm, and no cracking once the ice is deeper than about 20 cm <Cite k="Mellon2008" />. In
-            our climate model the ice table at 40°N sits 10–20 cm down at {tiltRange(s.polygon_scale)} obliquity,{" "}
-            {s.polygon_scale.share_20myr !== null ? pct(s.polygon_scale.share_20myr, 0) : "–"} of the last 20 Myr, and last did
-            so {ma(s.polygon_scale.last_kyr)}, inside the crater ages. That timing is not secure: the model puts ice 8 times too
-            deep at the Phoenix site, and with that correction the same depths come at {tiltRange(s.polygon_scale_phoenix_bias)}{" "}
-            and last {ma(s.polygon_scale_phoenix_bias.last_kyr)}. Our own stress model (Maxwell solid, Mellon et al.'s rheology, on
+            slightly deeper than 10 cm, and no cracking once the ice is deeper than about 20 cm <Cite k="Mellon2008" />. Our
+            climate model, run with Chamberlain and Boynton's (2007) water vapour, never puts the equilibrium ice table at 40°N
+            that shallow: it is stable from {s.ice_40N_min_obliquity}° tilt and lies{" "}
+            {Math.round(100 * Math.min(...s.ice_40N_by_obliquity.flatMap((r) => (r.ice_table_m === null ? [] : [r.ice_table_m]))))}–
+            {Math.round(100 * Math.max(...s.ice_40N_by_obliquity.flatMap((r) => (r.ice_table_m === null ? [] : [r.ice_table_m]))))} cm
+            down at every tilt (never under 40 cm anywhere in the bands). An earlier, wetter vapour table put it at 5–30 cm at
+            40–45° tilt, which no published model finds; ice seen within about 20 cm today is a relic out of equilibrium
+            (Dundas et al. 2021), not the equilibrium table (<a href={CLIMATE_VALIDATION}>climate validation</a>). The model
+            also puts ice 8 times too deep at the Phoenix site, so its absolute depths are uncertain. Our own stress model (Maxwell solid, Mellon et al.'s rheology, on
             our thermal model; then elastic finite elements for the stress at a polygon's centre, checked against exact cases
             and a handbook crack opening within 5%) reproduces their rule in direction: stress just above the 2–3 MPa strength
             of frozen soil makes large polygons (at 68°N, 2 m cracks give 6–7 m with ice at 2 cm and 10–20 m at 30 cm). It does
             not reproduce the amounts: its stress is higher, 4.9 MPa where theirs no longer cracks. At 40°N the ground does not
-            crack today at any ice depth (0.7–1.3 MPa); 20 m cells need obliquity near 45° (or 35° with ice at 5 cm), ice within
-            10 cm and cracks 2–4 m deep, assumed, not computed; the climate model's ice at 40°N is 0.76 m down at 35°, 0.23 m
-            at 40° and 0.07 m at 45° (<a href={HEAVE_PR}>frost heave</a>). Contraction is therefore possible only in that narrow
-            corner, not an explanation. Nor do
+            crack today at any ice depth (0.7–1.3 MPa); 20 m cells would need ice within 10 cm, obliquity near 45° and cracks 2–4 m
+            deep (assumed, not computed). With the ice at the climate model's equilibrium depth (0.15 m or deeper) the stress
+            stays under the strength at every tilt (1.8 MPa at most, 0.7 MPa with ice at 1 m;{" "}
+            <a href={HEAVE_PR}>frost heave</a>). So in equilibrium the ground at 40°N does not crack; contraction needs relic
+            shallow ice, which is not modelled, and is not an explanation. Nor do
             thin cracks hide below the elevation models: at 0.25 m, the Phoenix landing site's 3–6 m polygons show up in all 22
             windows, brain coral's in 6 of 198 (3%). Cells are wider where the climate model puts ice deeper (ρ 0.45, 106 places),
             but that vanishes within 500 m elevation bands (p ≥ 0.23), so the model's ice depth adds nothing beyond elevation
@@ -489,8 +493,8 @@ export function StoryPage() {
                 <td>Cell spacing</td>
                 <td>20 m; finer with shallower modelled ice, but only through elevation; no 3–6 m crack net at 0.25 m</td>
                 <td>
-                  about 20 m cracks over a 10–20 cm ice table <Cite k="Mellon2008" />, ; our stress model makes 20 m cells
-                  at 40°N only near 45° tilt with ice within 10 cm and 2–4 m cracks (assumed); sorting needs 9–15 m of freezing, our model gives
+                  about 20 m cracks over a 10–20 cm ice table <Cite k="Mellon2008" />; equilibrium ice at 40°N is never shallower than
+                  about 50 cm, and with ice that deep our stress model does not crack the ground; sorting needs 9–15 m of freezing, our model gives
                   at most 1.3–4 m
                 </td>
                 <td>
@@ -657,8 +661,8 @@ export function StoryPage() {
           <li>
             <strong>Scale.</strong> Sorting needs a layer that freezes and thaws to 9–15 m for 20 m cells; our climate model
             warms the ground to 250 K no deeper than 8 cm in any orbit, and keeps 9–15 m at 200–217 K. Cracking over a 10–20 cm ice
-            table gives the size in Mellon et al.'s model (section 4), but our own stress model makes 20 m cells at 40°N only
-            near 45° tilt with ice within 10 cm and cracks 2–4 m deep (a depth it assumes), and sublimation makes the relief without setting the spacing. So nothing we have
+            table gives the size in Mellon et al.'s model (section 4), but equilibrium ice at 40°N never lies that shallow, so our stress
+            model does not crack the ground there; only relic ice out of equilibrium could, and sublimation makes the relief without setting the spacing. So nothing we have
             run sets the 20 m spacing: this is the largest open question, and the frost sorting runs we can match are only a
             few percent of a full run.
           </li>

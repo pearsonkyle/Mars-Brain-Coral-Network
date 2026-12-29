@@ -120,3 +120,9 @@ def test_spearman_needs_no_scipy_and_matches_it() -> None:
     x = rng.normal(size=50)
     y = np.round(x + rng.normal(size=50), 1)  # ties on purpose
     assert spearman(x, y) == pytest.approx(stats.spearmanr(x, y).statistic, abs=1e-12)
+
+
+def test_story_built_from_the_pinned_climate_commit() -> None:
+    """story.json must come from the same climate model commit the kit installs."""
+    story = data.load_story(PUB)
+    assert story["climate_commit"] == components.COMPONENTS["climate"].commit

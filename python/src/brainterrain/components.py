@@ -30,7 +30,7 @@ COMPONENTS = {
         "Mars-Liquid-Water-Climatology",
         "marsclimate",
         "https://github.com/pearsonkyle/Mars-Liquid-Water-Climatology",
-        "5e650be142e2ba895e767bc40adc44741bde9a4b",
+        "8113a4cf2e848fca6e9ff802824a107e6a28eeb5",
         "ground-ice and freeze-thaw model over the Laskar obliquity history; surface melting",
     ),
     "craters": Component(
