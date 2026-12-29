@@ -1,0 +1,46 @@
+{
+ "Deuteronilus 40.0N 15.5E": {
+  "dark": 7,
+  "dark_projected": 5
+ },
+ "Deuteronilus 40.4N 15.5E": {
+  "dark": 13,
+  "dark_projected": 6
+ },
+ "Erebus Montes 40.1N 182.4E": {
+  "dark": 3,
+  "dark_projected": 1
+ },
+ "Deuteronilus 39.3N 24.7E": {
+  "dark": 9,
+  "dark_projected": 4
+ },
+ "Protonilus 42.1N 18.5E": {
+  "dark": 5,
+  "dark_projected": 4
+ },
+ "Arcadia 39.1N 192.9E": {
+  "dark": 3,
+  "dark_projected": 3
+ },
+ "Protonilus 41.5N 48.7E": {
+  "dark": 12,
+  "dark_projected": 6
+ },
+ "Utopia 40.8N 99.5E": {
+  "dark": 5,
+  "dark_projected": 4
+ },
+ "Arcadia 39.2N 195.6E": {
+  "dark": 7,
+  "dark_projected": 4
+ },
+ "Mamers Valles 37.1N 15.1E": {
+  "dark": 10,
+  "dark_projected": 8
+ },
+ "Deuteronilus 41.0N 34.6E": {
+  "dark": 7,
+  "dark_projected": 5
+ }
+}

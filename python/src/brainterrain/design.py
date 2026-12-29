@@ -186,3 +186,54 @@ def across_sites(effects: ArrayLike) -> dict[str, float | int | None]:
         "p_sign": sign_test(below, len(v)),
         "p_sign_flip": sign_flip_p(v),
     }
+
+
+def rank_correlation(
+    x: ArrayLike,
+    y: ArrayLike,
+    max_exact: int = 9,
+    n_draws: int = 100_000,
+    seed: int = 0,
+) -> dict[str, float | int | bool]:
+    """Spearman's rho of one value per site against another, with a two-sided permutation p.
+
+    Every pairing of the two lists is as likely as the one seen under the null; all are counted up to
+    ``max_exact`` sites (9! = 362,880), otherwise ``n_draws`` random ones. Pairs with a missing value are dropped.
+    """
+    from itertools import permutations
+
+    a, b = np.asarray(list(x), float), np.asarray(list(y), float)
+    if a.shape != b.shape:
+        raise ValueError("x and y must have the same length")
+    keep = np.isfinite(a) & np.isfinite(b)
+    a, b = a[keep], b[keep]
+    n = len(a)
+    if n < 3:
+        raise ValueError("a rank correlation needs at least 3 pairs")
+    ra, rb = _ranks(a), _ranks(b)
+    ra, rb = ra - ra.mean(), rb - rb.mean()
+    norm = math.sqrt(float((ra * ra).sum() * (rb * rb).sum()))
+    if norm == 0:
+        raise ValueError("one of the lists has no spread")
+    rho = float((ra * rb).sum() / norm)
+    exact = n <= max_exact
+    if exact:
+        orders = np.array(list(permutations(range(n))))
+    else:
+        rng = np.random.default_rng(seed)
+        orders = np.array([rng.permutation(n) for _ in range(n_draws)])
+    null = np.abs((ra[orders] * rb).sum(axis=1) / norm)
+    hits = int((null >= abs(rho) - 1e-12).sum())
+    p = hits / len(orders) if exact else (hits + 1) / (len(orders) + 1)
+    return {"rho": rho, "p": float(p), "n": n, "exact": exact}
+
+
+def _ranks(v: np.ndarray) -> np.ndarray:
+    """Ranks from 1, ties sharing their average."""
+    order = np.argsort(v, kind="stable")
+    ranks = np.empty(len(v), float)
+    ranks[order] = np.arange(1, len(v) + 1)
+    for value in np.unique(v):
+        tie = v == value
+        ranks[tie] = ranks[tie].mean()
+    return ranks
