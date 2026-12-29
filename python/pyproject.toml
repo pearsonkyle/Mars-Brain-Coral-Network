@@ -12,7 +12,7 @@ license = { text = "MIT" }
 dependencies = ["numpy>=2.0", "pandas>=2.0"]
 
 [project.optional-dependencies]
-climate = ["marsclimate @ git+https://github.com/pearsonkyle/Mars-Liquid-Water-Climatology@8113a4cf2e848fca6e9ff802824a107e6a28eeb5"]
+climate = ["marsclimate @ git+https://github.com/pearsonkyle/Mars-Liquid-Water-Climatology@8b8c1a9ffa87b06bdf2579eb2296c8676ff55037"]
 craters = ["mars-crater-classifier @ git+https://github.com/pearsonkyle/Mars-Crater-Classifier@68194cc97b989447738cc7b246c17937f4d10ae7"]
 classify = ["onnxruntime>=1.17", "glymur>=0.12"]
 all = ["brainterrain[climate,craters,classify]"]

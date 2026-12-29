@@ -159,7 +159,7 @@ export function StoryPage() {
             Buckling of a debris layer over ice is not modelled either. Frost sorting at that size
             would need a freezing layer 9–15 m deep; at 30–50° and any obliquity from 15° to 45° the yearly wave reaches 250 K
             no deeper than 1.3 m in dry ground or 4 m in ice-cemented ground even as an upper bound, and the full climate model
-            keeps 9–15 m at 200–217 K at every tilt, warming it to 250 K no deeper than 8 cm, so sorting is ruled out as the origin of the cells
+            keeps 9–15 m at 201–216 K at every tilt (ice at 0.8 m, typical of the bands), warming it to 273 K no deeper than 7 cm and 250 K no deeper than 25 cm, so sorting is ruled out as the origin of the cells
             (<a href={HEAVE_PR}>frost heave</a>). Sublimation polygons in Antarctica's Beacon Valley are the same size and relief
             (22 m, troughs 1.0–1.4 m, against 20 m and 1.36 m here), and sublimation of dirty ice under an uneven lag makes
             1.36 m of relief in 1–8 Myr with 6–15 m of lowering, but it does not set the spacing, and the brain coral edge shows
@@ -660,7 +660,7 @@ export function StoryPage() {
         <ul>
           <li>
             <strong>Scale.</strong> Sorting needs a layer that freezes and thaws to 9–15 m for 20 m cells; our climate model
-            warms the ground to 250 K no deeper than 8 cm in any orbit, and keeps 9–15 m at 200–217 K. Cracking over a 10–20 cm ice
+            warms the ground to 250 K no deeper than 25 cm in any orbit, and keeps 9–15 m at 201–216 K. Cracking over a 10–20 cm ice
             table gives the size in Mellon et al.'s model (section 4), but equilibrium ice at 40°N never lies that shallow, so our stress
             model does not crack the ground there; only relic ice out of equilibrium could, and sublimation makes the relief without setting the spacing. So nothing we have
             run sets the 20 m spacing: this is the largest open question, and the frost sorting runs we can match are only a

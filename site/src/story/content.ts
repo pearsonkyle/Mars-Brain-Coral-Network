@@ -247,7 +247,7 @@ export const VALIDATION: ValidationRow[] = [
   {
     component: "Ice limit by obliquity",
     check: "Equatorward edge of stable ice against Chamberlain & Boynton (2007) Table 2 and Aharonson et al. (2026); freezing depth against the analytic skin depth",
-    result: "With C&B's own water vapour now used at every tilt, today's limit is 54°N / 50°S against their 47°N / 46°S and Aharonson et al.'s about 58°; at 15° the edge is at 70° (Aharonson ~70°, Vos et al. 2023 ~60°). In the bands, equilibrium ice is never shallower than 40 cm at any tilt. Annual wave decays as the 4.35 m skin depth to 10%; at 9–15 m the ground stays at 200–217 K. Not validated: ice depths inside the bands (no published model gives them).",
+    result: "With C&B's own water vapour now used at every tilt, today's limit is 54°N / 50°S against their 47°N / 46°S and Aharonson et al.'s about 58°; at 15° the edge is at 70° (Aharonson ~70°, Vos et al. 2023 ~60°). In the bands, equilibrium ice is never shallower than 40 cm at any tilt. Annual wave decays as the 4.35 m skin depth to 10%; with ice at 0.8 m, 273 K reaches at most 6.6 cm and 250 K 24.9 cm, and 9–15 m stays at 201–216 K. Not validated: ice depths inside the bands (no published model gives them).",
     kind: "independent",
     where: { label: "climate PR 10, docs/VALIDATION.md", url: CLIMATE_VALIDATION },
   },
