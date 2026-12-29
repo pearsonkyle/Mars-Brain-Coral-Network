@@ -11,6 +11,10 @@ and writes a new, valid codestream in which every other packet is replaced by
 an empty one. Decoding that codestream at the same reduction gives exactly
 the same pixels as decoding the whole file.
 
+``build_region_codestream`` does the same for windows at full resolution: it keeps only the
+packets whose precincts reach the windows (with a margin for the wavelet filters), so a 256 m
+window of a 1 GB image costs about 3 MB (``cellsize/survey.py`` uses it).
+
 The browser app ports this module to TypeScript (``site/src/jp2``).
 
 Example::
@@ -392,7 +396,97 @@ def build_reduced_codestream(layout: CodestreamLayout, reduce: int, fetch: Fetch
         raise ValueError(f"reduce must be between 0 and {layout.levels}")
     packets = packet_order(layout)
     keep = layout.levels - reduce
-    ranges = plan_ranges(packets, keep, max_gap)
+    return _assemble(layout, packets, [p.resolution <= keep for p in packets], fetch, max_gap)
+
+
+Region = tuple[int, int, int, int]  # (row0, col0, row1, col1) in image pixels, end exclusive
+
+# Coefficients of padding, at each resolution, around a region. The 9/7 synthesis filters reach
+# 4 samples either side per level; 8 leaves room for the boundary extension of a precinct edge.
+REGION_MARGIN = 8
+
+
+def precinct_bounds(layout: CodestreamLayout, packet: Packet) -> Region:
+    """The part of the image (rows and columns, end exclusive) a packet's precinct covers."""
+    rr = _resolutions(layout, packet.component)[packet.resolution]
+    dxr, dyr = layout.subsampling[packet.component]
+    scale = 1 << (layout.levels - packet.resolution)
+    prci, prcj = packet.precinct % rr.pw, packet.precinct // rr.pw
+    px0 = ((rr.trx0 >> rr.ppx) + prci) << rr.ppx
+    py0 = ((rr.try0 >> rr.ppy) + prcj) << rr.ppy
+    x0, x1 = max(px0, rr.trx0), min(px0 + (1 << rr.ppx), rr.trx1)
+    y0, y1 = max(py0, rr.try0), min(py0 + (1 << rr.ppy), rr.try1)
+    return (
+        y0 * scale * dyr - layout.y0,
+        x0 * scale * dxr - layout.x0,
+        y1 * scale * dyr - layout.y0,
+        x1 * scale * dxr - layout.x0,
+    )
+
+
+def region_packets(
+    layout: CodestreamLayout,
+    packets: Sequence[Packet],
+    regions: Sequence[Region],
+    reduce: int = 0,
+    margin: int = REGION_MARGIN,
+) -> list[bool]:
+    """Which packets a decoder needs to rebuild ``regions`` exactly at ``reduce``.
+
+    A packet is kept when its resolution is decoded and its precinct, grown by
+    ``margin`` coefficients of that resolution, overlaps a region.
+    """
+    keep_res = layout.levels - reduce
+    out = []
+    for p in packets:
+        if p.resolution > keep_res:
+            out.append(False)
+            continue
+        pad = margin << (layout.levels - p.resolution)
+        b0, b1, b2, b3 = precinct_bounds(layout, p)
+        out.append(
+            any(b0 - pad < r1 and r0 < b2 + pad and b1 - pad < c1 and c0 < b3 + pad for r0, c0, r1, c1 in regions)
+        )
+    return out
+
+
+def build_region_codestream(
+    layout: CodestreamLayout,
+    regions: Sequence[Region],
+    fetch: Fetcher,
+    reduce: int = 0,
+    max_gap: int = 0,
+    margin: int = REGION_MARGIN,
+) -> bytes:
+    """Fetch only the packets needed to decode ``regions`` and return a J2K codestream.
+
+    Regions are (row0, col0, row1, col1) in full-resolution image pixels. Every
+    other packet is written empty, so the codestream keeps the image's size;
+    decode it with an area (glymur's ``read(area=...)``, OpenJPEG's ``-d``) inside
+    a region, at ``reduce`` or coarser, and the pixels equal the whole file's.
+    """
+    if not 0 <= reduce <= layout.levels:
+        raise ValueError(f"reduce must be between 0 and {layout.levels}")
+    w, h = layout.width - layout.x0, layout.height - layout.y0
+    for r0, c0, r1, c1 in regions:
+        if not (0 <= r0 < r1 <= h and 0 <= c0 < c1 <= w):
+            raise ValueError(f"region {(r0, c0, r1, c1)} is outside the {h}x{w} image")
+    packets = packet_order(layout)
+    return _assemble(layout, packets, region_packets(layout, packets, regions, reduce, margin), fetch, max_gap)
+
+
+def _assemble(
+    layout: CodestreamLayout, packets: Sequence[Packet], keep: Sequence[bool], fetch: Fetcher, max_gap: int
+) -> bytes:
+    """Fetch the kept packets and write a single-tile codestream with the rest empty."""
+    ranges: list[ByteRange] = []
+    for p, k in zip(packets, keep):
+        if not k or p.length == 0:
+            continue
+        if ranges and p.offset - ranges[-1][1] <= max_gap:
+            ranges[-1] = (ranges[-1][0], p.offset + p.length)
+        else:
+            ranges.append((p.offset, p.offset + p.length))
     chunks = fetch(ranges)
     if len(chunks) != len(ranges):
         raise ValueError("fetch returned the wrong number of ranges")
@@ -402,8 +496,8 @@ def build_reduced_codestream(layout: CodestreamLayout, reduce: int, fetch: Fetch
 
     body = bytearray()
     ri = 0
-    for p in packets:
-        if p.resolution > keep or p.length == 0:
+    for p, k in zip(packets, keep):
+        if not k or p.length == 0:
             body += EMPTY_PACKET if p.length else b""
             continue
         while ranges[ri][1] <= p.offset:

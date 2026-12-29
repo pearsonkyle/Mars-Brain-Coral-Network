@@ -1,0 +1,181 @@
+/**
+ * Rebuild the brain coral story piece by piece: one step per component, each with where to run it in the browser,
+ * the same thing in Python (brainterrain), the full reproduction, and its check. Tested: every route exists and every
+ * Python import names a real module.
+ */
+import { CLIMATE_REPO, CLIMATE_SITE, CRATER_REPO, CRATER_SITE, HEAVE_PR, REPO, ROCK_REPO } from "../story/content";
+
+export interface Step {
+  id: string;
+  title: string;
+  question: string;
+  answer: string;
+  browser?: { label: string; href: string };
+  python?: string;
+  reproduce: string;
+  check: string;
+  code: { label: string; url: string };
+}
+
+export const STEPS: Step[] = [
+  {
+    id: "find",
+    title: "Find brain coral in HiRISE images",
+    question: "Which of 58,209 HiRISE images hold brain coral?",
+    answer: "A MobileNetV3 tile classifier flags images; a U-Net segments them; the segmented share sets each image's tier.",
+    browser: { label: "Classify an image", href: "#/analyze/classify" },
+    reproduce: "python pipeline.py  # the search (GPU, days)\npython eval_classifier.py && python eval_segmentation.py",
+    check: "Held-out tiles F1 0.99 (an upper bound: neighbouring tiles on both sides of the split); people's vetting of 300 images.",
+    code: { label: "pipeline.py", url: `${REPO}/blob/main/pipeline.py` },
+  },
+  {
+    id: "vet",
+    title: "Turn detections into brain coral per image",
+    question: "How likely is a flagged image to be brain coral?",
+    answer: "People checked 300 images. Each tier's precision is the share they called brain coral (maybe counts ½); unchecked images take it.",
+    browser: { label: "Label images (blind)", href: "#/analyze/label" },
+    python: "from brainterrain import data\nfrom brainterrain.rates import tier_precision\nprint(tier_precision(data.load_results()))",
+    reproduce: "python story/make_story.py --climate ../Mars-Liquid-Water-Climatology",
+    check: "Found ÷ predicted 1.02 in the north (201 images); 0.58 in the south (11 images): precision is calibrated almost only at 30–50°N.",
+    code: { label: "brainterrain/rates.py", url: `${REPO}/blob/main/python/src/brainterrain/rates.py` },
+  },
+  {
+    id: "where",
+    title: "Where it is: the latitude bands",
+    question: "Where on Mars is brain coral common?",
+    answer: "36.5–45.3°N and 37.5–44.2°S at half maximum, about 8 times more common in the north.",
+    browser: { label: "Your own estimate", href: "#/analyze/estimate" },
+    python: "from brainterrain import data\nfrom brainterrain.estimate import Options, estimate\ne = estimate(data.load_results(), data.load_env(), Options(maybe_weight=0))\nprint(e.band)",
+    reproduce: "brainterrain estimate --maybe 0.5 --unvetted tier",
+    check: "The browser and Python estimates equal story.json (tests); the bands move by under 0.5° for any maybe weight.",
+    code: { label: "brainterrain/estimate.py", url: `${REPO}/blob/main/python/src/brainterrain/estimate.py` },
+  },
+  {
+    id: "controls",
+    title: "What controls it: ice, slope, height",
+    question: "Does brain coral follow buried ice and flat ground?",
+    answer: "Inside the band it is more common where SWIM finds ice 1–5 m down, on gentle MOLA slopes and low ground.",
+    browser: { label: "Your own estimate, filters", href: "#/analyze/estimate" },
+    python: "from brainterrain.estimate import Options, estimate\nfrom brainterrain import data\nprint(estimate(data.load_results(), data.load_env(), Options(ci15_min=0.5)).band_rate)",
+    reproduce: "python story/sample_env.py  # SWIM and MOLA at each image centre",
+    check: "Rank tests in story.json; one value per image centre, footprints not checked (Not validated).",
+    code: { label: "story/sample_env.py", url: `${REPO}/blob/main/story/sample_env.py` },
+  },
+  {
+    id: "ice",
+    title: "The ice: when it was stable and when it thawed",
+    question: "Where and when could ice sit under the band, and did it thaw?",
+    answer: "Buried ice thawed (250 K) at 40°N while the mean tilt was about 35°; that ended 3.5 Ma. Today no ice is stable at 40°N in the model.",
+    browser: { label: "Ice and climate site", href: CLIMATE_SITE },
+    reproduce: "cd Mars-Liquid-Water-Climatology && pip install -e \".[dev]\" && see docs/REPRODUCE.md",
+    check: "Ice-table margin against published models; Phoenix depth 8× too deep (Not validated there); surface melting against Richardson & Mischna (2005).",
+    code: { label: "Mars-Liquid-Water-Climatology", url: CLIMATE_REPO },
+  },
+  {
+    id: "time",
+    title: "Through time: tilt, ice depth and cracks",
+    question: "When did the 40°N ice sit at the depth that cracks ground into 20 m cells?",
+    answer: "Never in equilibrium: with published water vapour the ice table at 40°N is stable from 30° tilt and lies 52–71 cm down at every tilt, deeper than the 10–20 cm 20 m cracks need. Only relic ice out of equilibrium could sit that shallow.",
+    browser: { label: "Through time", href: "#/analyze/time" },
+    python: "from brainterrain.timeline import polygon_scale  # see python/examples/03_crack_scale_and_time.py",
+    reproduce: "python python/examples/03_crack_scale_and_time.py",
+    check: "Browser port equals make_story.py; crack sizes read from Mellon et al. (2008); our own stress model reproduces the rule in direction, not amount, and with equilibrium ice it does not crack 40°N ground at any tilt (frost heave PR 3).",
+    code: { label: "brainterrain/timeline.py", url: `${REPO}/blob/main/python/src/brainterrain/timeline.py` },
+  },
+  {
+    id: "cells",
+    title: "The shape: cells about 20 m apart",
+    question: "How far apart are the ridges, how tall are they, and does that change?",
+    answer: "Median 20 m over 119 images, no trend in latitude, finer in Arcadia (16 m) and where ice is shallower; 1.4 m crest to trough in 11 DTMs (height ÷ spacing 0.067).",
+    browser: { label: "Cell size", href: "#/analyze/cells" },
+    python: "from brainterrain.cells import measure_wavelength  # see python/examples/02_cell_spacing.py",
+    reproduce: "python cellsize/survey.py --workers 4\npython cellsize/resolution.py --workers 4\npython cellsize/dtm.py --dtm-dir <DTMs>\npython cellsize/analyze.py",
+    check: "Synthetic patterns within 2–8%; hand counts; spacing moves 0.2% at 0.5 m and 1.2% at 1 m pixels; DTM wavelength 0.95× the image's at 1 m; browser port equals Python.",
+    code: { label: "cellsize/", url: `${REPO}/tree/main/cellsize` },
+  },
+  {
+    id: "rocks",
+    title: "The boulders: fewer seen, but maybe not fewer there",
+    question: "Are there fewer rocks on brain coral, and are they sorted?",
+    answer: "26% fewer rocks of 1 m and up are detected than on ground of the same slopes (0.74, 10 of 11 sites), but planted rocks are harder to find there too: corrected, 0.90× (95% 0.77–1.06), not established. Troughs against ridges 0.70× raw, 0.83× corrected (p 0.14). No size sorting (1.04) and no latitude trend. Only boulders of about 1 m and up are seen, so densities are lower limits and frost sorting of small stones is not tested.",
+    reproduce: "# in Mars-Rock-Detector (v1.5.1)\npython benchmarks/run_scenes.py benchmarks/catalog.json <scenes>\npython benchmarks/control_regions.py\npython benchmarks/injection_recovery.py\npython benchmarks/trough_correction.py",
+    check: "Planted synthetic rocks inside and outside give the recovery the ratios are divided by; fake brain coral strips on 4 control scenes give 0.87–1.13; re-imaged pairs find 36–49% of 0.75–1 m rocks again.",
+    code: { label: "Mars-Rock-Detector PR 2", url: `${ROCK_REPO}/pull/2` },
+  },
+  {
+    id: "heave",
+    title: "Frost sorting, as a model",
+    question: "Can freeze–thaw sorting make this?",
+    answer: "It puts boulders on ridges early, but not a boulder deficit, and 20 m cells need ground that freezes 9–15 m deep; the climate model keeps that depth at 201–216 K at every tilt, so sorting is ruled out as the origin of the cells.",
+    browser: { label: "Frost heave model", href: "#/analyze/heave" },
+    reproduce: "the heave model runs in the browser; tests in site/src/heave",
+    check: "Against Kessler & Werner (2003) behaviour; scaled to Mars (see the page's notes).",
+    code: { label: "Frost heave PR", url: HEAVE_PR },
+  },
+  {
+    id: "cracks",
+    title: "What sets the spacing: cracks, sublimation, sorting",
+    question: "Can thermal contraction, sublimation or freezing make cells 20 m apart at 40°N?",
+    answer: "Not explained. Freeze–thaw sorting is ruled out (the ground warms to 250 K no deeper than 25 cm; 9–15 m is needed). Contraction needs ice within 10 cm, but equilibrium ice at 40°N is never shallower than about 50 cm, and with ice that deep the ground does not crack; the troughs do not join like a crack net and no 3–6 m net shows at 0.25 m. Sublimation under an uneven lag makes the 1.4 m relief in 1–8 Myr but no spacing.",
+    browser: { label: "Cell size", href: "#/analyze/cells" },
+    python: "from brainterrain.junctions import junction_stats  # junction counts\nfrom brainterrain.cells import fine_ring  # thin cracks at 0.25 m",
+    reproduce: "python cellsize/junctions.py --dtm-dir <DTMs>\npython cellsize/thin_cracks.py --workers 4 --figure\npython cellsize/ice_depth.py --climate-npz <climate>/data/results/ice_table_elevation.npz\npython site/scripts/crack_depth.py --climate <climate> --latitudes 40 --obliquities 25.19 35 45 --ice-depths 0.02 0.05 0.1 0.15 0.2 --out site/public/data/heave/crack_depth_40n.json\npython site/scripts/polygon_stress.py\npython site/scripts/sublimation_relief.py\npython site/scripts/freeze_depth.py",
+    check: "Phoenix's 3–6 m polygons found in 22 of 22 windows (positive control); synthetic crack nets and labyrinths for junctions; stress code exact on uncracked ground and a cut block, crack opening within 5% of Tada, Paris and Irwin; freezing depth against the analytic skin depth to 10%.",
+    code: { label: "cellsize/ and site/scripts/", url: `${REPO}/tree/main/cellsize` },
+  },
+  {
+    id: "thermal",
+    title: "Heat and ice: THEMIS nights, inertia and roughness",
+    question: "Is brain coral colder at night, less inert, rougher, or icier than the ground beside it?",
+    answer: "Rougher at all 11 DTM sites (1.76× at 8 m). THEMIS inertia about 4% lower and nights about 0.6 K colder across 129 images, suggestive only at the 11 slope-matched DTM sites (8 of 11, p 0.046); rejected look-alikes show part of it. Emissivity at most 0.24% lower. The model's ice depth predicts the contrast no better than latitude, and the seasonal test for shallow ice is too thin to decide.",
+    browser: { label: "What sets it apart", href: "#/analyze/apart" },
+    python: "from brainterrain.radiance import brightness_temperature\nfrom brainterrain.design import matched_difference  # see python/examples/06_themis_night.py",
+    reproduce: "python python/examples/06_themis_night.py\npython story/make_thermal_checks.py --climate ../Mars-Liquid-Water-Climatology\npython story/texture_dtm.py --dtm-dir <DTMs> --rdr-labels <labels> --fetch\npython story/thermal_dtm.py --dtm-dir <DTMs> --cache <cache>\npython story/ice_checks_dtm.py",
+    check: "Night layer equals the thermal survey (r 0.98); Planck and band 9 against ESL's radiance code; moved-outline and fake-patch nulls; slope and facing strata; each site counted once.",
+    code: { label: "story/", url: `${REPO}/tree/main/story` },
+  },
+  {
+    id: "composition",
+    title: "What it is made of: six instruments",
+    question: "Does brain coral differ in water, ice, clay or colour from the ground around it?",
+    answer: "No water, ice or clay difference in CRISM (9 targeted, 108 survey places) or OMEGA (143 places); slightly brighter in every instrument (0.3–1.4%), with flat colour. CRISM and Tianwen-1 agree image by image (ρ 0.92), but rejected images brighten too, so it goes with what the classifier flags.",
+    browser: { label: "Process the data", href: "#/analyze/process" },
+    python: "from brainterrain.crism import bd1930  # see python/examples/07_crism_composition.py\nfrom brainterrain.agree import agreement  # see python/examples/12_compare_instruments.py",
+    reproduce: "python story/make_crism.py\npython story/make_crism_survey.py\npython story/make_omega.py\npython story/make_mms.py\npython story/make_cassis.py\npython story/make_instrument_comparison.py",
+    check: "1930 nm depth equals the archive's BD1900_2 to 9e-6 on 14 scenes; registration to HiRISE by correlation; moved-outline nulls; reference spectra of 31 minerals and ices.",
+    code: { label: "brainterrain/crism.py", url: `${REPO}/blob/main/python/src/brainterrain/crism.py` },
+  },
+  {
+    id: "ages",
+    title: "The ages: when it stopped",
+    question: "How old are the brain coral surfaces?",
+    answer: "Fresh craters give 2.6–4.6 Ma (Morgan et al. 2025 hand counts); all craters 50–250 Myr, the glaciers' age.",
+    browser: { label: "Crater site: age diagrams", href: CRATER_SITE },
+    python: "from brainterrain.ages import poisson_age\nprint(poisson_age(6, 100, 1000, 794))  # pip install \"brainterrain[craters]\"",
+    reproduce: "python python/examples/04_crater_ages.py",
+    check: "All 22 published ages within 4% (crater repository); the automatic counter is not yet reliable on HiRISE brain coral.",
+    code: { label: "Mars-Crater-Classifier", url: CRATER_REPO },
+  },
+  {
+    id: "apart",
+    title: "Test what sets it apart against chance",
+    question: "Which measured factors differ at brain coral from ground chosen at the same latitude?",
+    answer: "Region-scale factors (higher, steeper, shallower SWIM ice) separate it from other ground at its latitude but not from its own region; locally, rocks sit on flatter ground and THEMIS inertia is about 4% lower under it; it is rougher at all 11 DTM sites (most at 8 m), and fewer rocks are detected on it, though a deficit beyond detection is not established.",
+    browser: { label: "What sets it apart", href: "#/analyze/apart" },
+    python: "from brainterrain import data\nfrom brainterrain.contrast import matched_contrast, strata\nimport pandas as pd\nd = pd.concat([data.load_results(), data.load_env()], axis=1)\nm = d.status.isin(['vetted_yes', 'searched'])\nprint(matched_contrast(d[m].elev_m, d[m].status == 'vetted_yes', strata(d[m], 2.5)))",
+    reproduce: "python story/make_contrast.py",
+    check: "Stratified AUC equals Mann–Whitney's with one bin (tests/test_contrast.py); latitude alone is not read as a difference; must hold with 2.5° and 1° bins after Holm.",
+    code: { label: "brainterrain/contrast.py", url: `${REPO}/blob/main/python/src/brainterrain/contrast.py` },
+  },
+  {
+    id: "story",
+    title: "Put it together",
+    question: "What made brain coral, where, and when?",
+    answer: "Relict glacier ice in a 36–45° band, patterned by a process not yet pinned down (sorting ruled out, contraction marginal at 40°N), then degraded by ice loss; surfaces stopped renewing 2.6–4.6 Ma.",
+    browser: { label: "Read the story", href: "#/story" },
+    python: "from brainterrain import data\nstory = data.load_story()  # every number on the Story page",
+    reproduce: "python story/make_story.py --climate ../Mars-Liquid-Water-Climatology\npython story/make_figures.py",
+    check: "Every component's check is in Methods → Validation, with what was not validated.",
+    code: { label: "story/", url: `${REPO}/tree/main/story` },
+  },
+];

@@ -1,0 +1,1261 @@
+{
+ "note": "Polygon width at which the centre's peak stress equals the strength; elastic relief of crack_depth.py's stress.",
+ "poisson": 0.4,
+ "widths_searched_m": [
+  1.0,
+  300.0
+ ],
+ "published_phoenix": {
+  "ice 0.02 to 0.06 m": "about 5 m",
+  "ice a little over 0.10 m": "about 20 m",
+  "ice 0.20 m or more": "no cracking"
+ },
+ "sets": [
+  {
+   "input": "crack_depth_phoenix.json",
+   "albedo": 0.2,
+   "thermal_inertia": 200.0,
+   "cases": [
+    {
+     "latitude": 68.25,
+     "obliquity": 25.19,
+     "ice_depth_m": 0.02,
+     "peak_stress_MPa": 12.526,
+     "sizes": [
+      {
+       "strength_MPa": 2.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 7.74,
+       "polygon_m": 12.6
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": 5.9
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": 10.8
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": 12.8
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 6.86,
+       "polygon_m": 16.6
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": 6.7
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": 12.9
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": 16.6
+      }
+     ]
+    },
+    {
+     "latitude": 68.25,
+     "obliquity": 25.19,
+     "ice_depth_m": 0.04,
+     "peak_stress_MPa": 10.827,
+     "sizes": [
+      {
+       "strength_MPa": 2.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 7.11,
+       "polygon_m": 15.6
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": 6.4
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": 12.5
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": 15.6
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 6.01,
+       "polygon_m": 19.2
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": 7.4
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": 14.8
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": 19.2
+      }
+     ]
+    },
+    {
+     "latitude": 68.25,
+     "obliquity": 25.19,
+     "ice_depth_m": 0.06,
+     "peak_stress_MPa": 9.531,
+     "sizes": [
+      {
+       "strength_MPa": 2.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 6.71,
+       "polygon_m": 17.1
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": 6.8
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": 13.7
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": 17.1
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 5.5,
+       "polygon_m": 18.7
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": 7.9
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": 16.3
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": 21.1
+      }
+     ]
+    },
+    {
+     "latitude": 68.25,
+     "obliquity": 25.19,
+     "ice_depth_m": 0.1,
+     "peak_stress_MPa": 7.775,
+     "sizes": [
+      {
+       "strength_MPa": 2.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 5.93,
+       "polygon_m": 17.2
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": 7.2
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": 13.9
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": 17.2
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 4.58,
+       "polygon_m": 17.2
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": 8.8
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": 17.2
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": 22.4
+      }
+     ]
+    },
+    {
+     "latitude": 68.25,
+     "obliquity": 25.19,
+     "ice_depth_m": 0.15,
+     "peak_stress_MPa": 6.622,
+     "sizes": [
+      {
+       "strength_MPa": 2.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 5.28,
+       "polygon_m": 13.9
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": 6.3
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": 12.3
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": 15.2
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 3.79,
+       "polygon_m": 14.3
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": 8.4
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": 16.9
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": 22.4
+      }
+     ]
+    },
+    {
+     "latitude": 68.25,
+     "obliquity": 25.19,
+     "ice_depth_m": 0.2,
+     "peak_stress_MPa": 4.901,
+     "sizes": [
+      {
+       "strength_MPa": 2.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 4.9,
+       "polygon_m": 21.0
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": 8.2
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": 17.8
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": 24.1
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 3.3,
+       "polygon_m": 21.1
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": 11.7
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": 25.4
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": 35.2
+      }
+     ]
+    },
+    {
+     "latitude": 68.25,
+     "obliquity": 25.19,
+     "ice_depth_m": 0.3,
+     "peak_stress_MPa": 3.641,
+     "sizes": [
+      {
+       "strength_MPa": 2.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 4.04,
+       "polygon_m": 23.9
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": 10.4
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": 23.9
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": 33.0
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 2.16,
+       "polygon_m": 24.3
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": 19.6
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": 43.8
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": 59.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "input": "crack_depth_40n.json",
+   "albedo": 0.25,
+   "thermal_inertia": 250.0,
+   "cases": [
+    {
+     "latitude": 40.0,
+     "obliquity": 25.19,
+     "ice_depth_m": 0.02,
+     "peak_stress_MPa": 1.346,
+     "sizes": [
+      {
+       "strength_MPa": 2.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 0.07,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 0.07,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": null
+      }
+     ]
+    },
+    {
+     "latitude": 40.0,
+     "obliquity": 25.19,
+     "ice_depth_m": 0.05,
+     "peak_stress_MPa": 1.118,
+     "sizes": [
+      {
+       "strength_MPa": 2.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 0.1,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 0.1,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": null
+      }
+     ]
+    },
+    {
+     "latitude": 40.0,
+     "obliquity": 25.19,
+     "ice_depth_m": 0.1,
+     "peak_stress_MPa": 0.849,
+     "sizes": [
+      {
+       "strength_MPa": 2.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 0.17,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 0.17,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": null
+      }
+     ]
+    },
+    {
+     "latitude": 40.0,
+     "obliquity": 25.19,
+     "ice_depth_m": 0.15,
+     "peak_stress_MPa": 0.764,
+     "sizes": [
+      {
+       "strength_MPa": 2.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 0.23,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 0.23,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": null
+      }
+     ]
+    },
+    {
+     "latitude": 40.0,
+     "obliquity": 25.19,
+     "ice_depth_m": 0.2,
+     "peak_stress_MPa": 0.727,
+     "sizes": [
+      {
+       "strength_MPa": 2.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 0.27,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 0.27,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": null
+      }
+     ]
+    },
+    {
+     "latitude": 40.0,
+     "obliquity": 35.0,
+     "ice_depth_m": 0.02,
+     "peak_stress_MPa": 3.876,
+     "sizes": [
+      {
+       "strength_MPa": 2.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 0.3,
+       "polygon_m": 1.5
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": 5.4
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": 7.2
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": 5.7
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 0.12,
+       "polygon_m": 1.2
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": 11.3
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": 21.7
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": 29.5
+      }
+     ]
+    },
+    {
+     "latitude": 40.0,
+     "obliquity": 35.0,
+     "ice_depth_m": 0.05,
+     "peak_stress_MPa": 2.481,
+     "sizes": [
+      {
+       "strength_MPa": 2.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 0.13,
+       "polygon_m": 1.1
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": 14.5
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": 30.1
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": 42.4
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 0.1,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": null
+      }
+     ]
+    },
+    {
+     "latitude": 40.0,
+     "obliquity": 35.0,
+     "ice_depth_m": 0.1,
+     "peak_stress_MPa": 1.148,
+     "sizes": [
+      {
+       "strength_MPa": 2.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 0.17,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 0.17,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": null
+      }
+     ]
+    },
+    {
+     "latitude": 40.0,
+     "obliquity": 35.0,
+     "ice_depth_m": 0.15,
+     "peak_stress_MPa": 1.002,
+     "sizes": [
+      {
+       "strength_MPa": 2.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 0.23,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 0.23,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": null
+      }
+     ]
+    },
+    {
+     "latitude": 40.0,
+     "obliquity": 35.0,
+     "ice_depth_m": 0.2,
+     "peak_stress_MPa": 0.94,
+     "sizes": [
+      {
+       "strength_MPa": 2.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 0.27,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 0.27,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": null
+      }
+     ]
+    },
+    {
+     "latitude": 40.0,
+     "obliquity": 45.0,
+     "ice_depth_m": 0.02,
+     "peak_stress_MPa": 5.615,
+     "sizes": [
+      {
+       "strength_MPa": 2.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 2.15,
+       "polygon_m": 8.0
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": 6.9
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": 10.5
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": 10.8
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 1.42,
+       "polygon_m": 7.9
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": 9.4
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": 16.0
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": 19.1
+      }
+     ]
+    },
+    {
+     "latitude": 40.0,
+     "obliquity": 45.0,
+     "ice_depth_m": 0.05,
+     "peak_stress_MPa": 4.669,
+     "sizes": [
+      {
+       "strength_MPa": 2.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 1.82,
+       "polygon_m": 7.9
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": 7.9
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": 12.9
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": 14.7
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 1.03,
+       "polygon_m": 6.8
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": 11.6
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": 20.8
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": 26.6
+      }
+     ]
+    },
+    {
+     "latitude": 40.0,
+     "obliquity": 45.0,
+     "ice_depth_m": 0.1,
+     "peak_stress_MPa": 2.752,
+     "sizes": [
+      {
+       "strength_MPa": 2.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 0.62,
+       "polygon_m": 5.2
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": 13.1
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": 25.8
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": 35.7
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 0.17,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": null
+      }
+     ]
+    },
+    {
+     "latitude": 40.0,
+     "obliquity": 45.0,
+     "ice_depth_m": 0.15,
+     "peak_stress_MPa": 1.799,
+     "sizes": [
+      {
+       "strength_MPa": 2.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 0.23,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 0.23,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": null
+      }
+     ]
+    },
+    {
+     "latitude": 40.0,
+     "obliquity": 45.0,
+     "ice_depth_m": 0.2,
+     "peak_stress_MPa": 1.329,
+     "sizes": [
+      {
+       "strength_MPa": 2.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 0.27,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 2.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "tensile zone",
+       "crack_depth_m": 0.27,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "2 m",
+       "crack_depth_m": 2.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "4 m",
+       "crack_depth_m": 4.0,
+       "polygon_m": null
+      },
+      {
+       "strength_MPa": 3.0,
+       "crack": "7 m",
+       "crack_depth_m": 7.0,
+       "polygon_m": null
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

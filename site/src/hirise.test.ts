@@ -61,5 +61,6 @@ describe("pdsPaths", () => {
     expect(p.lbl).toMatch(/_RED\.LBL$/);
     expect(p.thumb).toBe("https://hirise-pds.lpl.arizona.edu/PDS/EXTRAS/RDR/ESP/ORB_016200_016299/ESP_016287_2205/ESP_016287_2205_RED.thumb.jpg");
     expect(p.page).toBe("https://www.uahirise.org/ESP_016287_2205");
+    expect(p.nomap).toBe("https://hirise-pds.lpl.arizona.edu/PDS/EXTRAS/RDR/ESP/ORB_016200_016299/ESP_016287_2205/ESP_016287_2205_RED.NOMAP.browse.jpg");
   });
 });

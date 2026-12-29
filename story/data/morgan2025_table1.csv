@@ -1,0 +1,23 @@
+region,landform,area_km2,crater_types,fit,age_ma,age_err_ma,d_min_m,d_max_m,n
+Ismenius Lacus,CCF,491,fresh,1,3.3,0.9,50,105,14
+Ismenius Lacus,CCF,491,fresh,2,33,12,140,280,6
+Ismenius Lacus,CCF,491,fresh and partial,1,30,9,100,130,10
+Ismenius Lacus,CCF,491,fresh and partial,2,88,19,130,240,21
+Ismenius Lacus,CCF,491,"fresh, partial, heavy",1,194,24,120,230,62
+Ismenius Lacus,LDA,3665,fresh,1,2.9,0.3,50,150,104
+Ismenius Lacus,LDA,3665,fresh,2,22,7,200,480,10
+Ismenius Lacus,LDA,3665,fresh and partial,1,23,1,70,130,267
+Ismenius Lacus,LDA,3665,fresh and partial,2,48,6,150,480,63
+Ismenius Lacus,LDA,3665,"fresh, partial, heavy",1,220,13,150,750,293
+Ismenius Lacus,LVF,1527,fresh,1,2.6,0.4,50,90,33
+Ismenius Lacus,LVF,1527,fresh,2,24,4,105,300,39
+Ismenius Lacus,LVF,1527,fresh and partial,1,75,6,100,500,147
+Ismenius Lacus,LVF,1527,"fresh, partial, heavy",1,235,11,100,500,461
+Utopia Planitia,CCF,125,"fresh, partial, heavy",1,205,50,124,350,16
+Arcadia Planitia,LDA,794,fresh,1,4.6,2,85,160,6
+Arcadia Planitia,LDA,794,fresh and partial,1,13,2,60,150,58
+Arcadia Planitia,LDA,794,fresh and partial,2,142,36,200,590,15
+Arcadia Planitia,LDA,794,"fresh, partial, heavy",1,52,5,70,120,123
+Arcadia Planitia,LDA,794,"fresh, partial, heavy",2,266,30,150,570,76
+Arcadia Planitia,Plains,688,"fresh, partial, heavy",1,29,5,80,120,36
+Arcadia Planitia,Plains,688,"fresh, partial, heavy",2,1020,365,400,700,7

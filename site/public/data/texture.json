@@ -1,0 +1,1666 @@
+{
+ "source": "HiRISE DTMs (NASA/JPL/University of Arizona); classifier masks of this project",
+ "method": {
+  "tile_m": 128.0,
+  "lags_m": [
+   4.0,
+   8.0,
+   16.0,
+   32.0
+  ],
+  "roughness": "RMS height difference at lag L after each tile's least-squares plane is removed, rows and columns pooled",
+  "hurst": "slope of log roughness against log lag, 4 to 32 m",
+  "matching": "ratio of medians within slope (0, 2, 5, 10, 20, 90 deg) x facing strata, averaged in log weighted by inside tiles, on tiles whose eight neighbours share their region (brainterrain.design: the same strata, buffer and estimator as docs/FROST_CTX.md and docs/THERMAL_DTM.md)",
+  "null": "fake patches of 30% of the tiles in 1.024 km squares on 15 terrain models without brain coral, 300 per model",
+  "caveat": "HiRISE DTM height precision is a few tens of cm and differs between models; within-model ratios cancel it, cross-model comparisons do not."
+ },
+ "sites": [
+  {
+   "site": "Deuteronilus 40.0N 15.5E",
+   "dtm": "DTEED_077488_2205_016287_2205_A01.IMG",
+   "title": "Lineated valley floor material",
+   "vetted": true,
+   "note": "",
+   "post_m": 2.0,
+   "slope_median_deg": {
+    "inside": 1.42,
+    "outside": 5.38
+   },
+   "metrics": {
+    "nu_4m": {
+     "ratio": 1.348,
+     "raw_ratio": 1.348,
+     "median_a": 0.7181,
+     "median_b": 0.5327,
+     "tiles_a": 2381,
+     "tiles_b": 809,
+     "matched_tiles_a": 2380,
+     "matched_tiles_b": 392,
+     "strata": 6,
+     "buffered": true
+    },
+    "nu_8m": {
+     "ratio": 1.344,
+     "raw_ratio": 1.39,
+     "median_a": 1.0485,
+     "median_b": 0.7542,
+     "tiles_a": 2381,
+     "tiles_b": 809,
+     "matched_tiles_a": 2380,
+     "matched_tiles_b": 392,
+     "strata": 6,
+     "buffered": true
+    },
+    "nu_16m": {
+     "ratio": 1.366,
+     "raw_ratio": 1.371,
+     "median_a": 1.256,
+     "median_b": 0.9161,
+     "tiles_a": 2381,
+     "tiles_b": 809,
+     "matched_tiles_a": 2380,
+     "matched_tiles_b": 392,
+     "strata": 6,
+     "buffered": true
+    },
+    "nu_32m": {
+     "ratio": 1.355,
+     "raw_ratio": 1.264,
+     "median_a": 1.3867,
+     "median_b": 1.0975,
+     "tiles_a": 2381,
+     "tiles_b": 809,
+     "matched_tiles_a": 2380,
+     "matched_tiles_b": 392,
+     "strata": 6,
+     "buffered": true
+    },
+    "hurst": {
+     "ratio": 0.933,
+     "raw_ratio": 0.923,
+     "median_a": 0.3068,
+     "median_b": 0.3325,
+     "tiles_a": 2381,
+     "tiles_b": 809,
+     "matched_tiles_a": 2380,
+     "matched_tiles_b": 392,
+     "strata": 6,
+     "buffered": true
+    }
+   },
+   "vs_controls_nu_8m": 2.939,
+   "vs_rejected_nu_8m": 1.68
+  },
+  {
+   "site": "Deuteronilus 40.4N 15.5E",
+   "dtm": "DTEEC_062519_2210_062730_2210_A01.IMG",
+   "title": "Lineated valley floor material",
+   "vetted": true,
+   "note": "",
+   "post_m": 1.0,
+   "slope_median_deg": {
+    "inside": 1.02,
+    "outside": 13.03
+   },
+   "metrics": {
+    "nu_4m": {
+     "ratio": 1.396,
+     "raw_ratio": 1.139,
+     "median_a": 0.5783,
+     "median_b": 0.5077,
+     "tiles_a": 492,
+     "tiles_b": 1051,
+     "matched_tiles_a": 492,
+     "matched_tiles_b": 102,
+     "strata": 3,
+     "buffered": true
+    },
+    "nu_8m": {
+     "ratio": 1.396,
+     "raw_ratio": 1.345,
+     "median_a": 0.9232,
+     "median_b": 0.6863,
+     "tiles_a": 492,
+     "tiles_b": 1051,
+     "matched_tiles_a": 492,
+     "matched_tiles_b": 102,
+     "strata": 3,
+     "buffered": true
+    },
+    "nu_16m": {
+     "ratio": 1.087,
+     "raw_ratio": 1.224,
+     "median_a": 1.1738,
+     "median_b": 0.9586,
+     "tiles_a": 492,
+     "tiles_b": 1051,
+     "matched_tiles_a": 492,
+     "matched_tiles_b": 102,
+     "strata": 3,
+     "buffered": true
+    },
+    "nu_32m": {
+     "ratio": 0.704,
+     "raw_ratio": 0.935,
+     "median_a": 1.2245,
+     "median_b": 1.3097,
+     "tiles_a": 492,
+     "tiles_b": 1051,
+     "matched_tiles_a": 492,
+     "matched_tiles_b": 102,
+     "strata": 3,
+     "buffered": true
+    },
+    "hurst": {
+     "ratio": 0.518,
+     "raw_ratio": 0.744,
+     "median_a": 0.3535,
+     "median_b": 0.4753,
+     "tiles_a": 492,
+     "tiles_b": 1051,
+     "matched_tiles_a": 492,
+     "matched_tiles_b": 102,
+     "strata": 3,
+     "buffered": true
+    }
+   },
+   "vs_controls_nu_8m": 2.523,
+   "vs_rejected_nu_8m": 1.519
+  },
+  {
+   "site": "Erebus Montes 40.1N 182.4E",
+   "dtm": "DTEEC_028531_2205_016782_2205_A01.IMG",
+   "title": "Northern plains west of Erebus Montes",
+   "vetted": true,
+   "note": "",
+   "post_m": 1.0,
+   "slope_median_deg": {
+    "inside": 0.76,
+    "outside": 1.16
+   },
+   "metrics": {
+    "nu_4m": {
+     "ratio": 2.814,
+     "raw_ratio": 2.815,
+     "median_a": 0.6889,
+     "median_b": 0.2447,
+     "tiles_a": 532,
+     "tiles_b": 1396,
+     "matched_tiles_a": 528,
+     "matched_tiles_b": 1140,
+     "strata": 1,
+     "buffered": true
+    },
+    "nu_8m": {
+     "ratio": 2.767,
+     "raw_ratio": 2.765,
+     "median_a": 1.0034,
+     "median_b": 0.3629,
+     "tiles_a": 532,
+     "tiles_b": 1396,
+     "matched_tiles_a": 528,
+     "matched_tiles_b": 1140,
+     "strata": 1,
+     "buffered": true
+    },
+    "nu_16m": {
+     "ratio": 2.395,
+     "raw_ratio": 2.37,
+     "median_a": 1.1538,
+     "median_b": 0.4868,
+     "tiles_a": 532,
+     "tiles_b": 1396,
+     "matched_tiles_a": 528,
+     "matched_tiles_b": 1140,
+     "strata": 1,
+     "buffered": true
+    },
+    "nu_32m": {
+     "ratio": 1.816,
+     "raw_ratio": 1.772,
+     "median_a": 1.2161,
+     "median_b": 0.6862,
+     "tiles_a": 532,
+     "tiles_b": 1396,
+     "matched_tiles_a": 528,
+     "matched_tiles_b": 1140,
+     "strata": 1,
+     "buffered": true
+    },
+    "hurst": {
+     "ratio": 0.589,
+     "raw_ratio": 0.567,
+     "median_a": 0.2664,
+     "median_b": 0.4698,
+     "tiles_a": 532,
+     "tiles_b": 1396,
+     "matched_tiles_a": 528,
+     "matched_tiles_b": 1140,
+     "strata": 1,
+     "buffered": true
+    }
+   },
+   "vs_controls_nu_8m": 2.724,
+   "vs_rejected_nu_8m": 1.658
+  },
+  {
+   "site": "Deuteronilus 39.3N 24.7E",
+   "dtm": "DTEEC_033165_2195_032875_2195_A01.IMG",
+   "title": "Viscous flow",
+   "vetted": true,
+   "note": "",
+   "post_m": 1.0,
+   "slope_median_deg": {
+    "inside": 1.26,
+    "outside": 7.02
+   },
+   "metrics": {
+    "nu_4m": {
+     "ratio": 1.495,
+     "raw_ratio": 1.222,
+     "median_a": 0.4958,
+     "median_b": 0.4057,
+     "tiles_a": 1155,
+     "tiles_b": 1496,
+     "matched_tiles_a": 1153,
+     "matched_tiles_b": 596,
+     "strata": 6,
+     "buffered": true
+    },
+    "nu_8m": {
+     "ratio": 1.737,
+     "raw_ratio": 1.434,
+     "median_a": 0.7683,
+     "median_b": 0.5357,
+     "tiles_a": 1155,
+     "tiles_b": 1496,
+     "matched_tiles_a": 1153,
+     "matched_tiles_b": 596,
+     "strata": 6,
+     "buffered": true
+    },
+    "nu_16m": {
+     "ratio": 1.739,
+     "raw_ratio": 1.353,
+     "median_a": 0.9191,
+     "median_b": 0.6791,
+     "tiles_a": 1155,
+     "tiles_b": 1496,
+     "matched_tiles_a": 1153,
+     "matched_tiles_b": 596,
+     "strata": 6,
+     "buffered": true
+    },
+    "nu_32m": {
+     "ratio": 1.399,
+     "raw_ratio": 1.137,
+     "median_a": 0.9635,
+     "median_b": 0.8472,
+     "tiles_a": 1155,
+     "tiles_b": 1496,
+     "matched_tiles_a": 1153,
+     "matched_tiles_b": 596,
+     "strata": 6,
+     "buffered": true
+    },
+    "hurst": {
+     "ratio": 0.866,
+     "raw_ratio": 0.914,
+     "median_a": 0.3052,
+     "median_b": 0.3339,
+     "tiles_a": 1155,
+     "tiles_b": 1496,
+     "matched_tiles_a": 1153,
+     "matched_tiles_b": 596,
+     "strata": 6,
+     "buffered": true
+    }
+   },
+   "vs_controls_nu_8m": 2.034,
+   "vs_rejected_nu_8m": 1.219
+  },
+  {
+   "site": "Protonilus 42.1N 18.5E",
+   "dtm": "DTEEC_033653_2225_033363_2225_A01.IMG",
+   "title": "Ice-rich lobate debris apron",
+   "vetted": true,
+   "note": "",
+   "post_m": 1.0,
+   "slope_median_deg": {
+    "inside": 2.13,
+    "outside": 1.93
+   },
+   "metrics": {
+    "nu_4m": {
+     "ratio": 1.467,
+     "raw_ratio": 1.535,
+     "median_a": 0.4729,
+     "median_b": 0.3081,
+     "tiles_a": 1175,
+     "tiles_b": 791,
+     "matched_tiles_a": 1173,
+     "matched_tiles_b": 712,
+     "strata": 4,
+     "buffered": true
+    },
+    "nu_8m": {
+     "ratio": 1.494,
+     "raw_ratio": 1.558,
+     "median_a": 0.7768,
+     "median_b": 0.4986,
+     "tiles_a": 1175,
+     "tiles_b": 791,
+     "matched_tiles_a": 1173,
+     "matched_tiles_b": 712,
+     "strata": 4,
+     "buffered": true
+    },
+    "nu_16m": {
+     "ratio": 1.327,
+     "raw_ratio": 1.351,
+     "median_a": 0.989,
+     "median_b": 0.7323,
+     "tiles_a": 1175,
+     "tiles_b": 791,
+     "matched_tiles_a": 1173,
+     "matched_tiles_b": 712,
+     "strata": 4,
+     "buffered": true
+    },
+    "nu_32m": {
+     "ratio": 1.12,
+     "raw_ratio": 1.11,
+     "median_a": 1.0824,
+     "median_b": 0.9755,
+     "tiles_a": 1175,
+     "tiles_b": 791,
+     "matched_tiles_a": 1173,
+     "matched_tiles_b": 712,
+     "strata": 4,
+     "buffered": true
+    },
+    "hurst": {
+     "ratio": 0.713,
+     "raw_ratio": 0.665,
+     "median_a": 0.3754,
+     "median_b": 0.5645,
+     "tiles_a": 1175,
+     "tiles_b": 791,
+     "matched_tiles_a": 1173,
+     "matched_tiles_b": 712,
+     "strata": 4,
+     "buffered": true
+    }
+   },
+   "vs_controls_nu_8m": 1.443,
+   "vs_rejected_nu_8m": 1.19
+  },
+  {
+   "site": "Arcadia 39.1N 192.9E",
+   "dtm": "DTEEC_035862_2195_035928_2195_A01.IMG",
+   "title": "Terraced crater in Arcadia",
+   "vetted": true,
+   "note": "",
+   "post_m": 1.0,
+   "slope_median_deg": {
+    "inside": 0.63,
+    "outside": 0.82
+   },
+   "metrics": {
+    "nu_4m": {
+     "ratio": 1.875,
+     "raw_ratio": 1.86,
+     "median_a": 0.42,
+     "median_b": 0.2258,
+     "tiles_a": 478,
+     "tiles_b": 369,
+     "matched_tiles_a": 473,
+     "matched_tiles_b": 340,
+     "strata": 1,
+     "buffered": true
+    },
+    "nu_8m": {
+     "ratio": 1.92,
+     "raw_ratio": 1.905,
+     "median_a": 0.6029,
+     "median_b": 0.3165,
+     "tiles_a": 478,
+     "tiles_b": 369,
+     "matched_tiles_a": 473,
+     "matched_tiles_b": 340,
+     "strata": 1,
+     "buffered": true
+    },
+    "nu_16m": {
+     "ratio": 1.8,
+     "raw_ratio": 1.757,
+     "median_a": 0.7278,
+     "median_b": 0.4142,
+     "tiles_a": 478,
+     "tiles_b": 369,
+     "matched_tiles_a": 473,
+     "matched_tiles_b": 340,
+     "strata": 1,
+     "buffered": true
+    },
+    "nu_32m": {
+     "ratio": 1.506,
+     "raw_ratio": 1.469,
+     "median_a": 0.7915,
+     "median_b": 0.5387,
+     "tiles_a": 478,
+     "tiles_b": 369,
+     "matched_tiles_a": 473,
+     "matched_tiles_b": 340,
+     "strata": 1,
+     "buffered": true
+    },
+    "hurst": {
+     "ratio": 0.778,
+     "raw_ratio": 0.766,
+     "median_a": 0.2964,
+     "median_b": 0.3868,
+     "tiles_a": 478,
+     "tiles_b": 369,
+     "matched_tiles_a": 473,
+     "matched_tiles_b": 340,
+     "strata": 1,
+     "buffered": true
+    }
+   },
+   "vs_controls_nu_8m": 1.637,
+   "vs_rejected_nu_8m": 0.996
+  },
+  {
+   "site": "Protonilus 41.5N 48.7E",
+   "dtm": "DTEEC_046707_2220_055146_2220_A01.IMG",
+   "title": "Candidate recent impact site",
+   "vetted": true,
+   "note": "",
+   "post_m": 1.0,
+   "slope_median_deg": {
+    "inside": 4.06,
+    "outside": 6.02
+   },
+   "metrics": {
+    "nu_4m": {
+     "ratio": 2.87,
+     "raw_ratio": 3.154,
+     "median_a": 0.7203,
+     "median_b": 0.2284,
+     "tiles_a": 323,
+     "tiles_b": 540,
+     "matched_tiles_a": 318,
+     "matched_tiles_b": 231,
+     "strata": 3,
+     "buffered": true
+    },
+    "nu_8m": {
+     "ratio": 3.579,
+     "raw_ratio": 4.339,
+     "median_a": 1.1572,
+     "median_b": 0.2667,
+     "tiles_a": 323,
+     "tiles_b": 540,
+     "matched_tiles_a": 318,
+     "matched_tiles_b": 231,
+     "strata": 3,
+     "buffered": true
+    },
+    "nu_16m": {
+     "ratio": 3.841,
+     "raw_ratio": 4.926,
+     "median_a": 1.5455,
+     "median_b": 0.3137,
+     "tiles_a": 323,
+     "tiles_b": 540,
+     "matched_tiles_a": 318,
+     "matched_tiles_b": 231,
+     "strata": 3,
+     "buffered": true
+    },
+    "nu_32m": {
+     "ratio": 3.438,
+     "raw_ratio": 4.221,
+     "median_a": 1.6586,
+     "median_b": 0.393,
+     "tiles_a": 323,
+     "tiles_b": 540,
+     "matched_tiles_a": 318,
+     "matched_tiles_b": 231,
+     "strata": 3,
+     "buffered": true
+    },
+    "hurst": {
+     "ratio": 1.332,
+     "raw_ratio": 1.434,
+     "median_a": 0.3863,
+     "median_b": 0.2693,
+     "tiles_a": 323,
+     "tiles_b": 540,
+     "matched_tiles_a": 318,
+     "matched_tiles_b": 231,
+     "strata": 3,
+     "buffered": true
+    }
+   },
+   "vs_controls_nu_8m": 2.662,
+   "vs_rejected_nu_8m": 1.33
+  },
+  {
+   "site": "Utopia 40.8N 99.5E",
+   "dtm": "DTEEC_002175_2210_001410_2210_A01.IMG",
+   "title": "Layered deposits in impact crater",
+   "vetted": true,
+   "note": "",
+   "post_m": 1.0,
+   "slope_median_deg": {
+    "inside": 1.45,
+    "outside": 5.21
+   },
+   "metrics": {
+    "nu_4m": {
+     "ratio": 2.154,
+     "raw_ratio": 1.539,
+     "median_a": 0.488,
+     "median_b": 0.3171,
+     "tiles_a": 804,
+     "tiles_b": 1591,
+     "matched_tiles_a": 802,
+     "matched_tiles_b": 639,
+     "strata": 5,
+     "buffered": true
+    },
+    "nu_8m": {
+     "ratio": 2.377,
+     "raw_ratio": 1.616,
+     "median_a": 0.7521,
+     "median_b": 0.4654,
+     "tiles_a": 804,
+     "tiles_b": 1591,
+     "matched_tiles_a": 802,
+     "matched_tiles_b": 639,
+     "strata": 5,
+     "buffered": true
+    },
+    "nu_16m": {
+     "ratio": 2.452,
+     "raw_ratio": 1.482,
+     "median_a": 0.9288,
+     "median_b": 0.6269,
+     "tiles_a": 804,
+     "tiles_b": 1591,
+     "matched_tiles_a": 802,
+     "matched_tiles_b": 639,
+     "strata": 5,
+     "buffered": true
+    },
+    "nu_32m": {
+     "ratio": 2.367,
+     "raw_ratio": 1.196,
+     "median_a": 1.0513,
+     "median_b": 0.8791,
+     "tiles_a": 804,
+     "tiles_b": 1591,
+     "matched_tiles_a": 802,
+     "matched_tiles_b": 639,
+     "strata": 5,
+     "buffered": true
+    },
+    "hurst": {
+     "ratio": 1.12,
+     "raw_ratio": 0.717,
+     "median_a": 0.3419,
+     "median_b": 0.4768,
+     "tiles_a": 804,
+     "tiles_b": 1591,
+     "matched_tiles_a": 802,
+     "matched_tiles_b": 639,
+     "strata": 5,
+     "buffered": true
+    }
+   },
+   "vs_controls_nu_8m": 1.938,
+   "vs_rejected_nu_8m": 1.149
+  },
+  {
+   "site": "Arcadia 39.2N 195.6E",
+   "dtm": "DTEEC_061075_2195_061141_2195_A01.IMG",
+   "title": "Candidate Starship landing site",
+   "vetted": true,
+   "note": "",
+   "post_m": 1.0,
+   "slope_median_deg": {
+    "inside": 0.65,
+    "outside": 0.99
+   },
+   "metrics": {
+    "nu_4m": {
+     "ratio": 1.272,
+     "raw_ratio": 1.225,
+     "median_a": 0.4044,
+     "median_b": 0.33,
+     "tiles_a": 243,
+     "tiles_b": 1062,
+     "matched_tiles_a": 240,
+     "matched_tiles_b": 717,
+     "strata": 1,
+     "buffered": true
+    },
+    "nu_8m": {
+     "ratio": 1.303,
+     "raw_ratio": 1.248,
+     "median_a": 0.5972,
+     "median_b": 0.4785,
+     "tiles_a": 243,
+     "tiles_b": 1062,
+     "matched_tiles_a": 240,
+     "matched_tiles_b": 717,
+     "strata": 1,
+     "buffered": true
+    },
+    "nu_16m": {
+     "ratio": 1.295,
+     "raw_ratio": 1.226,
+     "median_a": 0.7165,
+     "median_b": 0.5845,
+     "tiles_a": 243,
+     "tiles_b": 1062,
+     "matched_tiles_a": 240,
+     "matched_tiles_b": 717,
+     "strata": 1,
+     "buffered": true
+    },
+    "nu_32m": {
+     "ratio": 1.262,
+     "raw_ratio": 1.167,
+     "median_a": 0.7662,
+     "median_b": 0.6563,
+     "tiles_a": 243,
+     "tiles_b": 1062,
+     "matched_tiles_a": 240,
+     "matched_tiles_b": 717,
+     "strata": 1,
+     "buffered": true
+    },
+    "hurst": {
+     "ratio": 0.97,
+     "raw_ratio": 0.86,
+     "median_a": 0.2951,
+     "median_b": 0.343,
+     "tiles_a": 243,
+     "tiles_b": 1062,
+     "matched_tiles_a": 240,
+     "matched_tiles_b": 717,
+     "strata": 1,
+     "buffered": true
+    }
+   },
+   "vs_controls_nu_8m": 1.621,
+   "vs_rejected_nu_8m": 0.987
+  },
+  {
+   "site": "Mamers Valles 37.1N 15.1E",
+   "dtm": "DTEEC_035618_2175_036884_2175_G01.IMG",
+   "title": "Ice and rock in crater",
+   "vetted": true,
+   "note": "",
+   "post_m": 1.0,
+   "slope_median_deg": {
+    "inside": 4.0,
+    "outside": 5.95
+   },
+   "metrics": {
+    "nu_4m": {
+     "ratio": 1.482,
+     "raw_ratio": 1.328,
+     "median_a": 0.4083,
+     "median_b": 0.3075,
+     "tiles_a": 44,
+     "tiles_b": 2620,
+     "matched_tiles_a": 40,
+     "matched_tiles_b": 421,
+     "strata": 2,
+     "buffered": true
+    },
+    "nu_8m": {
+     "ratio": 1.502,
+     "raw_ratio": 1.385,
+     "median_a": 0.6545,
+     "median_b": 0.4724,
+     "tiles_a": 44,
+     "tiles_b": 2620,
+     "matched_tiles_a": 40,
+     "matched_tiles_b": 421,
+     "strata": 2,
+     "buffered": true
+    },
+    "nu_16m": {
+     "ratio": 1.314,
+     "raw_ratio": 1.267,
+     "median_a": 0.7979,
+     "median_b": 0.63,
+     "tiles_a": 44,
+     "tiles_b": 2620,
+     "matched_tiles_a": 40,
+     "matched_tiles_b": 421,
+     "strata": 2,
+     "buffered": true
+    },
+    "nu_32m": {
+     "ratio": 1.163,
+     "raw_ratio": 1.063,
+     "median_a": 0.8939,
+     "median_b": 0.8413,
+     "tiles_a": 44,
+     "tiles_b": 2620,
+     "matched_tiles_a": 40,
+     "matched_tiles_b": 421,
+     "strata": 2,
+     "buffered": true
+    },
+    "hurst": {
+     "ratio": 0.728,
+     "raw_ratio": 0.729,
+     "median_a": 0.3631,
+     "median_b": 0.4978,
+     "tiles_a": 44,
+     "tiles_b": 2620,
+     "matched_tiles_a": 40,
+     "matched_tiles_b": 421,
+     "strata": 2,
+     "buffered": true
+    }
+   },
+   "vs_controls_nu_8m": 1.934,
+   "vs_rejected_nu_8m": 0.956
+  },
+  {
+   "site": "Amazonis 40.5N 193.4E",
+   "dtm": "DTEEC_035651_2210_036917_2210_A01.IMG",
+   "title": "Doubly-terraced crater",
+   "vetted": false,
+   "note": "flagged by the classifier, not vetted",
+   "post_m": 1.0,
+   "slope_median_deg": {
+    "inside": 0.75,
+    "outside": 0.86
+   },
+   "metrics": {
+    "nu_4m": {
+     "ratio": 2.09,
+     "raw_ratio": 2.096,
+     "median_a": 0.5073,
+     "median_b": 0.242,
+     "tiles_a": 351,
+     "tiles_b": 158,
+     "matched_tiles_a": 344,
+     "matched_tiles_b": 151,
+     "strata": 1,
+     "buffered": true
+    },
+    "nu_8m": {
+     "ratio": 2.284,
+     "raw_ratio": 2.308,
+     "median_a": 0.7374,
+     "median_b": 0.3195,
+     "tiles_a": 351,
+     "tiles_b": 158,
+     "matched_tiles_a": 344,
+     "matched_tiles_b": 151,
+     "strata": 1,
+     "buffered": true
+    },
+    "nu_16m": {
+     "ratio": 2.283,
+     "raw_ratio": 2.281,
+     "median_a": 0.8636,
+     "median_b": 0.3787,
+     "tiles_a": 351,
+     "tiles_b": 158,
+     "matched_tiles_a": 344,
+     "matched_tiles_b": 151,
+     "strata": 1,
+     "buffered": true
+    },
+    "nu_32m": {
+     "ratio": 1.916,
+     "raw_ratio": 1.932,
+     "median_a": 0.9112,
+     "median_b": 0.4716,
+     "tiles_a": 351,
+     "tiles_b": 158,
+     "matched_tiles_a": 344,
+     "matched_tiles_b": 151,
+     "strata": 1,
+     "buffered": true
+    },
+    "hurst": {
+     "ratio": 0.954,
+     "raw_ratio": 0.939,
+     "median_a": 0.2748,
+     "median_b": 0.2927,
+     "tiles_a": 351,
+     "tiles_b": 158,
+     "matched_tiles_a": 344,
+     "matched_tiles_b": 151,
+     "strata": 1,
+     "buffered": true
+    }
+   },
+   "vs_controls_nu_8m": 1.973,
+   "vs_rejected_nu_8m": 1.201
+  },
+  {
+   "site": "Deuteronilus 41.0N 34.6E",
+   "dtm": "DTEED_042725_2210_042435_2210_A01.IMG",
+   "title": "Lineated valley floor material",
+   "vetted": true,
+   "note": "",
+   "post_m": 2.0,
+   "slope_median_deg": {
+    "inside": 0.87,
+    "outside": 1.17
+   },
+   "metrics": {
+    "nu_4m": {
+     "ratio": 1.16,
+     "raw_ratio": 1.196,
+     "median_a": 0.5069,
+     "median_b": 0.4238,
+     "tiles_a": 58,
+     "tiles_b": 3152,
+     "matched_tiles_a": 49,
+     "matched_tiles_b": 2566,
+     "strata": 2,
+     "buffered": true
+    },
+    "nu_8m": {
+     "ratio": 1.157,
+     "raw_ratio": 1.191,
+     "median_a": 0.8669,
+     "median_b": 0.7278,
+     "tiles_a": 58,
+     "tiles_b": 3152,
+     "matched_tiles_a": 49,
+     "matched_tiles_b": 2566,
+     "strata": 2,
+     "buffered": true
+    },
+    "nu_16m": {
+     "ratio": 1.129,
+     "raw_ratio": 1.126,
+     "median_a": 1.2245,
+     "median_b": 1.0878,
+     "tiles_a": 58,
+     "tiles_b": 3152,
+     "matched_tiles_a": 49,
+     "matched_tiles_b": 2566,
+     "strata": 2,
+     "buffered": true
+    },
+    "nu_32m": {
+     "ratio": 1.028,
+     "raw_ratio": 1.028,
+     "median_a": 1.4385,
+     "median_b": 1.3998,
+     "tiles_a": 58,
+     "tiles_b": 3152,
+     "matched_tiles_a": 49,
+     "matched_tiles_b": 2566,
+     "strata": 2,
+     "buffered": true
+    },
+    "hurst": {
+     "ratio": 0.861,
+     "raw_ratio": 0.835,
+     "median_a": 0.5121,
+     "median_b": 0.6135,
+     "tiles_a": 58,
+     "tiles_b": 3152,
+     "matched_tiles_a": 49,
+     "matched_tiles_b": 2566,
+     "strata": 2,
+     "buffered": true
+    }
+   },
+   "vs_controls_nu_8m": 2.278,
+   "vs_rejected_nu_8m": 1.349
+  }
+ ],
+ "across_sites": {
+  "all": {
+   "nu_4m": {
+    "sites": 12,
+    "geo_mean_ratio": 1.708,
+    "sites_above_1": 12,
+    "sign_flip_p": 0.0005,
+    "null_fake_site_p5_p95": [
+     0.881,
+     1.131
+    ],
+    "null_p": 5e-05
+   },
+   "nu_8m": {
+    "sites": 12,
+    "geo_mean_ratio": 1.798,
+    "sites_above_1": 12,
+    "sign_flip_p": 0.0005,
+    "null_fake_site_p5_p95": [
+     0.869,
+     1.144
+    ],
+    "null_p": 5e-05
+   },
+   "nu_16m": {
+    "sites": 12,
+    "geo_mean_ratio": 1.707,
+    "sites_above_1": 12,
+    "sign_flip_p": 0.0005,
+    "null_fake_site_p5_p95": [
+     0.852,
+     1.159
+    ],
+    "null_p": 5e-05
+   },
+   "nu_32m": {
+    "sites": 12,
+    "geo_mean_ratio": 1.463,
+    "sites_above_1": 11,
+    "sign_flip_p": 0.0073,
+    "null_fake_site_p5_p95": [
+     0.843,
+     1.165
+    ],
+    "null_p": 5e-05
+   },
+   "hurst": {
+    "sites": 12,
+    "geo_mean_ratio": 0.837,
+    "sites_above_1": 2,
+    "sign_flip_p": 0.0381,
+    "null_fake_site_p5_p95": [
+     0.907,
+     1.092
+    ],
+    "null_p": 5e-05
+   }
+  },
+  "vetted": {
+   "nu_4m": {
+    "sites": 11,
+    "geo_mean_ratio": 1.677,
+    "sites_above_1": 11,
+    "sign_flip_p": 0.001,
+    "null_fake_site_p5_p95": [
+     0.881,
+     1.131
+    ],
+    "null_p": 5e-05
+   },
+   "nu_8m": {
+    "sites": 11,
+    "geo_mean_ratio": 1.759,
+    "sites_above_1": 11,
+    "sign_flip_p": 0.001,
+    "null_fake_site_p5_p95": [
+     0.869,
+     1.144
+    ],
+    "null_p": 5e-05
+   },
+   "nu_16m": {
+    "sites": 11,
+    "geo_mean_ratio": 1.662,
+    "sites_above_1": 11,
+    "sign_flip_p": 0.001,
+    "null_fake_site_p5_p95": [
+     0.852,
+     1.159
+    ],
+    "null_p": 5e-05
+   },
+   "nu_32m": {
+    "sites": 11,
+    "geo_mean_ratio": 1.428,
+    "sites_above_1": 10,
+    "sign_flip_p": 0.0146,
+    "null_fake_site_p5_p95": [
+     0.843,
+     1.165
+    ],
+    "null_p": 5e-05
+   },
+   "hurst": {
+    "sites": 11,
+    "geo_mean_ratio": 0.827,
+    "sites_above_1": 2,
+    "sign_flip_p": 0.0439,
+    "null_fake_site_p5_p95": [
+     0.907,
+     1.092
+    ],
+    "null_p": 5e-05
+   }
+  }
+ },
+ "pooled": {
+  "vs_controls": {
+   "nu_4m": {
+    "ratio": 2.116,
+    "raw_ratio": 2.103,
+    "median_a": 0.5578,
+    "median_b": 0.2653,
+    "tiles_a": 8036,
+    "tiles_b": 15715,
+    "matched_tiles_a": 8036,
+    "matched_tiles_b": 15268,
+    "strata": 9,
+    "buffered": true
+   },
+   "nu_8m": {
+    "ratio": 2.215,
+    "raw_ratio": 2.21,
+    "median_a": 0.8616,
+    "median_b": 0.3899,
+    "tiles_a": 8036,
+    "tiles_b": 15715,
+    "matched_tiles_a": 8036,
+    "matched_tiles_b": 15268,
+    "strata": 9,
+    "buffered": true
+   },
+   "nu_16m": {
+    "ratio": 2.117,
+    "raw_ratio": 2.07,
+    "median_a": 1.064,
+    "median_b": 0.514,
+    "tiles_a": 8036,
+    "tiles_b": 15715,
+    "matched_tiles_a": 8036,
+    "matched_tiles_b": 15268,
+    "strata": 9,
+    "buffered": true
+   },
+   "nu_32m": {
+    "ratio": 1.896,
+    "raw_ratio": 1.834,
+    "median_a": 1.1629,
+    "median_b": 0.634,
+    "tiles_a": 8036,
+    "tiles_b": 15715,
+    "matched_tiles_a": 8036,
+    "matched_tiles_b": 15268,
+    "strata": 9,
+    "buffered": true
+   },
+   "hurst": {
+    "ratio": 0.802,
+    "raw_ratio": 0.772,
+    "median_a": 0.3208,
+    "median_b": 0.4153,
+    "tiles_a": 8036,
+    "tiles_b": 15715,
+    "matched_tiles_a": 8036,
+    "matched_tiles_b": 15268,
+    "strata": 9,
+    "buffered": true
+   }
+  },
+  "vs_rejected_scenes": {
+   "nu_4m": {
+    "ratio": 1.316,
+    "raw_ratio": 1.158,
+    "median_a": 0.5578,
+    "median_b": 0.4817,
+    "tiles_a": 8036,
+    "tiles_b": 41848,
+    "matched_tiles_a": 8036,
+    "matched_tiles_b": 36652,
+    "strata": 9,
+    "buffered": true
+   },
+   "nu_8m": {
+    "ratio": 1.364,
+    "raw_ratio": 1.216,
+    "median_a": 0.8616,
+    "median_b": 0.7087,
+    "tiles_a": 8036,
+    "tiles_b": 41848,
+    "matched_tiles_a": 8036,
+    "matched_tiles_b": 36652,
+    "strata": 9,
+    "buffered": true
+   },
+   "nu_16m": {
+    "ratio": 1.301,
+    "raw_ratio": 1.126,
+    "median_a": 1.064,
+    "median_b": 0.9447,
+    "tiles_a": 8036,
+    "tiles_b": 41848,
+    "matched_tiles_a": 8036,
+    "matched_tiles_b": 36652,
+    "strata": 9,
+    "buffered": true
+   },
+   "nu_32m": {
+    "ratio": 1.195,
+    "raw_ratio": 0.988,
+    "median_a": 1.1629,
+    "median_b": 1.177,
+    "tiles_a": 8036,
+    "tiles_b": 41848,
+    "matched_tiles_a": 8036,
+    "matched_tiles_b": 36652,
+    "strata": 9,
+    "buffered": true
+   },
+   "hurst": {
+    "ratio": 0.819,
+    "raw_ratio": 0.748,
+    "median_a": 0.3208,
+    "median_b": 0.4288,
+    "tiles_a": 8036,
+    "tiles_b": 41848,
+    "matched_tiles_a": 8036,
+    "matched_tiles_b": 36652,
+    "strata": 9,
+    "buffered": true
+   }
+  },
+  "vs_lookalike_patches": {
+   "nu_4m": {
+    "ratio": 1.36,
+    "raw_ratio": 1.323,
+    "median_a": 0.5578,
+    "median_b": 0.4217,
+    "tiles_a": 8036,
+    "tiles_b": 487,
+    "matched_tiles_a": 8030,
+    "matched_tiles_b": 445,
+    "strata": 8,
+    "buffered": false
+   },
+   "nu_8m": {
+    "ratio": 1.537,
+    "raw_ratio": 1.47,
+    "median_a": 0.8616,
+    "median_b": 0.586,
+    "tiles_a": 8036,
+    "tiles_b": 487,
+    "matched_tiles_a": 8030,
+    "matched_tiles_b": 445,
+    "strata": 8,
+    "buffered": false
+   },
+   "nu_16m": {
+    "ratio": 1.334,
+    "raw_ratio": 1.264,
+    "median_a": 1.064,
+    "median_b": 0.8416,
+    "tiles_a": 8036,
+    "tiles_b": 487,
+    "matched_tiles_a": 8030,
+    "matched_tiles_b": 445,
+    "strata": 8,
+    "buffered": false
+   },
+   "nu_32m": {
+    "ratio": 1.136,
+    "raw_ratio": 1.047,
+    "median_a": 1.1629,
+    "median_b": 1.111,
+    "tiles_a": 8036,
+    "tiles_b": 487,
+    "matched_tiles_a": 8030,
+    "matched_tiles_b": 445,
+    "strata": 8,
+    "buffered": false
+   },
+   "hurst": {
+    "ratio": 0.721,
+    "raw_ratio": 0.68,
+    "median_a": 0.3208,
+    "median_b": 0.4717,
+    "tiles_a": 8036,
+    "tiles_b": 487,
+    "matched_tiles_a": 8030,
+    "matched_tiles_b": 445,
+    "strata": 8,
+    "buffered": false
+   }
+  },
+  "lookalike_vs_their_outside": {
+   "nu_4m": {
+    "ratio": 0.796,
+    "raw_ratio": 0.757,
+    "median_a": 0.4217,
+    "median_b": 0.5574,
+    "tiles_a": 487,
+    "tiles_b": 15150,
+    "matched_tiles_a": 477,
+    "matched_tiles_b": 12011,
+    "strata": 11,
+    "buffered": false
+   },
+   "nu_8m": {
+    "ratio": 0.78,
+    "raw_ratio": 0.735,
+    "median_a": 0.586,
+    "median_b": 0.7974,
+    "tiles_a": 487,
+    "tiles_b": 15150,
+    "matched_tiles_a": 477,
+    "matched_tiles_b": 12011,
+    "strata": 11,
+    "buffered": false
+   },
+   "nu_16m": {
+    "ratio": 0.869,
+    "raw_ratio": 0.794,
+    "median_a": 0.8416,
+    "median_b": 1.0602,
+    "tiles_a": 487,
+    "tiles_b": 15150,
+    "matched_tiles_a": 477,
+    "matched_tiles_b": 12011,
+    "strata": 11,
+    "buffered": false
+   },
+   "nu_32m": {
+    "ratio": 0.948,
+    "raw_ratio": 0.831,
+    "median_a": 1.111,
+    "median_b": 1.3362,
+    "tiles_a": 487,
+    "tiles_b": 15150,
+    "matched_tiles_a": 477,
+    "matched_tiles_b": 12011,
+    "strata": 11,
+    "buffered": false
+   },
+   "hurst": {
+    "ratio": 1.152,
+    "raw_ratio": 1.04,
+    "median_a": 0.4717,
+    "median_b": 0.4537,
+    "tiles_a": 487,
+    "tiles_b": 15150,
+    "matched_tiles_a": 477,
+    "matched_tiles_b": 12011,
+    "strata": 11,
+    "buffered": false
+   }
+  }
+ },
+ "scenes": [
+  {
+   "dtm": "DTEED_077488_2205_016287_2205_A01.IMG",
+   "kind": "brain_coral",
+   "site": "Deuteronilus 40.0N 15.5E",
+   "title": "Lineated valley floor material",
+   "note": "",
+   "tiles": {
+    "inside": 3284,
+    "outside": 1311
+   },
+   "slope_median_deg": 1.7,
+   "nu_8m_median": 1.0033,
+   "hurst_median": 0.318
+  },
+  {
+   "dtm": "DTEEC_062519_2210_062730_2210_A01.IMG",
+   "kind": "brain_coral",
+   "site": "Deuteronilus 40.4N 15.5E",
+   "title": "Lineated valley floor material",
+   "note": "",
+   "tiles": {
+    "outside": 1584,
+    "inside": 1034
+   },
+   "slope_median_deg": 2.25,
+   "nu_8m_median": 0.7957,
+   "hurst_median": 0.427
+  },
+  {
+   "dtm": "DTEEC_028531_2205_016782_2205_A01.IMG",
+   "kind": "brain_coral",
+   "site": "Erebus Montes 40.1N 182.4E",
+   "title": "Northern plains west of Erebus Montes",
+   "note": "",
+   "tiles": {
+    "outside": 2860,
+    "inside": 1950
+   },
+   "slope_median_deg": 0.98,
+   "nu_8m_median": 0.5149,
+   "hurst_median": 0.388
+  },
+  {
+   "dtm": "DTEEC_033165_2195_032875_2195_A01.IMG",
+   "kind": "brain_coral",
+   "site": "Deuteronilus 39.3N 24.7E",
+   "title": "Viscous flow",
+   "note": "",
+   "tiles": {
+    "inside": 1998,
+    "outside": 1900
+   },
+   "slope_median_deg": 2.4,
+   "nu_8m_median": 0.6996,
+   "hurst_median": 0.326
+  },
+  {
+   "dtm": "DTEEC_033653_2225_033363_2225_A01.IMG",
+   "kind": "brain_coral",
+   "site": "Protonilus 42.1N 18.5E",
+   "title": "Ice-rich lobate debris apron",
+   "note": "",
+   "tiles": {
+    "inside": 2498,
+    "outside": 1620
+   },
+   "slope_median_deg": 2.09,
+   "nu_8m_median": 0.7076,
+   "hurst_median": 0.45
+  },
+  {
+   "dtm": "DTEEC_035862_2195_035928_2195_A01.IMG",
+   "kind": "brain_coral",
+   "site": "Arcadia 39.1N 192.9E",
+   "title": "Terraced crater in Arcadia",
+   "note": "",
+   "tiles": {
+    "inside": 1529,
+    "outside": 1169
+   },
+   "slope_median_deg": 0.72,
+   "nu_8m_median": 0.4525,
+   "hurst_median": 0.317
+  },
+  {
+   "dtm": "DTEEC_046707_2220_055146_2220_A01.IMG",
+   "kind": "brain_coral",
+   "site": "Protonilus 41.5N 48.7E",
+   "title": "Candidate recent impact site",
+   "note": "",
+   "tiles": {
+    "outside": 734,
+    "inside": 470
+   },
+   "slope_median_deg": 4.86,
+   "nu_8m_median": 0.6485,
+   "hurst_median": 0.341
+  },
+  {
+   "dtm": "DTEEC_002175_2210_001410_2210_A01.IMG",
+   "kind": "brain_coral",
+   "site": "Utopia 40.8N 99.5E",
+   "title": "Layered deposits in impact crater",
+   "note": "",
+   "tiles": {
+    "outside": 2175,
+    "inside": 1349
+   },
+   "slope_median_deg": 2.41,
+   "nu_8m_median": 0.6239,
+   "hurst_median": 0.394
+  },
+  {
+   "dtm": "DTEEC_061075_2195_061141_2195_A01.IMG",
+   "kind": "brain_coral",
+   "site": "Arcadia 39.2N 195.6E",
+   "title": "Candidate Starship landing site",
+   "note": "",
+   "tiles": {
+    "outside": 2285,
+    "inside": 1384
+   },
+   "slope_median_deg": 0.82,
+   "nu_8m_median": 0.5673,
+   "hurst_median": 0.337
+  },
+  {
+   "dtm": "DTEEC_035618_2175_036884_2175_G01.IMG",
+   "kind": "brain_coral",
+   "site": "Mamers Valles 37.1N 15.1E",
+   "title": "Ice and rock in crater",
+   "note": "",
+   "tiles": {
+    "outside": 2994,
+    "inside": 181
+   },
+   "slope_median_deg": 5.5,
+   "nu_8m_median": 0.4885,
+   "hurst_median": 0.478
+  },
+  {
+   "dtm": "DTEEC_035651_2210_036917_2210_A01.IMG",
+   "kind": "brain_coral",
+   "site": "Amazonis 40.5N 193.4E",
+   "title": "Doubly-terraced crater",
+   "note": "flagged by the classifier, not vetted",
+   "tiles": {
+    "inside": 1206,
+    "outside": 806
+   },
+   "slope_median_deg": 0.8,
+   "nu_8m_median": 0.4773,
+   "hurst_median": 0.277
+  },
+  {
+   "dtm": "DTEED_042725_2210_042435_2210_A01.IMG",
+   "kind": "brain_coral",
+   "site": "Deuteronilus 41.0N 34.6E",
+   "title": "Lineated valley floor material",
+   "note": "",
+   "tiles": {
+    "outside": 4647,
+    "inside": 1034
+   },
+   "slope_median_deg": 1.11,
+   "nu_8m_median": 0.7702,
+   "hurst_median": 0.559
+  },
+  {
+   "dtm": "DTEEC_042618_2210_042539_2210_U01.IMG",
+   "kind": "control",
+   "site": "Utopia 40.8N",
+   "title": "Crevasse-like features Utopia",
+   "note": "",
+   "tiles": {
+    "outside": 5563
+   },
+   "slope_median_deg": 1.75,
+   "nu_8m_median": 0.3184,
+   "hurst_median": 0.587
+  },
+  {
+   "dtm": "DTEEC_033963_2230_033818_2230_A01.IMG",
+   "kind": "control",
+   "site": "Arcadia 42.5N",
+   "title": "Possible terraced crater in Arcadia",
+   "note": "",
+   "tiles": {
+    "outside": 3736
+   },
+   "slope_median_deg": 0.63,
+   "nu_8m_median": 0.3739,
+   "hurst_median": 0.27
+  },
+  {
+   "dtm": "DTEEC_080745_2240_016142_2240_A01.IMG",
+   "kind": "control",
+   "site": "Deuteronilus 43.7N",
+   "title": "Sinuous ridge at lineated valley fill",
+   "note": "",
+   "tiles": {
+    "outside": 4887
+   },
+   "slope_median_deg": 1.48,
+   "nu_8m_median": 0.7443,
+   "hurst_median": 0.388
+  },
+  {
+   "dtm": "DTEEC_072039_2190_072250_2190_A01.IMG",
+   "kind": "control",
+   "site": "Utopia 38.6N",
+   "title": "Terraced crater in Utopia",
+   "note": "",
+   "tiles": {
+    "outside": 2784
+   },
+   "slope_median_deg": 0.7,
+   "nu_8m_median": 0.2991,
+   "hurst_median": 0.318
+  },
+  {
+   "dtm": "DTEEC_018856_2185_018144_2185_A01.IMG",
+   "kind": "rejected",
+   "site": "Nilosyrtis 38.0N 75.6E",
+   "title": "Hollows and ridges in Nilosyrtis",
+   "note": "",
+   "tiles": {
+    "outside": 3281,
+    "inside": 412
+   },
+   "slope_median_deg": 2.06,
+   "nu_8m_median": 0.5141,
+   "hurst_median": 0.496
+  },
+  {
+   "dtm": "DTEEC_019018_2210_018728_2210_A01.IMG",
+   "kind": "rejected",
+   "site": "Acidalia 40.6N 332.3E",
+   "title": "Mounds with flows in Acidalia",
+   "note": "",
+   "tiles": {
+    "outside": 3694
+   },
+   "slope_median_deg": 1.02,
+   "nu_8m_median": 0.4782,
+   "hurst_median": 0.332
+  },
+  {
+   "dtm": "DTEEC_019503_2210_019213_2210_A01.IMG",
+   "kind": "rejected",
+   "site": "Protonilus 40.9N 51.4E",
+   "title": "Debris flow",
+   "note": "",
+   "tiles": {
+    "outside": 3959,
+    "inside": 65
+   },
+   "slope_median_deg": 13.51,
+   "nu_8m_median": 0.8744,
+   "hurst_median": 0.543
+  },
+  {
+   "dtm": "DTEEC_028360_2085_028993_2085_A01.IMG",
+   "kind": "rejected",
+   "site": "Elysium 28.4N 172.4E",
+   "title": "Flow boundary in Elysium Planitia",
+   "note": "",
+   "tiles": {
+    "outside": 5842
+   },
+   "slope_median_deg": 1.36,
+   "nu_8m_median": 0.4568,
+   "hurst_median": 0.343
+  },
+  {
+   "dtm": "DTEEC_041222_2210_040787_2210_A01.IMG",
+   "kind": "rejected",
+   "site": "Deuteronilus 40.7N 30.2E",
+   "title": "Features from alcove in Deuteronilus",
+   "note": "",
+   "tiles": {
+    "outside": 4270,
+    "inside": 4
+   },
+   "slope_median_deg": 7.77,
+   "nu_8m_median": 0.7259,
+   "hurst_median": 0.471
+  },
+  {
+   "dtm": "DTEEC_007096_2215_006806_2215_A01.IMG",
+   "kind": "rejected",
+   "site": "Deuteronilus 41.2N 29.5E",
+   "title": "Lobate flows from alcoves",
+   "note": "classifier covered 36%; rejected",
+   "tiles": {
+    "outside": 5822
+   },
+   "slope_median_deg": 3.02,
+   "nu_8m_median": 1.0482,
+   "hurst_median": 0.416
+  },
+  {
+   "dtm": "DTEEC_046666_2125_046521_2125_A01.IMG",
+   "kind": "rejected",
+   "site": "Utopia 32.4N 87.3E",
+   "title": "Landforms in Utopia",
+   "note": "possibly mantled brain coral (Alex)",
+   "tiles": {
+    "outside": 4596
+   },
+   "slope_median_deg": 0.75,
+   "nu_8m_median": 0.6374,
+   "hurst_median": 0.39
+  },
+  {
+   "dtm": "DTEEC_055537_2100_047164_2100_A01.IMG",
+   "kind": "rejected",
+   "site": "Phlegra 29.7N 173.9E",
+   "title": "Terrain in Phlegra",
+   "note": "",
+   "tiles": {
+    "outside": 3640,
+    "inside": 6
+   },
+   "slope_median_deg": 2.13,
+   "nu_8m_median": 0.9213,
+   "hurst_median": 0.308
+  },
+  {
+   "dtm": "DTEEC_059507_2155_058795_2155_A01.IMG",
+   "kind": "rejected",
+   "site": "Phlegra 35.2N 164.0E",
+   "title": "Smooth area in Phlegra Montes",
+   "note": "",
+   "tiles": {
+    "outside": 4713
+   },
+   "slope_median_deg": 2.57,
+   "nu_8m_median": 1.1158,
+   "hurst_median": 0.473
+  },
+  {
+   "dtm": "DTEEC_058874_2160_059296_2160_A01.IMG",
+   "kind": "rejected",
+   "site": "Phlegra 35.8N 164.0E",
+   "title": "Landing site in Phlegra Montes",
+   "note": "",
+   "tiles": {
+    "outside": 2748
+   },
+   "slope_median_deg": 2.31,
+   "nu_8m_median": 0.5798,
+   "hurst_median": 0.484
+  },
+  {
+   "dtm": "DTEEC_060707_2160_060773_2160_A01.IMG",
+   "kind": "rejected",
+   "site": "Phlegra 35.5N 163.6E",
+   "title": "Starship site at Phlegra",
+   "note": "",
+   "tiles": {
+    "outside": 3841
+   },
+   "slope_median_deg": 1.96,
+   "nu_8m_median": 1.0257,
+   "hurst_median": 0.54
+  }
+ ]
+}

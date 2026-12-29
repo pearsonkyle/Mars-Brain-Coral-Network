@@ -1,0 +1,32 @@
+reference,name,bd1500,bd1930,bd2300
+h2o_ice,Water ice,0.1336,0.06764,-0.06141
+co2_ice,CO2 ice,0.07714,0.1381,-0.1187
+gypsum,Gypsum,0.0383,0.2633,-0.1376
+bassanite,Bassanite,0.0005829,0.05922,-0.02727
+poly_hyd_sulf,Polyhydrated sulfate,0.001221,0.04098,-0.03197
+mono_hyd_sulf,Monohydrated sulfate,0.0185,-0.01753,-0.06891
+jarosite,Jarosite,-0.007878,0.003771,-0.02425
+alunite,Alunite,0.02434,0.02621,-0.09554
+hydrox_fe_sulf,Hydroxylated Fe sulfate,0.02804,0.01016,-0.04984
+mg_smectite,Mg smectite,-0.01061,0.03135,0.02113
+fe_smectite,Fe smectite,0.01092,0.04042,0.008213
+al_smectite,Al smectite,-0.005897,0.07246,-0.04117
+kaolinite,Kaolinite,-0.01656,0.04324,-0.01209
+chlorite,Chlorite,0.00239,0.01578,0.01295
+serpentine,Serpentine,-0.01559,0.005825,0.002366
+talc,Talc,-0.006557,0.03117,0.03811
+illite_muscovite,Illite / muscovite,-0.01246,0.01329,0.01209
+margarite,Margarite,-0.006592,0.0001288,-0.006615
+prehnite,Prehnite,-0.008486,0.006476,0.02412
+epidote,Epidote,-0.01434,0.02732,0.03741
+analcime,Analcime,-0.01148,0.0575,-0.02132
+hydrated_silica,Hydrated silica,0.001955,0.03482,0.0005265
+mg_carbonate,Mg carbonate,-0.008048,0.0543,0.06044
+fe_ca_carbonate,Fe/Ca carbonate,-0.001739,0.01654,0.00804
+chloride,Chloride,-0.005571,0.0005013,0.01035
+hematite,Hematite,-0.005853,0.0207,-0.006557
+mg_olivine,Mg olivine,-0.0495,-0.005231,-0.007406
+fe_olivine,Fe olivine,0.06915,-0.004026,0.005834
+lcp,Low-Ca pyroxene,0.004399,0.0002633,0.01757
+hcp,High-Ca pyroxene,-0.01368,0.0003427,0.007221
+plagioclase,Plagioclase,-0.01201,-0.008772,0.005567

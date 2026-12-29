@@ -1,0 +1,5 @@
+vetting,kind,images,median,lowest,highest,positive,with_null,above_null,below_null,images_placed,images_tried
+maybe,brightness,2,0.5535,0.4766,0.6304,2,1,1,0,3,7
+maybe,colour,1,-0.1481,-0.1481,-0.1481,0,1,0,0,3,7
+yes,brightness,7,0.6151,-0.4019,4.0215,5,7,1,0,9,12
+yes,colour,2,-0.4942,-0.6646,-0.3238,0,2,0,0,9,12

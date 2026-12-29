@@ -1,0 +1,17 @@
+map,band,median,coverage
+albedo_r1080,30-50 N (brain coral latitudes),0.3488,0.9641
+albedo_r1080,30-50 S,0.2207,0.9834
+albedo_r1080,60-75 N,0.2726,0.9802
+albedo_r1080,80-90 N (polar cap),0.4466,0.9999
+ferric_bd530,30-50 N (brain coral latitudes),0.2029,0.8686
+ferric_bd530,30-50 S,0.119,0.8175
+ferric_bd530,60-75 N,0.179,0.9673
+ferric_bd530,80-90 N (polar cap),0.115,0.3187
+ferric_nnphs,30-50 N (brain coral latitudes),1.008,0.8686
+ferric_nnphs,30-50 S,0.9736,0.8177
+ferric_nnphs,60-75 N,0.9997,0.9678
+ferric_nnphs,80-90 N (polar cap),0.9905,0.3256
+pyroxene_bd2000,30-50 N (brain coral latitudes),0.02477,0.1978
+pyroxene_bd2000,30-50 S,0.02996,0.7687
+pyroxene_bd2000,60-75 N,0.01995,0.2646
+pyroxene_bd2000,80-90 N (polar cap),0.02528,0.1031

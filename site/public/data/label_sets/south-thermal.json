@@ -1,0 +1,128 @@
+{
+ "name": "south-thermal",
+ "title": "Southern candidates for the thermal tests",
+ "description": "Classifier candidates south of 25°S with a THEMIS inertia measurement, one image per place, balanced over latitude and candidate strength. Label each as you would any image; the answers say which southern places the thermal results can rest on.",
+ "seed": 1,
+ "items": [
+  {
+   "id": "ESP_045495_1500",
+   "stratum": "most imaged place"
+  },
+  {
+   "id": "ESP_066528_1450",
+   "stratum": "25–35°S strong"
+  },
+  {
+   "id": "ESP_057555_1505",
+   "stratum": "25–35°S weak"
+  },
+  {
+   "id": "ESP_066538_1415",
+   "stratum": "35–40°S strong"
+  },
+  {
+   "id": "ESP_016696_1400",
+   "stratum": "35–40°S weak"
+  },
+  {
+   "id": "ESP_057712_1375",
+   "stratum": "40–45°S strong"
+  },
+  {
+   "id": "ESP_013618_1385",
+   "stratum": "40–45°S weak"
+  },
+  {
+   "id": "ESP_046722_1255",
+   "stratum": "45–60°S strong"
+  },
+  {
+   "id": "ESP_064833_1335",
+   "stratum": "45–60°S weak"
+  },
+  {
+   "id": "ESP_056826_1445",
+   "stratum": "25–35°S strong"
+  },
+  {
+   "id": "ESP_028417_1520",
+   "stratum": "25–35°S weak"
+  },
+  {
+   "id": "ESP_016675_1410",
+   "stratum": "35–40°S strong"
+  },
+  {
+   "id": "ESP_047038_1440",
+   "stratum": "35–40°S weak"
+  },
+  {
+   "id": "ESP_073697_1385",
+   "stratum": "40–45°S strong"
+  },
+  {
+   "id": "ESP_064173_1375",
+   "stratum": "40–45°S weak"
+  },
+  {
+   "id": "ESP_028709_1250",
+   "stratum": "45–60°S weak"
+  },
+  {
+   "id": "ESP_045007_1500",
+   "stratum": "25–35°S strong"
+  },
+  {
+   "id": "ESP_047674_1520",
+   "stratum": "25–35°S weak"
+  },
+  {
+   "id": "ESP_021475_1405",
+   "stratum": "35–40°S strong"
+  },
+  {
+   "id": "ESP_077392_1435",
+   "stratum": "35–40°S weak"
+  },
+  {
+   "id": "ESP_075555_1355",
+   "stratum": "40–45°S strong"
+  },
+  {
+   "id": "ESP_015964_1375",
+   "stratum": "40–45°S weak"
+  },
+  {
+   "id": "ESP_030045_1340",
+   "stratum": "45–60°S weak"
+  },
+  {
+   "id": "ESP_012460_1470",
+   "stratum": "25–35°S strong"
+  },
+  {
+   "id": "ESP_066066_1485",
+   "stratum": "25–35°S weak"
+  },
+  {
+   "id": "ESP_057444_1420",
+   "stratum": "35–40°S strong"
+  },
+  {
+   "id": "ESP_033964_1410",
+   "stratum": "35–40°S weak"
+  },
+  {
+   "id": "ESP_028429_1395",
+   "stratum": "40–45°S strong"
+  },
+  {
+   "id": "ESP_066548_1395",
+   "stratum": "40–45°S weak"
+  },
+  {
+   "id": "ESP_040629_1340",
+   "stratum": "45–60°S weak"
+  }
+ ]
+}
