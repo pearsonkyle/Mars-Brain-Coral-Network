@@ -7,6 +7,8 @@ output/*/*.jp2
 *.DS_Store
 *.pdf
 __pycache__/
+.pytest_cache/
+climate/data/
 
 # small JPEG 2000 test fixtures
 !site/src/jp2/fixtures/*.jp2

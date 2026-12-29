@@ -1,0 +1,6 @@
+# Lint settings for the climate/ module, its tests and scripts.
+line-length = 120
+# Applies to climate/ only; the rest of the repository uses ruff defaults.
+
+[lint]
+select = ["E", "F", "I", "W", "UP", "B"]
