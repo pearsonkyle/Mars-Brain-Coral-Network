@@ -1,0 +1,6 @@
+# Lint settings for the climate/ module, its tests and scripts.
+line-length = 120
+include = ["climate/**/*.py", "tests/**/*.py", "scripts/**/*.py"]
+
+[lint]
+select = ["E", "F", "I", "W", "UP", "B"]
