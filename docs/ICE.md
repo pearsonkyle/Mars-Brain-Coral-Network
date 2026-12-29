@@ -93,37 +93,37 @@ A small new crater reaches about a tenth of its diameter (0.1; 0.2 as the genero
 
 Mars-Liquid-Water-Climatology's grid (thermal inertia 250, albedo 0.25): the latitude where the equilibrium ice table stops being within a given depth, walking south from the pole. Brain coral's northern edge (5th percentile) is 35.01°N.
 
-* Today's obliquity (25.2°): ice within 1 m stops at 56°N (55°N at -3000 m, brain coral's median elevation being -2546 m).
-* The 1 m edge reaches 35.01°N at obliquity 35.6° (perihelion Ls 251) or 35.3° (Ls 71); 34.2° at brain coral's elevation; the 0.5 m edge at 37.8°.
+* Today's obliquity (25.2°): ice within 1 m stops at 56°N (54°N at -3000 m, brain coral's median elevation being -2546 m).
+* The 1 m edge reaches 35.01°N at obliquity 45.0° (perihelion Ls 251) or 34.2° (Ls 71); 32.5° at brain coral's elevation; the 0.5 m edge at no obliquity up to 45°.
 * Mean obliquity of the model's history: 35.9° from 20 to 4 Ma, 26.0° since.
 * Caution: today the model keeps ice within 1 m only poleward of 56°N, while new craters expose ice today down to 35.1°N. The model's edges sit too far poleward (Dundas et al. 2014 needed about twice today's water vapour to keep that ice), so the obliquities above are upper limits: a wetter atmosphere brings the edge to the band at lower obliquity.
 
 | Obliquity | Ice ≤ 0.5 m, edge °N | ≤ 1 m | ≤ 5 m | ≤ 1 m at brain coral elevation | South, ≤ 1 m |
 | --- | --- | --- | --- | --- | --- |
-| 15 | 68.0 | 65.0 | 64.0 | 64.0 | -64.0 |
-| 17.5 | 68.0 | 64.0 | 62.0 | 63.0 | -62.0 |
-| 20 | 67.0 | 62.0 | 60.0 | 61.0 | -60.0 |
-| 22.5 | 66.0 | 60.0 | 57.0 | 58.0 | -57.0 |
-| 25.19 | 64.0 | 56.0 | 54.0 | 55.0 | -54.0 |
-| 27.5 | 63.0 | 54.0 | 51.0 | 52.0 | -51.0 |
-| 30 | 60.0 | 50.0 | 47.0 | 48.0 | -47.0 |
-| 32.5 | 54.0 | 45.0 | 42.0 | 42.0 | -41.0 |
-| 35 | 46.0 | 37.0 | 34.0 | 32.0 | -35.0 |
-| 37.5 | 38.0 | 28.0 | 24.0 | 20.0 | -26.0 |
-| 40 | 10.0 | 6.0 | 1.0 | 1.0 | -5.0 |
-| 42.5 | 1.0 | 1.0 | 1.0 | 1.0 | -1.0 |
-| 45 | 1.0 | 1.0 | 1.0 | 1.0 | -1.0 |
+| 15 | 73.0 | 70.0 | 67.0 | 69.0 | -68.0 |
+| 17.5 | 71.0 | 66.0 | 63.0 | 65.0 | -65.0 |
+| 20 | 68.0 | 62.0 | 59.0 | 61.0 | -60.0 |
+| 22.5 | 66.0 | 59.0 | 56.0 | 58.0 | -57.0 |
+| 25.19 | 64.0 | 56.0 | 53.0 | 54.0 | -53.0 |
+| 27.5 | 57.0 | 50.0 | 48.0 | 49.0 | -47.0 |
+| 30 | 47.0 | 41.0 | 38.0 | 38.0 | -39.0 |
+| 32.5 | 46.0 | 39.0 | 36.0 | 35.0 | -37.0 |
+| 35 | 44.0 | 37.0 | 33.0 | 32.0 | -34.0 |
+| 37.5 | 46.0 | 37.0 | 33.0 | 32.0 | -34.0 |
+| 40 | 50.0 | 37.0 | 32.0 | 33.0 | -32.0 |
+| 42.5 | None | 36.0 | 32.0 | 33.0 | -31.0 |
+| 45 | None | 35.0 | 31.0 | 32.0 | -30.0 |
 
 Perihelion at Ls 251 (as today); `ice.json` holds Ls 71 too.
 
 ### With the inertia fitted to THEMIS nights
 
-The model runs about 10 K warm at night against THEMIS with the mosaic's inertia; matching the nights needs about 0.63 of it (climate repository docs/SITES.md, audit of the THEMIS comparison). `story/run_edge_grid.py` reruns the grid at the fitted median beside the nominal surface (climate commit 5f400ac).
+The model runs about 10 K warm at night against THEMIS with the mosaic's inertia; matching the nights needs about 0.63 of it (climate repository docs/SITES.md, audit of the THEMIS comparison). `story/run_edge_grid.py` reruns the grid at the fitted median beside the nominal surface (climate commit 3093c25).
 
 | Surface (inertia) | Today, 1 m edge °N (Ls 251 / 71) | Obliquity at the band edge, 1 m (Ls 251 / 71) | Same, 0.5 m |
 | --- | --- | --- | --- |
-| nominal (250) | 55 / 52 | 35.6° / 34.6° | > 37.5° / > 37.5° |
-| nightfit (142) | 50 / 45 | 32.7° / 30.7° | 33.5° / 33.1° |
+| nominal (250) | 56 / 53 | > 37.5° / 34.2° | > 37.5° / > 37.5° |
+| nightfit (142) | 51 / 46 | 29.5° / 28.3° | 30.0° / 29.8° |
 
 Today's observed ice (new craters to 39°N, 35°N since 2021) is still equatorward of the fitted surface's edge, so the fitted obliquities remain upper limits.
 

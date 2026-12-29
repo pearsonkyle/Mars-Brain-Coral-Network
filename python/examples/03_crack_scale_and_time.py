@@ -9,7 +9,7 @@ from brainterrain.timeline import polygon_scale
 
 story = data.load_story()
 # The climate model's 20 Myr history at 5 kyr steps (Mars-Liquid-Water-Climatology, pinned in components.py).
-url = "https://raw.githubusercontent.com/pearsonkyle/Mars-Liquid-Water-Climatology/8b8c1a9ffa87b06bdf2579eb2296c8676ff55037/web/public/data/history.json"
+url = "https://raw.githubusercontent.com/pearsonkyle/Mars-Liquid-Water-Climatology/c365673a15c4a98363a355dd5ea1e7620db3f6bb/web/public/data/history.json"
 with urllib.request.urlopen(url, timeout=60) as r:
     frames = json.load(r)["frames"]
 t = np.array([f["t"] for f in frames], float)

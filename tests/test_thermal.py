@@ -57,3 +57,31 @@ def test_column_rejects_bad_inertia() -> None:
         Column(latitude_deg=np.array([0.0, 10.0]), thermal_inertia=np.array([100.0, -1.0]))
     with pytest.raises(ValueError):
         Column(latitude_deg=np.array([0.0, 10.0]), thermal_inertia=np.array([100.0, 200.0, 300.0]))
+
+
+# Reference: Schorghofer's MSIM solvers (conductionQ/conductionT, generalorbit; github.com/nschorgh/MSIM)
+# driven with the same physics as run_model (no attenuation, 4% IR of noon sunlight, emissivity 0.95,
+# CO2 frost at 147 K with albedo 0.6, rho*c 1.2e6, 12 m column), run until the bottom temperature
+# changes by less than 1e-4 K a year (121-184 Mars years). Present orbit, TI 250, albedo 0.25.
+# Columns: latitude, annual-mean surface T, bottom T (K), equilibrium ice depth (m) for p_v 0.1411 Pa.
+# Same reference as Mars-Liquid-Water-Climatology tests/test_thermal.py (the model this module ports).
+MSIM_REFERENCE = [
+    (55.0, 193.672, 193.681, 0.9746),
+    (60.0, 186.121, 186.125, 0.5750),
+    (68.0, 176.074, 176.069, 0.3331),
+    (-60.0, 180.103, 180.075, 0.5637),
+]
+
+
+def test_deep_ground_is_spun_up_like_msim() -> None:
+    """After a few years the deep ground must sit at the long-run mean, not at the starting guess."""
+    from climate.ice import R_VAPOR, equilibrium_ice_depth
+
+    lat = np.array([r[0] for r in MSIM_REFERENCE])
+    res = run_model(Orbit(25.19, 0.0934, 251.0), Column(latitude_deg=lat), years=4, steps_per_sol=48)
+    p_v = 0.14111366860984328
+    for j, (_, ts_ref, tb_ref, z_ref) in enumerate(MSIM_REFERENCE):
+        assert res.surface_mean[j] == pytest.approx(ts_ref, abs=0.5)
+        assert res.t_mean[-1, j] == pytest.approx(tb_ref, abs=0.5)
+        z = equilibrium_ice_depth(res.depth, res.rho_sat_mean[:, j], p_v / (R_VAPOR * res.surface_mean[j]))
+        assert z == pytest.approx(z_ref, rel=0.15)

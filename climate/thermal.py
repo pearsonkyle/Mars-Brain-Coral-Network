@@ -124,12 +124,19 @@ def run_model(
     grid: NDArray[np.float64] | None = None,
     probe_depth: NDArray[np.float64] | None = None,
     thresholds: tuple[float, ...] = (273.0, 250.0),
+    equilibrate: bool = True,
 ) -> RunResult:
     """Integrate the column temperatures and collect last-year statistics.
 
     ``probe_depth`` (one per column, metres) selects a node at which freeze-thaw
     crossings of each value in ``thresholds`` are counted, together with hours
     spent above each threshold and the daily maximum temperature.
+
+    ``equilibrate``: at the end of every spin-up year each node is shifted so that its annual mean
+    equals the surface's. With zero flux at the bottom the annual-mean temperature is the same at
+    every depth once the column is in equilibrium, but the deep ground relaxes over tens of Mars
+    years, so without the shift it keeps the starting guess. Ported from Mars-Liquid-Water-Climatology
+    0.4.0 and checked against Schorghofer's MSIM run to equilibrium (tests/test_thermal.py).
     """
     if years < 1 or steps_per_sol < 4:
         raise ValueError("need at least one year and four steps per sol")
@@ -197,6 +204,7 @@ def run_model(
         if last:
             stats = reset_stats()
             prev_probe = temp[probe_idx, cols] if probe_idx is not None else None
+        year_sum = np.zeros_like(temp)
         for j in range(steps_year):
             flux = flux_year[j]
             mu = cos_zenith(lat, dec_year[j], hour[j])
@@ -217,6 +225,7 @@ def run_model(
                 leftover = np.where(cold & (frost_new < 0), -frost_new * LATENT_CO2, 0.0)
                 temp[0] = np.where(cold, col.t_co2 + leftover / (cap[0] * dt), temp[0])
                 frost = np.where(cold, np.maximum(frost_new, 0.0), frost)
+            year_sum += temp
             if last:
                 ts = temp[0]
                 stats["smin"] = np.minimum(stats["smin"], ts)
@@ -233,6 +242,9 @@ def run_model(
                     sol = int(j // steps_per_sol)
                     stats["daymax"][sol] = np.maximum(stats["daymax"][sol], tp)
                     prev_probe = tp
+        if equilibrate and not last:
+            year_mean = year_sum / steps_year
+            temp = temp + (year_mean[0] - year_mean)
 
     probe: dict[str, NDArray[np.float64]] = {}
     if probe_idx is not None:

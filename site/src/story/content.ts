@@ -11,7 +11,7 @@ export const SITES_PR = `${CLIMATE_REPO}/pull/3`;
 export const CRISM_PR = `${CLIMATE_REPO}/pull/8`;
 export const ICE_PR = `${REPO}/pull/6`;
 export const FROST_PR = `${REPO}/pull/9`;
-export const CLIMATE_VALIDATION = `${CLIMATE_REPO}/pull/10`;
+export const CLIMATE_VALIDATION = `${CLIMATE_REPO}/pull/3`;
 export const CRATER_SITE = "https://pearsonkyle.github.io/Mars-Crater-Classifier/";
 export const ROCK_PR = `${ROCK_REPO}/pull/2`;
 
@@ -93,9 +93,9 @@ export const VALIDATION: ValidationRow[] = [
   {
     component: "Ice and thermal model",
     check: "Surface temperatures against Schorghofer's MSIM; ice margin against published ranges",
-    result: "Within 0.3 K of MSIM. With Chamberlain & Boynton (2007) water vapour, 5 of 7 published values in range. The ice edge at 15° tilt (70°) matches Aharonson et al. (2026) but not Vos et al. (2023, about 60°): published models disagree there. Miss: ice depth at the Phoenix site (43 cm vs ~5 cm), so absolute depths are uncertain.",
+    result: "Within 0.3 K of MSIM. With Chamberlain & Boynton (2007) water vapour, 5 of 7 published values in range. The ice edge at 15° tilt (69°) matches Aharonson et al. (2026) but not Vos et al. (2023, about 60°): published models disagree there. Miss: ice depth at the Phoenix site (39 cm vs ~5 cm), so absolute depths are uncertain.",
     kind: "independent",
-    where: { label: "climate PR 10, docs/VALIDATION.md", url: CLIMATE_VALIDATION },
+    where: { label: "climate PR 3 (with PR 10), docs/VALIDATION.md", url: CLIMATE_VALIDATION },
   },
   {
     component: "Browser port of the model (Analyze tab)",
@@ -184,7 +184,7 @@ export const VALIDATION: ValidationRow[] = [
   {
     component: "Thermal inertia at the sites",
     check: "TES and THEMIS thermal inertia at 287 vetted images, confirmed against rejected, then at matched latitude (36–44°)",
-    result: "TES night 184 against 170 over 30–50° (p = 0.04), gone at matched latitude (THEMIS 214 against 234, p = 0.96). Against THEMIS the climate model reads about 10 K warm at night with the mapped inertia; calibrated to THEMIS (inertia × 0.63) the band edge moves from 35–36° to 31–33° obliquity (hub PR 8). Not validated: one homogeneous layer stands for a dust-over-ice surface.",
+    result: "TES night 184 against 170 over 30–50° (p = 0.04), gone at matched latitude (THEMIS 214 against 234, p = 0.96). Against THEMIS the climate model reads about 10 K warm at night with the mapped inertia; calibrated to THEMIS (inertia × 0.63) the band edge moves from 34° or more to 28–30° obliquity (hub PR 8). Not validated: one homogeneous layer stands for a dust-over-ice surface.",
     kind: "none",
     where: { label: "climate PR 3, docs/SITES.md", url: SITES_PR },
   },
@@ -247,9 +247,9 @@ export const VALIDATION: ValidationRow[] = [
   {
     component: "Ice limit by obliquity",
     check: "Equatorward edge of stable ice against Chamberlain & Boynton (2007) Table 2 and Aharonson et al. (2026); freezing depth against the analytic skin depth",
-    result: "With C&B's own water vapour now used at every tilt, today's limit is 54°N / 50°S against their 47°N / 46°S and Aharonson et al.'s about 58°; at 15° the edge is at 70° (Aharonson ~70°, Vos et al. 2023 ~60°). In the bands, equilibrium ice is never shallower than 40 cm at any tilt. Annual wave decays as the 4.35 m skin depth to 10%; with ice at 0.8 m, 273 K reaches at most 6.6 cm and 250 K 24.9 cm, and 9–15 m stays at 201–216 K. Not validated: ice depths inside the bands (no published model gives them).",
+    result: "With C&B's own water vapour now used at every tilt, today's limit is 53°N / 47°S against their 47°N / 46°S and Aharonson et al.'s about 58°; at 15° the edge is at 69° (Aharonson ~70°, Vos et al. 2023 ~60°). In the bands, equilibrium ice is never shallower than 38 cm at any tilt. Annual wave decays as the 4.35 m skin depth to 10%; with ice at 0.8 m, 273 K reaches at most 6.2 cm and 250 K 21.7 cm, and 9–15 m stays at 189–216 K. Not validated: ice depths inside the bands (no published model gives them).",
     kind: "independent",
-    where: { label: "climate PR 10, docs/VALIDATION.md", url: CLIMATE_VALIDATION },
+    where: { label: "climate PR 3 (with PR 10), docs/VALIDATION.md", url: CLIMATE_VALIDATION },
   },
   {
     component: "Crack test at 0.25 m",
@@ -282,7 +282,7 @@ export const THERMAL = {
   themisMatched: "214 / 234", // confirmed / rejected, 36-44 deg
   themisMatchedP: 0.96,
   medianTI: 198,
-  crossingsFrom: "35°", // 250 K at 2 cm, with each site's own surface (40 deg with TI 250)
+  crossingsFrom: "30°", // 250 K at 2 cm, with each site's own surface (40 deg with TI 250)
 };
 
 /** Shape and rock results measured in the other repositories (numbers are quoted, with their source). */

@@ -468,34 +468,35 @@ Polygon width, m, for a strength of 2 MPa (3 MPa in brackets); "none" means the 
 
 | Case | Peak tension | Cracks as deep as the tensile zone | Cracks 2 m deep | Cracks 4 m deep |
 | --- | --- | --- | --- | --- |
-| 68°N today, ice at 0.02 m | 12.5 MPa | 13 (17) | 6 (7) | 11 (13) |
-| 68°N today, ice at 0.1 m | 7.8 MPa | 17 (17) | 7 (9) | 14 (17) |
-| 68°N today, ice at 0.3 m | 3.6 MPa | 24 (24) | 10 (20) | 24 (44) |
+| 68°N today, ice at 0.02 m | 12.9 MPa | 13 (16) | 6 (7) | 11 (13) |
+| 68°N today, ice at 0.1 m | 8.4 MPa | 14 (17) | 6 (8) | 12 (15) |
+| 68°N today, ice at 0.3 m | 4.2 MPa | 21 (22) | 9 (14) | 21 (32) |
 | 40°N today, ice at 0.02 to 0.2 m | 0.7 to 1.3 MPa | none | none | none |
-| 40°N, obliquity 35°, ice at 0.05 m | 2.5 MPa | 1 (none) | 15 (none) | 30 (none) |
+| 40°N, obliquity 35°, ice at 0.05 m | 2.5 MPa | 1 (none) | 14 (none) | 28 (none) |
 | 40°N, obliquity 35°, ice at 0.1 m or deeper | 1.1 MPa or less | none | none | none |
-| 40°N, obliquity 45°, ice at 0.05 m | 4.7 MPa | 8 (7) | 8 (12) | 13 (21) |
-| 40°N, obliquity 45°, ice at 0.1 m | 2.8 MPa | 5 (none) | 13 (none) | 26 (none) |
-| 40°N, obliquity 45°, ice at 0.15 m or deeper | 1.8 MPa or less | none | none | none |
+| 40°N, obliquity 45°, ice at 0.05 m | 4.7 MPa | 8 (8) | 8 (12) | 13 (21) |
+| 40°N, obliquity 45°, ice at 0.1 m | 3.0 MPa | 7 (5) | 12 (65) | 22 (109) |
+| 40°N, obliquity 45°, ice at 0.15 m | 2.4 MPa | 6 (none) | 20 (none) | 40 (none) |
+| 40°N, obliquity 45°, ice at 0.2 m or deeper | 2.0 MPa or less | none | none | none |
 
 - **Mellon et al.'s rule is reproduced in direction.** Stress only a little above the strength makes large polygons:
-  at 68°N, 2 m cracks give 6 to 7 m with ice at 2 cm and 10 to 20 m with ice at 30 cm; they find about 5 m at 2 to
+  at 68°N, 2 m cracks give 6 to 7 m with ice at 2 cm and 9 to 14 m with ice at 30 cm; they find about 5 m at 2 to
   6 cm and 20 m a little beyond 10 cm. **The amounts are not reproduced**: this model's unbroken stress is higher than
-  theirs (still 3.6 MPa with ice at 30 cm, where theirs no longer cracks at 20 cm), so it cracks more readily.
+  theirs (still 4.2 MPa with ice at 30 cm, where theirs no longer cracks at 20 cm), so it cracks more readily.
 - **20 m cells at 40°N are possible by contraction only in a narrow corner**: obliquity near 45° (or 35° with ice at
-  5 cm), ice within 10 cm of the surface, and cracks 2 to 4 m deep, several times the tensile zone. Since this model
+  5 cm), ice within 15 cm of the surface, and cracks 2 to 4 m deep, several times the tensile zone. Since this model
   cracks more readily than the published one, the cases marked "none" are the firmer result.
 - **The climate model's ice depths close that corner for ice in balance with the air.** With the water vapour of
-  Chamberlain & Boynton (2007) (Mars-Liquid-Water-Climatology PR 10, version 0.4.0, not merged when this was written)
-  the ice table at 40°N lies at 0.72 to 1.2 m at every obliquity from 30° to 45°, and nowhere in the 30 to 50° bands
-  shallower than 0.39 m. Here ice at 0.15 m or deeper never reaches 2 MPa at 40°N (1.8 MPa at most, 0.7 MPa with ice
+  Chamberlain & Boynton (2007) (Mars-Liquid-Water-Climatology 0.5.0: PR 10 plus PR 3's deep-ground spin-up, PR 3 not merged when this was written)
+  the ice table at 40°N lies at 0.50 to 0.68 m at every obliquity from 30° to 45°, and nowhere in the 30 to 50° bands
+  shallower than 0.38 m. Here ice at 0.2 m or deeper never passes 2 MPa at 40°N (2.0 MPa at most, 0.9 MPa with ice
   at 1 m). So ground whose ice is in equilibrium does not crack at 40°N at any obliquity. The earlier table of that
   repo, kept there as `*_wet.npz`, had ice at 0.07 m at 45°; that came from too wet an atmosphere and is dropped.
   Ice out of balance, such as a fresh ice-rich mantle or buried glacier ice under a thin lag, can sit shallower for a
   time; that case is the only one left for contraction and is not modelled.
 - **What remains open, plainly.** (1) How deep a crack runs below the tensile zone: every 20 m case here assumes 2 to
   4 m, which this model does not compute. (2) The stress amounts are higher than Mellon et al.'s (2008): at 68°N theirs no longer cracks with ice at
-  20 cm, where this model carries 4.9 MPa. A possible cause, not tested, is that the temperature at each depth is
+  20 cm, where this model carries 5.0 MPa. A possible cause, not tested, is that the temperature at each depth is
   taken as a sinusoid with the yearly peak minus the mean as its amplitude, which near the surface includes the
   daily swing. (3) The troughs of brain coral
   do not join like a crack net at 1 m posts (cell size survey). (4) Buckling of a debris layer over ice and

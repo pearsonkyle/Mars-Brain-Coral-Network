@@ -20,11 +20,11 @@
    "threshold_K": 250.0,
    "deepest_m": 1.275,
    "at": {
-    "lat": 30.0,
+    "lat": -30.0,
     "obliquity": 20.0
    },
    "warmest_mean_K": 218.9,
-   "largest_swing_K": 117.6,
+   "largest_swing_K": 119.9,
    "mean_needed_K": {
     "9.4 m": 249.9,
     "11.6 m": 250.0,
@@ -38,11 +38,11 @@
    "threshold_K": 273.0,
    "deepest_m": 0.574,
    "at": {
-    "lat": 30.0,
+    "lat": -30.0,
     "obliquity": 27.5
    },
    "warmest_mean_K": 218.9,
-   "largest_swing_K": 117.6,
+   "largest_swing_K": 119.9,
    "mean_needed_K": {
     "9.4 m": 272.9,
     "11.6 m": 273.0,
@@ -54,37 +54,37 @@
    "ground": "ice-cemented ground",
    "skin_depth_m": 4.35,
    "threshold_K": 250.0,
-   "deepest_m": 4.032,
+   "deepest_m": 4.031,
    "at": {
-    "lat": 30.0,
+    "lat": -30.0,
     "obliquity": 20.0
    },
    "warmest_mean_K": 218.9,
-   "largest_swing_K": 117.6,
+   "largest_swing_K": 119.9,
    "mean_needed_K": {
-    "9.4 m": 236.5,
-    "11.6 m": 241.8,
-    "14.7 m": 246.0
+    "9.4 m": 236.2,
+    "11.6 m": 241.7,
+    "14.7 m": 245.9
    },
-   "swing_left_at_layer_K": 8.15
+   "swing_left_at_layer_K": 8.31
   },
   {
    "ground": "ice-cemented ground",
    "skin_depth_m": 4.35,
    "threshold_K": 273.0,
-   "deepest_m": 1.817,
+   "deepest_m": 1.816,
    "at": {
-    "lat": 30.0,
+    "lat": -30.0,
     "obliquity": 27.5
    },
    "warmest_mean_K": 218.9,
-   "largest_swing_K": 117.6,
+   "largest_swing_K": 119.9,
    "mean_needed_K": {
-    "9.4 m": 259.5,
-    "11.6 m": 264.8,
-    "14.7 m": 269.0
+    "9.4 m": 259.2,
+    "11.6 m": 264.7,
+    "14.7 m": 268.9
    },
-   "swing_left_at_layer_K": 8.15
+   "swing_left_at_layer_K": 8.31
   }
  ],
  "thermal_contraction": {
