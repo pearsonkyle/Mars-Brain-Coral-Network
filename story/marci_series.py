@@ -43,7 +43,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python" / "src"))
 sys.path.insert(0, str(ROOT / "story"))
 
-from brainterrain.design import in_global_dust_storm, mars_year, sign_test
+from brainterrain.design import (
+    across_sites,
+    in_global_dust_storm,
+    mars_year,
+    sign_test,
+)
 from brainterrain.frost import hillshade, register, sun_direction
 from brainterrain.marci import forward_bin, track_longitude
 from frost_ctx import fetch as fetch_bytes
@@ -471,7 +476,7 @@ def write_md(df: pd.DataFrame) -> str:
         "",
         "- The ring is the ground 20 to 60 km around the site, not ground matched in slope or unit as in the other",
         "  comparisons: a colour difference says the site differs from its region, not that brain coral causes it.",
-        "- One site and one Mars year so far: the summary describes this series, it is not a test across sites.",
+        "- One Mars year. Within a site the images are repeat looks; only the lines that say across sites are tests.",
         "- Images without a placement value had under 0.6 of the grid filled (2 x 2 summed images, about 1.4 km",
         "  pixels); their brightness is listed but their placement is unchecked.",
         "- I/F over cos(incidence) is a Lambert normalisation: no atmosphere is removed, and at high incidence the",
@@ -492,7 +497,14 @@ def summary(df: pd.DataFrame) -> list[str]:
         "| --- | --- | --- | --- | --- | --- | --- |",
     ]
     df = df[~df.dust_storm.astype(bool)].dropna(subset=["site_red", "ring_red"])
+    change = []
     for site, g in df.groupby("site"):
+        halves = [
+            (g.site_red / g.ring_red)[(g.ls >= lo) & (g.ls < hi)].median()
+            for _, lo, hi in SEASONS
+        ]
+        if all(np.isfinite(halves)):
+            change.append(math.log(halves[1] / halves[0]))
         for label, lo, hi in SEASONS:
             k = g[(g.ls >= lo) & (g.ls < hi)]
             if k.empty:
@@ -504,6 +516,17 @@ def summary(df: pd.DataFrame) -> list[str]:
                 f"| {site} | {label} ({lo:g} to {hi:g}) | {len(k)} | {red.median():.3f} ({red.min():.3f} to "
                 f"{red.max():.3f}) | {blue:.3f} | {off:.1f} | {k.ncc.median():.2f} |"
             )
+    if len(change) > 1:
+        t = across_sites(change)
+        lines += [
+            "",
+            (
+                f"Across sites, site / ring red in autumn and winter over spring and summer: mean ratio "
+                f"{math.exp(t['mean']):.3f}, {t['above']} of {t['sites']} sites higher in the cold half, sign test p "
+                f"{t['p_sign']:.3g}, sign-flip p {t['p_sign_flip']:.3g}. Frost or a brighter winter surface at the "
+                "site alone would make this ratio larger than 1."
+            ),
+        ]
     return lines
 
 
@@ -519,14 +542,28 @@ def colour_rows(df: pd.DataFrame) -> list[str]:
     ]
     cols = ["site_red", "ring_red", "site_blue", "ring_blue"]
     df = df[~df.dust_storm.astype(bool)].dropna(subset=cols)
+    bright, redder = [], []
     for site, g in df.groupby("site"):
         red = g.site_red / g.ring_red
         ratio = red / (g.site_blue / g.ring_blue)
         k, n = int((ratio > 1).sum()), len(g)
+        bright.append(math.log(red.median()))
+        redder.append(math.log(ratio.median()))
         lines.append(
             f"| {site} | {n} | {red.median():.3f} | {int((red > 1).sum())} of {n} | {ratio.median():.3f} "
             f"({ratio.min():.3f} to {ratio.max():.3f}) | {k} of {n} | {sign_test(k, n):.3f} |"
         )
+    if len(redder) > 1:
+        for label, values in (("brighter in red", bright), ("redder", redder)):
+            t = across_sites(values)
+            lines += [
+                "",
+                (
+                    f"Across sites, one median per site: {t['above']} of {t['sites']} {label} than their "
+                    f"surroundings, mean ratio {math.exp(t['mean']):.3f}, sign test p {t['p_sign']:.3g}, sign-flip p "
+                    f"{t['p_sign_flip']:.3g}."
+                ),
+            ]
     return lines
 
 
