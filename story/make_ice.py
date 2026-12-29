@@ -536,7 +536,8 @@ def write_md(res: dict[str, Any]) -> str:
         (
             f"* The 1 m edge reaches {m['brain_coral_edge_north_lat']}°N at obliquity {r['edge_N_1m_ls251']}° "
             f"(perihelion Ls 251) or {r['edge_N_1m_ls71']}° (Ls 71); {r['edge_N_1m_at_elev_ls251']}° at brain coral's "
-            f"elevation; the 0.5 m edge at {r['edge_N_0.5m_ls251']}°."
+            "elevation; the 0.5 m edge "
+            + (f"at {r['edge_N_0.5m_ls251']}°." if r["edge_N_0.5m_ls251"] is not None else "at no obliquity up to 45°.")
         ),
         (
             f"* Mean obliquity of the model's history: {m['mean_obliquity']['4_to_20myr']}° from 20 to 4 Ma, "
