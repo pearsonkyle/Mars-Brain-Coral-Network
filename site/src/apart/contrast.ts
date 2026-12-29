@@ -179,6 +179,14 @@ export const LOCAL_ROWS: LocalRow[] = [
     source: "frost",
   },
   {
+    label: "Season and colour at 1 km (MARCI)",
+    inside: "autumn–winter over spring–summer brightness 1.009 across the 11 sites (6 higher, p 0.37); brighter at 6 of 11 (p 0.86), redder at 8 of 11 (p 0.55)",
+    outside: "each site differs steadily from its 20–60 km ring, in either direction: regional albedo, not brain coral",
+    test: "Mars year 33, 198 near-overhead swaths, placed on MOLA relief (1–2 km); no atmosphere removed; 1 km pixels mix brain coral with its surroundings",
+    distinguishes: false,
+    source: "frost",
+  },
+  {
     label: "Seasonal frost (repeat CTX brightness, brain coral against matched ground)",
     inside: "darker in the cold season at 2 of 4 sites (Protonilus 42.1°N, Deuteronilus 41.0°N); brighter in spring and summer at 5 of 7",
     outside: "matched ground in the same images",

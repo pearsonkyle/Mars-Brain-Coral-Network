@@ -144,7 +144,7 @@ export function StoryPage() {
             the contrast no better than latitude does). Part of the inertia drop is where the
             classifier looks, since its tiles in rejected images are lower too, and day images rule out an emissivity difference above
             0.24%. Repeat CTX images hint that it darkens more than the ground beside it in the cold season at 2 of 4
-            sites, a candidate frost signal, not a detection. CRISM, OMEGA, Tianwen-1 and CaSSIS see the same material inside and out, only slightly brighter (0.3–1.4%),
+            sites, a candidate frost signal, not a detection; at 1 km MARCI sees no seasonal or colour difference across all 11. CRISM, OMEGA, Tianwen-1 and CaSSIS see the same material inside and out, only slightly brighter (0.3–1.4%),
             as a finer or dustier surface would be; CRISM and Tianwen-1 agree on it image by image (ρ 0.92), but rejected
             look-alikes brighten as well, so it marks what the classifier flags rather than brain coral alone (
             <a href="#/analyze/apart">what sets it apart</a>; click any image on the <a href="#/explore">map</a> for its
