@@ -9,12 +9,19 @@ RHO_WATER = 1000.0  # kg m-3
 R_VAPOR = 461.5  # J kg-1 K-1
 M_CO2_OVER_H2O = 44.01 / 18.015
 
-# Column water vapour [precipitable microns] vs obliquity [deg].  Present day ~15 pr-um
-# (Smith 2002); higher values follow GCM / thermal-model estimates such as Mischna et al.
-# (2003) and Chamberlain & Boynton (2007, their ob35 case: 128 pr-um).  This is an
-# assumption of the model and the main source of uncertainty in the ice-table depth.
-_OBLIQUITY_TABLE = np.array([15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0])
-_COLUMN_TABLE = np.array([2.0, 5.0, 15.0, 40.0, 128.0, 300.0, 600.0])
+# Column water vapour [precipitable microns] vs obliquity [deg]: the main control on the ice-table depth.
+# "cb2007" (default): Chamberlain & Boynton (2007, JGR 112, E06009) Table 2, rows ob10-ob45 (zero
+#   eccentricity), with their present-orbit value (14.1 pr-um, "present_best") at 25.19 deg in place of ob25.
+#   It peaks at 35 deg and falls at 40-45 deg as the polar source shrinks.
+# "wet": the earlier assumption (present ~15 pr-um, Smith 2002; rising to 600 pr-um at 45 deg), kept as a
+#   sensitivity case. At 40-45 deg it is 3-6 times C&B and makes ice stable at every latitude.
+HUMIDITY_TABLES: dict[str, tuple[NDArray[np.float64], NDArray[np.float64]]] = {
+    "cb2007": (np.array([10.0, 15.0, 20.0, 25.19, 30.0, 35.0, 40.0, 45.0]),
+               np.array([0.0087, 0.33, 4.0, 14.1, 100.0, 128.0, 110.0, 94.0])),
+    "wet": (np.array([15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0]),
+            np.array([2.0, 5.0, 15.0, 40.0, 128.0, 300.0, 600.0])),
+}
+DEFAULT_HUMIDITY = "cb2007"
 
 
 def saturation_pressure(temperature: ArrayLike) -> NDArray[np.float64]:
@@ -29,9 +36,15 @@ def saturation_density(temperature: ArrayLike) -> NDArray[np.float64]:
     return saturation_pressure(t) / (R_VAPOR * t)
 
 
-def water_column_for_obliquity(obliquity_deg: float) -> float:
-    """Assumed atmospheric water column [pr-um] for a given obliquity (log-linear interp)."""
-    return float(np.exp(np.interp(obliquity_deg, _OBLIQUITY_TABLE, np.log(_COLUMN_TABLE))))
+def water_column_for_obliquity(obliquity_deg: float, humidity: str = DEFAULT_HUMIDITY) -> float:
+    """Assumed atmospheric water column [pr-um] for a given obliquity (log-linear interp, clamped at the ends).
+
+    ``humidity`` names a table in ``HUMIDITY_TABLES``.
+    """
+    if humidity not in HUMIDITY_TABLES:
+        raise ValueError(f"unknown humidity table {humidity!r}; choose from {sorted(HUMIDITY_TABLES)}")
+    obl, column = HUMIDITY_TABLES[humidity]
+    return float(np.exp(np.interp(obliquity_deg, obl, np.log(column))))
 
 
 def atmospheric_vapor_pressure(column_pr_um: float) -> float:
